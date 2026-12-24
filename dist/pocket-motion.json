@@ -1,0 +1,101 @@
+{
+  "h:normal": {
+    "x": 0,
+    "y": 0,
+    "cell": 64,
+    "spriteW": 54,
+    "spriteH": 54,
+    "frames": 16,
+    "ms": 70
+  },
+  "e:runner": {
+    "x": 0,
+    "y": 64,
+    "cell": 64,
+    "spriteW": 54,
+    "spriteH": 54,
+    "frames": 16,
+    "ms": 70
+  },
+  "h:rapid": {
+    "x": 0,
+    "y": 128,
+    "cell": 64,
+    "spriteW": 54,
+    "spriteH": 54,
+    "frames": 16,
+    "ms": 70
+  },
+  "h:impact": {
+    "x": 0,
+    "y": 192,
+    "cell": 64,
+    "spriteW": 54,
+    "spriteH": 54,
+    "frames": 16,
+    "ms": 70
+  },
+  "e:bud": {
+    "x": 0,
+    "y": 256,
+    "cell": 64,
+    "spriteW": 54,
+    "spriteH": 54,
+    "frames": 16,
+    "ms": 70
+  },
+  "e:zigzag": {
+    "x": 0,
+    "y": 320,
+    "cell": 64,
+    "spriteW": 54,
+    "spriteH": 54,
+    "frames": 16,
+    "ms": 70
+  },
+  "e:boss-frost": {
+    "x": 0,
+    "y": 384,
+    "cell": 64,
+    "spriteW": 54,
+    "spriteH": 54,
+    "frames": 16,
+    "ms": 70
+  },
+  "e:ghost": {
+    "x": 0,
+    "y": 448,
+    "cell": 64,
+    "spriteW": 54,
+    "spriteH": 54,
+    "frames": 16,
+    "ms": 70
+  },
+  "e:cog": {
+    "x": 0,
+    "y": 512,
+    "cell": 64,
+    "spriteW": 54,
+    "spriteH": 54,
+    "frames": 16,
+    "ms": 70
+  },
+  "e:shield": {
+    "x": 0,
+    "y": 576,
+    "cell": 64,
+    "spriteW": 54,
+    "spriteH": 54,
+    "frames": 16,
+    "ms": 70
+  },
+  "e:crab": {
+    "x": 0,
+    "y": 640,
+    "cell": 64,
+    "spriteW": 54,
+    "spriteH": 54,
+    "frames": 16,
+    "ms": 70
+  }
+}

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Toy Attack V0.41</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Toy Attack V0.42</title>
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;overscroll-behavior:none}body{background:#262744;color:#392749;font-family:system-ui,-apple-system,sans-serif;display:flex;justify-content:center;align-items:center;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#game{height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:none;width:min(100%,calc(100dvh * .52),570px);position:relative;background:#ffca81;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 70px #0008;touch-action:auto}canvas{width:100%;height:100%;display:block;touch-action:none}#overlay{position:absolute;inset:0;background:#292444bd;display:flex;justify-content:center;align-items:center;padding:24px;backdrop-filter:blur(5px);z-index:5;touch-action:pan-y}#overlay.hidden{display:none}.panel{width:100%;max-width:380px;text-align:center;padding:30px 21px 24px;background:#fff2ce;border:4px solid #392952;border-radius:28px;box-shadow:0 10px 0 #f29b6f,0 15px 0 #392952}.eyebrow{font-size:12px;letter-spacing:2px;color:#a35b7a;font-weight:900}h1{font-size:clamp(35px,10vw,50px);line-height:.9;letter-spacing:-2px;margin:12px 0 18px;font-weight:1000;color:#633f8c;text-shadow:0 4px #efb7d1}h2{font-size:26px;margin:8px 0;color:#633f8c}p{font-size:15px;line-height:1.55;color:#5a4567;margin:10px 0 20px}button{font:inherit;font-weight:900;border:3px solid #392952;border-radius:16px;background:#ffba53;color:#392952;padding:13px 15px;width:100%;box-shadow:0 4px #392952;cursor:pointer;touch-action:manipulation}button:active{transform:translateY(3px);box-shadow:0 1px #392952}.secondary{background:#b3dacc;color:#392952;margin-top:12px}.tip{font-size:12px;color:#866d80;margin-top:16px}.hidden{display:none!important}.biomeGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:17px 0 3px}.biomeBtn{text-align:left;padding:13px 10px 12px;min-height:91px;border-radius:13px;line-height:1.15;font-size:15px}.biomeBtn small{display:block;font-weight:600;font-size:11px;margin-top:8px;line-height:1.2}.panel{max-height:100%;overflow:auto;touch-action:pan-y}.upgradeChoices{display:grid;gap:12px}.upgradeChoices button{text-align:left;padding:13px 15px}.upgradeChoices small{display:block;font-weight:600;font-size:13px;line-height:1.3;margin-top:5px}.tacticGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tacticGrid button{padding:10px 8px;font-size:14px;min-height:84px;line-height:1.1}.tacticGrid small{font-size:12px;line-height:1.2}
 @media (orientation:portrait){#game{width:100%;max-width:none;box-shadow:none}}
@@ -56,7 +56,7 @@ button:focus-visible{outline:3px solid #9fe8ff;outline-offset:3px}
 @media (max-height:700px){.upgradeChoices button.card{min-height:84px}.card .tile{width:60px;height:60px}.upgradeChoices button.card{grid-template-columns:60px 1fr}}
 @media (max-height:700px){.parade{height:64px}.toy{width:46px;height:46px}.toy.big{width:74px;height:74px}.panel{padding:14px 16px 16px}h1{font-size:42px;margin-bottom:12px}}
 @media (prefers-reduced-motion:reduce){.toy,.card{animation:none!important}}
-/* V0.41 · tavern board: dark wood, gold trim and parchment */
+/* V0.42 · tavern board: dark wood, gold trim and parchment */
 @font-face{font-family:"Germania One";src:url(./vendor/germania-one.woff2) format("woff2");font-display:swap}
 h1,h2,button,.eyebrow,.chip b,.bigTime,.card strong,.loadout b{font-family:"Germania One",ui-rounded,system-ui,sans-serif;font-weight:400}
 body{background:#120b12}#overlay{background:radial-gradient(circle at 50% 26%,#7a3f1fb8,#160c14f2 74%)}
@@ -78,23 +78,39 @@ body{background:#211c34}#overlay{background:#30243cba;backdrop-filter:blur(4px)}
 button{color:#392136;background:#ffc75a;box-shadow:0 4px #392136;border:2px solid #392136}
 .secondary{background:#795d78;color:#fff4d7;box-shadow:0 4px #392136}
 .chip{background:#e5c993;color:#53364a;box-shadow:inset 0 0 0 2px #be8f68}.chip b{color:#392136}
-.toy{background-image:url(./cartoon-atlas.webp);background-size:800% 900%;filter:drop-shadow(0 3px 1px #39213644)}
+.toy{background-image:url(./pocket-atlas.webp);background-size:800% 900%;filter:drop-shadow(0 3px 1px #39213644)}
 .upgradeChoices button.card{background:#fff0c8;box-shadow:0 4px #392136,0 0 0 2px var(--c);color:#392136}
 .card small{color:#6e4a42}
 
-/* V0.41 gouache materials: matte wood, parchment, and gold. */
+/* V0.42 gouache materials: matte wood, parchment, and gold. */
 .panel{background-color:#f5e1b5;background-image:url(./gouache-ui.webp);background-size:400% 200%;background-position:33.333% 0%;border:2px solid #81573e;box-shadow:0 6px 0 #634333,0 13px 22px #24192a77}
 .panel h1{color:#ae602d;-webkit-text-stroke:0;text-shadow:0 2px #f4d18c,0 3px #714731}
 button{background-color:#e4ad43;background-image:url(./gouache-ui.webp);background-size:400% 200%;background-position:66.667% 0%;border:1.5px solid #86592c;box-shadow:0 3px #805226}
 .secondary{background-color:#77523c;background-image:url(./gouache-ui.webp);background-size:400% 200%;background-position:100% 0%;color:#fff3dc;box-shadow:0 3px #4e3229}
 .upgradeChoices button.card{background-color:#f5e3bb;background-image:url(./gouache-ui.webp);background-size:400% 200%;background-position:33.333% 0%;box-shadow:0 3px #805226,0 0 0 2px var(--c)}
 .toy{filter:drop-shadow(0 2px 1px #70463138)}
+/* V0.42 Pocket — four-tone LCD, independent cream/teal enclosure. */
+body{background:#1b3d39;font-family:ui-monospace,Menlo,Consolas,monospace}
+#game{background:#c9d4a0;border-radius:20px;box-shadow:0 12px 30px #071a18aa}
+#game::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:9;border:7px solid #d6ceae;border-image:url(./pocket-casing.webp) 8% 8% 8% 8% stretch;border-radius:20px}
+canvas{image-rendering:pixelated}
+#overlay{background:#102c20c9;backdrop-filter:none;padding:17px}
+.panel{background:#c7d98b;color:#102c20;border:4px solid #102c20;border-radius:3px;box-shadow:0 4px #35603b,0 0 0 3px #8bac50;image-rendering:pixelated}
+h1,h2,button,.eyebrow,.chip b,.bigTime,.card strong,.loadout b{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:900}
+.panel h1{color:#102c20;font-size:clamp(36px,12vw,56px);text-shadow:3px 3px #8bac50;letter-spacing:-2px}
+.panel h2,.panel .eyebrow,.panel p,.panel .tip,.panel .unlockRow small,.unlockRow b{color:#102c20}.panel h2{font-size:25px}
+button,.secondary,.upgradeChoices button.card{background:#8bac50;color:#102c20;border:3px solid #102c20;border-radius:2px;box-shadow:0 3px #102c20}
+button:active,.secondary:active{box-shadow:0 1px #102c20}.secondary{background:#35603b;color:#c7d98b}.secondary small{color:#c7d98b}
+button:focus-visible{outline:2px solid #35603b}.go{font-size:24px}.card small,.card em,.meta{color:#102c20}.card strong{font-size:19px}
+.card .pips i,.unlockBar{background:#35603b}.card .pips i.on,.unlockBar i{background:#102c20}.chip,.loadout .syn{background:#8bac50;color:#102c20;box-shadow:inset 0 0 0 2px #35603b;border-radius:2px}.chip b,.bigTime,.build{color:#102c20;text-shadow:none}.loadout b{background:#c7d98b;color:#102c20}.card .link{background:#102c20;color:#c7d98b}
+.toy{background-image:url(./pocket-atlas.webp);image-rendering:pixelated;filter:none;animation:hop .85s steps(12,end) infinite}.toy.big{animation-duration:1.04s}.tile{image-rendering:pixelated}
+@media (orientation:portrait){#game{border-radius:16px}}@media(prefers-reduced-motion:reduce){.toy,.card{animation:none!important}}
 </style></head>
 <body><main id="game"><canvas id="canvas" aria-label="Tablero de defensa Plinko: arrastra horizontalmente para apuntar"></canvas><div id="overlay"><div class="panel" id="panel"></div></div></main>
-<script src="./cartoon-anim.js"></script>
+<script src="./pocket-anim.js"></script>
 <script>
 'use strict';
-const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d'), game=document.querySelector('#game'), overlay=document.querySelector('#overlay'), panel=document.querySelector('#panel');
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true}), game=document.querySelector('#game'), overlay=document.querySelector('#overlay'), panel=document.querySelector('#panel');
 const W=420, TOP=100, LEFT=12, RIGHT=408, DANGER=116;let H=958,FLOOR=H-10;
 // One permanent field, with all enemy families introduced progressively.
 const boards=[{name:'ASEDIO',field:['#243f56','#122638'],cab:'#142438',rim:'#415d73',peg:'#9bb8c6',shadow:'#101e30',pool:['bud','mini','runner','splitter','healer','tank','shield','explosive','cog','cryo','ember','magnetic','protector','zigzag'],boss:'#71d4a0'}];
@@ -112,7 +128,7 @@ const rooms=[
 // The display font reads best in sentence case.
 const nice=t=>{const q=String(t).toLowerCase(),i=q.search(/[a-záéíóúñ]/);return i<0?q:q.slice(0,i)+q[i].toUpperCase()+q.slice(i+1)};
 const calmMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const FONT='"Germania One",ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif';
+const FONT='bold ui-monospace,Menlo,Consolas,monospace';
 function mixHex(a,b,k){let A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),o=0;for(let sh of [16,8,0]){let x=A>>sh&255,y=B>>sh&255;o|=Math.round(x+(y-x)*k)<<sh}return '#'+o.toString(16).padStart(6,'0')}
 function roomIndex(t=time){return Math.floor(Math.max(0,t)/ROOM_TIME)%rooms.length}
 function roomTheme(){let i=roomIndex(),k=time<ROOM_TIME?1:Math.min(1,(time%ROOM_TIME)/2.5),to=rooms[i];if(k>=1)return to;let from=rooms[(i+rooms.length-1)%rooms.length],o={name:to.name};for(let key of ['a','b','base','light','cab','rim'])o[key]=mixHex(from[key],to[key],k);return o}
@@ -259,7 +275,7 @@ const iconColors={damage:'#ff9f1c',speed:'#2f9bff',caliber:'#35c46a',spread:'#ff
 const iconCache={};
 function iconBitmap(id){
  if(iconCache[id])return iconCache[id];
- const art=window.cartoonArt,entry=art?.iconIndex[id];if(entry){const c=document.createElement('canvas');c.width=c.height=144;c.getContext('2d').drawImage(art.icons,entry.x,entry.y,128,128,0,0,144,144);return iconCache[id]=c}
+ const art=window.cartoonArt,entry=art?.iconIndex[id];if(entry){const c=document.createElement('canvas');c.width=c.height=144;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(art.icons,entry.x,entry.y,128,128,0,0,144,144);return iconCache[id]=c}
  const c=document.createElement('canvas');c.width=c.height=144;const g=c.getContext('2d'),col=iconColors[id]||'#7f93ad',src=iconPaths[id]||iconPaths.damage;g.scale(6,6);
  const box=(x,y,w,h,q,fill)=>{g.beginPath();g.roundRect(x,y,w,h,q);g.fillStyle=fill;g.fill()};
  box(.4,.4,23.2,23.2,5.4,'#2a1410');box(1.1,1.1,21.8,21.8,4.6,'#e0ab45');box(2.3,2.3,19.4,19.4,3.6,mixHex(col,'#1b0a10',.45));
@@ -331,8 +347,8 @@ function cannonIcon(id,x,y,sz=13){
 document.fonts?.load('20px "Germania One"').catch(()=>{});
 function resize(){
  const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!r.width||!r.height)return;
- canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);
- const oldFloor=FLOOR;H=canvas.height*W/canvas.width;FLOOR=H-padHeight();
+ canvas.width=280;canvas.height=Math.round(280*r.height/r.width);
+ const oldFloor=FLOOR;H=r.height*W/r.width;FLOOR=H-padHeight();
  if(Math.abs(oldFloor-FLOOR)>.01){
   const map=y=>y<DANGER?y:DANGER+(y-DANGER)*(FLOOR-DANGER)/(oldFloor-DANGER);
   for(let p of pegs){p.y=map(p.y);if(Number.isFinite(p.baseY))p.baseY=map(p.baseY)}
@@ -344,11 +360,11 @@ function resize(){
 window.addEventListener('resize',resize);if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(game);
 function sound(f=400,vol=.025,len=.06){if(muted||!audio)return;try{let o=audio.createOscillator(),g=audio.createGain();o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.55,audio.currentTime+len);g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+len);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+len)}catch{}}
 function beginAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
-function menu(title,body,button,action){overlay.classList.remove('hidden');panel.innerHTML='<div class="eyebrow">PLINKO · V0.41</div><h1>'+title+'</h1><p>'+body+'</p><button id="go">'+button+'</button><div class="tip">Control táctil · Arrastra a izquierda y derecha</div>';panel.querySelector('#go').onclick=action}
+function menu(title,body,button,action){overlay.classList.remove('hidden');panel.innerHTML='<div class="eyebrow">PLINKO · V0.42</div><h1>'+title+'</h1><p>'+body+'</p><button id="go">'+button+'</button><div class="tip">Control táctil · Arrastra a izquierda y derecha</div>';panel.querySelector('#go').onclick=action}
 function showBoards(){
  state='menu';overlay.classList.remove('hidden');
  const toy=(col,row,big,d)=>'<span class="toy'+(big?' big':'')+'" style="background-position:'+(col/7*100)+'% '+(row/8*100)+'%;animation-delay:-'+d+'s"></span>';
- panel.innerHTML='<div class="parade" aria-hidden="true">'+toy(0,0,0,.2)+toy(4,0,0,.9)+toy(0,5,1,.5)+toy(4,1,0,1.2)+toy(3,3,0,.6)+'</div><h1>TOY<br>ATTACK</h1><p>¡Defiende la muralla!</p><div class="chips" style="grid-template-columns:1fr 1fr"><div class="chip">'+tile('clock','Récord')+'<b>'+clock(bestTime)+'</b></div><div class="chip">'+tile('skull','Bajas')+'<b>'+totalKills+'</b></div></div><button class="go" id="go">'+tile('play')+'Jugar</button><div class="btnRow"><button class="secondary" id="arsenal">'+tile('cannon')+starters.find(x=>x.id===starter).name+'</button><button class="secondary" id="unlockMenu">'+tile('trophy')+unlocks.filter(u=>totalKills>=u.at).length+' / '+unlocks.length+'</button>'+optionButtons()+'</div><div class="tip">V0.41</div>';
+ panel.innerHTML='<div class="parade" aria-hidden="true">'+toy(0,0,0,.2)+toy(4,0,0,.9)+toy(0,5,1,.5)+toy(4,1,0,1.2)+toy(3,3,0,.6)+'</div><h1>TOY<br>ATTACK</h1><p>¡Defiende la muralla!</p><div class="chips" style="grid-template-columns:1fr 1fr"><div class="chip">'+tile('clock','Récord')+'<b>'+clock(bestTime)+'</b></div><div class="chip">'+tile('skull','Bajas')+'<b>'+totalKills+'</b></div></div><button class="go" id="go">'+tile('play')+'Jugar</button><div class="btnRow"><button class="secondary" id="arsenal">'+tile('cannon')+starters.find(x=>x.id===starter).name+'</button><button class="secondary" id="unlockMenu">'+tile('trophy')+unlocks.filter(u=>totalKills>=u.at).length+' / '+unlocks.length+'</button>'+optionButtons()+'</div><div class="tip">V0.42</div>';
  panel.querySelector('#go').onclick=start;bindOptions();
  panel.querySelector('#arsenal').onclick=showArsenal;panel.querySelector('#unlockMenu').onclick=showUnlocks;
 }
@@ -1081,7 +1097,11 @@ function spriteDraw(image,entry,x,y,diameter,pose={}){
  const C=entry.cell||192,extent=Math.max(entry.spriteW||170,entry.spriteH||170),size=diameter*C/extent;
  ctx.save();ctx.translate(x,y+(pose.dy||0));ctx.rotate(pose.rot||0);ctx.scale((pose.sx||1)*(pose.flip?-1:1),pose.sy||1);ctx.globalAlpha=(pose.alpha??1);
  if(pose.flash&&'filter' in ctx)ctx.filter='brightness(1.38) saturate(.72)';
- ctx.drawImage(image,entry.x,entry.y,C,C,-size/2,-size/2,size,size);ctx.restore();return true
+ if(pose.step&&pose.style){
+  const step=Math.round(pose.step*2)*2,wing=pose.style==='flyer'||pose.style==='spider';
+  if(wing){const cut=Math.round(C*.28);ctx.drawImage(image,entry.x,entry.y,cut,C,-size/2,-size/2-step,size*cut/C,size);ctx.drawImage(image,entry.x+cut,entry.y,C-2*cut,C,-size/2+size*cut/C,-size/2,size*(C-2*cut)/C,size);ctx.drawImage(image,entry.x+C-cut,entry.y,cut,C,size/2-size*cut/C,-size/2-step,size*cut/C,size)}
+  else{const cut=Math.round(C*.68),h=size*cut/C,half=C/2;ctx.drawImage(image,entry.x,entry.y,C,cut,-size/2,-size/2,size,h);ctx.drawImage(image,entry.x,entry.y+cut,half,C-cut,-size/2,-size/2+h-step,size/2,size-h);ctx.drawImage(image,entry.x+half,entry.y+cut,half,C-cut,0,-size/2+h+step,size/2,size-h)}
+ }else ctx.drawImage(image,entry.x,entry.y,C,C,-size/2,-size/2,size,size);ctx.restore();return true
 }
 function atlasDraw(id,x,y,unit=1,rot=0,flip=false,alpha=1){
  const atlas=window.toyAtlas,entry=atlas?.index[id];if(!entry)return false;
@@ -1094,6 +1114,7 @@ function spriteEnemy(e){
  ellipse(e.x,e.y+e.r*.64,e.r*.88,e.r*.31,'#281b3866');
  // Visual body sizes are distinct while all collision radii stay unchanged.
  const size=e.r*(e.type==='boss'?2.63:2.20);
+ const m=art.motionIndex?.[enemyKey(e)];if(m&&art.motion){const pose={...a,step:0};return spriteDraw(art.motion,{...m,x:m.cell*((a.frame+16)%16)},e.x,e.y,size,pose)}
  return spriteDraw(art.image,entry,e.x,e.y,size,a)
 }
 function spritePeg(p){
@@ -1103,7 +1124,8 @@ function spritePeg(p){
  return spriteDraw(art.image,entry,p.x,p.y,p.r*2.08,a)
 }
 function drawCartoonHero(){
- const a=window.CartoonMotion.hero(time,shot,fireTimer,targetX-gunX,calmMotion),art=window.cartoonArt;
+ const a=window.CartoonMotion.hero(time,shot,fireTimer,targetX-gunX,calmMotion,fireRate),art=window.cartoonArt;
+ const m=art?.motionIndex?.['h:'+starter];if(m&&art.motion)return spriteDraw(art.motion,{...m,x:m.cell*a.motionFrame},gunX,84,53,a);
  const entry=art?.actionIndex[starter+':'+a.frame];
  if(entry&&art.actions)return spriteDraw(art.actions,entry,gunX,84,53,a);
  return spriteDraw(art?.image,art?.index['h:'+starter],gunX,84,53,a)
@@ -1123,7 +1145,7 @@ function drawCartoonWorld(){
  const {width:w,height:h}=art.worlds,i=roomIndex(),k=time<ROOM_TIME?1:Math.min(1,(time%ROOM_TIME)/2.5);
  const draw=i=>ctx.drawImage(im,i*w,0,w,h,9,DANGER,402,FLOOR-DANGER+1);
  if(k<1){draw((i+3)%4);ctx.globalAlpha=k;draw(i);ctx.globalAlpha=1}else draw(i);
- ctx.fillStyle='#1f143525';ctx.fillRect(9,DANGER,402,FLOOR-DANGER+1);
+ 
  return true
 }
 function ballColor(b){return b.explosive?'#ff8a5c':b.frost?'#8fe6ff':b.venom?'#a9ec5c':b.split||b.child?'#d79cff':b.electric?'#ffe44f':'#ffe07a'}
@@ -1136,13 +1158,13 @@ function gouacheMaterial(id,x,y,w,h,r=8,alpha=1){
 }
 
 function draw(){
- if(!canvas.width)return;const use3D=false;const useSprites=!use3D&&typeof window.toyAtlas!=='undefined';ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);ctx.clearRect(0,0,W,H);
+ if(!canvas.width)return;const use3D=false;const useSprites=!use3D&&typeof window.toyAtlas!=='undefined';ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=false;
  const theme=roomTheme();ctx.fillStyle=theme.cab;ctx.fillRect(0,0,W,H);
  ctx.save();if(shake&&!calmMotion)ctx.translate(rnd(-2,2),rnd(-2,2));
  const ink='#102337',biome={field:[theme.a,theme.base],rim:theme.rim,peg:boards[boardIndex].peg};
  let headGrad=ctx.createLinearGradient(0,5,0,60);headGrad.addColorStop(0,mixHex(theme.rim,theme.cab,.35));headGrad.addColorStop(1,theme.cab);rr(5,5,410,55,16,headGrad,theme.rim,2);gouacheMaterial(3,6,6,408,53,14,.82);
  txt(clock(time),15,20,24,'#ffffff','left',900);drawIcon('skull',23,40,16);txt('×'+compact(threatScale()),35,40.5,12,'#ffffff','left',900);
- for(let i=0;i<MAX_LIFE;i++)heart(118+i*24,19+(life===1&&i===0?Math.sin(time*7)*1.2:0),9.5,i<life?'#ff5f7e':'#0004');
+ for(let i=0;i<MAX_LIFE;i++)heart(118+i*24,19+(life===1&&i===0?Math.sin(time*7)*1.2:0),9.5,i<life?'#dceba2':'#0004');
  drawIcon('gem',114,40,16);txt(crystals,126,40.5,12,'#d2fff4','left',900);
  const eta=plannedBlock?.horde?Math.max(0,spawnTimer):Math.max(1,nextHorde-time,spawnTimer),since=Math.max(0,time-hordeFrom),soon=state!=='menu'&&eta<6;
  const chief=enemies.find(e=>e.type==='boss'&&!e.dead),mid=chief?clamp(chief.hp/chief.max,0,1):clamp(since/(since+eta||1),0,1),midColor=danger>0?'#ff5f7e':chief?(bossSpecs[chief.bossKind]||bossSpecs.frost).color:'#ff9d42',beat=(soon||danger>0)&&!calmMotion?1+.08*Math.sin(time*10):1;
@@ -1218,16 +1240,17 @@ function draw(){
  const banner=(t,left,total,fill,color,size,icon)=>{t=nice(t);let k=calmMotion?1:Math.min(1,(total-left)*7),pop=k<1?.7+.38*k:1;ctx.save();ctx.translate(210,DANGER+36);ctx.scale(pop,pop);ctx.globalAlpha=Math.min(1,left*4);ctx.font=(size*1.12)+'px '+FONT;const h=size+15,iw=icon?h-2:0,w=Math.min(384,ctx.measureText(t).width+30+iw);rr(-w/2,-h/2+4,w,h,h/2,'#1a1440');rr(-w/2,-h/2,w,h,h/2,fill,'#ffffff',2);if(icon)drawIcon(icon,-w/2+h/2+3,0,h-3);txt(t,iw/2,1,size,color,'center',900);ctx.restore()};
  if(hordeAlert>0)banner(announce,hordeAlert,2.1,'#f0446c','#ffffff',16,enemies.some(e=>e.type==='boss')?'skull':'flag');else if(comboFlash>0)banner(comboText,comboFlash,1.6,'#ffd84f','#3b2050',12,comboIcon);
  if(flash){ctx.fillStyle='rgba(255,230,150,'+(flash*1.6)+')';ctx.fillRect(9,DANGER,402,FLOOR-DANGER+1)}ctx.restore();
+ window.PocketPixel.lcd(ctx,canvas);
  // Thumb strip: the handle follows the cannon; dragging on the board still works too.
- {const top=FLOOR+11,h=H-top-6,cy=top+h*.63;rr(5,top,410,h,20,mixHex(theme.cab,'#000000',.25),theme.rim,2);gouacheMaterial(3,6,top+1,408,h-2,18,.9);
-  rr(24,cy-5,372,10,5,'#00000059');for(let i=0;i<6;i++)circle(COLUMN_X[i],cy,2.2,'#ffffff40');
-  if(!hasDragged&&state==='play')txt('Desliza',210,top+15,14,'#ffffff','center',800);
+ {const top=FLOOR+11,h=H-top-6,cy=top+h*.63;const shell=ctx.createLinearGradient(0,top,0,H);shell.addColorStop(0,'#eae2c8');shell.addColorStop(.85,'#d7cdb3');shell.addColorStop(1,'#b3a98c');rr(5,top,410,h,12,shell,'#66776a',2);
+  rr(24,cy-6,372,12,5,'#234941','#132f2b',2);for(let i=0;i<6;i++)circle(COLUMN_X[i],cy,2.2,'#90a69a');
+  if(!hasDragged&&state==='play')txt('Desliza',210,top+15,14,'#234941','center',800);
   else{const own=['damage',...ownedIds()],size=Math.min(25,380/own.length-3),x0=210-(own.length-1)*(size+4)/2;own.forEach((id,i)=>{const x=x0+i*(size+4),y=top+16,n=id==='damage'?ballLevel:cannonLevels[id];drawIcon(id,x,y,size);if(n>1){circle(x+size*.36,y+size*.34,6,'#ffffff','#241a44',1.2);txt(n,x+size*.36,y+size*.34+.5,9,'#241a44','center',900)}})}
   const kx=clamp(gunX,38,382)+(!hasDragged&&!calmMotion&&state==='play'?Math.sin(time*3)*5:0),kh=Math.min(46,h-40);
-  rr(kx-29,cy-kh/2+3,58,kh,17,'#0006');rr(kx-29,cy-kh/2,58,kh,17,dragging?'#ffe58a':'#e9b03e','#fff0c0',2.5);gouacheMaterial(2,kx-28,cy-kh/2+1,56,kh-2,16,.85);rr(kx-24,cy-kh/2+5,48,kh-10,12,null,'#7c3b16',2);
-  circle(kx,cy,10,'#c8283c','#5a1016',2.5);circle(kx-3,cy-4,3,'#ffc0c0');for(const d of [-1,1])rr(kx+d*18-1.5,cy-7,3,14,1.5,'#7c3b16');
-  for(const d of [-1,1]){const ax=kx+d*42;if(ax<26||ax>394)continue;ctx.beginPath();ctx.moveTo(ax,cy-7);ctx.lineTo(ax+d*7,cy);ctx.lineTo(ax,cy+7);ctx.strokeStyle='#ffffffb0';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();ctx.lineCap='butt'}}
- ctx.restore()
+  rr(kx-29,cy-kh/2+4,58,kh,9,'#35493d');const grip=ctx.createLinearGradient(0,cy-kh/2,0,cy+kh/2);grip.addColorStop(0,dragging?'#6c9d8b':'#538b7d');grip.addColorStop(.5,'#2d6d61');grip.addColorStop(1,'#20564d');rr(kx-29,cy-kh/2,58,kh,9,grip,'#173c34',2);rr(kx-24,cy-kh/2+4,48,kh-8,5,null,'#a0b6a2',1);
+  for(let i=-2;i<=2;i++){rr(kx+i*8-2,cy-kh*.25,4,kh*.5,1.5,'#1c4c43');rr(kx+i*8-1,cy-kh*.25,1,kh*.5,0,'#83a997')}
+  for(const d of [-1,1]){const ax=kx+d*42;if(ax<26||ax>394)continue;ctx.beginPath();ctx.moveTo(ax,cy-7);ctx.lineTo(ax+d*7,cy);ctx.lineTo(ax,cy+7);ctx.strokeStyle='#31574d';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();ctx.lineCap='butt'}}
+ ctx.restore();
 }
 
 function pos(e){let r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
@@ -1252,4 +1275,4 @@ for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addE
 window.addEventListener('keydown',e=>{if(state==='play'){if(e.key==='ArrowLeft')targetX=clamp(targetX-35,33,387);if(e.key==='ArrowRight')targetX=clamp(targetX+35,33,387);if(e.key==='Escape')pause()}});
 function frame(ts){let delta=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(state==='play'&&slowmo>0){slowmo=Math.max(0,slowmo-delta);delta*=.35}if(state==='play'){acc+=delta;while(acc>=1/120&&state==='play'){update(1/120);acc-=1/120;if(state==='play'&&xp>=need)showCannonUpgrade()}}else acc=0;draw();requestAnimationFrame(frame)}
 initPegs();resize();showBoards();requestAnimationFrame(frame);
-</script><script src="./cartoon-loader.js"></script></body></html>
+</script><script src="./pocket-loader.js"></script></body></html>

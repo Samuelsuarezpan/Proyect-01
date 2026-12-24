@@ -1,9 +1,16 @@
-# Toy Attack — V0.41
+# Toy Attack — V0.42 Pocket
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
 
+## V0.42 — Pocket
+- Revisión exclusivamente visual sobre V0.41. Pantalla LCD de 280 píxeles internos de ancho, cuatro tonos de verde, carcasa física crema/verde y deslizador táctil integrado. La pantalla se dibuja a la cadencia del navegador; las físicas continúan a 120 Hz.
+- Arte original: 66 entidades (3 héroes, 44 enemigos/jefes, 19 pivotes), 30 iconos, 9 poses y 4 escenarios. 11 ciclos de 16 fotogramas (176 celdas, 70 ms por fotograma), incluidos tres héroes y ocho enemigos representativos. El resto de variantes conserva sus sprites propios, con actuación procedural por familia, congelación, impacto, aviso de ataque, muerte y pulsos. No se modifican las colisiones ni el control.
+- Assets activos: `dist/pocket-*.webp`, `dist/pocket-data.json`, `dist/pocket-motion.json`, `dist/pocket-anim.js`, `dist/pocket-loader.js`. Láminas fuente compactas con sus cuadrículas originales en `arte/pocket/`; atlas de movimiento editable por celdas de 64 px. Se conservan todos los gráficos anteriores.
+- Para reconstruir atlas estáticos: `npm install --no-save sharp` y `node tools/pack-pocket.cjs`. Los ciclos ya están empaquetados; el importador `tools/pack-pocket-motion.cjs` admite GIFs de reemplazo. Para jugar, servir `dist/` por HTTP (por ejemplo `npx http-server dist`).
+- Prueba automatizada: `node test-pocket.cjs` (requiere @napi-rs/canvas). El rendimiento real en Safari/iPhone queda pendiente de medición.
+ 
 ## V0.41 — Gouache ilustrado
 - Revisión exclusivamente estética sobre V0.40: misma temática RPG, mismas criaturas, mismos identificadores, mismos colores funcionales, mismas reglas y físicas.
 - Los 66 sprites, los 30 iconos, las nueve poses de los tres héroes y los cuatro mundos se han repintado con gouache mate, volumen por manchas de color, grano de pincel y contornos suaves. Las animaciones procedurales existentes se mantienen.

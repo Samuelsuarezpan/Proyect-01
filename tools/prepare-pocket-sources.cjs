@@ -1,0 +1,2 @@
+const sharp=require('sharp'),fs=require('fs'),path=require('path');
+(async()=>{for(const [id,file] of Object.entries(JSON.parse(fs.readFileSync(process.argv[2])))){const src=path.resolve('..','generated_images',file),dest=path.join('arte/pocket',id+'.webp');await sharp(src).resize({width:id==='09-carcasa'?600:480,kernel:'nearest'}).webp(id==='09-carcasa'?{quality:87}:{lossless:true,effort:5}).toFile(dest)}})().catch(e=>{console.error(e);process.exit(1)});
