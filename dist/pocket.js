@@ -23,16 +23,33 @@ window.Pocket=(()=>{
   if(o.cast)return o.cast.k<.2?3+Math.floor(o.cast.k*20):o.cast.hold?6:Math.min(15,7+Math.floor((o.cast.k-.2)*11));
   if(o.calm||!o.active)return 0;const gone=o.rate-o.fireTimer,A=Math.min(.2,o.rate*.32),B=Math.min(.42,o.rate*.6);
   if(o.fired&&gone<B)return 7+Math.min(8,Math.floor(gone/B*9));if(o.fireTimer<A)return 3+Math.min(3,Math.floor((1-o.fireTimer/A)*4));return Math.floor(o.t*5)%3}
- // Dibuja un fotograma apoyado en los pies y ajustado a la rejilla: nunca se deforma ni se difumina.
+ // Todo se dibuja en un lienzo pequeño donde 1 píxel del dibujo = 1 píxel de la pantalla. Al terminar,
+ // cada píxel pasa a su tono exacto: ni bordes difuminados ni medios píxeles.
+ const low=document.createElement('canvas'),lowCtx=low.getContext('2d',{willReadFrequently:true}),P32=new Uint32Array(rgb.map(([r,g,b])=>(255<<24|b<<16|g<<8|r)>>>0));
+ function present(out,rows){const w=low.width,h=Math.min(low.height,rows),img=lowCtx.getImageData(0,0,w,h),d=img.data,p=new Uint32Array(d.buffer);for(let i=0,k=0;i<p.length;i++,k+=4){const y=d[k]*54+d[k+1]*183+d[k+2]*19;p[i]=P32[y<15104?0:y<29440?1:y<45312?2:3]}out.putImageData(img,0,0)}
  function sprite(ctx,art,id,n,x,feet,px){
-  const e=art.frames.index[id];if(!e)return false;const m=e.m*(px>1.5?px/1.3:1),s=e.c*m/px,X=Math.round(x*px-e.c*m/2)/px,Y=Math.round(feet*px-e.b*m)/px;
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(art.sheet,n*e.c,e.y,e.c,e.c,X,Y,s,s);return true}
- // Iconos y pivotes a su tamaño original (o al doble, si caben).
- function mini(ctx,art,id,x,y,px,size,flip){
-  const e=art.frames.mini[id];if(!e)return false;const v=size*px/20,m=Math.max(1,px>1.5?Math.round(v*2)/2:Math.round(v)),w=e.w*m/px,h=e.h*m/px,X=Math.round(x*px-e.w*m/2)/px,Y=Math.round(y*px-e.h*m/2)/px;
-  ctx.imageSmoothingEnabled=false;if(flip){ctx.save();ctx.translate(X+w,Y);ctx.scale(-1,1);ctx.drawImage(art.mini,e.x,e.y,e.w,e.h,0,0,w,h);ctx.restore()}else ctx.drawImage(art.mini,e.x,e.y,e.w,e.h,X,Y,w,h);return true}
- // Letra de píxel: se dibuja a 8 px exactos, sin suavizado, y se amplía ×1, ×2 o ×3.
- const words=new Map(),scaleOf=(size,px)=>{const v=size*px;return v<13.5?1:v<27?2:3};
+  const e=px>.72&&art.frames.index[id+'+']||art.frames.index[id];if(!e)return false;
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(art.sheet,n*e.c,e.y,e.c,e.c,Math.round(x*px-e.c/2)/px,Math.round(feet*px-e.b)/px,e.c/px,e.c/px);return true}
+ // Pinta un mapa de tonos ('0'-'3', '.' = hueco) centrado y alineado a la rejilla.
+ const maps=new Map();
+ function bitmap(ctx,key,rows,x,y,px){let c=maps.get(key);if(!c){rows=rows();c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const g=c.getContext('2d');rows.forEach((r,Y)=>[...r].forEach((t,X)=>{if(t!=='.'){g.fillStyle=tones[t];g.fillRect(X,Y,1,1)}}));if(maps.size>400)maps.clear();maps.set(key,c)}
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x*px-c.width/2)/px,Math.round(y*px-c.height/2)/px,c.width/px,c.height/px)}
+ // Iconos de 9×9 para la cabecera y los distintivos; los grandes usan la lámina original (17×17).
+ const tiny={heart:['.33...33.','3333.3333','333333333','333333333','.3333333.','..33333..','...333...','....3....'],empty:['.11...11.','1..1.1..1','1...1...1','1.......1','.1.....1.','..1...1..','...1.1...','....1....'],
+  gem:['..33333..','.3222223.','322333223','333333333','.3222223.','..32223..','...323...','....3....'],skull:['.3333333.','333333333','300333003','300333003','333303333','.3333333.','..30303..','..30303..'],flag:['33.......','3333.....','333333...','33333333.','333333...','3333.....','33.......','33.......','33.......'],
+  heal:['000000000','000333000','000333000','033333330','033333330','033333330','000333000','000333000','000000000'],frost:['000000000','030030030','003030300','000333000','033333330','000333000','003030300','030030030','000000000'],electric:['000000000','000033300','000333000','003330000','033333300','000333000','003300000','003000000','000000000'],metal:['000000000','033333330','032222230','032222230','032222230','003222300','000323000','000030000','000000000'],explosive:['000003000','000030300','000300000','003333300','033333330','033333330','033333330','003333300','000000000'],gemMagnet:['000000000','033000330','033000330','022000220','022000220','022202220','002222200','000222000','000000000']};
+ tiny.damage=['000000000','000000330','000003330','000033300','030333000','033330000','003300000','030330000','000000000'];
+ function mini(ctx,art,id,x,y,px,size){const k=id.slice(2);if(size*px<13&&tiny[k]){bitmap(ctx,'t:'+k,()=>tiny[k],x,y,px);return true}
+  const e=art.frames.mini[id];if(!e)return false;ctx.imageSmoothingEnabled=false;ctx.drawImage(art.mini,e.x,e.y,e.w,e.h,Math.round(x*px-e.w/2)/px,Math.round(y*px-e.h/2)/px,e.w/px,e.h/px);return true}
+ // Pivotes: disco oscuro del tamaño exacto con el que chocan las bolas y un símbolo claro de 7×7 u 11×11.
+ const sign={boost:['...3...','..333..','.33333.','3333333','..333..','..333..','..333..'],fragile:['....33.','...33..','..33...','.33333.','...33..','..33...','.33....'],crystal:['...3...','..323..','.32223.','3222223','.32223.','..323..','...3...'],multiplier:['33...33','333.333','.33333.','..333..','.33333.','333.333','33...33'],elastic:['3333333','3333333','.......','3333333','.......','3333333','3333333'],divider:['33...33','33...33','333.333','.33333.','..333..','..333..','..333..'],magnet:['333.333','333.333','.......','333.333','333.333','3333333','.33333.'],frost:['3..3..3','.3.3.3.','..333..','3333333','..333..','.3.3.3.','3..3..3'],explosive:['...3...','...33..','.3.333.','3333333','3332333','3322233','.33333.'],electric:['...333.','..333..','.333...','333333.','..333..','.333...','.33....'],venom:['...3...','..333..','..333..','.33333.','.32333.','.33333.','..333..'],teleport:['..333..','.33.33.','33...33','3..3..3','33...33','.33.33.','..333..'],
+  blastpeg:['.....3.....','.3...3...3.','..3..3..3..','...33333...','...33333...','33333333333','...33333...','...33333...','..3..3..3..','.3...3...3.','.....3.....'],icepeg:['.....3.....','...3.3.3...','....333....','.3...3...3.','..3..3..3..','33333333333','..3..3..3..','.3...3...3.','....333....','...3.3.3...','.....3.....'],bankpeg:['...33333...','.333222333.','.322222223.','.333333333.','...........','.333222333.','.322222223.','.333333333.','...........','.333222333.','.333333333.']};
+ function peg(ctx,p,px,lit){
+  const D=Math.max(9,Math.round(p.r*2*px)+1),k=p.kind==='elemental'?p.element:p.kind,on=lit?1:0;
+  bitmap(ctx,'p:'+k+D+on,()=>{const R=D/2,o=[];for(let y=0;y<D;y++){let r='';for(let x=0;x<D;x++){const d=Math.hypot(x+.5-R,y+.5-R),q=d/R;let t;if(d>R)t='.';else if(p.kind==='bumper')t=d>R-1.3?0:q>.72?1:q>.55?3:q>.38?0:on?3:1;else if(p.kind==='multiball')t=d>R-1.3?0:q>.8?3:q>.66?0:1;else if(p.kind==='normal')t=d>R-1.2||x+y>D*1.05?0:Math.hypot(x+.5-R*.7,y+.5-R*.7)<Math.max(1,R*.24)?3:1;else t=d>R-1.2?0:d>R-2.3?on?3:1:0;r+=t}o.push(r)}
+   const S=p.kind==='multiball'?['.0...0...0.','000.000.000','.0...0...0.']:p.kind==='bumper'?['.2','2.']:sign[k];if(S&&S.length<D-2){const y0=Math.round((D-S.length)/2),x0=Math.round((D-S[0].length)/2);S.forEach((r,y)=>[...r].forEach((t,x)=>{if(t!=='.')o[y0+y]=o[y0+y].slice(0,x0+x)+t+o[y0+y].slice(x0+x+1)}))}return o},p.x,p.y-(lit?1/px:0),px)}
+ // Letra de píxel: se dibuja a 8 px exactos, sin suavizado, a tamaño real de pantalla (o al doble en titulares).
+ const words=new Map(),scaleOf=size=>size<22?1:2;
  const plain=t=>String(t).replace(/−/g,'-').replace(/→/g,'>').replace(/≋/g,'~');
  function textWidth(t,size,px){return plain(t).length*8*scaleOf(size,px)/px}
  function text(ctx,t,x,y,size,col,align,px,edge){
@@ -42,32 +59,32 @@ window.Pocket=(()=>{
    g.putImageData(d,0,0);if(words.size>500)words.clear();words.set(key,c)}
   const m=scaleOf(size,px),W=(c.width-2)*m,L=align==='left'?0:align==='right'?W:W/2;ctx.imageSmoothingEnabled=false;ctx.drawImage(c,(Math.round(x*px-L)-m)/px,Math.round(y*px-7.5*m)/px,c.width*m/px,c.height*m/px)}
  function ground(ctx,o,art){
-  const f=art.frames.floors,px=o.px,z=2*(px>1.5?px/1.3:1)/px,w=f.cell*z;ctx.save();ctx.beginPath();ctx.rect(o.x,o.y,o.w,o.h);ctx.clip();ctx.imageSmoothingEnabled=false;
+  const f=art.frames.floors,px=o.px,z=1/px,w=f.cell*z;ctx.save();ctx.beginPath();ctx.rect(o.x,o.y,o.w,o.h);ctx.clip();ctx.imageSmoothingEnabled=false;
   const one=(i,a)=>{const h=f.heights[i]*z,x=Math.round((o.x+(o.w-w)/2)*px)/px;ctx.globalAlpha=a;for(let y=o.y-(o.scroll%h);y<o.y+o.h;y+=h)ctx.drawImage(art.floors,i*f.cell,0,f.cell,f.heights[i],x,Math.round(y*px)/px,w,h)};
   if(o.k<1)one(o.prev,1);
   // Cambio de mundo a franjas, como en las consolas antiguas.
   if(o.k<1){ctx.beginPath();for(let y=0;y<o.h;y+=24)ctx.rect(o.x,o.y+y,o.w,24*o.k);ctx.clip()}one(o.i,1);ctx.restore();return true}
  function gem(ctx,x,y,r){const f=(p,c)=>{ctx.beginPath();for(const [a,b] of p)ctx.lineTo(x+a*r,y+b*r);ctx.closePath();ctx.fillStyle=c;ctx.fill()};f([[-1.15,-.25],[-.6,-1.1],[.6,-1.1],[1.15,-.25],[0,1.3]],tones[0]);f([[-.75,-.25],[-.4,-.75],[.4,-.75],[.75,-.25]],tones[3]);f([[-.75,-.1],[.75,-.1],[0,.85]],tones[2])}
- // Bolas oscuras con brillo, para que se sigan bien sobre el suelo claro. Dentro, una marca por tipo.
+ // Bolas: disco con brillo y contorno claro, para que se sigan sobre cualquier fondo.
  function ball(ctx,b,k){
-  for(let i=0;i<b.trail.length;i+=2){const q=b.trail[i],s=Math.max(1,Math.round(b.r*k*.7*(i+1)/b.trail.length))/k;ctx.fillStyle=i*2<b.trail.length?tones[2]:tones[1];ctx.fillRect(Math.round((q[0]-s/2)*k)/k,Math.round((q[1]-s/2)*k)/k,s,s)}
-  const c=(x,y,r,f)=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=f;ctx.fill()};c(b.x,b.y,b.r+3,tones[3]);c(b.x,b.y,b.r+1.8,tones[0]);c(b.x,b.y,b.r-.4,b.explosive||b.venom||b.metal?tones[1]:tones[2]);c(b.x-b.r*.35,b.y-b.r*.35,Math.max(1,b.r*.32),tones[3]);
-  if(b.chainHits>=2){ctx.beginPath();ctx.arc(b.x,b.y,b.r+4.5,0,7);ctx.strokeStyle=tones[0];ctx.lineWidth=1.2;ctx.stroke()}}
+  for(let i=0;i<b.trail.length;i+=2){const q=b.trail[i],s=Math.max(1,Math.round(b.r*k*.6*(i+1)/b.trail.length))/k;ctx.fillStyle=tones[i*2<b.trail.length?2:1];ctx.fillRect(Math.round((q[0]-s/2)*k)/k,Math.round((q[1]-s/2)*k)/k,s,s)}
+  const D=Math.max(7,Math.round(b.r*2*k)+1),dark=b.explosive||b.venom||b.metal?1:0,hot=b.chainHits>=2?1:0;
+  bitmap(ctx,'b:'+D+dark+hot,()=>{const n=D+(hot?6:2),R=n/2,o=[];for(let y=0;y<n;y++){let r='';for(let x=0;x<n;x++){const d=Math.hypot(x+.5-R,y+.5-R);r+=d>R?'.':hot&&d>R-1.1?0:d>D/2?3:d>D/2-1.2?0:Math.hypot(x+.5-R+D*.16,y+.5-R+D*.16)<D*.17?3:dark?1:2}o.push(r)}return o},b.x,b.y,k)}
  /* La máquina: un cuerpo de plástico a resolución completa. La pantalla (el lienzo del juego) va encajada
     en el marco; deslizador, botón y pilotos se dibujan en su propia capa y solo cuando algo cambia. */
  const M={};
  function layout(game,canvas,W){
   if(!M.body)for(const k of ['body','controls','glass']){const e=M[k]=document.createElement(k==='glass'?'div':'canvas');e.id='pocket-'+k;e.className='pocketPart';e.setAttribute('aria-hidden','true');game.append(e)}
   const G=game.clientWidth,T=game.clientHeight,d=devicePixelRatio||1,side=Math.max(13,G*.042),top=Math.max(26,T*.036),room=G-side*2;let n=1,best=1e9;
-  for(let k=1;k<7;k++){const w=Math.floor(room*d/k),e=Math.abs(w-545);if(w>=420&&e<best){best=e;n=k}}
-  // Cada píxel del LCD ocupa un número entero de píxeles reales; en pantallas pequeñas de baja densidad se dobla.
-  let lw=Math.floor(room*d/n),css=lw*n/d;if(best===1e9){lw=Math.floor(room*2);css=room}
+  for(let k=1;k<7;k++){const w=Math.floor(room*d/k),e=Math.abs(Math.log(w/305));if(w>=240&&w<=430&&e<best){best=e;n=k}}
+  // Cada píxel del LCD ocupa un número entero de píxeles reales, así todos miden exactamente lo mismo.
+  const lw=Math.floor(room*d/n),css=lw*n/d;
   const lh=Math.floor((T-top-6)*lw/css);M.g={G,T,d,side:(G-css)/2,top,css,u:css/W,lcd:css/lw};
-  canvas.width=lw;canvas.height=lh;Object.assign(canvas.style,{left:M.g.side+'px',top:top+'px',width:css+'px',height:lh*css/lw+'px'});return M.g}
+  canvas.width=low.width=lw;canvas.height=low.height=lh;game.style.setProperty('--lp',css/lw+'px');Object.assign(canvas.style,{left:M.g.side+'px',top:top+'px',width:css+'px',height:lh*css/lw+'px'});return M.g}
  const seedy=n=>{const v=Math.sin(n*91.7)*43758.5;return v-Math.floor(v)};
  function machine(game,overlay,floor,H,W,button){
   const {G,T,d,side,top,css,u,lcd}=M.g,q=Math.min(d,3),end=top+(floor+38)*u,ctl=end+15*u;Object.assign(M.g,{end,ctl,q,floor});
-  Object.assign(overlay.style,{left:side+'px',top:top+'px',width:css+'px',height:end-top+'px'});Object.assign(M.glass.style,{left:side+'px',top:top+'px',width:css+'px',height:end-top+'px'});M.glass.style.setProperty('--px',lcd*Math.ceil(2/(lcd*d))+'px');
+  Object.assign(overlay.style,{left:side+'px',top:top+'px',width:css+'px',height:end-top+'px'});Object.assign(M.glass.style,{left:side+'px',top:top+'px',width:css+'px',height:end-top+'px'});
   const c=M.body,g=c.getContext('2d');c.width=Math.round(G*q);c.height=Math.round(T*q);c.style.width=G+'px';c.style.height=T+'px';g.scale(q,q);
   const box=(x,y,w,h,r,f,s,l=1)=>{g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=l;g.stroke()}},grad=(x0,y0,x1,y1,...a)=>{const v=g.createLinearGradient(x0,y0,x1,y1);a.forEach(([o,k])=>v.addColorStop(o,k));return v};
   // Cuerpo: plástico crema con luz desde arriba a la izquierda, canto redondeado y grano fino.
@@ -108,5 +125,5 @@ window.Pocket=(()=>{
  }
  // Símbolo grabado en el botón: solo las partes claras del icono, en crema.
  const engraves={};function tinted(art,id,e){if(engraves[id])return engraves[id];const c=document.createElement('canvas');c.width=e.w;c.height=e.h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(art.mini,e.x,e.y,e.w,e.h,0,0,e.w,e.h);const d=g.getImageData(0,0,e.w,e.h);for(let i=0;i<d.data.length;i+=4){const l=d.data[i+1],k=i>>2,x=k%e.w,y=k/e.w|0,rim=x<2||y<2||x>e.w-3||y>e.h-3;d.data[i+3]=!rim&&l>200?255:0;d.data[i]=255;d.data[i+1]=236;d.data[i+2]=214}g.putImageData(d,0,0);return engraves[id]=c}
- return {gem,ball,skin,mini,text,textWidth,layout,machine,controls,frame,heroFrame,sprite,ground,tones,get on(){return on},set on(v){on=v},free(f){raw++;try{return f()}finally{raw--}}};
+ return {low,lowCtx,present,bitmap,tiny,peg,gem,ball,skin,mini,text,textWidth,layout,machine,controls,frame,heroFrame,sprite,ground,tones,get on(){return on},set on(v){on=v},free(f){raw++;try{return f()}finally{raw--}}};
 })();

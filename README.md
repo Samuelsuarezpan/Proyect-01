@@ -1,8 +1,15 @@
-# Toy Attack — V0.48
+# Toy Attack — V0.49
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.49 — Una sola rejilla de píxeles
+- Letra, héroes, enemigos, pivotes, bolas, iconos, suelo y cabecera comparten rejilla: 1 píxel del dibujo = 1 píxel de la pantalla LCD, y cada uno ocupa un número entero de píxeles reales del móvil (`Pocket.layout`, 240–430 de ancho). Los titulares usan la letra al doble.
+- Se dibuja en un lienzo pequeño y `Pocket.present` fija cada píxel a uno de los cuatro tonos: sin bordes difuminados.
+- Los menús miden en `--lp` (un píxel de la pantalla). Pivotes redondos e iconos pequeños son mapas de píxeles hechos a medida; los pivotes miden lo mismo que su zona de choque.
+- Héroes y jefes llevan dos tallas en `pocket-frames.webp` para verse grandes en cualquier pantalla.
+- Corregido (V0.48): en algunas pantallas un radio negativo durante la carga detenía el bucle del juego. El bucle ya no se para por un fallo de dibujo.
 
 ## V0.48 — La consola
 - **Máquina visible:** cuerpo de plástico crema, marco hundido, cristal con reflejo, deslizador, botón de poder con doce pilotos de carga, altavoz y marca. Se dibuja a resolución completa en capas propias (`Pocket.layout/machine/controls`); los menús se abren dentro de la pantalla.
