@@ -1,8 +1,16 @@
-# Toy Attack — V0.47
+# Toy Attack — V0.48
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.48 — La consola
+- **Máquina visible:** cuerpo de plástico crema, marco hundido, cristal con reflejo, deslizador, botón de poder con doce pilotos de carga, altavoz y marca. Se dibuja a resolución completa en capas propias (`Pocket.layout/machine/controls`); los menús se abren dentro de la pantalla.
+- **Letra retro:** Press Start 2P (licencia OFL en `dist/vendor/`), sin suavizado y a escala entera.
+- **Gráficos legibles:** `tools/pocket-grid.cjs` recupera la rejilla de píxeles original de las láminas. Enemigos ×2, jefes ×3; héroes y dragón usan sus ciclos dibujados ×2. En pantallas de densidad ×1–2 la escala puede no ser entera. Todos los enemigos salvo el dragón se animan ahora según su familia.
+- **Héroe el doble de grande**, sobre un cielo claro; cabecera compacta. Pivotes oscuros con símbolo claro.
+- Nuevo `dist/pocket-mini.webp` (iconos y pivotes); `pocket-atlas.webp` lo genera `tools/pocket-frames.cjs` (no usar `pack-pocket.cjs` después: lo sobrescribe). Se retiran `pocket-icons.webp` y `pocket-casing.webp`, ya sin uso; la lámina de la carcasa sigue en `arte/pocket/`.
+- Reglas intactas. La altura del tablero varía un poco en Pocket porque la consola ocupa espacio.
 
 ## V0.47 — Estilo Pocket
 - Integra el arte de la rama `chatgpt/pocket-art-v042` (LCD de cuatro tonos, carcasa crema y deslizador verde) sobre la V0.46, conservando poderes, controles, muralla y suelos en movimiento. Las reglas y las colisiones no cambian.
