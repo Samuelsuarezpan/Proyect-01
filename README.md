@@ -1,8 +1,14 @@
-# Toy Attack — V0.36
+# Toy Attack — V0.37
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## Cambios de V0.37
+
+- Zona para el pulgar bajo el tablero, con un mando que sigue al cañón. Arrastrar sobre el tablero sigue funcionando.
+- Cada grupo entra deslizándose completo, para que se vea antes de recibir disparos.
+- Puertas laterales: desde el segundo 12, juguetes ligeros entran por los lados con un aviso previo de 1,5 s.
 
 ## Cambios de V0.36
 
