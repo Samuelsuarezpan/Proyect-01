@@ -1,8 +1,25 @@
-# Toy Attack — V0.49
+# Toy Attack — V0.51
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.51 — Jefes que hay que pensar
+- `dist/bosses.js`: los jefes llevan guardia y casi no reciben daño (×0,03) hasta que se provoca su punto débil (×3). Escudo y anillo = cerrado; flechas = golpéalo ahora.
+  - Dragón: abre la boca al apuntarte; si le das bastante, corta el ataque y queda aturdido.
+  - Rey Slime: suelta crías que vuelven a curarle; mientras vivan, casi no recibe daño.
+  - Minotauro: embiste hacia tu columna; si estás cerca de un borde, se estampa y queda aturdido.
+  - Reina Araña: intocable mientras quede algún huevo; después, 7 s expuesta.
+- El poder del héroe rompe cualquier guardia unos segundos.
+- Presentación con nombre y pista, dibujos un 20–50 % mayores (`tools/pocket-frames.cjs`), bordes de arena, aplastan los pivotes que pisan y llegan menos tropas durante el combate.
+- Suben despacio hacia la muralla: si llegan, cuestan una vida. Al vencerlos: cristales y una vida si falta.
+- Primer jefe en la tercera horda y después cada dos; su vida crece menos con el tiempo.
+
+## V0.50 — Pivotes con vida
+- `dist/pocket-pegs.js` (estilo Pocket): los 19 pivotes pasan de disco con símbolo a criatura u objeto. Miran la bola más cercana, parpadean y reaccionan al golpe; los normales cambian con el mundo.
+- Enseñan su estado: el huevo se agrieta, el cristal pierde puntas, la bomba parpadea en su último golpe, el glotón muestra las bolas tragadas, el tótem despierta y el muñeco de nieve duerme mientras se recarga.
+- La espada giratoria y la rampa se dibujan con la forma real del choque.
+- `settlePeg`: los pivotes nuevos ya no nacen encima de los de la oleada anterior; buscan hueco en su columna (hasta 36 unidades) y, si no lo hay, no salen.
 
 ## V0.49 — Una sola rejilla de píxeles
 - Letra, héroes, enemigos, pivotes, bolas, iconos, suelo y cabecera comparten rejilla: 1 píxel del dibujo = 1 píxel de la pantalla LCD, y cada uno ocupa un número entero de píxeles reales del móvil (`Pocket.layout`, 240–430 de ancho). Los titulares usan la letra al doble.

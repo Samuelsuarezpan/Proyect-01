@@ -31,8 +31,8 @@ const move={
  const grow=(s,k)=>{if(k===1)return s;const q=twice(twice(s)),w=Math.round(s.w*k),h=Math.round(s.h*k),px=new Int8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)px[y*w+x]=q.px[Math.floor((y+.5)*q.h/h)*q.w+Math.floor((x+.5)*q.w/w)];return {w,h,px}};
  // Un píxel del dibujo es un píxel de la pantalla. Héroes y jefes llevan dos tallas: la normal y la de pantallas con más píxeles ('+').
  const ids=Object.keys(data.index).filter(k=>/^[he]:/.test(k)),index={},rows=[],useDrawn=id=>id[0]==='h'||id==='e:boss-frost';let Y=0;
- for(const id of ids){const d=useDrawn(id),big=d||id.startsWith('e:boss');for(const [tag,k] of d?[['',1],['+',1.35]]:big?[['',1.6],['+',2]]:[['',1]]){const c=d?Math.ceil(64*k)+2:big?(k===2?92:74):46;index[id+tag]={y:Y,c,b:c-3};rows.push({id,key:id+tag,k,d});Y+=c}}
- const W=92*N,out=Buffer.alloc(W*Y*4);
+ for(const id of ids){const d=useDrawn(id),big=d||id.startsWith('e:boss');for(const [tag,k] of id==='e:boss-frost'?[['',1.6],['+',2]]:d?[['',1],['+',1.35]]:big?[['',2.4],['+',3]]:[['',1]]){const c=d?Math.ceil(64*k)+2:big?Math.ceil(46*k):46;index[id+tag]={y:Y,c,b:c-3};rows.push({id,key:id+tag,k,d});Y+=c}}
+ const W=138*N,out=Buffer.alloc(W*Y*4);
  for(const {id,key,k,d} of rows){const e=index[key],C=e.c,m=d&&drawn[id],F=family(id),s=m?null:grow(art[id],k),size=s&&Math.max(s.w,s.h);let low=0;
   for(let n=0;n<N;n++){const px=new Int8Array(C*C).fill(-1);
    if(m){const cell={w:64,h:64,px:new Int8Array(4096).fill(-1)};for(let y=0;y<64;y++)for(let x=0;x<64;x++){const i=((m.y+y)*motion.w+m.x+n*64+x)*4;if(motion.data[i+3]>128)cell.px[y*64+x]=tone(motion.data[i],motion.data[i+1],motion.data[i+2])}

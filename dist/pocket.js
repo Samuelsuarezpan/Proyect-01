@@ -32,7 +32,7 @@ window.Pocket=(()=>{
   ctx.imageSmoothingEnabled=false;ctx.drawImage(art.sheet,n*e.c,e.y,e.c,e.c,Math.round(x*px-e.c/2)/px,Math.round(feet*px-e.b)/px,e.c/px,e.c/px);return true}
  // Pinta un mapa de tonos ('0'-'3', '.' = hueco) centrado y alineado a la rejilla.
  const maps=new Map();
- function bitmap(ctx,key,rows,x,y,px){let c=maps.get(key);if(!c){rows=rows();c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const g=c.getContext('2d');rows.forEach((r,Y)=>[...r].forEach((t,X)=>{if(t!=='.'){g.fillStyle=tones[t];g.fillRect(X,Y,1,1)}}));if(maps.size>400)maps.clear();maps.set(key,c)}
+ function bitmap(ctx,key,rows,x,y,px){let c=maps.get(key);if(!c){rows=rows();c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const g=c.getContext('2d');rows.forEach((r,Y)=>[...r].forEach((t,X)=>{if(t!=='.'){g.fillStyle=tones[t];g.fillRect(X,Y,1,1)}}));if(maps.size>1200)maps.clear();maps.set(key,c)}
   ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x*px-c.width/2)/px,Math.round(y*px-c.height/2)/px,c.width/px,c.height/px)}
  // Iconos de 9×9 para la cabecera y los distintivos; los grandes usan la lámina original (17×17).
  const tiny={heart:['.33...33.','3333.3333','333333333','333333333','.3333333.','..33333..','...333...','....3....'],empty:['.11...11.','1..1.1..1','1...1...1','1.......1','.1.....1.','..1...1..','...1.1...','....1....'],
@@ -41,13 +41,6 @@ window.Pocket=(()=>{
  tiny.damage=['000000000','000000330','000003330','000033300','030333000','033330000','003300000','030330000','000000000'];
  function mini(ctx,art,id,x,y,px,size){const k=id.slice(2);if(size*px<13&&tiny[k]){bitmap(ctx,'t:'+k,()=>tiny[k],x,y,px);return true}
   const e=art.frames.mini[id];if(!e)return false;ctx.imageSmoothingEnabled=false;ctx.drawImage(art.mini,e.x,e.y,e.w,e.h,Math.round(x*px-e.w/2)/px,Math.round(y*px-e.h/2)/px,e.w/px,e.h/px);return true}
- // Pivotes: disco oscuro del tamaño exacto con el que chocan las bolas y un símbolo claro de 7×7 u 11×11.
- const sign={boost:['...3...','..333..','.33333.','3333333','..333..','..333..','..333..'],fragile:['....33.','...33..','..33...','.33333.','...33..','..33...','.33....'],crystal:['...3...','..323..','.32223.','3222223','.32223.','..323..','...3...'],multiplier:['33...33','333.333','.33333.','..333..','.33333.','333.333','33...33'],elastic:['3333333','3333333','.......','3333333','.......','3333333','3333333'],divider:['33...33','33...33','333.333','.33333.','..333..','..333..','..333..'],magnet:['333.333','333.333','.......','333.333','333.333','3333333','.33333.'],frost:['3..3..3','.3.3.3.','..333..','3333333','..333..','.3.3.3.','3..3..3'],explosive:['...3...','...33..','.3.333.','3333333','3332333','3322233','.33333.'],electric:['...333.','..333..','.333...','333333.','..333..','.333...','.33....'],venom:['...3...','..333..','..333..','.33333.','.32333.','.33333.','..333..'],teleport:['..333..','.33.33.','33...33','3..3..3','33...33','.33.33.','..333..'],
-  blastpeg:['.....3.....','.3...3...3.','..3..3..3..','...33333...','...33333...','33333333333','...33333...','...33333...','..3..3..3..','.3...3...3.','.....3.....'],icepeg:['.....3.....','...3.3.3...','....333....','.3...3...3.','..3..3..3..','33333333333','..3..3..3..','.3...3...3.','....333....','...3.3.3...','.....3.....'],bankpeg:['...33333...','.333222333.','.322222223.','.333333333.','...........','.333222333.','.322222223.','.333333333.','...........','.333222333.','.333333333.']};
- function peg(ctx,p,px,lit){
-  const D=Math.max(9,Math.round(p.r*2*px)+1),k=p.kind==='elemental'?p.element:p.kind,on=lit?1:0;
-  bitmap(ctx,'p:'+k+D+on,()=>{const R=D/2,o=[];for(let y=0;y<D;y++){let r='';for(let x=0;x<D;x++){const d=Math.hypot(x+.5-R,y+.5-R),q=d/R;let t;if(d>R)t='.';else if(p.kind==='bumper')t=d>R-1.3?0:q>.72?1:q>.55?3:q>.38?0:on?3:1;else if(p.kind==='multiball')t=d>R-1.3?0:q>.8?3:q>.66?0:1;else if(p.kind==='normal')t=d>R-1.2||x+y>D*1.05?0:Math.hypot(x+.5-R*.7,y+.5-R*.7)<Math.max(1,R*.24)?3:1;else t=d>R-1.2?0:d>R-2.3?on?3:1:0;r+=t}o.push(r)}
-   const S=p.kind==='multiball'?['.0...0...0.','000.000.000','.0...0...0.']:p.kind==='bumper'?['.2','2.']:sign[k];if(S&&S.length<D-2){const y0=Math.round((D-S.length)/2),x0=Math.round((D-S[0].length)/2);S.forEach((r,y)=>[...r].forEach((t,x)=>{if(t!=='.')o[y0+y]=o[y0+y].slice(0,x0+x)+t+o[y0+y].slice(x0+x+1)}))}return o},p.x,p.y-(lit?1/px:0),px)}
  // Letra de píxel: se dibuja a 8 px exactos, sin suavizado, a tamaño real de pantalla (o al doble en titulares).
  const words=new Map(),scaleOf=size=>size<22?1:2;
  const plain=t=>String(t).replace(/−/g,'-').replace(/→/g,'>').replace(/≋/g,'~');
@@ -125,5 +118,5 @@ window.Pocket=(()=>{
  }
  // Símbolo grabado en el botón: solo las partes claras del icono, en crema.
  const engraves={};function tinted(art,id,e){if(engraves[id])return engraves[id];const c=document.createElement('canvas');c.width=e.w;c.height=e.h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(art.mini,e.x,e.y,e.w,e.h,0,0,e.w,e.h);const d=g.getImageData(0,0,e.w,e.h);for(let i=0;i<d.data.length;i+=4){const l=d.data[i+1],k=i>>2,x=k%e.w,y=k/e.w|0,rim=x<2||y<2||x>e.w-3||y>e.h-3;d.data[i+3]=!rim&&l>200?255:0;d.data[i]=255;d.data[i+1]=236;d.data[i+2]=214}g.putImageData(d,0,0);return engraves[id]=c}
- return {low,lowCtx,present,bitmap,tiny,peg,gem,ball,skin,mini,text,textWidth,layout,machine,controls,frame,heroFrame,sprite,ground,tones,get on(){return on},set on(v){on=v},free(f){raw++;try{return f()}finally{raw--}}};
+ return {low,lowCtx,present,bitmap,tiny,gem,ball,skin,mini,text,textWidth,layout,machine,controls,frame,heroFrame,sprite,ground,tones,get on(){return on},set on(v){on=v},free(f){raw++;try{return f()}finally{raw--}}};
 })();
