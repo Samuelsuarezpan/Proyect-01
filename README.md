@@ -1,8 +1,14 @@
-# Toy Attack — V0.53
+# Toy Attack — V0.54
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.54 — Mundos con reglas propias y reliquias de jefe
+- `dist/worlds.js`: Bosque, rachas de viento que curvan el tiro (la mira enseña la curva). Cripta, a oscuras: las runas encendidas alumbran y lo alumbrado recibe +35% de daño; un pleno ilumina todo 7 s. Volcán, dos piezas al rojo encienden las bolas y estallan al tercer golpe. Cumbre helada, las bolas no pierden velocidad y las tropas retroceden más.
+- Al entrar en un mundo, un rótulo breve con su nombre y su regla; no detiene la partida.
+- `dist/relics.js`: cada jefe vencido deja elegir una de tres reliquias (la primera, la suya). Hay once y caben cinco por partida; después, los jefes dan más gemas.
+- La mira de puntos ahora se ve también en el estilo Pocket.
 
 ## V0.53 — Progreso entre partidas
 - `dist/progress.js`: los cristales recogidos se guardan siempre, aunque se gasten en cambios durante la partida, se reinicie o se salga de la app a mitad.

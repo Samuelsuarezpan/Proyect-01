@@ -31,10 +31,12 @@ const Board=(()=>{
    // Una pieza rota vuelve cuando su sitio queda libre.
    const Y=y(s);if(enemies.some(e=>!e.dead&&Math.hypot(e.x-s.x,e.y-Y)<e.r+20))continue;
    s.peg=addMovingPeg(s.x,Y,0,s.kind);s.peg.slot=s;if(s.peg.r<14)s.peg.r=s.kind==='normal'?9:s.kind==='deflect'?14:13;s.peg.pulse=1;if(s.kind==='elemental')s.peg.element=['frost','explosive','electric','venom'][(plan+(s.x>210?1:0))%4]}}
- function hit(p){const s=p.slot;if(!s||s.kind!=='normal'||s.lit)return;s.lit=p.lamp=true;const studs=slots.filter(q=>q.kind==='normal'),on=studs.filter(q=>q.lit).length;sound(660+on*70,.03,.09);
+ function hit(p){const s=p.slot;if(!s||s.kind!=='normal'||s.lit)return;s.lit=p.lamp=true;const studs=slots.filter(q=>q.kind==='normal'),on=studs.filter(q=>q.lit).length;sound(660+on*70,.03,.09);Relics.rune(p);
   if(on<studs.length)return;
   for(const q of studs){q.lit=false;if(q.peg&&!q.peg.broken){q.peg.lamp=false;rings.push({x:q.x,y:y(q),r:34,t:.5,max:.5,c:'#ffe08a'});if(studs.indexOf(q)%2===0&&balls.length<34)pinReleaseQueue.push(newBall(q.x,y(q)+q.peg.r+9,rnd(-90,90),60,damage*.8))}}
-  addPower(10);jackpots++;Progress.pleno();comboSeen['¡PLENO!']=-99;combo('¡PLENO!','multi');sound(1050,.06,.35);collectionPulse=.25}
+  addPower(10);jackpots++;Progress.pleno();Worlds.pleno();comboSeen['¡PLENO!']=-99;combo('¡PLENO!','multi');sound(1050,.06,.35);collectionPulse=.25}
+ // Talismán: el poder enciende todas las que quedan y remata el pleno.
+ function lightAll(){for(const s of slots)if(s.kind==='normal'&&!s.lit&&s.peg&&!s.peg.broken){hit(s.peg);if(!s.lit)return}}
  let jackpots=0;
- return {update,reset,hit,y,plans,code,get slots(){return slots},get jackpots(){return jackpots}};
+ return {update,reset,hit,lightAll,y,plans,code,get slots(){return slots},get jackpots(){return jackpots}};
 })();

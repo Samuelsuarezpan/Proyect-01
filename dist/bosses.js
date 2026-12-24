@@ -36,7 +36,7 @@ const Bosses=(()=>{
   // Sube sin prisa; aturdido, retrocede. Si llega arriba, cuesta una vida.
   if(e.back>0){const d=Math.min(e.back,70*dt);e.back-=d;e.rise=Math.max(-20,e.rise-d)}else if(!(e.open>0)&&e.mode!=='charge')e.rise+=CLIMB*dt*(e.frozen>0?.4:1);
   e.y=stop-e.rise;
-  if(e.y-e.r<DANGER){e.rise=0;e.y=stop;life-=1;breach=.55;shake=.5;sound(80,.12,.5);if(life<=0){finish(false);return}lastStand();return}
+  if(e.y-e.r<DANGER){e.rise=0;e.y=stop;life-=1;Relics.phoenix();breach=.55;shake=.5;sound(80,.12,.5);if(life<=0){finish(false);return}lastStand();return}
   if(e.open>0){e.open-=dt;if(e.open<=0&&e.bossKind==='split'&&!minions(e).length)eggs(e);return}
   if(e.bossKind==='split'&&!minions(e).length){open(e,7);e.back=30;say(e,'¡Ahora!','explosive');return}
   const v=dt*(e.frozen>0?.45:1),fast=1+.18*(e.bossPhase-1);
@@ -50,7 +50,7 @@ const Bosses=(()=>{
  // El minotauro va hacia tu columna; cerca de un borde no frena y se estampa.
  const goal=e=>gunX<112?LEFT+e.r:gunX>308?RIGHT-e.r:clamp(gunX,LEFT+e.r+6,RIGHT-e.r-6);
  // Premio: cristales y, si falta, una vida.
- function reward(e){Progress.award(e.bossKind);for(let i=-2;i<3;i++)dropCrystal(clamp(e.x+i*26,30,390),e.y-10,3);if(life<MAX_LIFE){life++;addLabel(e.x,e.y-30,'+1','heart')}}
+ function reward(e){Relics.drop(e.bossKind);Progress.award(e.bossKind);for(let i=-2;i<3;i++)dropCrystal(clamp(e.x+i*26,30,390),e.y-10,3);if(life<MAX_LIFE){life++;addLabel(e.x,e.y-30,'+1','heart')}}
  const INK='#102c20',ink=c=>Pocket.on?c:null;
  // Debajo de las figuras: hilos de la reina y recorrido de la embestida.
  function under(){for(const e of enemies){if(e.type!=='boss'||e.dead)continue;const lo=ink('#c7d98b')||'#fff3c4',dk=ink(INK)||'#3b2050';
