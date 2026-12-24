@@ -1,8 +1,16 @@
-# Toy Attack — V0.39
+# Toy Attack — V0.40
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.40 — Cartoon 2D
+- Arte original ilustrado: 66 sprites de entidades (3 héroes, 44 enemigos/jefes y 19 pivotes), 30 iconos y 4 tableros, en cuatro atlas WebP con metadatos.
+- El render 2D es el activo; los modelos y atlas V0.39 se conservan. No se modifican las reglas ni físicas.
+- Tres poses por héroe (reposo, anticipación, disparo); movimiento por familia, rebote, flotación, squash/stretch, retroceso, impacto, desaparición y pulsos de pivotes mediante animación procedural. Los enemigos no tienen ciclos de fotogramas dibujados individualmente.
+- Los originales se conservan en `arte/cartoon/`; la integración está en `dist/cartoon-*.js` y los atlas en `dist/cartoon-*.webp`. 
+- Para probar: sirve `dist/` con un servidor HTTP estático (por ejemplo `npx http-server dist`) y abre el index. Para reconstruir atlas: `npm install --no-save sharp` y `node tools/pack-cartoon.cjs`.
+- Ver documentación de arte en `arte/cartoon/README.md`.
 
 ## Arte de referencia
 
@@ -65,3 +73,4 @@ Abre http://localhost:8000. Se recomienda un servidor HTTP local porque el juego
 ## Colaboración con ChatGPT y Claude
 
 Este repositorio es el punto de partida compartido. Antes de cambiar el juego, revisar el código y confirmar la versión base. Mantener el control táctil y el bucle de juego; documentar cambios y probarlos en móvil.
+
