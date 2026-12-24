@@ -1,11 +1,24 @@
-/* The original 3D assets remain in the repo as an untouched fallback. */
+/* Carga el arte ilustrado. Reintenta si falla la red; como último recurso usa los modelos
+   RPG de V0.39 (toy-atlas), nunca los robots originales. */
 (async()=>{
- const loadImage=url=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error('Asset unavailable: '+url));i.src=url});
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const retry=async f=>{for(let i=0;;i++)try{return await f()}catch(e){if(i>=2)throw e;await wait(500*(i+1))}};
+ const loadImage=url=>retry(()=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(Error('No se pudo cargar '+url));i.src=url}));
+ const loadJSON=url=>retry(()=>fetch(url).then(r=>{if(!r.ok)throw Error('No se pudo cargar '+url);return r.json()}));
+ const ready=art=>{window.cartoonArt=art;window.toyAtlas={index:art.index,image:art.image};window.dispatchEvent(new Event('cartoon-art-ready'))};
  try{
-  const [data,image,icons,worlds]=await Promise.all([fetch('./cartoon-data.json').then(r=>{if(!r.ok)throw Error('Missing cartoon-data.json');return r.json()}),loadImage('./cartoon-atlas.webp'),loadImage('./cartoon-icons.webp'),loadImage('./cartoon-worlds.webp')]);
-  const actions=Object.keys(data.actionIndex||{}).length?await loadImage('./cartoon-actions.webp').catch(()=>null):null;
-  window.cartoonArt={...data,image,icons,worldsImage:worlds,actions};
-  window.toyAtlas={index:data.index,image};
-  window.dispatchEvent(new Event('cartoon-art-ready'));
- }catch(e){console.warn('Cartoon assets unavailable; using built-in fallback',e)}
+  const [data,image]=await Promise.all([loadJSON('./cartoon-data.json'),loadImage('./cartoon-atlas.webp')]);
+  // Iconos, fondos y poses son opcionales: el juego sabe dibujar los suyos.
+  const [icons,worldsImage,actions]=await Promise.all(['icons','worlds','actions'].map(n=>loadImage('./cartoon-'+n+'.webp').catch(()=>null)));
+  ready({...data,iconIndex:icons?data.iconIndex:{},image,icons,worldsImage,actions});
+ }catch(e){
+  console.warn(e.message+'; se usan las figuras de reserva');
+  try{
+   const [index,image]=await Promise.all([loadJSON('./toy-atlas.json'),loadImage('./toy-atlas.png')]);
+   // Tamaño real de cada figura dentro de su celda, para dibujarla a la escala correcta.
+   const c=document.createElement('canvas');c.width=image.width;c.height=image.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(image,0,0);
+   for(const v of Object.values(index)){const d=g.getImageData(v.x,v.y,192,192).data;let a=192,b=0,t=192,u=0;for(let i=3;i<d.length;i+=4)if(d[i]>40){const x=(i>>2)%192,y=(i>>2)/192|0;a=Math.min(a,x);b=Math.max(b,x);t=Math.min(t,y);u=Math.max(u,y)}v.spriteW=Math.max(20,b-a);v.spriteH=Math.max(20,u-t)}
+   ready({index,image,iconIndex:{},actionIndex:{}});
+  }catch(e2){console.warn(e2.message)}
+ }
 })();

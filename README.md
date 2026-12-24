@@ -1,8 +1,17 @@
-# Toy Attack — V0.43
+# Toy Attack — V0.44
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.44 — Poderes de los héroes
+
+- Medallón de poder a la derecha de la franja del pulgar. Se carga con las bajas (1,5 % cada una, los jefes diez veces más), con el tiempo (0,6 % por segundo) y al perder una vida (35 %).
+- Mago: nueve meteoritos sobre los grupos. Pícaro: 22 flechas que atraviesan todo bajo el héroe. Guerrero: martillazo que hace retroceder, daña y aturde.
+- El daño es una parte de la vida de cada criatura, así que vale lo mismo al principio y al final; los jefes reciben solo un 10 %.
+- Se lanza con un toque, con un segundo dedo sin soltar el control o con la barra espaciadora. Arrastrar desde el medallón mueve al héroe y no gasta el poder.
+- Iconos con una sola forma, números de nivel más legibles y, si falla la carga del arte, tres intentos y figuras de V0.39 en lugar de los robots.
+- Simulado: mediana de 401-426 s sin poder y 406-470 s con él. Sin probar en un móvil real.
 
 ## V0.43 — Suelo ilustrado
 
