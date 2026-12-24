@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Toy Attack V0.44</title>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Toy Attack V0.45</title>
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;overscroll-behavior:none}body{background:#262744;color:#392749;font-family:system-ui,-apple-system,sans-serif;display:flex;justify-content:center;align-items:center;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#game{height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:none;width:min(100%,calc(100dvh * .52),570px);position:relative;background:#ffca81;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 70px #0008;touch-action:auto}canvas{width:100%;height:100%;display:block;touch-action:none}#overlay{position:absolute;inset:0;background:#292444bd;display:flex;justify-content:center;align-items:center;padding:24px;backdrop-filter:blur(5px);z-index:5;touch-action:pan-y}#overlay.hidden{display:none}.panel{width:100%;max-width:380px;text-align:center;padding:30px 21px 24px;background:#fff2ce;border:4px solid #392952;border-radius:28px;box-shadow:0 10px 0 #f29b6f,0 15px 0 #392952}.eyebrow{font-size:12px;letter-spacing:2px;color:#a35b7a;font-weight:900}h1{font-size:clamp(35px,10vw,50px);line-height:.9;letter-spacing:-2px;margin:12px 0 18px;font-weight:1000;color:#633f8c;text-shadow:0 4px #efb7d1}h2{font-size:26px;margin:8px 0;color:#633f8c}p{font-size:15px;line-height:1.55;color:#5a4567;margin:10px 0 20px}button{font:inherit;font-weight:900;border:3px solid #392952;border-radius:16px;background:#ffba53;color:#392952;padding:13px 15px;width:100%;box-shadow:0 4px #392952;cursor:pointer;touch-action:manipulation}button:active{transform:translateY(3px);box-shadow:0 1px #392952}.secondary{background:#b3dacc;color:#392952;margin-top:12px}.tip{font-size:12px;color:#866d80;margin-top:16px}.hidden{display:none!important}.biomeGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:17px 0 3px}.biomeBtn{text-align:left;padding:13px 10px 12px;min-height:91px;border-radius:13px;line-height:1.15;font-size:15px}.biomeBtn small{display:block;font-weight:600;font-size:11px;margin-top:8px;line-height:1.2}.panel{max-height:100%;overflow:auto;touch-action:pan-y}.upgradeChoices{display:grid;gap:12px}.upgradeChoices button{text-align:left;padding:13px 15px}.upgradeChoices small{display:block;font-weight:600;font-size:13px;line-height:1.3;margin-top:5px}.tacticGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tacticGrid button{padding:10px 8px;font-size:14px;min-height:84px;line-height:1.1}.tacticGrid small{font-size:12px;line-height:1.2}
 @media (orientation:portrait){#game{width:100%;max-width:none;box-shadow:none}}
@@ -56,7 +56,7 @@ button:focus-visible{outline:3px solid #9fe8ff;outline-offset:3px}
 @media (max-height:700px){.upgradeChoices button.card{min-height:84px}.card .tile{width:60px;height:60px}.upgradeChoices button.card{grid-template-columns:60px 1fr}}
 @media (max-height:700px){.parade{height:64px}.toy{width:46px;height:46px}.toy.big{width:74px;height:74px}.panel{padding:14px 16px 16px}h1{font-size:42px;margin-bottom:12px}}
 @media (prefers-reduced-motion:reduce){.toy,.card{animation:none!important}}
-/* V0.44 · tavern board: dark wood, gold trim and parchment */
+/* V0.45 · tavern board: dark wood, gold trim and parchment */
 @font-face{font-family:"Germania One";src:url(./vendor/germania-one.woff2) format("woff2");font-display:swap}
 h1,h2,button,.eyebrow,.chip b,.bigTime,.card strong,.loadout b{font-family:"Germania One",ui-rounded,system-ui,sans-serif;font-weight:400}
 body{background:#120b12}#overlay{background:radial-gradient(circle at 50% 26%,#7a3f1fb8,#160c14f2 74%)}
@@ -81,6 +81,13 @@ button{color:#392136;background:#ffc75a;box-shadow:0 4px #392136;border:2px soli
 .toy{background-image:url(./cartoon-atlas.webp);background-size:800% 900%;filter:drop-shadow(0 3px 1px #39213644)}
 .upgradeChoices button.card{background:#fff0c8;box-shadow:0 4px #392136,0 0 0 2px var(--c);color:#392136}
 .card small{color:#6e4a42}
+/* V0.41 gouache materials: matte wood, parchment, and gold. */
+.panel{background-color:#f5e1b5;background-image:url(./gouache-ui.webp);background-size:400% 200%;background-position:33.333% 0%;border:2px solid #81573e;box-shadow:0 6px 0 #634333,0 13px 22px #24192a77}
+.panel h1{color:#ae602d;-webkit-text-stroke:0;text-shadow:0 2px #f4d18c,0 3px #714731}
+button{background-color:#e4ad43;background-image:url(./gouache-ui.webp);background-size:400% 200%;background-position:66.667% 0%;border:1.5px solid #86592c;box-shadow:0 3px #805226}
+.secondary{background-color:#77523c;background-image:url(./gouache-ui.webp);background-size:400% 200%;background-position:100% 0%;color:#fff3dc;box-shadow:0 3px #4e3229}
+.upgradeChoices button.card{background-color:#f5e3bb;background-image:url(./gouache-ui.webp);background-size:400% 200%;background-position:33.333% 0%;box-shadow:0 3px #805226,0 0 0 2px var(--c)}
+.toy{filter:drop-shadow(0 2px 1px #70463138)}
 .loadout b{background:#392136;color:#fff;font-size:14px;min-width:20px;line-height:20px;height:20px;padding:0 5px;border-radius:10px;box-shadow:0 0 0 2px #fff0c8}
 </style></head>
 <body><main id="game"><canvas id="canvas" aria-label="Tablero de defensa Plinko: arrastra horizontalmente para apuntar"></canvas><div id="overlay"><div class="panel" id="panel"></div></div></main>
@@ -336,11 +343,11 @@ function resize(){
 window.addEventListener('resize',resize);if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(game);
 function sound(f=400,vol=.025,len=.06){if(muted||!audio)return;try{let o=audio.createOscillator(),g=audio.createGain();o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.55,audio.currentTime+len);g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+len);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+len)}catch{}}
 function beginAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
-function menu(title,body,button,action){overlay.classList.remove('hidden');panel.innerHTML='<div class="eyebrow">PLINKO · V0.44</div><h1>'+title+'</h1><p>'+body+'</p><button id="go">'+button+'</button><div class="tip">Control táctil · Arrastra a izquierda y derecha</div>';panel.querySelector('#go').onclick=action}
+function menu(title,body,button,action){overlay.classList.remove('hidden');panel.innerHTML='<div class="eyebrow">PLINKO · V0.45</div><h1>'+title+'</h1><p>'+body+'</p><button id="go">'+button+'</button><div class="tip">Control táctil · Arrastra a izquierda y derecha</div>';panel.querySelector('#go').onclick=action}
 function showBoards(){
  state='menu';overlay.classList.remove('hidden');
  const toy=(col,row,big,d)=>'<span class="toy'+(big?' big':'')+'" style="background-position:'+(col/7*100)+'% '+(row/8*100)+'%;animation-delay:-'+d+'s"></span>';
- panel.innerHTML='<div class="parade" aria-hidden="true">'+toy(0,0,0,.2)+toy(4,0,0,.9)+toy(0,5,1,.5)+toy(4,1,0,1.2)+toy(3,3,0,.6)+'</div><h1>TOY<br>ATTACK</h1><p>¡Defiende la muralla!</p><div class="chips" style="grid-template-columns:1fr 1fr"><div class="chip">'+tile('clock','Récord')+'<b>'+clock(bestTime)+'</b></div><div class="chip">'+tile('skull','Bajas')+'<b>'+totalKills+'</b></div></div><button class="go" id="go">'+tile('play')+'Jugar</button><div class="btnRow"><button class="secondary" id="arsenal">'+tile('cannon')+starters.find(x=>x.id===starter).name+'</button><button class="secondary" id="unlockMenu">'+tile('trophy')+unlocks.filter(u=>totalKills>=u.at).length+' / '+unlocks.length+'</button>'+optionButtons()+'</div><div class="tip">V0.44</div>';
+ panel.innerHTML='<div class="parade" aria-hidden="true">'+toy(0,0,0,.2)+toy(4,0,0,.9)+toy(0,5,1,.5)+toy(4,1,0,1.2)+toy(3,3,0,.6)+'</div><h1>TOY<br>ATTACK</h1><p>¡Defiende la muralla!</p><div class="chips" style="grid-template-columns:1fr 1fr"><div class="chip">'+tile('clock','Récord')+'<b>'+clock(bestTime)+'</b></div><div class="chip">'+tile('skull','Bajas')+'<b>'+totalKills+'</b></div></div><button class="go" id="go">'+tile('play')+'Jugar</button><div class="btnRow"><button class="secondary" id="arsenal">'+tile('cannon')+starters.find(x=>x.id===starter).name+'</button><button class="secondary" id="unlockMenu">'+tile('trophy')+unlocks.filter(u=>totalKills>=u.at).length+' / '+unlocks.length+'</button>'+optionButtons()+'</div><div class="tip">V0.45</div>';
  panel.querySelector('#go').onclick=start;bindOptions();
  panel.querySelector('#arsenal').onclick=showArsenal;panel.querySelector('#unlockMenu').onclick=showUnlocks;
 }
@@ -1170,10 +1177,25 @@ function spritePeg(p){
  ellipse(p.x,p.y+p.r*.45,p.r*.86,p.r*.27,'#281b3855');
  return spriteDraw(art.image,entry,p.x,p.y,p.r*2.08,a)
 }
+function gouacheMaterial(id,x,y,w,h,r=8,alpha=1){
+ const im=window.cartoonArt?.materialsImage;if(!im)return false;
+ const a=window.cartoonArt.materials?.cell||256;
+ ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.clip();ctx.globalAlpha=alpha;
+ ctx.drawImage(im,(id%4)*a,Math.floor(id/4)*a,a,a,x,y,w,h);ctx.restore();return true
+}
+window.addEventListener('cartoon-art-ready',()=>{wallArt=null});
 function drawCartoonHero(){
  const a=window.CartoonMotion.hero(time,shot,fireTimer,targetX-gunX,calmMotion),art=window.cartoonArt;
  if(cast)a.frame=cast.id==='rapid'?(shot>.06?2:1):cast.id==='impact'?(cast.n?2:1):1;
  if(power>=100&&state==='play'){ctx.globalAlpha=calmMotion?.5:.4+.2*Math.sin(time*7);ellipse(gunX,104,27,6,'#ffd95a');ctx.globalAlpha=1}
+ const rig=art?.rig,sheet=art?.heroes?.[starter];
+ if(rig&&sheet){
+  const c=cast&&{k:cast.t/heroPowers[cast.id].time,hold:cast.id==='normal'&&cast.t<1.15};
+  const q=window.CartoonMotion.play({x:gunX,rate:fireRate,fireTimer,fired:time>0&&balls.length+kills+shot>0,active:state==='play'&&cannonFreeze<=0,cast:c,calm:calmMotion},rig),s=.345;
+  ellipse(gunX,104,17,3.6,'#1a102466');
+  ctx.save();ctx.translate(gunX,105+q.dy);ctx.transform(1,0,-q.lean,1,0,0);ctx.scale(q.flip*q.sx*s,q.sy*s);
+  ctx.drawImage(sheet,q.frame%rig.cols*rig.w,Math.floor(q.frame/rig.cols)*rig.h,rig.w,rig.h,-rig.ax,-rig.ay,rig.w,rig.h);ctx.restore();return true
+ }
  const entry=art?.actionIndex[starter+':'+a.frame];
  if(entry&&art.actions)return spriteDraw(art.actions,entry,gunX,84,53,a);
  return spriteDraw(art?.image,art?.index['h:'+starter],gunX,84,53,a)
@@ -1215,7 +1237,7 @@ function draw(){
  const theme=roomTheme();ctx.fillStyle=theme.cab;ctx.fillRect(0,0,W,H);
  ctx.save();if(shake&&!calmMotion)ctx.translate(rnd(-2,2),rnd(-2,2));
  const ink='#102337',biome={field:[theme.a,theme.base],rim:theme.rim,peg:boards[boardIndex].peg};
- let headGrad=ctx.createLinearGradient(0,5,0,60);headGrad.addColorStop(0,mixHex(theme.rim,theme.cab,.35));headGrad.addColorStop(1,theme.cab);rr(5,5,410,55,16,headGrad,theme.rim,2);
+ let headGrad=ctx.createLinearGradient(0,5,0,60);headGrad.addColorStop(0,mixHex(theme.rim,theme.cab,.35));headGrad.addColorStop(1,theme.cab);rr(5,5,410,55,16,headGrad,theme.rim,2);gouacheMaterial(3,6,6,408,53,14,.82);
  txt(clock(time),15,20,24,'#ffffff','left',900);drawIcon('skull',23,40,16);txt('×'+compact(threatScale()),35,40.5,12,'#ffffff','left',900);
  for(let i=0;i<MAX_LIFE;i++)heart(118+i*24,19+(life===1&&i===0?Math.sin(time*7)*1.2:0),9.5,i<life?'#ff5f7e':'#0004');
  drawIcon('gem',114,40,16);txt(crystals,126,40.5,12,'#d2fff4','left',900);
@@ -1234,7 +1256,7 @@ function draw(){
  let nozzle=10+cannonLevels.caliber*1.1;rr(-nozzle,1,nozzle*2,22-shot*25,6,'#b7d6df',ink,2.4);rr(-nozzle*.59,7,nozzle*1.18,13-shot*20,5,'#648ea6');
  if(cannonLevels.spread>0){for(let j=0;j<cannonLevels.spread;j++){let off=cannonLevels.spread===1?17:j===0?-17:17;rr(off-4,2,8,15-shot*15,3,'#f9d5a5',ink,1.4)}}
  rr(-17,-22,34,4,2,'#1b2f3d');let charge=clamp(1-fireTimer/fireRate,0,1);if(charge>0)rr(-17,-22,34*charge,4,2,'#fff0a5');if(cannonLevels.wave>0){rr(-18,20,36,3,1.5,'#c7addd');if(special>0)rr(-18,20,36*special/100,3,1.5,'#9672c9')}circle(0,-5,7,'#ffdc7f',ink,2);circle(-2,-7,2,'#fff3c8');ctx.restore();
- }else if(!use3D){drawCartoonHero();rr(gunX-17,63,34,4,2,'#0007');const q=clamp(1-fireTimer/fireRate,0,1);if(q>0)rr(gunX-17,63,34*q,4,2,'#fff0a5')}
+ }else if(!use3D){drawCartoonHero();rr(gunX-15,106,30,3.6,1.8,'#0009');const q=clamp(1-fireTimer/fireRate,0,1);if(q>0)rr(gunX-15,106,30*q,3.6,1.8,'#ffe48a')}
  if(use3D){ctx.save();ctx.beginPath();ctx.roundRect(6,64,408,41,12);ctx.clip();ctx.clearRect(6,64,408,41);ctx.restore();rr(gunX-17,63,34,4,2,'#0007');let charge=clamp(1-fireTimer/fireRate,0,1);if(charge>0)rr(gunX-17,63,34*charge,4,2,'#fff0a5')}
  if(cannonFreeze>0||cannonSlow>0||cannonJam>0){let t=cannonFreeze||cannonSlow||cannonJam,word=cannonFreeze?'CONGELADO':cannonSlow?'LENTO':'CADENCIA BAJA';rr(Math.max(10,Math.min(298,gunX-56)),64,112,17,6,cannonFreeze?'#b9eaff':'#ffe0a4',ink,1.2);txt(word+' '+t.toFixed(1)+'s',Math.max(66,Math.min(354,gunX)),72.5,10,ink)}
  for(let e of enemies)if((e.type==='boss'||e.type==='artillery')&&e.bossWind>0&&!e.dead){let spec=e.type==='artillery'?{color:'#ffc57e'}:bossSpecs[e.bossKind]||bossSpecs.frost;rr(e.bossLockedX-23,101,46,5,2,spec.color,ink,1.2)}
@@ -1279,7 +1301,7 @@ function draw(){
  for(let e of enemies){if(e.dead)continue;if(use3D||(useSprites&&spriteEnemy(e)))draw3DEnemyHUD(e);else enemyArt(e);if(e.hit>.12){ctx.globalAlpha=Math.min(.65,e.hit*2);circle(e.x,e.y,e.r*.93,null,'#fff2bf',2);ctx.globalAlpha=1}if(e.poisonTime>0)circle(e.x,e.y,e.r+3,null,'#a9e677',2)}
  for(let e of enemies){if((e.type==='boss'||e.type==='artillery')&&e.bossWind>0&&!e.dead){let spec=e.type==='artillery'?{color:'#ffc57e'}:bossSpecs[e.bossKind]||bossSpecs.frost;ctx.setLineDash([7,7]);ctx.strokeStyle=spec.color;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(e.x,e.y-e.r*.65);ctx.lineTo(e.bossLockedX,DANGER);ctx.stroke();ctx.setLineDash([]);circle(e.bossLockedX,DANGER+14,21,null,spec.color,3);circle(e.x,e.y-e.r*.65,10+5*Math.sin(time*16),spec.color,ink,1.5)}}
  for(let q of bossShots){ctx.strokeStyle=q.color;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(q.x-q.vx*.12,q.y-q.vy*.12);ctx.lineTo(q.x,q.y);ctx.stroke();circle(q.x,q.y,10,q.color,ink,2);circle(q.x-2,q.y-2,4,'#fff6de')}
- for(let b of balls){{let c=ballColor(b);ctx.strokeStyle=c;ctx.lineCap='round';for(let i=0;i<b.trail.length;i++){let q=b.trail[i+1]||[b.x,b.y],k=(i+1)/b.trail.length;ctx.globalAlpha=k*.42;ctx.lineWidth=b.r*1.7*k;ctx.beginPath();ctx.moveTo(b.trail[i][0],b.trail[i][1]);ctx.lineTo(q[0],q[1]);ctx.stroke()}ctx.lineCap='butt'}ctx.globalAlpha=1;if(useSprites){let c=b.explosive?'#ff8e69':b.frost?'#8fdaf8':b.venom?'#94d45d':b.split||b.child?'#c297e8':b.electric?'#ffdf55':'#f2cd71';let gr=ctx.createRadialGradient(b.x-b.r*.38,b.y-b.r*.45,.5,b.x,b.y,b.r*1.13);gr.addColorStop(0,'#fffde8');gr.addColorStop(.40,c);gr.addColorStop(1,'#665b6e');circle(b.x+1,b.y+3,b.r+1,'#27404988');circle(b.x,b.y,b.r+1.5,gr,'#435263',1)}else if(!use3D){circle(b.x,b.y+2,b.r+1,'#30284570');circle(b.x,b.y,b.r+1.5,b.explosive?'#ff9b72':b.frost?'#a6eeff':b.impact?'#87c9f8':b.venom?'#b5e87a':b.split||b.child?'#d9b2f6':b.heavy?'#b0c2d6':b.electric?'#fff567':b.metal?'#dce7f1':b.power>damage+.1?'#ffc856':ballLevel>=12?'#ffc0f3':ballLevel>=7?'#d7c9ff':ballLevel>=4?'#aaf4ff':'#ffef9a',ink,1.7);}if(b.chainHits>=2)circle(b.x,b.y,b.r+4,null,b.chainHits>=6?'#ff8fd4':b.chainHits>=4?'#ffc078':'#fff0a8',b.chainHits>=4?2.3:1.5);if(b.electric)circle(b.x,b.y,b.r+2,null,'#ffe269',1.4);if(!use3D&&!useSprites)circle(b.x-2,b.y-2,2.7,'#ffffe9')}
+ for(let b of balls){{let c=ballColor(b);ctx.strokeStyle=c;ctx.lineCap='round';for(let i=0;i<b.trail.length;i++){let q=b.trail[i+1]||[b.x,b.y],k=(i+1)/b.trail.length;ctx.globalAlpha=k*.42;ctx.lineWidth=b.r*1.7*k;ctx.beginPath();ctx.moveTo(b.trail[i][0],b.trail[i][1]);ctx.lineTo(q[0],q[1]);ctx.stroke()}ctx.lineCap='butt'}ctx.globalAlpha=1;if(useSprites){let c=b.explosive?'#ff8e69':b.frost?'#8fdaf8':b.venom?'#94d45d':b.split||b.child?'#c297e8':b.electric?'#ffdf55':'#f2cd71';let gr=ctx.createRadialGradient(b.x-b.r*.38,b.y-b.r*.45,.5,b.x,b.y,b.r*1.13);gr.addColorStop(0,'#fffde8');gr.addColorStop(.40,c);gr.addColorStop(1,'#665b6e');circle(b.x+1,b.y+3,b.r+1,'#27404988');circle(b.x,b.y,b.r+1.5,c,'#a97a41',.6);circle(b.x-b.r*.22,b.y-b.r*.22,b.r*.6,'#fff1c5a0');circle(b.x-b.r*.31,b.y-b.r*.32,b.r*.23,'#fff8df')}else if(!use3D){circle(b.x,b.y+2,b.r+1,'#30284570');circle(b.x,b.y,b.r+1.5,b.explosive?'#ff9b72':b.frost?'#a6eeff':b.impact?'#87c9f8':b.venom?'#b5e87a':b.split||b.child?'#d9b2f6':b.heavy?'#b0c2d6':b.electric?'#fff567':b.metal?'#dce7f1':b.power>damage+.1?'#ffc856':ballLevel>=12?'#ffc0f3':ballLevel>=7?'#d7c9ff':ballLevel>=4?'#aaf4ff':'#ffef9a',ink,1.7);}if(b.chainHits>=2)circle(b.x,b.y,b.r+4,null,b.chainHits>=6?'#ff8fd4':b.chainHits>=4?'#ffc078':'#fff0a8',b.chainHits>=4?2.3:1.5);if(b.electric)circle(b.x,b.y,b.r+2,null,'#ffe269',1.4);if(!use3D&&!useSprites)circle(b.x-2,b.y-2,2.7,'#ffffe9')}
  drawPowerEffects();
  for(let a of arcs){ctx.globalAlpha=Math.min(1,a.t*7);ctx.strokeStyle='#fff8a4';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo((a.x+a.x2)/2+7,(a.y+a.y2)/2-8);ctx.lineTo(a.x2,a.y2);ctx.stroke();ctx.globalAlpha=1}
  for(let r of rings){let t=1-r.t/r.max;ctx.globalAlpha=(1-t)*.65;circle(r.x,r.y,r.r*Math.max(.05,t),null,r.c,3);ctx.globalAlpha=1}
@@ -1293,13 +1315,13 @@ function draw(){
  if(hordeAlert>0)banner(announce,hordeAlert,2.1,'#f0446c','#ffffff',16,enemies.some(e=>e.type==='boss')?'skull':'flag');else if(comboFlash>0)banner(comboText,comboFlash,1.6,'#ffd84f','#3b2050',12,comboIcon);
  if(flash){ctx.fillStyle='rgba(255,230,150,'+(flash*1.6)+')';ctx.fillRect(9,DANGER,402,FLOOR-DANGER+1)}ctx.restore();
  // Thumb strip: the handle follows the cannon; dragging on the board still works too.
- {const top=FLOOR+11,h=H-top-6,cy=top+h*.63;rr(5,top,410,h,20,mixHex(theme.cab,'#000000',.25),theme.rim,2);
+ {const top=FLOOR+11,h=H-top-6,cy=top+h*.63;rr(5,top,410,h,20,mixHex(theme.cab,'#000000',.25),theme.rim,2);gouacheMaterial(3,6,top+1,408,h-2,18,.9);
   const pb=powerButton(),x1=pb.x-pb.r-12,mid=(16+x1)/2,trackX=v=>48+(clamp(v,27,393)-27)/366*(x1-32-48);
   rr(20,cy-5,x1-20,10,5,'#00000059');for(let i=0;i<6;i++)circle(trackX(COLUMN_X[i]),cy,2.2,'#ffffff40');
   if(!hasDragged&&state==='play')txt('Desliza',mid,top+15,14,'#ffffff','center',800);
   else{const own=['damage',...ownedIds()],size=Math.min(25,(x1-20)/own.length-3),x0=mid-(own.length-1)*(size+4)/2;own.forEach((id,i)=>{const x=x0+i*(size+4),y=top+16,n=id==='damage'?ballLevel:cannonLevels[id];drawIcon(id,x,y,size);if(n>1){circle(x+size*.36,y+size*.34,6,'#ffffff','#241a44',1.2);txt(n,x+size*.36,y+size*.34+.5,9,'#241a44','center',900)}})}
   const kx=trackX(gunX)+(!hasDragged&&!calmMotion&&state==='play'?Math.sin(time*3)*5:0),kh=Math.min(46,h-40);
-  rr(kx-29,cy-kh/2+3,58,kh,17,'#0006');rr(kx-29,cy-kh/2,58,kh,17,dragging?'#ffe58a':'#e9b03e','#fff0c0',2.5);rr(kx-24,cy-kh/2+5,48,kh-10,12,null,'#7c3b16',2);
+  rr(kx-29,cy-kh/2+3,58,kh,17,'#0006');rr(kx-29,cy-kh/2,58,kh,17,dragging?'#ffe58a':'#e9b03e','#fff0c0',2.5);gouacheMaterial(2,kx-28,cy-kh/2+1,56,kh-2,16,.85);rr(kx-24,cy-kh/2+5,48,kh-10,12,null,'#7c3b16',2);
   circle(kx,cy,10,'#c8283c','#5a1016',2.5);circle(kx-3,cy-4,3,'#ffc0c0');for(const d of [-1,1])rr(kx+d*18-1.5,cy-7,3,14,1.5,'#7c3b16');
   for(const d of [-1,1]){const ax=kx+d*42;if(ax<18||ax>x1-2)continue;ctx.beginPath();ctx.moveTo(ax,cy-7);ctx.lineTo(ax+d*7,cy);ctx.lineTo(ax,cy+7);ctx.strokeStyle='#ffffffb0';ctx.lineWidth=3.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();ctx.lineCap='butt'}
   drawPowerButton()}

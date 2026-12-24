@@ -9,8 +9,11 @@
  try{
   const [data,image]=await Promise.all([loadJSON('./cartoon-data.json'),loadImage('./cartoon-atlas.webp')]);
   // Iconos, fondos y poses son opcionales: el juego sabe dibujar los suyos.
-  const [icons,worldsImage,actions]=await Promise.all(['icons','worlds','actions'].map(n=>loadImage('./cartoon-'+n+'.webp').catch(()=>null)));
-  ready({...data,iconIndex:icons?data.iconIndex:{},image,icons,worldsImage,actions});
+  const [icons,worldsImage,actions,materialsImage,rig]=await Promise.all([...['cartoon-icons','cartoon-worlds','cartoon-actions','gouache-ui'].map(n=>loadImage('./'+n+'.webp').catch(()=>null)),loadJSON('./cartoon-heroes.json').catch(()=>null)]);
+  // Las animaciones pesan: se carga la del héroe en uso y las otras dos cuando la página ya está lista.
+  const heroes={};if(rig){let mine='normal';try{mine=JSON.parse(localStorage.getItem('toy-attack-unlocks-v18'))?.starter||mine}catch{}
+   const load=id=>loadImage('./cartoon-hero-'+id+'.webp').then(im=>(im.decode?im.decode().catch(()=>{}):null,heroes[id]=im)).catch(()=>{});load(mine).then(()=>['normal','rapid','impact'].forEach(id=>heroes[id]||load(id)))}
+  ready({...data,iconIndex:icons?data.iconIndex:{},image,icons,worldsImage,actions,materialsImage,rig,heroes});
  }catch(e){
   console.warn(e.message+'; se usan las figuras de reserva');
   try{

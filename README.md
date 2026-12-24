@@ -1,8 +1,17 @@
-# Toy Attack — V0.44
+# Toy Attack — V0.45
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.45 — Arte gouache y héroes animados
+
+- Integra el arte pintado de la rama `chatgpt/gouache-art-v041` (personajes, iconos, suelos y materiales) con los poderes, controles y muralla de V0.44.
+- Héroes con 59 fotogramas cada uno: reposo, paso, carga, golpe y recuperación. `tools/animate-heroes.cjs` los genera a partir de las nueve poses pintadas; `CartoonMotion.play` elige el fotograma según el ritmo de tiro, la velocidad y el poder.
+- `tools/pack-cartoon.cjs` recorta respetando el borde pintado y convierte cada suelo en una tesela sin costura ni estiramiento, algo apagada para que destaquen los personajes. La lava late.
+- Escenarios a la escala de los personajes: `widen()` une tres columnas de la misma pintura por el corte que menos se nota; en el bosque deja un solo camino.
+- Para regenerar: `npm install --no-save sharp`, `node tools/pack-cartoon.cjs` y `node tools/animate-heroes.cjs`.
+- Solo cambia lo visual: reglas, físicas y dificultad son las de V0.44.
 
 ## V0.44 — Poderes de los héroes
 

@@ -65,7 +65,11 @@ window.WorldBG=(()=>{
     const flake=(x,y,q)=>{g.strokeStyle='#8dbbd0';g.lineWidth=q*.13;for(let k=0;k<6;k++){g.save();g.translate(x,y);g.rotate(k*Math.PI/3);g.beginPath();g.moveTo(0,0);g.lineTo(0,-q);g.moveTo(-q*.25,-q*.85);g.lineTo(0,-q*.58);g.lineTo(q*.25,-q*.85);g.stroke();g.restore()}};flake(140,150,24);flake(285,380,18);flake(120,640,20)});
   }];
  function tile(i){
-  if(tiles[i])return tiles[i];const [c,g]=canvas(W,T);noise=i*3.7;paint[i](g);
+  if(tiles[i])return tiles[i];const art=window.cartoonArt,wd=art?.worldsImage&&art.worlds?.heights;
+  if(wd){ // Suelo pintado: misma proporción que la lámina, sin estirar.
+   const sw=art.worlds.widths[i],sh=wd[i],tall=sh*W/sw,[c,g]=canvas(W,tall);g.imageSmoothingQuality='high';g.drawImage(art.worldsImage,i*art.worlds.cell,0,sw,sh,0,0,W,tall);
+   g.fillStyle=['#16241c40','#150f2a40','#1a0c1226','#0f253f40'][i];g.fillRect(0,0,W,tall);c.tall=tall;c.painted=true;return tiles[i]=c}
+  const [c,g]=canvas(W,T);noise=i*3.7;paint[i](g);
   // Un velo del color del mundo une los tonos y deja el protagonismo a los personajes.
   g.globalCompositeOperation='source-atop';g.fillStyle=['#16241c5c','#150f2a4d','#1a0c1240','#0f253f59'][i];g.fillRect(0,0,W,T);return tiles[i]=c}
  // Capas auxiliares: lava, sombra de copas, niebla y viñeta.
@@ -76,6 +80,10 @@ window.WorldBG=(()=>{
   else if(name==='mist'){[c,g]=canvas(W,T);g.fillStyle='#b5aede';for(let i=0;i<7;i++){const x=seed(i)*W,y=(i+.5)/7*T;for(const dx of [-W,0,W])for(let k=0;k<5;k++){g.beginPath();g.roundRect(x+dx+(k-2)*24-36,y+(seed(i*5+k)-.5)*22-7,72,14+seed(i+k)*6,10);g.fill()}}}
   else{[c,g]=canvas(W,100);for(const [x0,x1] of [[0,46],[W,W-46]]){const q=g.createLinearGradient(x0,0,x1,0);q.addColorStop(0,'#0c081466');q.addColorStop(1,'#0c081400');g.fillStyle=q;g.fillRect(0,0,W,100)}}
   return tiles[name]=c}
+ // Solo las grietas encendidas del volcán, para que la lava lata.
+ function glow(){
+  if(tiles.glow)return tiles.glow;const {cartoonArt:{worldsImage:im,worlds:d}}=window,w=d.widths[2],h=d.heights[2],c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,2*d.cell,0,w,h,0,0,w,h);
+  const p=g.getImageData(0,0,w,h),q=p.data;for(let k=0;k<q.length;k+=4)q[k+3]=q[k]>112&&q[k]-q[k+2]>72&&q[k+1]>42?Math.min(255,(q[k]-q[k+2]-72)*5):0;g.putImageData(p,0,0);return tiles.glow=c}
  function lay(ctx,c,w,h,x,y,H){x=((x%w)+w)%w;y=((y%h)+h)%h;for(let Y=y-h;Y<H;Y+=h)if(Y+h>0)for(let X=x-w;X<W;X+=w)if(X+w>0)ctx.drawImage(c,X,Y,w,h)}
  // Elementos que viajan con el suelo; f recibe la posición en pantalla.
  function each(list,scroll,H,f){for(let n=0;n<list.length;n++){const y=((list[n][1]-scroll)%T+T)%T;for(const Y of [y-T,y])if(Y>-60&&Y<H+60)f(list[n][0],Y,n)}}
@@ -83,13 +91,14 @@ window.WorldBG=(()=>{
  const flakes=Array.from({length:26},(_,i)=>[(i*67)%W,(i*131)%T,1.4+i%3*.7]);
  function world(ctx,i,o,t,a){
   const s=o.scroll,H=o.h;ctx.globalAlpha=a;
-  if(i===2)lay(ctx,extra('lava'),W,W,Math.sin(t*.25)*26+t*5,-s+t*7,H);
-  lay(ctx,tile(i),W,T,0,-s,H);
+  if(i===2&&!tile(i).painted)lay(ctx,extra('lava'),W,W,Math.sin(t*.25)*26+t*5,-s+t*7,H);
+  const ground=tile(i),painted=ground.painted;lay(ctx,ground,W,ground.tall||T,0,-s,H);
+  if(painted&&i===2){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=a*(.20+.16*Math.sin(t*1.6));lay(ctx,glow(),W,ground.tall,0,-s,H);ctx.restore()}
   if(i===0){
-   ctx.lineWidth=2.6;ctx.lineCap='round';each(tufts,s,H,(x,y,n)=>{const b=Math.sin(t*1.7+n*.9+y*.012)*2.6;ctx.strokeStyle=n%3?'#5f8a4c':'#6d9853';ctx.beginPath();for(const [d,l] of [[-5,8],[0,12],[5,8]]){ctx.moveTo(x+d*.4,y);ctx.quadraticCurveTo(x+d*.7,y-l*.5,x+d+b,y-l)}ctx.stroke()});
+   ctx.lineWidth=2.6;ctx.lineCap='round';if(!painted)each(tufts,s,H,(x,y,n)=>{const b=Math.sin(t*1.7+n*.9+y*.012)*2.6;ctx.strokeStyle=n%3?'#5f8a4c':'#6d9853';ctx.beginPath();for(const [d,l] of [[-5,8],[0,12],[5,8]]){ctx.moveTo(x+d*.4,y);ctx.quadraticCurveTo(x+d*.7,y-l*.5,x+d+b,y-l)}ctx.stroke()});
    ctx.globalAlpha=a*.20;lay(ctx,extra('shade'),W,T,t*7+Math.sin(t*.6)*7,-s+Math.sin(t*.45)*9,H);
   }else if(i===1){
-   each(torches,s,H,(x,y,n)=>{const f=1+.06*Math.sin(t*9+n*2)+.05*Math.sin(t*15+n);for(const [r,q] of [[78,.07],[54,.08],[31,.10]]){ctx.globalAlpha=a*q;dot(ctx,x,y,r*f,'#ffb35c')}
+   if(!painted)each(torches,s,H,(x,y,n)=>{const f=1+.06*Math.sin(t*9+n*2)+.05*Math.sin(t*15+n);for(const [r,q] of [[78,.07],[54,.08],[31,.10]]){ctx.globalAlpha=a*q;dot(ctx,x,y,r*f,'#ffb35c')}
     ctx.globalAlpha=a*.85;ctx.fillStyle='#5a3b33';ctx.strokeStyle='#231c36';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-4,y+3,8,10,2);ctx.fill();ctx.stroke();const h=13*f,w=Math.sin(t*8+n)*2;for(const [k,c] of [[1,'#d9752f'],[.55,'#f3c266']]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x-6*k,y+2);ctx.quadraticCurveTo(x-7*k,y-6*k,x+w*k,y+2-h*k*1.25);ctx.quadraticCurveTo(x+7*k,y-6*k,x+6*k,y+2);ctx.closePath();ctx.fill()}});
    ctx.globalAlpha=a*.09;lay(ctx,extra('mist'),W,T,t*9,-s*1.06,H);
   }else if(i===2){
@@ -107,5 +116,6 @@ window.WorldBG=(()=>{
   // El siguiente mundo se prepara con antelación para no dar un tirón al cambiar.
   if(!tiles[(o.i+1)%4]&&!draw.wait){draw.wait=true;setTimeout(()=>{tile((o.i+1)%4);draw.wait=false},900)}
   return true}
+ window.addEventListener('cartoon-art-ready',()=>{for(const k in tiles)delete tiles[k]});
  return {draw,info:()=>({dpr,tiles:Object.keys(tiles)})};
 })();
