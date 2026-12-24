@@ -10,7 +10,7 @@ renderer.domElement.id='toy-webgl'; renderer.domElement.setAttribute('aria-hidde
 host.insertBefore(renderer.domElement,original);
 renderer.setClearColor(0x101f33,1);
 renderer.outputColorSpace=T.SRGBColorSpace;
-renderer.toneMapping=T.ACESFilmicToneMapping; renderer.toneMappingExposure=1.28;
+renderer.toneMapping=T.NeutralToneMapping; renderer.toneMappingExposure=.92; // keeps toy plastic saturated
 const scene=new T.Scene(),camera=new T.OrthographicCamera(0,420,0,-958,.1,1800);
 camera.position.set(0,0,700); camera.lookAt(0,0,0);
 scene.add(new T.HemisphereLight(0xfff5df,0x4167a0,1.65));
@@ -52,16 +52,19 @@ const armor=new Set(['tank','shield','protector','shell','brute','deflector','bo
 const fast=new Set(['runner','zigzag','skater','sweeper']);
 function robot(e,t){
  let {x,y,r,type}=e,[body,side]=palettes[type]||palettes.bud;
+ const blink=(t+e.phase*1.7)%3.6<.11,angry=type!=='boss'&&y-r<warnY;
  if(type==='boss'){body=({frost:0x91d9f6,tar:0x9edb73,breaker:0xf79470,split:0xd9a3ed})[e.bossKind]||0xa4e4cb;side=0x5b537d;if(e.bossPhase>=2)body=e.bossPhase===3?0xff796d:0xefad66}
  if(e.hit>.17)body=0xffefc6; if(e.frozen>0)body=0xa4ecff;
  let style=type==='ghost'&&e.phaseOut>0?'ghost':'plastic',w=Math.sin(t*9+e.phase)*r*.09;
  shadow(x,y,r*2.15,r*1.8);
- const P=(kind,dx,dy,z,sx,sy,sz,c,rot=0,mat=style,tilt=0)=>part(kind,x+dx*r,y+dy*r,z*r,sx*r,sy*r,sz*r,c,rot,mat,tilt);
+ // Toys squash when hit and hop while they march (visual only; colliders do not move).
+ const squash=Math.max(0,(e.hit||0)-.08)*.9,sx0=1+squash,sy0=1-squash;if(e.frozen<=0&&type!=='boss')y-=Math.abs(Math.sin(t*5+e.phase))*r*.10;
+ const P=(kind,dx,dy,z,sx,sy,sz,c,rot=0,mat=style,tilt=0)=>part(kind,x+dx*r*sx0,y+dy*r*sy0,z*r,sx*r*sx0,sy*r*sy0,sz*r,c,rot,mat,tilt);
  // Distinct toy silhouettes: runners, critters, tracked units and specialist robots.
  const face=(dy=-.12,wide=1,eye=0xfff7db)=>{
   P('round',0,dy,1.27,wide,.48,.18,0x14283c,0,'metal');
   P('round',0,dy-.15,1.38,wide*.81,.055,.04,0x83a4bb,0,'light');
-  for(let d of [-1,1])P('round',d*wide*.25,dy+.02,1.40,.15,.23,.08,eye,0,'light');
+  for(let d of [-1,1])P('round',d*wide*.25,dy+.02,1.40,.19,blink?.05:.29,.08,angry?0xff5a5a:eye,angry?d*.35:0,'light');
  };
  const foot=(d)=>P('round',d*.51,.69+d*w/r,.30,.55,.49,.59,side);
  if(type==='boss'){
@@ -156,27 +159,34 @@ function peg(p,t){
  if(kind==='crystal')P('gem',0,0,13,10,12,9,0xc0fff0,.15);
  if(kind==='teleport')P('ring',0,0,14,r*1.17,r*1.17,4,0xe9d9ff,0,'light');
 }
-function ball(b){let c=b.explosive?0xff9b72:b.frost?0xa6eaff:b.venom?0xabdf67:b.split||b.child?0xd4a9ef:b.electric?0xffe568:b.heavy?0xc1ccda:0xffe7a0;
- shadow(b.x,b.y,b.r*1.6,b.r*1.3);part('orb',b.x,b.y,90,b.r*2.25,b.r*2.25,b.r*2.25,c,0,'metal')}
+function ball(b){let c=b.explosive?0xff7a45:b.frost?0x7fdcff:b.venom?0x9be23f:b.split||b.child?0xcb82ff:b.electric?0xffe02e:b.heavy?0xc1ccda:0xffdf6b;
+ shadow(b.x,b.y,b.r*1.6,b.r*1.3);part('orb',b.x,b.y,90,b.r*2.25,b.r*2.25,b.r*2.25,c)}
 function buildBoard(s){
  const {H,FLOOR,DANGER,gunX,t,shot,caliber,spread}=s,mid=(DANGER+FLOOR)/2;
- part('box',210,mid,-3,402,FLOOR-DANGER,4,0x182b40);
- for(let i=0;i<6;i++)part('box',48+i*65,mid,-.60,63,FLOOR-DANGER,1,i%2?0x1d3448:0x20394d);
- for(let y=DANGER+42;y<FLOOR-10;y+=42)for(let i=0;i<6;i++)part('drum',48+i*65,y,.25,2.2,2.2,.3,0x37536a);
- for(let x of [18,402])part('box',x,mid,1,1.5,FLOOR-DANGER,1,0x66c0c6,0,'light');
+ const th=s.theme;
+ part('box',210,mid,-3,402,FLOOR-DANGER,4,th.base);
+ for(let i=0;i<6;i++)part('box',48+i*65,mid,-.60,64,FLOOR-DANGER,1,i%2?th.b:th.a);
+ // The printed playmat travels with the toys, like a conveyor belt.
+ const step=84,travel=(t*15.6)%(step*2);
+ for(let k=0;;k++){const y=DANGER-travel+k*step;if(y>FLOOR+step)break;
+  for(let i=0;i<6;i++){const x=48+i*65,c=i%2?th.a:th.b,odd=(i+k)%2;if(y<DANGER+17||y>FLOOR-17)continue;
+   if(odd)part('drum',x,y,.05,30,30,.4,c);else part('round',x,y,.05,25,25,.4,c,Math.PI/4)}
+ }
+ for(let x of [18,402])part('box',x,mid,1,2,FLOOR-DANGER,1,th.light,0,'light');
  // milled rails and metal edge details, no gameplay obstruction
- part('round',13,mid,5,9,FLOOR-DANGER,11,0x6a8296,0,'metal');part('round',407,mid,5,9,FLOOR-DANGER,11,0x6a8296,0,'metal');
+ part('round',13,mid,5,9,FLOOR-DANGER,11,th.rim,0,'metal');part('round',407,mid,5,9,FLOOR-DANGER,11,th.rim,0,'metal');
  for(let y=DANGER+24;y<FLOOR-12;y+=76){for(let x of [13,407])part('drum',x,y,12,4,4,2,0xf3cb7c,0,'metal')}
- part('round',210,85,2,405,41,12,0x283e57);
- part('round',210,85,10,382,11,13,0x7d93a3,0,'metal');
- for(let i=0;i<6;i++)part('orb',40+i*68,85,18,5,5,4,0xffd79c);
- part('round',gunX,82,19,42,30,22,0x9a5d37);
- part('round',gunX,80,30,35,23,12,0xf3b84e);
- part('drum',gunX,80,39,13,13,8,0xffdb84,0,'metal');
- part('round',gunX,94-shot*10,33,20+caliber*2.2,22-shot*25,12,0x95c6d6,0,'metal');
- if(spread)for(let i=0;i<spread;i++)part('round',gunX+(spread===1?17:i===0?-17:17),95,30,7,15,9,0xe9c97e);
+ // The rail sits above the board so pieces leaving through the top slide under it.
+ part('round',210,85,47,405,41,12,th.cab);
+ part('round',210,85,55,382,11,13,th.rim,0,'metal');
+ for(let i=0;i<6;i++)part('orb',40+i*68,85,63,5,5,4,0xffd79c);
+ part('round',gunX,82,64,46,32,22,0xc2413f);
+ part('round',gunX,80,75,38,24,12,0xffc52e);
+ part('drum',gunX,80,84,13,13,8,0xffdb84,0,'metal');
+ part('round',gunX,94-shot*10,78,20+caliber*2.2,22-shot*25,12,0x95c6d6,0,'metal');
+ if(spread)for(let i=0;i<spread;i++)part('round',gunX+(spread===1?17:i===0?-17:17),95,75,7,15,9,0xe9c97e);
 }
-let lastW=0,lastH=0,failed=false;
+let warnY=0,lastW=0,lastH=0,failed=false;
 renderer.domElement.addEventListener('webglcontextlost',()=>{failed=true;renderer.domElement.style.display='none'});
 window.toy3D={render(s){
  if(failed)return false;
@@ -185,7 +195,7 @@ window.toy3D={render(s){
   if(w!==lastW||h!==lastH){renderer.setSize(w,h,false);lastW=w;lastH=h}
   camera.right=420;camera.bottom=-s.H;camera.updateProjectionMatrix();
   for(let b of batches.values())b.n=0;
-  buildBoard(s);
+  warnY=s.warn;renderer.setClearColor(s.theme.cab,1);buildBoard(s);
   for(let g of s.gems){if(g.gone||g.y<s.DANGER||g.y>s.FLOOR)continue;let r=g.rare?13:g.value>=5?12:g.value>=2?9:7;shadow(g.x,g.y,r*1.2,r);part('gem',g.x,g.y+Math.sin(s.t*3+g.phase)*1.6,6,r,r*1.28,r,g.rare?0xffd477:0x54dbc8,s.t*.9+g.phase,'metal')}
   for(let p of s.pegs)if(!p.broken&&p.y+p.r>s.DANGER&&p.y-p.r<s.FLOOR)peg(p,s.t);
   for(let e of s.enemies)if(!e.dead&&e.y+e.r>s.DANGER&&e.y-e.r<s.FLOOR)robot(e,s.t);

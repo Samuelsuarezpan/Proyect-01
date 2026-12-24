@@ -1,6 +1,24 @@
-# Toy Attack — V0.12
+# Toy Attack — V0.36
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
+
+La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## Cambios de V0.36
+
+Arte:
+- Cuatro salas que cambian el color de la máquina cada minuto: Juguetería, Dormitorio, Jardín y Desván.
+- Colores más vivos, tapete que avanza con los juguetes, y juguetes que parpadean, saltan, se aplastan al recibir golpes y se enfadan cerca de la línea.
+- Menú, cartas de mejora (con iconos), pausa, final y marcador rediseñados. Números de daño y estelas del color de cada bola.
+
+Diseño:
+- Perder una vida hace retroceder a los juguetes y les quita un 35% de su vida (no afecta a los jefes).
+- Los cristales permiten cambiar las opciones de mejora: 40, y 30 más por cada uso en la partida.
+- Mira de puntería y disparo más recto (desvío lateral de ±22 a ±10).
+- Progreso hasta la próxima oleada y vida del jefe en el marcador.
+- Pausa automática al salir de la pestaña, botón de sonido y respeto a "reducir movimiento".
+
+Sin cambios: control por arrastre, bucle de juego, físicas de rebote, enemigos y datos guardados.
 
 ## Ejecutar
 
