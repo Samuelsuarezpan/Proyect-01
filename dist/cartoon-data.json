@@ -5,7 +5,7 @@
       "y": 1536,
       "scale": 3.310344827586207,
       "cell": 192,
-      "spriteW": 168,
+      "spriteW": 163,
       "spriteH": 170
     },
     "h:rapid": {
@@ -14,7 +14,7 @@
       "scale": 3.310344827586207,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 159
+      "spriteH": 156
     },
     "h:impact": {
       "x": 384,
@@ -22,7 +22,7 @@
       "scale": 3.310344827586207,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 153
+      "spriteH": 145
     },
     "e:boss-frost": {
       "x": 0,
@@ -30,15 +30,15 @@
       "scale": 2.2325581395348837,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 140
+      "spriteH": 132
     },
     "e:boss-tar": {
       "x": 192,
       "y": 960,
       "scale": 2.2325581395348837,
       "cell": 192,
-      "spriteW": 170,
-      "spriteH": 154
+      "spriteW": 160,
+      "spriteH": 170
     },
     "e:boss-breaker": {
       "x": 384,
@@ -46,7 +46,7 @@
       "scale": 2.2325581395348837,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 145
+      "spriteH": 154
     },
     "e:boss-split": {
       "x": 576,
@@ -54,7 +54,7 @@
       "scale": 2.2325581395348837,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 156
+      "spriteH": 151
     },
     "e:crab": {
       "x": 1344,
@@ -62,7 +62,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 146
+      "spriteH": 130
     },
     "e:sweeper": {
       "x": 0,
@@ -70,7 +70,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 140
+      "spriteH": 139
     },
     "e:crystalline": {
       "x": 960,
@@ -78,7 +78,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 145
+      "spriteH": 156
     },
     "e:shard": {
       "x": 1344,
@@ -86,7 +86,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 154
+      "spriteH": 150
     },
     "e:carrier": {
       "x": 576,
@@ -94,7 +94,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 164
+      "spriteH": 141
     },
     "e:bud": {
       "x": 0,
@@ -102,7 +102,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 158
+      "spriteH": 154
     },
     "e:mini": {
       "x": 192,
@@ -110,7 +110,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 158
+      "spriteH": 154
     },
     "e:splitter": {
       "x": 576,
@@ -118,7 +118,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 149
+      "spriteH": 145
     },
     "e:fuser": {
       "x": 960,
@@ -126,7 +126,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 156
+      "spriteH": 152
     },
     "e:fused": {
       "x": 1152,
@@ -134,7 +134,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 155
+      "spriteH": 151
     },
     "e:regen": {
       "x": 960,
@@ -142,7 +142,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 156
+      "spriteH": 163
     },
     "e:runner": {
       "x": 384,
@@ -150,7 +150,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 127
+      "spriteH": 134
     },
     "e:thief": {
       "x": 384,
@@ -158,14 +158,14 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 143
+      "spriteH": 139
     },
     "e:saboteur": {
       "x": 384,
       "y": 384,
       "scale": 2.742857142857143,
       "cell": 192,
-      "spriteW": 162,
+      "spriteW": 166,
       "spriteH": 170
     },
     "e:builder": {
@@ -174,7 +174,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 146
+      "spriteH": 149
     },
     "e:explosive": {
       "x": 576,
@@ -182,7 +182,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 153
+      "spriteH": 141
     },
     "e:ember": {
       "x": 192,
@@ -190,7 +190,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 161
+      "spriteH": 155
     },
     "e:zigzag": {
       "x": 960,
@@ -206,7 +206,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 106
+      "spriteH": 105
     },
     "e:skater": {
       "x": 1152,
@@ -246,7 +246,7 @@
       "scale": 2.742857142857143,
       "cell": 192,
       "spriteW": 170,
-      "spriteH": 140
+      "spriteH": 139
     },
     "e:brute": {
       "x": 1344,
@@ -357,7 +357,7 @@
       "y": 192,
       "scale": 2.742857142857143,
       "cell": 192,
-      "spriteW": 141,
+      "spriteW": 140,
       "spriteH": 170
     },
     "e:cryo": {
@@ -365,7 +365,7 @@
       "y": 192,
       "scale": 2.742857142857143,
       "cell": 192,
-      "spriteW": 142,
+      "spriteW": 130,
       "spriteH": 170
     },
     "e:artillery": {
@@ -373,7 +373,7 @@
       "y": 384,
       "scale": 2.742857142857143,
       "cell": 192,
-      "spriteW": 155,
+      "spriteW": 144,
       "spriteH": 170
     },
     "p:normal": {

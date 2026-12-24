@@ -1,8 +1,14 @@
-# Toy Attack — V0.41
+# Toy Attack — V0.42
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.42 — Recorte limpio, tamaños y muralla
+
+- `tools/pack-cartoon.cjs` separa las figuras sobre la lámina entera: elimina los restos de fondo, la sombra pintada y las motas de figuras vecinas. Los huecos cerrados se indican en `pockets`.
+- Goblins, murciélagos y demás criaturas pequeñas se dibujan más grandes (`enemySize`). Los radios de colisión no cambian.
+- Vuelve la muralla de piedra bajo el héroe (`drawWall`).
 
 ## V0.41 — Suelo vivo
 
