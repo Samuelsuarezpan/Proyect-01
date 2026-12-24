@@ -26,7 +26,7 @@ const Bosses=(()=>{
   e.age+=dt;const slow=e.frozen>0?.4:1;if(e.age<.8){e.x=clamp(e.x+e.side*105*dt*slow,24,396);e.y=Math.max(DANGER+30,e.y-85*dt*slow);return}
   const dx=o.x-e.x,dy=o.y-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*24*dt*slow;e.y+=dy/d*24*dt*slow;
   if(d<o.r+4){e.dead=true;o.hp=Math.min(o.max,o.hp+o.max*.04);particle(e.x,e.y,'#b7e778',10);say(o,'','heal');sound(240,.05,.2)}}
- const eggs=e=>{for(const slot of [-1,0,1]){const a=spawn('cocoon',e.y-90,210+slot*112);Object.assign(a,{owner:e,egg:1,slot,hp:e.max*.05,max:e.max*.05,r:17,reinforcement:true})}sound(260,.05,.25)};
+ const eggs=e=>{for(const slot of [-1,0,1]){const a=spawn('cocoon',e.y-90,210+slot*112);for(const p of pegs)if(p.fixed&&Math.hypot(p.x-a.x,p.y-e.y+100)<40)breakPeg(p);Object.assign(a,{owner:e,egg:1,slot,hp:e.max*.05,max:e.max*.05,r:17,reinforcement:true})}sound(260,.05,.25)};
  function shoot(e,dx,effect){const c=bossSpecs[e.bossKind].color,sx=e.x,sy=e.y-e.r*.5,tx=clamp(e.bossLockedX+dx,20,400),d=Math.hypot(tx-sx,85-sy)||1;bossShots.push({x:sx,y:sy,vx:(tx-sx)/d*225,vy:(85-sy)/d*225,target:tx,effect:effect||bossSpecs[e.bossKind].effect,color:c,owner:e});particle(sx,sy,c,10);sound(210,.05,.18)}
  function motion(e,dt){
   if(!e.mode)setup(e);const stop=bossStopY();

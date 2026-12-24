@@ -1,8 +1,16 @@
-# Toy Attack — V0.51
+# Toy Attack — V0.52
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.52 — Tablero de pinball fijo
+- `dist/board.js`: las piezas ya no caminan entre las tropas. Forman un tablero fijo entre la muralla y los enemigos, con 6 diseños de 60 s que rotan. Las filas dejan pasillos rectos entre piezas para disparar directo.
+- Runas: se encienden al tocarlas; con todas encendidas hay pleno (bolas extra y carga del poder). Las piezas rotas vuelven a los 8 s si su sitio está libre.
+- `dist/pocket-pegs.js`: piezas de máquina sin caras (tambor, revólver, dianas, paletas, cuñas, runas en rombo) en lugar de criaturas.
+- Las dianas dan cristales al completar las tres, no en cada golpe.
+- Equilibrio: como el tablero se aprovecha mucho más, las tropas tienen más vida (`TOUGH` 1,45) y la amenaza se dobla cada 45 s (`DOUBLING`) en vez de cada 60.
+- Sustituye a `settlePeg` y a las piezas por oleada de V0.50.
 
 ## V0.51 — Jefes que hay que pensar
 - `dist/bosses.js`: los jefes llevan guardia y casi no reciben daño (×0,03) hasta que se provoca su punto débil (×3). Escudo y anillo = cerrado; flechas = golpéalo ahora.
