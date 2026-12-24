@@ -1,8 +1,15 @@
-# Toy Attack — V0.37
+# Toy Attack — V0.38
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## Cambios de V0.38
+
+- Control relativo: el cañón se mueve con el dedo sin saltar hacia él. Un toque rápido lo lleva a ese punto. Velocidad ajustable (Suave, Normal, Rápido) en el menú y la pausa.
+- Un único juego de iconos (`iconPaths` en `index.html`) para cartas, marcador, avisos y habilidades activas. Textos reducidos.
+- Arte: contorno de dibujo animado, reflejos de plástico, suelo ilustrado por sala (`paintMat` en `toy-3d.js`), cañón nuevo, barrera a rayas, humo y estrellas.
+- Calidad adaptativa: si el móvil va lento, baja la resolución y después quita el contorno.
 
 ## Cambios de V0.37
 
