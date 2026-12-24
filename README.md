@@ -1,8 +1,16 @@
-# Toy Attack — V0.40
+# Toy Attack — V0.41
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.41 — Suelo vivo
+
+- `dist/world-bg.js` sustituye los tableros pintados, que salían estirados, por suelos generados con WebGL: textura con relieve, iluminada en cada fotograma.
+- El suelo avanza a la misma velocidad que los pivotes. Movimiento propio de cada mundo: luz entre los árboles, antorchas y niebla, lava, ventisca.
+- Menos brillo y contraste para que destaquen los personajes. Con "reducir movimiento" activado solo queda el avance.
+- Baja la resolución del suelo si el móvil va lento. Sin WebGL se usa el tablero pintado, recortado a su proporción real.
+- Las reglas y físicas no cambian.
 
 ## V0.40 — Cartoon 2D
 - Arte original ilustrado: 66 sprites de entidades (3 héroes, 44 enemigos/jefes y 19 pivotes), 30 iconos y 4 tableros, en cuatro atlas WebP con metadatos.
