@@ -1,8 +1,13 @@
-# Toy Attack — V0.45
+# Toy Attack — V0.46
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.46 — Personajes separados del fondo
+
+- Suelos con menos color, brillo y detalle (tono por mundo en `tools/pack-cartoon.cjs`); el volcán conserva la lava. Niebla y reflejos más tenues.
+- Los enemigos llevan un borde claro fino (`rim()`), incluido en el atlas; las piezas no, para distinguirlos.
 
 ## V0.45 — Arte gouache y héroes animados
 

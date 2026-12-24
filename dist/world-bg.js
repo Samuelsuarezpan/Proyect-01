@@ -83,7 +83,7 @@ window.WorldBG=(()=>{
  // Solo las grietas encendidas del volcán, para que la lava lata.
  function glow(){
   if(tiles.glow)return tiles.glow;const {cartoonArt:{worldsImage:im,worlds:d}}=window,w=d.widths[2],h=d.heights[2],c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,2*d.cell,0,w,h,0,0,w,h);
-  const p=g.getImageData(0,0,w,h),q=p.data;for(let k=0;k<q.length;k+=4)q[k+3]=q[k]>112&&q[k]-q[k+2]>72&&q[k+1]>42?Math.min(255,(q[k]-q[k+2]-72)*5):0;g.putImageData(p,0,0);return tiles.glow=c}
+  const p=g.getImageData(0,0,w,h),q=p.data;for(let k=0;k<q.length;k+=4)q[k+3]=q[k]>105&&q[k]-q[k+2]>62&&q[k+1]>48?Math.min(255,(q[k]-q[k+2]-62)*5):0;g.putImageData(p,0,0);return tiles.glow=c}
  function lay(ctx,c,w,h,x,y,H){x=((x%w)+w)%w;y=((y%h)+h)%h;for(let Y=y-h;Y<H;Y+=h)if(Y+h>0)for(let X=x-w;X<W;X+=w)if(X+w>0)ctx.drawImage(c,X,Y,w,h)}
  // Elementos que viajan con el suelo; f recibe la posición en pantalla.
  function each(list,scroll,H,f){for(let n=0;n<list.length;n++){const y=((list[n][1]-scroll)%T+T)%T;for(const Y of [y-T,y])if(Y>-60&&Y<H+60)f(list[n][0],Y,n)}}
@@ -100,12 +100,12 @@ window.WorldBG=(()=>{
   }else if(i===1){
    if(!painted)each(torches,s,H,(x,y,n)=>{const f=1+.06*Math.sin(t*9+n*2)+.05*Math.sin(t*15+n);for(const [r,q] of [[78,.07],[54,.08],[31,.10]]){ctx.globalAlpha=a*q;dot(ctx,x,y,r*f,'#ffb35c')}
     ctx.globalAlpha=a*.85;ctx.fillStyle='#5a3b33';ctx.strokeStyle='#231c36';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x-4,y+3,8,10,2);ctx.fill();ctx.stroke();const h=13*f,w=Math.sin(t*8+n)*2;for(const [k,c] of [[1,'#d9752f'],[.55,'#f3c266']]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x-6*k,y+2);ctx.quadraticCurveTo(x-7*k,y-6*k,x+w*k,y+2-h*k*1.25);ctx.quadraticCurveTo(x+7*k,y-6*k,x+6*k,y+2);ctx.closePath();ctx.fill()}});
-   ctx.globalAlpha=a*.09;lay(ctx,extra('mist'),W,T,t*9,-s*1.06,H);
+   ctx.globalAlpha=a*.05;lay(ctx,extra('mist'),W,T,t*9,-s*1.06,H);
   }else if(i===2){
    ctx.globalAlpha=a*(.07+.05*Math.sin(t*1.3));ctx.fillStyle='#ff7a2e';ctx.fillRect(0,0,W,H);
    each(bubbles,s,H,(x,y,n)=>{const k=(t*.22+n*.37)%1,e=k<.5?0:(k-.5)*2;if(!e)return;ctx.globalAlpha=a*(1-e)*.75;const yy=y-e*46;dot(ctx,x+Math.sin(e*5+n)*7,yy,2.4*(1-e*.4),'#f0913f')});
   }else{
-   ctx.save();ctx.globalAlpha=a*.13;ctx.fillStyle='#e8f8ff';const x=(t*46)%(W*2.6)-240;for(const [d,w] of [[0,44],[62,14]]){ctx.beginPath();ctx.moveTo(x+d+H*.42,0);ctx.lineTo(x+d+w+H*.42,0);ctx.lineTo(x+d+w-H*.12,H);ctx.lineTo(x+d-H*.12,H);ctx.fill()}ctx.restore();
+   ctx.save();ctx.globalAlpha=a*.06;ctx.fillStyle='#e8f8ff';const x=(t*46)%(W*2.6)-240;for(const [d,w] of [[0,44],[62,14]]){ctx.beginPath();ctx.moveTo(x+d+H*.42,0);ctx.lineTo(x+d+w+H*.42,0);ctx.lineTo(x+d+w-H*.12,H);ctx.lineTo(x+d-H*.12,H);ctx.fill()}ctx.restore();
    ctx.globalAlpha=a*.55;for(const [fx,fy,r] of flakes){const X=((fx+t*(16+r*7)+Math.sin(t+fy)*7)%W+W)%W,Y=((fy-s*.8+t*(11+r*6))%T+T)%T;if(Y<H)dot(ctx,X,Y,r,'#dcecf4')}
   }
   ctx.globalAlpha=a}

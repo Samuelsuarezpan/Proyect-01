@@ -96,6 +96,11 @@ async function widen(f,i){
  const jobs=[];for(let k=2;k<=14;k++)jobs.push(Math.round(T*k/16));
  for(const dy of jobs){const C=shifted(side,dy,false),cs=await small(C),l=seam(cs,midS),r=seam(midS,cs);if(!L||l.cost<L.cost)L={...l,C,dy};if(!R||r.cost<R.cost)R={...r,C,dy}}
  const out=join(join(L.C,mid,L.line),R.C,R.line);console.log('ancho',i,out.W+'x'+T,'cortes',L.dy,R.dy,Math.round(L.cost/T),Math.round(R.cost/T));return out}
+async function rim(v){
+ const R=3.2,m=4,W=v.width+m*2,H=v.height+m*2,src=await sharp(v.input).ensureAlpha().raw().toBuffer(),o=Buffer.alloc(W*H*4),al=(x,y)=>x<m||y<m||x>=W-m||y>=H-m?0:src[((y-m)*v.width+x-m)*4+3];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let a=0;for(let dy=-4;dy<5;dy++)for(let dx=-4;dx<5;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=al(X,Y)*Math.max(0,Math.min(1,R+.5-Math.hypot(dx,dy)));if(q>a)a=q}
+  const k=(y*W+x)*4,t=al(x,y)/255,j=((y-m)*v.width+x-m)*4,b=a/255*.92,out=t+b*(1-t);for(let c=0;c<3;c++)o[k+c]=out?((t?src[j+c]*t:0)+[255,244,218][c]*b*(1-t))/out:0;o[k+3]=out*255}
+ v.input=await sharp(o,{raw:{width:W,height:H,channels:4}}).png().toBuffer();v.localX-=m;v.localY-=m}
 module.exports={figures};
 if(require.main===module)(async()=>{
  const items=[],icons=[],actions=[];
@@ -103,6 +108,8 @@ if(require.main===module)(async()=>{
   const name=srcs[s],sheet=order.laminas[name],input=srcFile(name);
   if(!fs.existsSync(input))throw Error('Missing source '+input);
   const small=s===5,cut=await figures(input,sheet.columnas,sheet.filas,s<2,pockets[name],small?128:C,small?116:fits);if(cut.filter(Boolean).length!==sheet.orden.length)throw Error('Figuras perdidas en '+name);
+  // Los enemigos llevan un borde claro fino: así se despegan de cualquier suelo y no se confunden con las piezas.
+  if(s<4)for(const v of cut)await rim(v);
   for(let i=0;i<sheet.orden.length;i++){
    const k=kOf(sheet.orden[i]),isIcon=k.startsWith('i:'),v=cut[i];
    const entry=isIcon?{x:(i%6)*128,y:Math.floor(i/6)*128,cell:128}:old[k];
@@ -129,8 +136,9 @@ if(require.main===module)(async()=>{
  const actionIndex={};for(const{id,target,...rest}of actions)actionIndex[id]=rest;
  // Cuatro suelos en columnas, algo apagados para que destaquen los personajes; cada uno mide W x altos[i] y se repite en vertical sin costura.
  const fl=await Promise.all([0,1,2,3].map(i=>floor(srcFile('07-mundos'),i).then(f=>widen(f,i)))),fw=Math.max(...fl.map(f=>f.W)),fh=Math.max(...fl.map(f=>f.T));
- const board=await sharp(newImage(fw*4,fh)).composite(fl.map((f,i)=>({input:f.data,raw:{width:f.W,height:f.T,channels:3},left:i*fw,top:0}))).flatten({background:'#000'}).png().toBuffer();
- await sharp(board).modulate({saturation:.8,brightness:.8}).webp({quality:82,effort:5}).toFile(path.join(dist,'cartoon-worlds.webp'));
+ // Fondo de verdad: menos color, menos contraste y un punto de desenfoque. El volcán conserva la lava.
+ const tone=[[.58,.78],[.55,.76],[.86,.74],[.55,.72]],quiet=await Promise.all(fl.map((f,i)=>sharp(f.data,{raw:{width:f.W,height:f.T,channels:3}}).blur(.9).modulate({saturation:tone[i][0],brightness:tone[i][1]}).linear(i===2?.72:.62,i===2?10:17).png().toBuffer()));
+ await sharp(newImage(fw*4,fh)).composite(quiet.map((input,i)=>({input,left:i*fw,top:0}))).flatten({background:'#000'}).webp({quality:82,effort:5}).toFile(path.join(dist,'cartoon-worlds.webp'));
  const worlds={cell:fw,widths:fl.map(f=>f.W),heights:fl.map(f=>f.T)};
  const mp=srcFile('09-materiales');let materials=null;
  if(fs.existsSync(mp)){const m=await sharp(mp).metadata(),tiles=[];for(let i=0;i<8;i++){const c=i%4,r=Math.floor(i/4),left=Math.round(c*m.width/4)+3,top=Math.round(r*m.height/2)+3,width=Math.round((c+1)*m.width/4)-left-3,height=Math.round((r+1)*m.height/2)-top-3;const v=await sharp(mp).extract({left,top,width,height}).resize(256,256,{fit:'fill'}).webp({quality:79}).toBuffer();tiles.push({input:v,left:c*256,top:r*256})}
