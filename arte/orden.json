@@ -1,0 +1,491 @@
+{
+ "fondo": "#ff00ff",
+ "laminas": {
+  "01-heroes-jefes": {
+   "columnas": 4,
+   "filas": 3,
+   "orden": [
+    {
+     "tipo": "hero",
+     "id": "normal",
+     "nombre": "Mago"
+    },
+    {
+     "tipo": "hero",
+     "id": "rapid",
+     "nombre": "Pícaro"
+    },
+    {
+     "tipo": "hero",
+     "id": "impact",
+     "nombre": "Guerrero"
+    },
+    {
+     "tipo": "boss",
+     "id": "frost",
+     "nombre": "Dragón"
+    },
+    {
+     "tipo": "boss",
+     "id": "tar",
+     "nombre": "Rey Slime"
+    },
+    {
+     "tipo": "boss",
+     "id": "breaker",
+     "nombre": "Minotauro"
+    },
+    {
+     "tipo": "boss",
+     "id": "split",
+     "nombre": "Reina Araña"
+    },
+    {
+     "tipo": "enemy",
+     "id": "crab",
+     "nombre": "Araña"
+    },
+    {
+     "tipo": "enemy",
+     "id": "sweeper",
+     "nombre": "Araña azul"
+    },
+    {
+     "tipo": "enemy",
+     "id": "crystalline",
+     "nombre": "Gólem de cristal"
+    },
+    {
+     "tipo": "enemy",
+     "id": "shard",
+     "nombre": "Gólem de lava"
+    },
+    {
+     "tipo": "enemy",
+     "id": "carrier",
+     "nombre": "Cofre mimo"
+    }
+   ]
+  },
+  "02-slimes-goblins": {
+   "columnas": 4,
+   "filas": 3,
+   "orden": [
+    {
+     "tipo": "enemy",
+     "id": "bud",
+     "nombre": "Slime"
+    },
+    {
+     "tipo": "enemy",
+     "id": "mini",
+     "nombre": "Slime pequeño"
+    },
+    {
+     "tipo": "enemy",
+     "id": "splitter",
+     "nombre": "Slime divisor"
+    },
+    {
+     "tipo": "enemy",
+     "id": "fuser",
+     "nombre": "Slime fusor"
+    },
+    {
+     "tipo": "enemy",
+     "id": "fused",
+     "nombre": "Slime fusionado"
+    },
+    {
+     "tipo": "enemy",
+     "id": "regen",
+     "nombre": "Slime planta"
+    },
+    {
+     "tipo": "enemy",
+     "id": "runner",
+     "nombre": "Goblin"
+    },
+    {
+     "tipo": "enemy",
+     "id": "thief",
+     "nombre": "Goblin ladrón"
+    },
+    {
+     "tipo": "enemy",
+     "id": "saboteur",
+     "nombre": "Goblin saboteador"
+    },
+    {
+     "tipo": "enemy",
+     "id": "builder",
+     "nombre": "Goblin constructor"
+    },
+    {
+     "tipo": "enemy",
+     "id": "explosive",
+     "nombre": "Diablillo bomba"
+    },
+    {
+     "tipo": "enemy",
+     "id": "ember",
+     "nombre": "Diablillo de fuego"
+    }
+   ]
+  },
+  "03-murcielagos-huesos-orcos": {
+   "columnas": 4,
+   "filas": 3,
+   "orden": [
+    {
+     "tipo": "enemy",
+     "id": "zigzag",
+     "nombre": "Murciélago"
+    },
+    {
+     "tipo": "enemy",
+     "id": "jumper",
+     "nombre": "Murciélago verde"
+    },
+    {
+     "tipo": "enemy",
+     "id": "skater",
+     "nombre": "Murciélago turquesa"
+    },
+    {
+     "tipo": "enemy",
+     "id": "cog",
+     "nombre": "Esqueleto"
+    },
+    {
+     "tipo": "enemy",
+     "id": "linked",
+     "nombre": "Esqueleto maldito"
+    },
+    {
+     "tipo": "enemy",
+     "id": "pusher",
+     "nombre": "Esqueleto con cuernos"
+    },
+    {
+     "tipo": "enemy",
+     "id": "tank",
+     "nombre": "Orco"
+    },
+    {
+     "tipo": "enemy",
+     "id": "brute",
+     "nombre": "Orco bruto"
+    },
+    {
+     "tipo": "enemy",
+     "id": "breaker",
+     "nombre": "Orco demoledor"
+    },
+    {
+     "tipo": "enemy",
+     "id": "ghost",
+     "nombre": "Fantasma"
+    },
+    {
+     "tipo": "enemy",
+     "id": "parasite",
+     "nombre": "Fantasma parásito"
+    },
+    {
+     "tipo": "enemy",
+     "id": "chameleon",
+     "nombre": "Fantasma camaleón"
+    }
+   ]
+  },
+  "04-caballeros-magos": {
+   "columnas": 4,
+   "filas": 3,
+   "orden": [
+    {
+     "tipo": "enemy",
+     "id": "shield",
+     "nombre": "Caballero escudo"
+    },
+    {
+     "tipo": "enemy",
+     "id": "shell",
+     "nombre": "Caballero acorazado"
+    },
+    {
+     "tipo": "enemy",
+     "id": "protector",
+     "nombre": "Caballero protector"
+    },
+    {
+     "tipo": "enemy",
+     "id": "deflector",
+     "nombre": "Caballero dorado"
+    },
+    {
+     "tipo": "enemy",
+     "id": "healer",
+     "nombre": "Seta curandera"
+    },
+    {
+     "tipo": "enemy",
+     "id": "breeder",
+     "nombre": "Seta madre"
+    },
+    {
+     "tipo": "enemy",
+     "id": "commander",
+     "nombre": "Mago comandante"
+    },
+    {
+     "tipo": "enemy",
+     "id": "generator",
+     "nombre": "Mago de rayos"
+    },
+    {
+     "tipo": "enemy",
+     "id": "magnetic",
+     "nombre": "Mago magnético"
+    },
+    {
+     "tipo": "enemy",
+     "id": "cryo",
+     "nombre": "Mago de hielo"
+    },
+    {
+     "tipo": "enemy",
+     "id": "artillery",
+     "nombre": "Mago artillero"
+    }
+   ]
+  },
+  "05-piezas": {
+   "columnas": 5,
+   "filas": 4,
+   "orden": [
+    {
+     "tipo": "peg",
+     "id": "normal",
+     "nombre": "Pivote"
+    },
+    {
+     "tipo": "peg",
+     "id": "boost",
+     "nombre": "Impulso"
+    },
+    {
+     "tipo": "peg",
+     "id": "fragile",
+     "nombre": "Frágil"
+    },
+    {
+     "tipo": "peg",
+     "id": "crystal",
+     "nombre": "Cristal"
+    },
+    {
+     "tipo": "peg",
+     "id": "multiplier",
+     "nombre": "Multiplicador"
+    },
+    {
+     "tipo": "peg",
+     "id": "elastic",
+     "nombre": "Elástico"
+    },
+    {
+     "tipo": "peg",
+     "id": "divider",
+     "nombre": "Divisor"
+    },
+    {
+     "tipo": "peg",
+     "id": "magnet",
+     "nombre": "Imán"
+    },
+    {
+     "tipo": "peg",
+     "id": "elemental",
+     "nombre": "Elemental"
+    },
+    {
+     "tipo": "peg",
+     "id": "teleport",
+     "nombre": "Portal"
+    },
+    {
+     "tipo": "peg",
+     "id": "blastpeg",
+     "nombre": "Explosivo"
+    },
+    {
+     "tipo": "peg",
+     "id": "icepeg",
+     "nombre": "Hielo"
+    },
+    {
+     "tipo": "peg",
+     "id": "bankpeg",
+     "nombre": "Banco"
+    },
+    {
+     "tipo": "peg",
+     "id": "triangle",
+     "nombre": "Rampa"
+    },
+    {
+     "tipo": "peg",
+     "id": "spinner",
+     "nombre": "Girador"
+    },
+    {
+     "tipo": "peg",
+     "id": "target",
+     "nombre": "Diana"
+    },
+    {
+     "tipo": "peg",
+     "id": "bumper",
+     "nombre": "Rebotador"
+    },
+    {
+     "tipo": "peg",
+     "id": "multiball",
+     "nombre": "Multiorbe"
+    },
+    {
+     "tipo": "peg",
+     "id": "deflect",
+     "nombre": "Desviador"
+    }
+   ]
+  },
+  "06-iconos": {
+   "columnas": 6,
+   "filas": 5,
+   "orden": [
+    {
+     "tipo": "icon",
+     "id": "damage"
+    },
+    {
+     "tipo": "icon",
+     "id": "speed"
+    },
+    {
+     "tipo": "icon",
+     "id": "caliber"
+    },
+    {
+     "tipo": "icon",
+     "id": "spread"
+    },
+    {
+     "tipo": "icon",
+     "id": "wave"
+    },
+    {
+     "tipo": "icon",
+     "id": "impact"
+    },
+    {
+     "tipo": "icon",
+     "id": "explosive"
+    },
+    {
+     "tipo": "icon",
+     "id": "electric"
+    },
+    {
+     "tipo": "icon",
+     "id": "frost"
+    },
+    {
+     "tipo": "icon",
+     "id": "split"
+    },
+    {
+     "tipo": "icon",
+     "id": "venom"
+    },
+    {
+     "tipo": "icon",
+     "id": "metal"
+    },
+    {
+     "tipo": "icon",
+     "id": "rebound"
+    },
+    {
+     "tipo": "icon",
+     "id": "shards"
+    },
+    {
+     "tipo": "icon",
+     "id": "echo"
+    },
+    {
+     "tipo": "icon",
+     "id": "heavy"
+    },
+    {
+     "tipo": "icon",
+     "id": "light"
+    },
+    {
+     "tipo": "icon",
+     "id": "sniper"
+    },
+    {
+     "tipo": "icon",
+     "id": "gemMagnet"
+    },
+    {
+     "tipo": "icon",
+     "id": "miner"
+    },
+    {
+     "tipo": "icon",
+     "id": "collector"
+    },
+    {
+     "tipo": "icon",
+     "id": "gemBlast"
+    },
+    {
+     "tipo": "icon",
+     "id": "gemSplit"
+    },
+    {
+     "tipo": "icon",
+     "id": "heal"
+    },
+    {
+     "tipo": "icon",
+     "id": "gem"
+    },
+    {
+     "tipo": "icon",
+     "id": "skull"
+    },
+    {
+     "tipo": "icon",
+     "id": "flag"
+    },
+    {
+     "tipo": "icon",
+     "id": "trophy"
+    },
+    {
+     "tipo": "icon",
+     "id": "clock"
+    },
+    {
+     "tipo": "icon",
+     "id": "cannon"
+    }
+   ]
+  }
+ }
+}

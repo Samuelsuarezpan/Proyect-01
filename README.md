@@ -4,6 +4,10 @@ Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de C
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
 
+## Arte de referencia
+
+`arte/` contiene el atlas de estilo, las láminas limpias y los textos (`PROMPTS.md`) para trabajar el arte con otra IA. Se regenera con `node tools/style-atlas.js`. El juego no carga nada de esa carpeta.
+
 ## Cambios de V0.39
 
 - Temática RPG de fantasía: 14 familias de criaturas y jefes (slimes, goblins, orcos, esqueletos, dragón...). Los tipos de enemigo y sus reglas no cambian; `family` en `toy-3d.js` asigna el cuerpo de cada uno.
