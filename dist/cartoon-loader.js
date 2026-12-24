@@ -4,7 +4,8 @@
  try{
   const [data,image,icons,worlds]=await Promise.all([fetch('./cartoon-data.json').then(r=>{if(!r.ok)throw Error('Missing cartoon-data.json');return r.json()}),loadImage('./cartoon-atlas.webp'),loadImage('./cartoon-icons.webp'),loadImage('./cartoon-worlds.webp')]);
   const actions=Object.keys(data.actionIndex||{}).length?await loadImage('./cartoon-actions.webp').catch(()=>null):null;
-  window.cartoonArt={...data,image,icons,worldsImage:worlds,actions};
+  const materialsImage=data.materials?await loadImage('./gouache-ui.webp').catch(()=>null):null;
+  window.cartoonArt={...data,image,icons,worldsImage:worlds,actions,materialsImage};
   window.toyAtlas={index:data.index,image};
   window.dispatchEvent(new Event('cartoon-art-ready'));
  }catch(e){console.warn('Cartoon assets unavailable; using built-in fallback',e)}

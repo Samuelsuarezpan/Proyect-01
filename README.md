@@ -1,9 +1,16 @@
-# Toy Attack — V0.40
+# Toy Attack — V0.41
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
 
+## V0.41 — Gouache ilustrado
+- Revisión exclusivamente estética sobre V0.40: misma temática RPG, mismas criaturas, mismos identificadores, mismos colores funcionales, mismas reglas y físicas.
+- Los 66 sprites, los 30 iconos, las nueve poses de los tres héroes y los cuatro mundos se han repintado con gouache mate, volumen por manchas de color, grano de pincel y contornos suaves. Las animaciones procedurales existentes se mantienen.
+- Se añade una lámina de ocho materiales pintados, aplicada en el menú, cartas, controles y marco del tablero; las bolas tienen un acabado mate. Elementos auxiliares (barras, partículas y avisos) permanecen procedurales por claridad y rendimiento.
+- Los atlas siguen en `dist/cartoon-*.webp`; `dist/gouache-ui.webp` contiene materiales. Las nueve láminas fuente están en `arte/cartoon/`. Versión previa preservada en la rama chatgpt/cartoon-art-v040.
+- Para reconstruir: `npm install --no-save sharp` y `node tools/pack-cartoon.cjs`. Para jugar: servir `dist/` por HTTP.
+ 
 ## V0.40 — Cartoon 2D
 - Arte original ilustrado: 66 sprites de entidades (3 héroes, 44 enemigos/jefes y 19 pivotes), 30 iconos y 4 tableros, en cuatro atlas WebP con metadatos.
 - El render 2D es el activo; los modelos y atlas V0.39 se conservan. No se modifican las reglas ni físicas.

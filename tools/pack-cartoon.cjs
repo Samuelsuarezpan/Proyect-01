@@ -18,13 +18,16 @@ async function isolate(input,col,row,columns,rows,white=false,size=C,fit=fits){
  const width=Math.round(w*(col+1)/columns)-left-1,height=Math.round(h*(row+1)/rows)-top-1;
  const {data,info}=await sharp(input).extract({left,top,width,height}).ensureAlpha().raw().toBuffer({resolveWithObject:true});
  const sw=info.width,sh=info.height,n=sw*sh,seen=new Uint8Array(n),q=new Int32Array(n);let rear=0,front=0;
- const bg=i=>{const p=i*4,r=data[p],g=data[p+1],b=data[p+2];return data[p+3]<8||(white?Math.min(r,g,b)>210&&Math.max(r,g,b)-Math.min(r,g,b)<48:r>140&&b>135&&Math.min(r,b)-g>65)};
+ const bg=i=>{const p=i*4,r=data[p],g=data[p+1],b=data[p+2];return data[p+3]<8||(white?r>237&&g>218&&b>185&&r-b<72&&g-b<48:r>210&&b>205&&g<62&&Math.abs(r-b)<55)};
  const add=i=>{if(i<0||i>=n||seen[i]||!bg(i))return;seen[i]=1;q[rear++]=i};
  for(let x=0;x<sw;x++){add(x);add((sh-1)*sw+x)}
  for(let y=0;y<sh;y++){add(y*sw);add(y*sw+sw-1)}
  while(front<rear){let i=q[front++],x=i%sw;data[i*4+3]=0;if(x>0)add(i-1);if(x<sw-1)add(i+1);add(i-sw);add(i+sw)}
  // Color key only pure-magenta residual pockets (never white inside faces).
- if(!white)for(let i=0;i<n;i++){let p=i*4;if(data[p]>215&&data[p+1]<38&&data[p+2]>210)data[p+3]=0}
+ if(!white)for(let i=0;i<n;i++){let p=i*4;if(data[p]>210&&data[p+1]<62&&data[p+2]>205&&Math.abs(data[p]-data[p+2])<55)data[p+3]=0}
+ const visited=new Uint8Array(n),parts=[];let biggest=0;
+ for(let i=0;i<n;i++){if(visited[i]||data[i*4+3]<16)continue;let count=0,touch=false;let r=0,f=0;q[r++]=i;visited[i]=1;while(f<r){const j=q[f++],x=j%sw,y=(j/sw)|0;count++;if(x<4||x>=sw-4||y<4||y>=sh-4)touch=true;for(const k of [x>0?j-1:-1,x<sw-1?j+1:-1,y>0?j-sw:-1,y<sh-1?j+sw:-1])if(k>=0&&!visited[k]&&data[k*4+3]>=16){visited[k]=1;q[r++]=k}};if(count>biggest)biggest=count;parts.push({count,touch,px:q.slice(0,r)})}
+ for(const part of parts)if(part.touch&&part.count<biggest*.047)for(const p of part.px)data[p*4+3]=0;
  let x0=sw,y0=sh,x1=-1,y1=-1;
  for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){const i=(y*sw+x)*4;if(data[i+3]>16){x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)}}
  if(x1<x0)throw Error('Empty asset '+input+' '+col+','+row);
@@ -48,22 +51,26 @@ async function isolate(input,col,row,columns,rows,white=false,size=C,fit=fits){
  }
  if(items.length!==Object.keys(old).length)throw Error('Incomplete entities');
  const index={};for(const {id,target,...rest} of items)index[id]=rest;
- await sharp(newImage(C*8,C*9)).composite(items.map(x=>x.target)).webp({quality:90,alphaQuality:100,effort:6}).toFile(path.join(dist,'cartoon-atlas.webp'));
+ await sharp(newImage(C*8,C*9)).composite(items.map(x=>x.target)).webp({quality:86,alphaQuality:100,effort:4}).toFile(path.join(dist,'cartoon-atlas.webp'));
  const iconIndex={};for(const {id,target,...rest} of icons)iconIndex[id]=rest;
- await sharp(newImage(128*6,128*5)).composite(icons.map(x=>x.target)).webp({quality:92,alphaQuality:100,effort:6}).toFile(path.join(dist,'cartoon-icons.webp'));
+ await sharp(newImage(128*6,128*5)).composite(icons.map(x=>x.target)).webp({quality:92,alphaQuality:100,effort:4}).toFile(path.join(dist,'cartoon-icons.webp'));
  const ap=srcFile('08-hero-actions');
  if(fs.existsSync(ap)){
   for(let r=0;r<3;r++)for(let c=0;c<3;c++){
    const id=['normal','rapid','impact'][r],v=await isolate(ap,c,r,3,3,false,C,fits);
    actions.push({id:id+':'+c,x:c*C,y:r*C,cell:C,spriteW:v.width,spriteH:v.height,target:{input:v.input,left:c*C+v.localX,top:r*C+v.localY}})
   }
-  await sharp(newImage(C*3,C*3)).composite(actions.map(x=>x.target)).webp({quality:91,alphaQuality:100,effort:6}).toFile(path.join(dist,'cartoon-actions.webp'))
+  await sharp(newImage(C*3,C*3)).composite(actions.map(x=>x.target)).webp({quality:91,alphaQuality:100,effort:4}).toFile(path.join(dist,'cartoon-actions.webp'))
  }
  const actionIndex={};for(const{id,target,...rest}of actions)actionIndex[id]=rest;
  // The four environmental strips are separated into four texture regions.
  const wp=srcFile('07-mundos'),m=await sharp(wp).metadata(),worlds=[];
  for(let i=0;i<4;i++){const left=Math.round(i*m.width/4)+3,w=Math.round((i+1)*m.width/4)-left-3;const v=await sharp(wp).extract({left,top:3,width:w,height:m.height-6}).resize(420,960,{fit:'fill'}).webp({quality:85,effort:5}).toBuffer();worlds.push({input:v,left:i*420,top:0})}
- await sharp(newImage(420*4,960)).composite(worlds).webp({quality:87,effort:6}).toFile(path.join(dist,'cartoon-worlds.webp'));
- fs.writeFileSync(path.join(dist,'cartoon-data.json'),JSON.stringify({index,iconIndex,actionIndex,worlds:{width:420,height:960,count:4}},null,2));
+ await sharp(newImage(420*4,960)).composite(worlds).webp({quality:87,effort:4}).toFile(path.join(dist,'cartoon-worlds.webp'));
+ const mp=srcFile('09-materiales');let materials=null;
+ if(fs.existsSync(mp)){const m=await sharp(mp).metadata(),tiles=[];for(let i=0;i<8;i++){const c=i%4,r=Math.floor(i/4),left=Math.round(c*m.width/4)+3,top=Math.round(r*m.height/2)+3,width=Math.round((c+1)*m.width/4)-left-3,height=Math.round((r+1)*m.height/2)-top-3;const v=await sharp(mp).extract({left,top,width,height}).resize(256,256,{fit:'fill'}).webp({quality:79}).toBuffer();tiles.push({input:v,left:c*256,top:r*256})}
+ await sharp(newImage(1024,512)).composite(tiles).webp({quality:84,effort:4}).toFile(path.join(dist,'gouache-ui.webp'));materials={cell:256,columns:4,rows:2};
+ }
+ fs.writeFileSync(path.join(dist,'cartoon-data.json'),JSON.stringify({index,iconIndex,actionIndex,worlds:{width:420,height:960,count:4},materials},null,2));
  console.log('Packed',items.length,'entities,',icons.length,'icons,',actions.length,'hero key poses, 4 worlds');
 })().catch(e=>{console.error(e);process.exit(1)});
