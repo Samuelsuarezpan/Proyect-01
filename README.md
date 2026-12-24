@@ -1,8 +1,17 @@
-# Toy Attack — V0.46
+# Toy Attack — V0.47
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.47 — Estilo Pocket
+- Integra el arte de la rama `chatgpt/pocket-art-v042` (LCD de cuatro tonos, carcasa crema y deslizador verde) sobre la V0.46, conservando poderes, controles, muralla y suelos en movimiento. Las reglas y las colisiones no cambian.
+- El juego arranca en **Pocket**; el último botón del menú alterna con **Pintado** (el arte gouache de V0.46) y la elección se recuerda (`toy-attack-style`). Si el arte Pocket no carga, se usa el pintado.
+- `tools/pocket-frames.cjs` genera `dist/pocket-frames.webp`: 47 personajes × 16 fotogramas a tamaño real de píxel. 11 usan los ciclos dibujados de la rama; los otros 36 se animan según su familia (limo, volador, fantasma, araña, caminante, pesado, jefe).
+- Suelos Pocket sin costura, a escala y en trama clara; los tonos oscuros quedan para personajes, bolas y pivotes.
+- `dist/pocket.js` traduce los colores a cuatro tonos al dibujar, sin releer la pantalla en cada fotograma. Resolución interna de 430–640 píxeles de ancho, elegida para que todos los píxeles midan lo mismo.
+- Regenerar: `npm install --no-save sharp && node tools/pocket-frames.cjs`. `pocket-motion.*` es material fuente de esa herramienta; el juego no lo carga.
+- Pendiente: fluidez y sonido en un móvil real.
 
 ## V0.46 — Personajes separados del fondo
 

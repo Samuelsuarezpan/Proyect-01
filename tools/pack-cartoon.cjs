@@ -51,7 +51,7 @@ async function figures(input,columns,rows,cream,seeds=[],size=C,fit=fits){
 }
 // Suelo sin costura y sin estirar: el final de la pintura se solapa con su principio y se unen por el
 // camino que menos se nota (el solape y el desplazamiento se eligen midiendo ese camino).
-async function floor(input,i){
+async function floor(input,i,[lo,hi,step]=[40,300,4]){
  const m=await sharp(input).metadata(),x0=Math.round(i*m.width/4)+2,W=Math.round((i+1)*m.width/4)-2-x0,H=m.height;
  const d=await sharp(input).extract({left:x0,top:0,width:W,height:H}).removeAlpha().raw().toBuffer();
  const soft=await sharp(d,{raw:{width:W,height:H,channels:3}}).blur(1.2).raw().toBuffer();
@@ -59,7 +59,7 @@ async function floor(input,i){
   for(let x=0;x<W;x++)for(let y=0;y<ov;y++){const a=((H-ov+y)*W+x)*3,b=(y*W+x)*3;let v=(soft[a]-soft[b])**2+(soft[a+1]-soft[b+1])**2+(soft[a+2]-soft[b+2])**2;
    if(y<4||y>=ov-4)v+=1e5;if(x){let k=0,z=1e30;for(let t=-2;t<3;t++){const Y=y+t;if(Y<0||Y>=ov)continue;const c=e[(x-1)*ov+Y]+Math.abs(t)*30;if(c<z){z=c;k=t}}v+=z;from[x*ov+y]=k}e[x*ov+y]=v}
   let y=0;for(let k=1;k<ov;k++)if(e[(W-1)*ov+k]<e[(W-1)*ov+y])y=k;const cost=e[(W-1)*ov+y],line=[];for(let x=W-1;x>=0;x--){line[x]=y;y+=from[x*ov+y]}return {ov,cost,line}};
- let best=null;for(let ov=40;ov<=300;ov+=4){const c=cut(ov);if(!best||c.cost<best.cost)best=c}
+ let best=null;for(let ov=lo;ov<=hi;ov+=step){const c=cut(ov);if(!best||c.cost<best.cost)best=c}
  const {ov,line}=best,T=H-ov,out=Buffer.alloc(W*T*3);
  for(let x=0;x<W;x++)for(let y=0;y<T;y++){const k=(y*W+x)*3;let a=y<ov?Math.max(0,Math.min(1,(y-line[x]+3)/6)):1;for(let c=0;c<3;c++){const top=d[k+c],low=y<ov?d[((T+y)*W+x)*3+c]:top;out[k+c]=Math.round(low+(top-low)*a)}}
  console.log('suelo',i,'solape',ov,'coste',Math.round(Math.sqrt(best.cost/W)));
@@ -68,7 +68,7 @@ async function floor(input,i){
 // La lámina es estrecha y, a todo el ancho del tablero, piedras y setas salían gigantes. Se unen tres
 // columnas de la misma pintura (desplazadas en vertical y la central en espejo) por el corte que menos se
 // nota. El corte empieza y acaba en el mismo punto, así que el conjunto sigue repitiéndose sin costura.
-const OV=104;
+let OV=104;
 function shifted({data,W,T},dy,flip){const o=Buffer.alloc(W*T*3);for(let y=0;y<T;y++)for(let x=0;x<W;x++){const k=(((y+dy)%T)*W+(flip?W-1-x:x))*3;data.copy(o,(y*W+x)*3,k,k+3)}return {data:o,W,T}}
 const small=async f=>({data:await sharp(f.data,{raw:{width:f.W,height:f.T,channels:3}}).blur(1.4).raw().toBuffer(),W:f.W,T:f.T});
 function seam(A,B){ // A y B suavizadas; el final de A se solapa con el principio de B
@@ -91,8 +91,8 @@ async function meadow(f){
  for(let pass=0;pass<7;pass++){let best=null;for(const [dy,fl] of tries){let g=0;for(let y=0;y<T;y+=5)for(let x=0;x<W;x+=5){const j=((y+dy)%T)*W+(fl?W-1-x:x);if(left[y*W+x]>.02&&need[j]<.02)g+=left[y*W+x]}if(!best||g>best.g)best={g,dy,fl}}
   if(best.g<4)break;for(let y=0;y<T;y++)for(let x=0;x<W;x++){const i=y*W+x,j=((y+best.dy)%T)*W+(best.fl?W-1-x:x),w=Math.min(left[i],1)*Math.max(0,1-need[j]*3);if(w<=0)continue;const n=need[i]||1,u=w/n;for(let c=0;c<3;c++)out[i*3+c]=pass&&false?0:out[i*3+c]*(1-w)+data[j*3+c]*w;left[i]-=w}}
  return {data:Buffer.from(out.map(v=>Math.max(0,Math.min(255,Math.round(v))))),W,T}}
-async function widen(f,i){
- const side=i===0?await meadow(f):f,T=f.T,mid=shifted(f,0,true),midS=await small(mid);let L=null,R=null;
+async function widen(f,i,ov=104,path=true){
+ OV=ov;const side=i===0&&path?await meadow(f):f,T=f.T,mid=shifted(f,0,true),midS=await small(mid);let L=null,R=null;
  const jobs=[];for(let k=2;k<=14;k++)jobs.push(Math.round(T*k/16));
  for(const dy of jobs){const C=shifted(side,dy,false),cs=await small(C),l=seam(cs,midS),r=seam(midS,cs);if(!L||l.cost<L.cost)L={...l,C,dy};if(!R||r.cost<R.cost)R={...r,C,dy}}
  const out=join(join(L.C,mid,L.line),R.C,R.line);console.log('ancho',i,out.W+'x'+T,'cortes',L.dy,R.dy,Math.round(L.cost/T),Math.round(R.cost/T));return out}
@@ -101,7 +101,7 @@ async function rim(v){
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let a=0;for(let dy=-4;dy<5;dy++)for(let dx=-4;dx<5;dx++){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=W||Y>=H)continue;const q=al(X,Y)*Math.max(0,Math.min(1,R+.5-Math.hypot(dx,dy)));if(q>a)a=q}
   const k=(y*W+x)*4,t=al(x,y)/255,j=((y-m)*v.width+x-m)*4,b=a/255*.92,out=t+b*(1-t);for(let c=0;c<3;c++)o[k+c]=out?((t?src[j+c]*t:0)+[255,244,218][c]*b*(1-t))/out:0;o[k+3]=out*255}
  v.input=await sharp(o,{raw:{width:W,height:H,channels:4}}).png().toBuffer();v.localX-=m;v.localY-=m}
-module.exports={figures};
+module.exports={figures,floor,widen};
 if(require.main===module)(async()=>{
  const items=[],icons=[],actions=[];
  for(let s=0;s<srcs.length;s++){
