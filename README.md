@@ -1,8 +1,15 @@
-# Toy Attack — V0.52
+# Toy Attack — V0.53
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.53 — Progreso entre partidas
+- `dist/progress.js`: los cristales recogidos se guardan siempre, aunque se gasten en cambios durante la partida, se reinicie o se salga de la app a mitad.
+- Taller (menú y pantalla final): ocho mejoras permanentes — Fuerza, Ritmo, Muralla (hasta 4 vidas), Ventaja (mejoras de salida), Poder, Cazador (jefes), Fortuna y Cambio (gratis). Cada nivel cuesta más.
+- Trofeos: vencer a cada jefe, aguantar 3, 5 y 8 minutos y sumar 25 plenos; pagan cristales una vez. Los héroes siguen desbloqueándose por bajas.
+- Guardado en el dispositivo: `toy-attack-progress-v1`. No se comparte entre navegadores ni móviles.
+- Menú compacto en pantallas bajas.
 
 ## V0.52 — Tablero de pinball fijo
 - `dist/board.js`: las piezas ya no caminan entre las tropas. Forman un tablero fijo entre la muralla y los enemigos, con 6 diseños de 60 s que rotan. Las filas dejan pasillos rectos entre piezas para disparar directo.

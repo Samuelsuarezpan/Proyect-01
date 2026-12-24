@@ -34,7 +34,7 @@ const Board=(()=>{
  function hit(p){const s=p.slot;if(!s||s.kind!=='normal'||s.lit)return;s.lit=p.lamp=true;const studs=slots.filter(q=>q.kind==='normal'),on=studs.filter(q=>q.lit).length;sound(660+on*70,.03,.09);
   if(on<studs.length)return;
   for(const q of studs){q.lit=false;if(q.peg&&!q.peg.broken){q.peg.lamp=false;rings.push({x:q.x,y:y(q),r:34,t:.5,max:.5,c:'#ffe08a'});if(studs.indexOf(q)%2===0&&balls.length<34)pinReleaseQueue.push(newBall(q.x,y(q)+q.peg.r+9,rnd(-90,90),60,damage*.8))}}
-  addPower(10);jackpots++;comboSeen['¡PLENO!']=-99;combo('¡PLENO!','multi');sound(1050,.06,.35);collectionPulse=.25}
+  addPower(10);jackpots++;Progress.pleno();comboSeen['¡PLENO!']=-99;combo('¡PLENO!','multi');sound(1050,.06,.35);collectionPulse=.25}
  let jackpots=0;
  return {update,reset,hit,y,plans,code,get slots(){return slots},get jackpots(){return jackpots}};
 })();
