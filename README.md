@@ -1,8 +1,16 @@
-# Toy Attack — V0.38
+# Toy Attack — V0.39
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## Cambios de V0.39
+
+- Temática RPG de fantasía: 14 familias de criaturas y jefes (slimes, goblins, orcos, esqueletos, dragón...). Los tipos de enemigo y sus reglas no cambian; `family` en `toy-3d.js` asigna el cuerpo de cada uno.
+- Héroes en lugar de cañones: Mago, Pícaro y Guerrero, con los mismos valores y desbloqueos que antes.
+- Mundos: Bosque, Cripta, Volcán y Cumbre Helada. Interfaz de madera, oro y pergamino. Habilidades renombradas.
+- Fuente Germania One incluida en `dist/vendor/` (licencia OFL).
+- `tools/bake-atlas.js` regenera los sprites de respaldo y del menú desde los modelos 3D. Ejecutarlo al cambiar una criatura.
 
 ## Cambios de V0.38
 
