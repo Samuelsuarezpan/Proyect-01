@@ -1,8 +1,14 @@
-# Pocket Siege — V0.60
+# Pocket Siege — V0.61
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.61 · Presentación a tamaño real y menú oscuro
+
+- **Presentación:** la ilustración ya no se estira; 1 punto del dibujo = 1 píxel en cualquier pantalla. El logo queda arriba y «PRESS START» abajo; la escena se recorta o el cielo crece según el hueco, y el dragón se recoloca para no taparse con el logo.
+- Cada pieza animada lleva solo sus puntos (antes el dragón arrastraba trozos del logo y del orbe) y un borde oscuro que la separa del fondo.
+- **Menú principal:** fondo oscuro y solo el logo arriba, sin el desfile de personajes.
 
 ## V0.60 · Pocket Siege — nueva identidad y presentación
 
