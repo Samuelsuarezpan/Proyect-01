@@ -1,4 +1,4 @@
-/* Progreso entre partidas: los cristales recogidos se guardan siempre (aunque se gasten en cambios) y
+/* Progreso entre partidas: las monedas recogidas se guardan siempre (aunque se gasten en cambios) y
    compran mejoras permanentes en el Taller. Los trofeos se logran una vez y pagan cristales.
    Todo queda en este dispositivo: localStorage 'toy-attack-progress-v1'. */
 const Progress=(()=>{
@@ -10,7 +10,9 @@ const Progress=(()=>{
   {id:'ventaja',icon:'scroll',name:'Ventaja',text:'Mejora inicial',max:2,cost:400,grow:2.5},
   {id:'poder',icon:'staff',name:'Poder',text:'Carga +12%',max:4,cost:150},
   {id:'cazador',icon:'hunter',name:'Cazador',text:'A jefes +15%',max:4,cost:180},
-  {id:'fortuna',icon:'luck',name:'Fortuna',text:'Gemas +10%',max:5,cost:160},
+  {id:'fortuna',icon:'luck',name:'Fortuna',text:'Oro +10%',max:5,cost:160},
+  {id:'saber',icon:'gem',name:'Saber',text:'Experiencia +6%',max:5,cost:150},
+  {id:'iman',icon:'gemMagnet',name:'Imán',text:'Alcance +25%',max:3,cost:140},
   {id:'cambio',icon:'dice',name:'Cambio',text:'1 gratis',max:3,cost:120}];
  const trophies=[
   {id:'frost',toy:0,name:'Dragón',text:'Véncelo',pay:100},{id:'tar',toy:1,name:'Slime',text:'Véncelo',pay:150},
@@ -29,17 +31,21 @@ const Progress=(()=>{
  // Tras preparar la partida: carga inicial del poder y mejoras de salida.
  function ready(){power=Math.min(100,15*level('poder'));if(level('ventaja')){xp=need;if(level('ventaja')>1)xp+=xpNeed(1)}}
  function buy(id){const i=items.find(i=>i.id===id);if(!can(i))return false;bank-=price(i);lv[id]=level(id)+1;save();return true}
+ // Devolver: recupera entero lo gastado en el Taller, para probar otro reparto.
+ const spent=()=>items.reduce((n,i)=>{for(let k=0;k<level(i.id);k++)n+=Math.round(i.cost*Math.pow(i.grow||GROW,k)/10)*10;return n},0);
+ function refund(){const n=spent();bank+=n;for(const i of items)lv[i.id]=0;save();return n}
  const pips=(n,max)=>'<span class="pips">'+Array.from({length:max},(_,k)=>'<i class="'+(k<n?'on':'')+'"></i>').join('')+'</span>';
- const purse=()=>'<div class="purse">'+tile('gem','Cristales')+'<b>'+bank+'</b></div>';
+ const purse=()=>'<div class="purse">'+tile('coin','Oro')+'<b>'+bank+'</b></div>';
  function shop(back){state=state==='end'?'end':'menu';overlay.classList.remove('hidden');
-  overlay.classList.remove('menuPanel');panel.innerHTML='<h2>Taller</h2>'+purse()+'<div class="shop">'+items.map(i=>{const n=level(i.id),full=n>=i.max;return '<button class="ware" data-ware="'+i.id+'" '+(can(i)?'':'disabled')+(full?' data-full':'')+' aria-label="'+i.name+': '+i.text+'. Nivel '+n+' de '+i.max+(full?', completo':', cuesta '+price(i)+' cristales')+'">'+tile(i.icon)+'<span><b>'+i.name+'</b>'+pips(n,i.max)+'</span><small>'+i.text+'</small><em>'+(full?'Máx':tile('gem')+price(i))+'</em></button>'}).join('')+'</div><button class="secondary" id="back">Volver</button>';
-  panel.querySelector('#back').onclick=back;panel.querySelectorAll('[data-ware]').forEach(b=>b.onclick=()=>{if(buy(b.dataset.ware)){beginAudio();Chip.fx('buy');shop(back);panel.querySelector('[data-ware="'+b.dataset.ware+'"]').classList.add('bought')}})}
+  overlay.classList.remove('menuPanel');panel.innerHTML='<h2>Taller</h2>'+purse()+'<div class="shop">'+items.map(i=>{const n=level(i.id),full=n>=i.max;return '<button class="ware" data-ware="'+i.id+'" '+(can(i)?'':'disabled')+(full?' data-full':'')+' aria-label="'+i.name+': '+i.text+'. Nivel '+n+' de '+i.max+(full?', completo':', cuesta '+price(i)+' monedas')+'">'+tile(i.icon)+'<span><b>'+i.name+'</b>'+pips(n,i.max)+'</span><small>'+i.text+'</small><em>'+(full?'Máx':tile('coin')+price(i))+'</em></button>'}).join('')+'</div><div class="btnRow turn2"><button class="secondary" id="refund" aria-label="Devolver todo: recuperas '+spent()+' monedas"'+(spent()?'':' disabled')+'>'+(back.sure?'¿Seguro?':'Devolver')+'</button><button class="secondary" id="back">Volver</button></div>';
+  panel.querySelector('#refund').onclick=()=>{if(!back.sure){back.sure=true;return shop(back)}back.sure=false;refund();Chip.fx('buy');shop(back)};
+  panel.querySelector('#back').onclick=()=>{back.sure=false;back()};panel.querySelectorAll('[data-ware]').forEach(b=>b.onclick=()=>{back.sure=false;if(buy(b.dataset.ware)){beginAudio();Chip.fx('buy');shop(back);panel.querySelector('[data-ware="'+b.dataset.ware+'"]').classList.add('bought')}})}
  function hall(back){state='menu';const row=(pic,name,text,ok)=>'<div class="ware'+(ok?' won':'')+'">'+pic+'<span><b>'+name+'</b></span><small>'+text+'</small></div>';
-  overlay.classList.remove('menuPanel');panel.innerHTML='<h2>Trofeos</h2><div class="beasts">'+trophies.filter(t=>'toy' in t).map(t=>'<div class="beast'+(done[t.id]?' won':'')+'">'+figure('b:'+t.id,{still:!done[t.id],trim:8,flat:1})+'<em>'+(done[t.id]?t.name:tile('gem')+t.pay)+'</em></div>').join('')+'</div><div class="shop hall">'+unlocks.map(u=>row(tile(totalKills>=u.at?'trophy':'skull'),u.name,totalKills>=u.at?'Conseguido':totalKills+'/'+u.at+' bajas',totalKills>=u.at)).join('')+trophies.filter(t=>t.icon).map(t=>row(t.icon?tile(done[t.id]?'trophy':t.icon):'<i class="toy" style="background-position:'+(t.toy/7*100)+'% '+(5/8*100)+'%"></i>',t.name,done[t.id]?'Conseguido':(t.count?Math.min(plenos,t.count)+'/'+t.count+' ':'')+t.text+'<em>'+tile('gem')+t.pay+'</em>',done[t.id])).join('')+'</div><button class="secondary" id="back">Volver</button>';panel.querySelector('#back').onclick=back}
+  overlay.classList.remove('menuPanel');panel.innerHTML='<h2>Trofeos</h2><div class="beasts">'+trophies.filter(t=>'toy' in t).map(t=>'<div class="beast'+(done[t.id]?' won':'')+'">'+figure('b:'+t.id,{still:!done[t.id],trim:8,flat:1})+'<em>'+(done[t.id]?t.name:tile('coin')+t.pay)+'</em></div>').join('')+'</div><div class="shop hall">'+unlocks.map(u=>row(tile(totalKills>=u.at?'trophy':'skull'),u.name,totalKills>=u.at?'Conseguido':totalKills+'/'+u.at+' bajas',totalKills>=u.at)).join('')+trophies.filter(t=>t.icon).map(t=>row(t.icon?tile(done[t.id]?'trophy':t.icon):'<i class="toy" style="background-position:'+(t.toy/7*100)+'% '+(5/8*100)+'%"></i>',t.name,done[t.id]?'Conseguido':(t.count?Math.min(plenos,t.count)+'/'+t.count+' ':'')+t.text+'<em>'+tile('coin')+t.pay+'</em>',done[t.id])).join('')+'</div><button class="secondary" id="back">Volver</button>';panel.querySelector('#back').onclick=back}
  const affordable=()=>items.some(can);
- const button=()=>'<button class="secondary shopBtn" id="shopBtn">'+tile('metal')+'Taller '+tile('gem')+bank+(affordable()?'<span class="new">!</span>':'')+'</button>';
+ const button=()=>'<button class="secondary shopBtn" id="shopBtn">'+tile('metal')+'Taller '+tile('coin')+bank+(affordable()?'<span class="new">!</span>':'')+'</button>';
  let freeRerolls=0;
- return {items,trophies,begin,ready,deposit,buy,shop,hall,button,award,price,level,
+ return {items,trophies,begin,ready,deposit,buy,refund,spent,shop,hall,button,award,price,level,
   damage:()=>1+.1*level('fuerza'),rate:()=>1/(1+.06*level('ritmo')),charge:()=>1+.12*level('poder'),boss:()=>1+.15*level('cazador'),
   pleno(){plenos++;if(plenos>=25)award('pleno')},get bank(){return bank},get earned(){return earned()},get fresh(){return fresh},get free(){return freeRerolls},useFree(){freeRerolls--},
   get won(){return trophies.filter(t=>done[t.id]).length+unlocks.filter(u=>totalKills>=u.at).length},get total(){return trophies.length+unlocks.length}};

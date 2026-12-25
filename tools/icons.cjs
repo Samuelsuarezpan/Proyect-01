@@ -45,6 +45,7 @@ const I={
  swipe:f('M10 6v20L1 16zM22 6v20l9-10z',3)+f('M12 14h8v4h-8z',2),redo:s('M26 16a10 10 0 1 1-4-8',3,3.600)+f('M27 1v11H16z',3),home:f('M16 3l14 12h-4v13H6V15H2z',3)+f('M13 18h6v10h-6z',0),
  multi:ball(9,10,6)+ball(22,12,6)+ball(15,23,6),lock:s('M10 14V9a6 6 0 0 1 12 0v5',2,3.500)+f('M6 14h20v15H6z',3)+f('M14 18h4v3h-1v5h-2v-5h-1z',0),
  wind:s('M3 11h15c6 0 6-8 1-8-3 0-4 2-3 4M3 17h23c5 0 5 8 0 8-3 0-4-2-3-4M3 23h12c4 0 4 6 0 6',3,2.800),
+ coin:o(16,16,13,2)+o(15,15,11.500,3)+o(16,16,7.500,2)+f('M14.500 11h4v11h-4z',3)+f('M12.500 12.500l3-2v3z',3),
  // Taller
  rhythm:s('M8 3c14 6 14 20 0 26',3,3.500)+s('M8 3v26',2,1.400)+at(18,16,1,arrow(3),90),
  wall:f('M3 6h5v4h5V6h6v4h5V6h5v23H3z',3)+s('M3 15h26M3 22h26M10 10v5M22 10v5M16 15v7M9 22v7M23 22v7',0,1.700)+f('M4 23.500h4.500V29H4zM17 16h12v5H17z',2),
@@ -84,7 +85,7 @@ if(require.main===module)(async()=>{
  const all=[...names.map(id=>[id,N=>badge(I[id],N)]),...faces.map(id=>['face-'+id,N=>face(id,N,false)])];
  for(const [i,[id,make]] of all.entries()){const x=i%cols,y=i/cols|0;put(await make(36),36,x*36,y*36);put(await make(18),18,x*18,Y2+y*18);index['i:'+id]={x:x*18,y:Y2+y*18,w:18,h:18};index['i:'+id+'+']={x:x*36,y:y*36,w:36,h:36}}
  for(const [i,id] of faces.entries()){const p=await face(id,A);put(p,A,i*A,Y3);put(p,A,i*A,Y3+A,t=>[0,0,1,1][t]);index['face:'+id]={x:i*A,y:Y3,w:A,h:A,off:Y3+A}}
- ['.0000000.','022333220','023332210','000000000','022332210','.0233210.','..02310..','...020...','....0....'].forEach((q,y)=>[...q].forEach((t,x)=>{if(t!=='.'){const k=((Y3+y)*W+336+x)*4;TONES[t].forEach((v,c)=>buf[k+c]=v);buf[k+3]=255}}));
+ ['..00000..','.0333330.','033000330','030333020','030333020','033000220','.0332220.','..00000..'].forEach((q,y)=>[...q].forEach((t,x)=>{if(t!=='.'){const k=((Y3+y)*W+336+x)*4;TONES[t].forEach((v,c)=>buf[k+c]=v);buf[k+3]=255}}));
  await sharp(buf,{raw:{width:W,height:H,channels:4}}).webp({lossless:true,effort:6}).toFile(path.join(__dirname,'..','dist','pocket-icons.webp'));
  fs.writeFileSync(path.join(__dirname,'..','dist','pocket-icons.json'),JSON.stringify({w:W,h:H,index}));console.log(names.length,'iconos',W+'x'+H)
 })().catch(e=>{console.error(e);process.exit(1)});

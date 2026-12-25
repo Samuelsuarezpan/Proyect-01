@@ -1,8 +1,18 @@
-# Pocket Siege — V0.70
+# Pocket Siege — V0.71
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.71 · Economía al estilo Vampire Survivors
+
+- `dist/economy.js` (`Loot`). **Gemas = experiencia**: las sueltan los enemigos y hay que recogerlas; vuelan al héroe si se pone en su columna o si las toca una bola. Matar ya no da experiencia directa.
+- **Oro** aparte (cristales del tablero, algunas bajas, cofres y trofeos): paga el Taller y el cambio de cartas. El banco que hubiera se conserva.
+- Seis poderes como mucho por partida. Llenos los huecos, las cartas solo suben los tuyos; con todo al máximo salen oro o corazón. Botón «Saltar» (+10 de oro).
+- Los jefes dejan un **cofre** con 1, 3 o 5 mejoras de lo que ya llevas (65/25/10 %) y oro. Las **evoluciones** salen solo del cofre, con sus dos poderes al máximo.
+- Objetos del suelo: imán (atrae todas las gemas), bomba, reloj, corazón y doble disparo.
+- Subidas de nivel más seguidas (`xpNeed` de 7 a 59; unas 20 por partida) y Daño +20 % por nivel (antes +24 %).
+- Taller: nuevos Saber (experiencia) e Imán (alcance), y «Devolver», que recupera todo lo gastado.
 
 ## V0.70 · Efectos nuevos, píxel a píxel
 

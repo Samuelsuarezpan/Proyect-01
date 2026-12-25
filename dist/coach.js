@@ -6,7 +6,7 @@ const Coach=(()=>{
  const KEY='toy-attack-coach-v1',D='#102c20',L='#c7d98b',M='#8bac50';
  let done={};try{done=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch{}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch{}};
- let now=null,shown=0,rest=0,walked=0,lastX=null,kills0=0,seenChain=false;
+ let now=null,shown=0,rest=0,walked=0,lastX=null,kills0=0,taken0=0,seenChain=false;
  const lit=()=>Board.slots.filter(s=>s.lit).length,front=()=>enemies.filter(e=>!e.dead&&!e.owner&&e.y-e.r<FLOOR).sort((a,b)=>a.y-b.y)[0];
  // when: cuándo sale; ok: lo que hay que hacer; max: segundos en pantalla; at: dónde señala la flecha.
  const steps=[
@@ -14,6 +14,7 @@ const Coach=(()=>{
   {id:'wall',icon:'wall',a:'¡QUE NO LLEGUEN!',b:'cada uno quita vida',when:()=>{const e=front();return e&&e.y<DANGER+(FLOOR-DANGER)*.42},ok:()=>false,max:5,at:()=>front()},
   {id:'move',icon:'swipe',a:'DESLIZA EL DEDO',b:'mueve al héroe',when:()=>time>.4,ok:()=>walked>170,max:12},
   {id:'aim',icon:'target',a:'PONTE ENCIMA',b:'dispara él solo',when:()=>done.move&&!!front(),ok:()=>kills-kills0>=4,max:12,at:()=>front()},
+  {id:'gems',icon:'gem',a:'RECOGE LAS GEMAS',b:'subes de nivel',when:()=>done.aim&&gems.some(g=>g.xp&&!g.fly&&g.age>1.2),ok:()=>shown>1&&Loot.taken-taken0>=6,max:9,at:()=>gems.filter(g=>g.xp&&!g.fly&&!g.gone).sort((a,b)=>Math.abs(a.x-gunX)-Math.abs(b.x-gunX))[0]},
   {id:'chain',icon:'rebound',a:'MÁS REBOTES',b:'más daño',when:()=>done.aim,ok:()=>seenChain&&shown>4,max:8,at:()=>pegs.find(p=>p.slot&&!p.broken&&p.kind==='bumper')||pegs.find(p=>p.slot&&!p.broken&&p.kind!=='normal')},
   {id:'rune',icon:'rune',a:'ENCIENDE LAS RUNAS',b:'todas dan un pleno',when:()=>done.chain,ok:()=>shown>4&&lit()>=5,max:9,at:()=>pegs.find(p=>p.slot&&!p.broken&&p.kind==='normal'&&!p.lamp)}];
  const busy=()=>Bosses.intro>0||hordeAlert>0||comboFlash>0||(Worlds.note>0&&done.move);
@@ -23,7 +24,7 @@ const Coach=(()=>{
   if(balls.some(b=>(b.chainHits||0)>=3))seenChain=true;
   if(now){if(!busy())shown+=dt;if(now.ok()||shown>now.max){done[now.id]=1;save();now=null;rest=1.6;sound(990,.03,.12)}return}
   if((rest-=dt)>0||busy())return;
-  now=steps.find(s=>!done[s.id]&&s.when())||null;if(now){shown=0;kills0=kills;seenChain=false}}
+  now=steps.find(s=>!done[s.id]&&s.when())||null;if(now){shown=0;kills0=kills;taken0=Loot.taken;seenChain=false}}
  const arrowMap=['..00000..','..03330..','..03330..','000333000','033333330','.0333330.','..03330..','...030...','....0....'];
  // Cartel de una fila de píxeles reales, bajo la muralla.
  function draw(){
@@ -41,7 +42,7 @@ const Coach=(()=>{
 
  // --- Cómo jugar ---
  const SW=176,SH=92;
- const pieces=[['normal','Runa','todas = pleno'],['bumper','Tambor','rebota fuerte'],['multiplier','Doblón','+13% de daño'],['target','Diana','3 = doble tiro'],['crystal','Cristal','suelta gemas'],
+ const pieces=[['normal','Runa','todas = pleno'],['bumper','Tambor','rebota fuerte'],['multiplier','Doblón','+13% de daño'],['target','Diana','3 = doble tiro'],['crystal','Cristal','suelta oro'],
   ['multiball','Tragabolas','3 = multibola'],['spinner','Aspas','desvían la bola'],['triangle','Rampa','empuja a un lado'],['teleport','Portal','lleva a otro'],['divider','Divisor','parte la bola'],
   ['blastpeg','Bomba','daña alrededor'],['icepeg','Hielo','congela cerca'],['elemental','Elemento','carga la bola'],['magnet','Imán','atrae la bola'],['boost','Turbo','acelera la bola'],
   ['elastic','Muelle','bota más alto'],['bankpeg','Guante','lanza al centro'],['deflect','Flecha','lanza de lado'],['fragile','Barril','aguanta 3 golpes']];
@@ -59,6 +60,7 @@ const Coach=(()=>{
     const k=(t*1.4)%1;orb(g,x,44+k*24);S(g,'h:'+starter,walk(t),x,54);const X=x|0;for(const d of [-1,1])for(let i=0;i<5;i++)bx(g,X+d*(34+4-i)-(d<0?1:0),34-i,2,i*2+1,D)}},
   {t:'Rebota',s:'Cada rebote suma daño. Todas las runas encendidas dan un pleno.',d(g,t){const k=(t/2.6)%1,pts=[[60,0],[44,30],[88,14],[118,36],[136,20],[128,70]],[x,y]=path(pts,Math.min(1,k*1.15)),n=Math.floor(k*1.15*5);
     const A=[[38,40],[92,28],[124,48]];A.forEach(([X,Y],i)=>{const p=fake('normal',X,Y);p.lamp=n>i;p.pulse=n===i+1&&(k*1.15*5)%1<.3?1:0;peg(g,p,t)});S(g,'e:runner',k>.87?24:walk(t),128,88);if(k<.87)orb(g,x,y);const m=['×1','×1','×1,3','×1,3','×1,7','×1,7'][Math.min(5,n)];Pocket.text(g,m,6,10,8,D,'left',1)}},
+  {t:'Crece',s:'Ponte encima de las gemas y volarán a ti. Suben de nivel. El oro es para el Taller.',d(g,t){const k=(t/2.8)%1,x=SW/2-52+Math.min(1,k*1.6)*52;S(g,'h:'+starter,walk(t),x,46);for(const [i,X] of [[0,SW/2-52],[1,SW/2],[2,SW/2+52]]){const f=i===1?Math.max(0,(k-.62)/.3):i===0?1:0;if(f<1)icon(g,'gem',X+(x-X)*f,78-f*f*46)}bx(g,38,6,100,7,D);bx(g,39,7,98,5,L);bx(g,39,7,40+(k>.92?14:0),5,'#35603b');icon(g,'coin',SW/2+52,60)}},
   {t:'Defiende',s:'Si un monstruo llega a la muralla, pierdes una vida.',d(g,t){const k=(t/3.4)%1;wall(g,14);for(let i=0;i<2;i++)icon(g,i===1&&k>.8&&Math.floor(t*8)%2?'empty':'heart',SW/2-6+i*12,7);S(g,'e:tank',walk(t),SW/2,96-k*36);S(g,'e:mini',walk(t,.3),SW/2-46,104-k*22);S(g,'e:mini',walk(t,.6),SW/2+46,104-k*22)}},
   {t:'Poder',s:'Cada baja carga el botón rojo. Cuando brille, tócalo.',d(g,t){const k=(t/3)%1,on=k>.7,X=136,Y=48;for(let i=0;i<12;i++){const a=-Math.PI/2+i*Math.PI/6;bx(g,X+Math.cos(a)*29-2,Y+Math.sin(a)*29-2,4,4,D);if(i<k/.7*12)bx(g,X+Math.cos(a)*29-1,Y+Math.sin(a)*29-1,2,2,L)}
     const disc=(r,c)=>{for(let j=-r;j<=r;j++){const h=Math.round(Math.sqrt(r*r-j*j));bx(g,X-h,Y+j,h*2+1,1,c)}};disc(21,D);disc(19,on&&Math.floor(t*6)%2?'#35603b':D);Pocket.mini(g,window.cartoonArt,'i:'+heroPowers[starter].icon,X,Y,1,20);

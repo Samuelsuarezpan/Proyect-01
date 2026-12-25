@@ -49,10 +49,18 @@ const Fx=(()=>{
  // Cicatriz de los meteoritos, polvo de los pasos pesados y gemas que vuelan al marcador.
  let scars=[],flying=[];
  function scar(x,y){scars.push({x,y,t:time});if(scars.length>9)scars.shift()}
+ const GEM=['..00000..','.0333220.','033322220','000000000','.0322210.','..02210..','...010...','....0....'],RICH=['...00000...','..0333220..','.033322220.','03332222210','00000000000','.032222210.','..0322210..','...02210...','....010....','.....0.....'],
+  // Moneda: gira en cuatro anchos.
+  COIN=[['..00000..','.0333330.','033000330','030333030','030333020','033000220','.0332220.','..00000..'],['.00000.','0333330','0330020','0330020','0330020','0330020','0332220','.00000.'],['.000.','03330','03020','03020','03020','03020','03220','.000.'],['.00.','0330','0320','0320','0320','0320','0320','.00.']];
+ const coin=(x,y,t)=>{const i=calmMotion?0:[0,0,1,2,3,2,1][Math.floor(t*9)%7];Pocket.bitmap(ctx,'fx:coin'+i,()=>COIN[i],x,y,scale())};
+ function gem(g){const n=scale(),big=g.xp&&g.value>=2,huge=g.xp&&g.value>=5,pop=calmMotion||g.fly?0:Math.max(0,1-g.age/.3),y=g.y-Math.sin(pop*Math.PI)*12+(calmMotion||g.fly?0:Math.round(Math.sin(time*3+g.phase)*1.4));
+  if(g.fly){for(let i=1;i<3;i++){const k=i*.014*(g.v||0),dx=gunX-g.x,dy=DANGER-14-g.y,d=Math.hypot(dx,dy)||1;box(at(g.x-dx/d*k),at(g.y-dy/d*k),3-i,3-i,i>1?1:0)}}else Pocket.shade(ctx,g.x,g.y+9,big?8:6,n);
+  if(!g.xp){coin(g.x,y,time+g.phase);return}
+  if(huge)map('halo',19,19,(a,b)=>{const d=Math.abs(a)+Math.abs(b);return d>8.6&&d<10?1:'.'},g.x,y);Pocket.bitmap(ctx,big?'fx:rich':'fx:gem',()=>big?RICH:GEM,g.x,y,n);if(!g.fly)shine(g)}
+ // Objetos del suelo: su icono sobre un disco que late; avisan antes de irse.
+ function item(g){if(g.age>19&&!calmMotion&&Math.sin(time*14)<-.2)return;const n=scale(),y=g.y+(calmMotion?0:Math.round(Math.sin(time*3+g.phase)*2)),r=calmMotion?0:Math.floor(time*3)%2;Pocket.shade(ctx,g.x,g.y+18,13,n);map('disc'+r,29,29,(a,b)=>{const d=Math.hypot(a,b);return d>14.2-r?'.':d>12.6-r?0:3},g.x,y);Pocket.mini(ctx,window.cartoonArt,'i:'+Loot.items[g.rare],g.x,y,n,20/n)}
  function collect(x,y){if(flying.length<10&&!calmMotion)flying.push({x,y,t:time})}
- const COIN=['..00000..','.0333220.','033322220','000000000','.0322210.','..02210..','...010...','....0....'],RICH=['...00000...','..0333220..','.033322220.','03332222210','00000000000','.032222210.','..0322210..','...02210...','....010....','.....0.....'];
- function gem(g){const n=scale(),rich=g.value>=2,pop=calmMotion?0:Math.max(0,1-g.age/.3),y=g.y-Math.sin(pop*Math.PI)*12+(calmMotion?0:Math.round(Math.sin(time*3+g.phase)*1.4));Pocket.shade(ctx,g.x,g.y+9,rich?8:6,n);Pocket.bitmap(ctx,rich?'fx:rich':'fx:coin',()=>rich?RICH:COIN,g.x,y,n);shine(g)}
- function flights(){flying=flying.filter(g=>time>=g.t&&time-g.t<.5);for(const g of flying){const k=(time-g.t)/.5,q=k*k*(3-2*k),x=g.x+(api.goal[0]-g.x)*q+Math.sin(k*Math.PI)*(g.x<210?26:-26),y=g.y+(api.goal[1]-g.y)*q;Pocket.bitmap(ctx,'fx:coin',()=>COIN,x,y,scale())}}
+ function flights(){flying=flying.filter(g=>time>=g.t&&time-g.t<.5);for(const g of flying){const k=(time-g.t)/.5,q=k*k*(3-2*k);coin(g.x+(api.goal[0]-g.x)*q+Math.sin(k*Math.PI)*(g.x<210?26:-26),g.y+(api.goal[1]-g.y)*q,time*2)}}
  function shine(g){if(calmMotion)return;const k=(time*.55+hash(Math.floor(g.x)))%1;if(k<.12)map('spark'+(k<.04||k>.08?1:2),7,7,k<.04||k>.08?(a,b)=>Math.abs(a)+Math.abs(b)<1.6?0:'.':(a,b)=>(Math.abs(a)<.6&&Math.abs(b)<3.6||Math.abs(b)<.6&&Math.abs(a)<3.6)?0:'.',g.x+6,g.y-7)}
  function under(){scars=scars.filter(s=>time>=s.t&&time-s.t<1.8);for(const s of scars){const k=(time-s.t)/1.8,a=Math.round(20*(1-k*.35)),b=Math.round(8*(1-k*.5));map('scar:'+a+':'+b,a*2+1,b*2+1,(x,y)=>{const v=(x/a)**2+(y/b)**2;return v>1?'.':v>.62?(Math.floor(x+y)%3?2:'.'):k<.45?1:2},s.x,s.y+8)}
   if(calmMotion)return;for(const e of enemies){if(e.dead||e.grave>0||e.frozen>0||e.y-e.r>FLOOR)continue;const k=Troops.landed(e);if(k<0)continue;const z=k<.5?2:1;for(const s of [-1,1]){const x=at(e.x+s*(e.r*.8+k*9)),y=at(e.y+e.r*.85-k*3);box(x-1,y-1,z+1,z,1)}}}
@@ -65,5 +73,5 @@ const Fx=(()=>{
    else{const k=(time*(.05+a*.05)+b)%1,x=c*402+9+Math.sin(time*.9+i*1.7)*20,z=a>.55?3:2;box(at(x),at(DANGER+k*hgt),z,z,2);if(z===3){box(at(x)+1,at(DANGER+k*hgt)-1,1,5,2);box(at(x)-1,at(DANGER+k*hgt)+1,5,1,2)}}}}
  // Restos: cuadros enteros que se encogen, sin giros.
  function bits(){for(const f of fx){const z=Math.round(Math.min(4,f.r)*Math.min(1,f.l/f.max*1.6)*.9);if(z>0&&f.s!==3)box(at(f.x)-(z>>1),at(f.y)-(z>>1),z,z,f.l/f.max>.4?0:1)}}
- const api={goal:[114,44],gem,rings:rings_,bolts,ice,venom,death,scar,collect,flights,under,ambient,bits,blast,reset(){scars=[];flying=[]}};return api;
+ const api={goal:[114,44],gem,item,rings:rings_,bolts,ice,venom,death,scar,collect,flights,under,ambient,bits,blast,reset(){scars=[];flying=[]}};return api;
 })();
