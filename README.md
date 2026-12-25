@@ -1,8 +1,13 @@
-# Pocket Siege — V0.64
+# Pocket Siege — V0.65
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.65 · El castillo
+
+- **Tres planos:** torreón al fondo (torres, portón con rastrillo, estandartes, ventanas y antorchas), adarve de losas con la sombra del héroe y, por delante de sus pies, las almenas y la cara de la muralla. El héroe ya está dentro del castillo y no pegado encima.
+- `Pocket.castle` pinta el fondo (guardado en un lienzo, solo se animan las antorchas) y `Pocket.rampart` lo de delante. A 1 punto = 1 píxel; en pantallas más altas el torreón crece.
 
 ## V0.64 · Ritmo nivelado y tutoriales
 

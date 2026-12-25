@@ -71,12 +71,42 @@ window.Pocket=(()=>{
   if(o.k<1)for(let i=0;i<4;i++){ctx.fillStyle=tones[0];ctx.fillRect(0,cut-8+i*4,w,4);ctx.fillStyle=tones[i<2?2:1];ctx.fillRect(E,cut-7+i*4,w-E*2,3)}
   ctx.restore();return true}
  const px=(ctx,x,y,w,h,t)=>{ctx.fillStyle=tones[t];ctx.fillRect(x,y,w,h)};
- // Azotea del castillo: losas vistas desde arriba y el murete del fondo.
- function roof(ctx,w,a,b){px(ctx,0,a,w,b-a,3);const X=(w>>1)%16;for(let y=a+11,r=0;y<b;y+=12,r++){px(ctx,0,y,w,1,2);for(let x=X-16+(r%2?8:0);x<w;x+=16)px(ctx,x,y,1,12,2)}px(ctx,0,a,w,8,0);for(let x=X-16;x<w;x+=16){px(ctx,x+1,a,15,4,2);px(ctx,x+1,a+4,15,3,1)}px(ctx,0,a+8,w,2,2)}
- // Paseo de ronda: almenas con su cara de arriba y su cara sur.
- function parapet(ctx,w,a,b){ctx.save();ctx.setTransform(1,0,0,1,0,0);px(ctx,0,a+5,w,b-a-5,0);px(ctx,0,a+6,w,b-a-6,2);px(ctx,0,a+6,w,1,3);const X=(w>>1)%18;for(let x=X-18;x<w;x+=18){px(ctx,x,a-1,12,11,0);px(ctx,x+1,a,10,5,3);px(ctx,x+1,a+5,10,1,2);px(ctx,x+1,a+6,10,3,1);px(ctx,x+14,a+13,1,b-a,1)}ctx.restore()}
- // Cara sur de la muralla, con sillares y la sombra que echa sobre el suelo. En peligro parpadea.
- function face(ctx,w,a,b,alarm){ctx.save();ctx.setTransform(1,0,0,1,0,0);px(ctx,0,a,w,b-a,0);const n=2,H=Math.floor((b-a-3)/n);px(ctx,0,a+1,w,1,3);for(let r=0;r<n;r++)for(let x=((w>>1)%16)-16+(r%2?8:0);x<w;x+=16){const y=a+3+r*H;px(ctx,x+1,y,15,H-1,alarm?2:1);px(ctx,x+1,y,15,1,alarm?3:2)}px(ctx,0,b,w,1,0);px(ctx,0,b+1,w,4,2);ctx.restore()}
+ /* El castillo, en tres planos y a píxel real: la fachada del torreón al fondo, el adarve de losas donde pisa
+    el héroe y, por delante de sus pies, las almenas con la cara de la muralla. F: fila donde pisa. */
+ const WALK=17;let keep=null;
+ function castle(ctx,w,a,F,t,calm){
+  if(!keep||keep.w!==w||keep.a!==a||keep.F!==F){keep=document.createElement('canvas');Object.assign(keep,{width:w,height:F+12-a,w,a,F});facade(keep.getContext('2d'),w,F-WALK-a,F+12-a)}
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(keep,0,a);
+  // Antorchas: dos llamas que alternan sin prisa.
+  const y=a+Math.round((F-WALK-a)*.5),c=w>>1;for(const d of [-1,1]){const x=c+d*22,n=calm?0:Math.floor(t*5+(d>0?.5:0))%2;px(ctx,x-1,y+3,2,5,0);px(ctx,x-2,y,4,3,2);px(ctx,x-1,y-2,2,4,3);px(ctx,x-n,y-4,1,2,3)}
+  ctx.restore()}
+ function facade(g,w,h,H){
+  const c=w>>1,B=(x,y,a,b,t)=>px(g,Math.round(x),Math.round(y),a,b,t),rnd=seedy;
+  B(0,0,w,H,0);
+  // Lienzo de piedra con sillares sueltos: textura justa para que el héroe destaque.
+  B(0,6,w,h-6,1);
+  for(let y=9,r=0;y<h-3;y+=6,r++)for(let x=c%14-14+(r%2?7:0);x<w;x+=14){const v=rnd(x*3+r*57);if(v>.72){B(x,y,11,1,2);B(x,y+4,12,1,0);B(x+11,y,1,5,0)}else if(v<.12)B(x+2,y+3,8,1,0)}
+  const crown=(x0,x1,y,m)=>{B(x0,y+4,x1-x0,3,2);B(x0,y+4,x1-x0,1,3);B(x0,y+7,x1-x0,1,0);for(let x=x0;x<x1;x+=m){const q=Math.min(m-3,x1-x);B(x,y,q,5,2);B(x,y,q,1,3);B(x+q-1,y+1,1,4,1)}};
+  crown(c%9-9,w+9,2,9);
+  const slit=(x,y)=>{B(x-3,y-1,6,10,0);B(x-2,y-2,4,1,0);B(x-2,y,4,8,3);B(x-2,y-1,4,1,3);B(x-1,y-1,1,9,0);B(x-2,y+4,4,1,0);B(x-4,y+9,8,1,2)};
+  // Torres: cuerpo claro con sombra a un lado, corona y aspillera.
+  const tower=(x,r)=>{B(x-r-1,3,r*2+2,h-3,0);B(x-r,3,r*2,h-3,2);B(x+r-4,3,4,h-3,1);B(x-r,3,1,h-3,3);for(let y=12,k=0;y<h-2;y+=6,k++)B(x-r+3+k%2*6,y,6,1,1);
+   B(x-r-3,0,r*2+6,9,0);crown(x-r-2,x+r+2,0,6);B(x-1,13,3,8,0);B(x,14,1,6,3)};
+  const banner=(x,y,n)=>{B(x-5,y-1,11,n+2,0);B(x-4,y,9,n,3);B(x-4,y,9,1,1);B(x-1,y+3,3,5,0);B(x-2,y+4,5,3,0);B(x,y+4,1,3,3);for(let i=0;i<4;i++){B(x-i,y+n-4+i+1,i*2+1,1,1)}};
+  // Portón de arco con rastrillo.
+  const gh=Math.min(h-9,26);for(let i=0;i<gh;i++){const q=i<6?[7,9,11,12,13,13][i]:14;B(c-q-2,h-gh+i-2,q*2+4,1,3)}for(let i=0;i<gh;i++){const q=i<6?[6,8,10,11,12,12][i]:13;B(c-q-1,h-gh+i-1,q*2+2,1,0)}
+  for(let x=-9;x<=9;x+=6)B(c+x-1,h-gh+3,2,gh-3,1);for(let y=h-gh+6;y<h;y+=6)B(c-11,y,22,1,1);
+  const end=c-14,mid=Math.round(c*.56),win=Math.round((mid+end)/2);
+  for(const d of [-1,1]){banner(c+d*(22+mid-12>>1),12,Math.min(17,h-14));slit(c+d*win,Math.max(11,Math.round(h*.42)));tower(c+d*mid,9);tower(c+d*end,13)}
+  // Adarve: sombra del torreón y losas grandes.
+  B(0,h,w,H-h,3);B(0,h,w,1,0);B(0,h+1,w,2,1);B(0,h+3,w,1,2);
+  for(let y=h+9,r=0;y<H;y+=6,r++){B(0,y,w,1,2);for(let x=c%22-22+(r%2?11:0);x<w;x+=22)B(x,y-5,1,5,2)}}
+ // Almenas de delante y cara de la muralla: tapan la punta de los pies. En peligro parpadea.
+ function rampart(ctx,w,F,b,alarm){ctx.save();ctx.setTransform(1,0,0,1,0,0);const c=w>>1,y=F-2,X=(c-7)%20;
+  px(ctx,0,y+6,w,b-y-6,0);px(ctx,0,y+7,w,2,3);px(ctx,0,y+9,w,1,2);
+  for(let x=X-20;x<w;x+=20){px(ctx,x,y-1,14,10,0);px(ctx,x+1,y,12,3,3);px(ctx,x+1,y+3,12,6,2);px(ctx,x+12,y+3,1,6,1);px(ctx,x+1,y+3,12,1,1)}
+  const h=5;for(let q=y+11,r=0;q<b-1;q+=h,r++)for(let x=c%16-16+(r%2?8:0);x<w;x+=16){const n=Math.min(h-1,b-q);px(ctx,x+1,q,15,n,alarm?2:1);px(ctx,x+1,q,15,1,alarm?3:2)}
+  px(ctx,0,b,w,1,0);px(ctx,0,b+1,w,4,2);ctx.restore()}
  // Sombra ovalada en el suelo: da altura a todo lo que está de pie o vuela.
  const fly=new Set(['bee','eye','zigzag','jumper','skater','ghost','parasite','chameleon']);
  function shade(ctx,x,y,r,k){const a=Math.max(2,Math.round(r*k)),b=Math.max(1,Math.round(a*.36));bitmap(ctx,'s:'+a,()=>Array.from({length:b*2+1},(_,j)=>Array.from({length:a*2+1},(_,i)=>((i-a)/(a+.3))**2+((j-b)/(b+.3))**2<=1?'2':'.').join('')),x,y,k)}
@@ -146,5 +176,5 @@ window.Pocket=(()=>{
  }
  // Símbolo grabado en el botón: solo las partes claras del icono, en crema.
  const engraves={};function tinted(art,id,e){if(engraves[id])return engraves[id];const c=document.createElement('canvas');c.width=e.w;c.height=e.h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(art.mini,e.x,e.y,e.w,e.h,0,0,e.w,e.h);const d=g.getImageData(0,0,e.w,e.h);for(let i=0;i<d.data.length;i+=4){const l=d.data[i+1],k=i>>2,x=k%e.w,y=k/e.w|0,rim=x<3||y<3||x>e.w-4||y>e.h-4;d.data[i+3]=!rim&&l>150?255:0;d.data[i]=255;d.data[i+1]=236;d.data[i+2]=214}g.putImageData(d,0,0);return engraves[id]=c}
- return {low,lowCtx,present,bitmap,tiny,gem,ball,skin,mini,text,textWidth,layout,machine,controls,frame,heroFrame,sprite,ground,roof,parapet,face,shade,fly,logo,feet,figures,tones,get on(){return on},set on(v){on=v},free(f){raw++;try{return f()}finally{raw--}}};
+ return {low,lowCtx,present,bitmap,tiny,gem,ball,skin,mini,text,textWidth,layout,machine,controls,frame,heroFrame,sprite,ground,castle,rampart,shade,fly,logo,feet,figures,tones,get on(){return on},set on(v){on=v},free(f){raw++;try{return f()}finally{raw--}}};
 })();
