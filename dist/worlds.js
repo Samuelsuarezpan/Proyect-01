@@ -6,7 +6,7 @@ const Worlds=(()=>{
  const NOTE=3.4,LIT=1.35,HALO=66,GUST=175;
  const rules=[{icon:'wind',text:'El viento curva el tiro'},{icon:'target',text:'Enciende runas: luz y daño'},{icon:'explosive',text:'Las brasas dan fuego'},{icon:'frost',text:'Todo resbala'}];
  let wind=0,note=0,flare=0,emberTimer=0,mask=null;
- const is=n=>roomIndex()===n;
+ const is=n=>Learn.rules&&roomIndex()===n;
  function reset(){wind=flare=emberTimer=0;note=NOTE}
  function enter(){note=NOTE;emberTimer=2;flare=0;for(const p of pegs)p.ember=0}
  function gust(t=time){const c=t%ROOM_TIME-4;if(c<0||c>ROOM_TIME-5)return 0;const k=c%9;return k>6?0:Math.min(1,k/.8,(6-k)/.8)*(Math.floor(c/9)%2?-1:1)}
@@ -39,7 +39,7 @@ const Worlds=(()=>{
   ctx.save();ctx.imageSmoothingEnabled=!P;ctx.drawImage(mask,0,0,W,h/k);ctx.restore();
   if(a>.5)for(const e of enemies){if(e.dead||e.type==='boss'||e.y-e.r>FLOOR||light(e)>1||balls.some(b=>Math.hypot(b.x-e.x,b.y-e.y)<40))continue;const art=pocketArt();if(art&&!e.egg){const id=enemyKey(e);ctx.save();ctx.globalAlpha=.42*(e.type==='ghost'&&e.phaseOut>0?.45:1);figureOf(art,id,e,Pocket.feet(art,id,e.y,e.r,k),k);ctx.restore();continue}if(!calmMotion&&Math.sin(time*1.7+e.phase*9)>.97)continue;for(const s of [-1,1]){circle(e.x+s*e.r*.3,e.y-e.r*.12,3.4,P?'#102c20':'#0a0620');circle(e.x+s*e.r*.3,e.y-e.r*.12,2.3,P?'#c7d98b':'#ffe27a')}}}
  // Rótulo al entrar: nombre del mundo y su regla. No detiene la partida.
- function sign(){if(note<=0)return false;const P=Pocket.on,r=rules[roomIndex()],s=calmMotion?1:Math.min(1,(NOTE-note)*5,note*4),y=DANGER+15,h=42*s,dk=P?'#102c20':'#2a1440',lo=P?'#c7d98b':'#fff3c4';ctx.save();ctx.beginPath();ctx.rect(9,y,402,h);ctx.clip();ctx.fillStyle=dk;ctx.fillRect(9,y,402,42);ctx.fillStyle=lo;ctx.fillRect(9,y+38,402,2);
+ function sign(){if(note<=0)return false;const P=Pocket.on,r=Learn.rules?rules[roomIndex()]:{icon:'flag',text:'Mundo '+(Math.floor(time/ROOM_TIME)+1)},s=calmMotion?1:Math.min(1,(NOTE-note)*5,note*4),y=DANGER+15,h=42*s,dk=P?'#102c20':'#2a1440',lo=P?'#c7d98b':'#fff3c4';ctx.save();ctx.beginPath();ctx.rect(9,y,402,h);ctx.clip();ctx.fillStyle=dk;ctx.fillRect(9,y,402,42);ctx.fillStyle=lo;ctx.fillRect(9,y+38,402,2);
   drawIcon(r.icon,36,y+19,30);txt(nice(rooms[roomIndex()].name),62,y+12,P?12:17,P?lo:'#ffd84f','left',900);txt(r.text,62,y+28,P?12:14,lo,'left',800);ctx.restore();return true}
  return {reset,enter,update,light,touch,sight,under,embers,dark,sign,rules,pleno(){if(is(1))flare=7},get wind(){return wind},get ice(){return is(3)},get wall(){return is(3)?1:.82},get shove(){return is(3)?1.55:1},get note(){return note}};
 })();

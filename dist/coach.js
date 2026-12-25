@@ -16,15 +16,15 @@ const Coach=(()=>{
   {id:'aim',icon:'target',a:'PONTE ENCIMA',b:'dispara él solo',when:()=>done.move&&!!front(),ok:()=>kills-kills0>=4,max:12,at:()=>front()},
   {id:'side',icon:'swipe',a:'EL MURO PARA EL TIRO',b:'ve al otro lado',when:()=>done.aim&&Divide.other()!==0,ok:()=>shown>.8&&Divide.other()===0,max:8,at:()=>front()},
   {id:'gems',icon:'gem',a:'RECOGE LAS GEMAS',b:'subes de nivel',when:()=>done.aim&&gems.some(g=>g.xp&&!g.fly&&g.age>1.2),ok:()=>shown>1&&Loot.taken-taken0>=6,max:9,at:()=>gems.filter(g=>g.xp&&!g.fly&&!g.gone).sort((a,b)=>Math.abs(a.x-gunX)-Math.abs(b.x-gunX))[0]},
-  {id:'chain',icon:'rebound',a:'MÁS REBOTES',b:'más daño',when:()=>done.aim,ok:()=>seenChain&&shown>4,max:8,at:()=>pegs.find(p=>p.slot&&!p.broken&&p.kind==='bumper')||pegs.find(p=>p.slot&&!p.broken&&p.kind!=='normal')},
-  {id:'rune',icon:'rune',a:'ENCIENDE LAS RUNAS',b:'todas dan un pleno',when:()=>done.chain,ok:()=>shown>4&&lit()>=5,max:9,at:()=>pegs.find(p=>p.slot&&!p.broken&&p.kind==='normal'&&!p.lamp)}];
+  {id:'chain',icon:'rebound',a:'MÁS REBOTES',b:'más daño',when:()=>done.aim&&time>40,ok:()=>seenChain&&shown>4,max:8,at:()=>pegs.find(p=>p.slot&&!p.broken&&p.kind==='bumper')||pegs.find(p=>p.slot&&!p.broken&&p.kind!=='normal')},
+  {id:'rune',icon:'rune',a:'ENCIENDE LAS RUNAS',b:'todas dan un pleno',when:()=>done.chain&&time>75,ok:()=>shown>4&&lit()>=5,max:9,at:()=>pegs.find(p=>p.slot&&!p.broken&&p.kind==='normal'&&!p.lamp)}];
  const busy=()=>Bosses.intro>0||hordeAlert>0||comboFlash>0||(Worlds.note>0&&done.move);
  function wipe(){done={};now=null;try{localStorage.removeItem(KEY)}catch{}}
  function begin(){now=null;shown=rest=walked=0;lastX=null}
  function update(dt){
   if(lastX!==null&&hasDragged)walked+=Math.abs(gunX-lastX);lastX=gunX;
   if(balls.some(b=>(b.chainHits||0)>=3))seenChain=true;
-  if(now){if(!busy())shown+=dt;if(now.ok()||shown>now.max){done[now.id]=1;save();now=null;rest=1.6;sound(990,.03,.12)}return}
+  if(now){if(!busy())shown+=dt;if(now.ok()||shown>now.max){done[now.id]=1;save();now=null;rest=5;sound(990,.03,.12)}return}
   if((rest-=dt)>0||busy())return;
   now=steps.find(s=>!done[s.id]&&s.when())||null;if(now){shown=0;kills0=kills;taken0=Loot.taken;seenChain=false}}
  const arrowMap=['..00000..','..03330..','..03330..','000333000','033333330','.0333330.','..03330..','...030...','....0....'];

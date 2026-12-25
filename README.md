@@ -1,8 +1,16 @@
-# Pocket Siege — V0.77
+# Pocket Siege — V0.78
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.78 · Aprender poco a poco
+
+- `dist/learn.js`: se empieza con el campo abierto, 5 tipos de pieza, 8 cartas y un solo objeto. Cada jefe vencido abre una novedad (15 en total) que queda guardada y se anuncia en el cofre; una partida de más de 25 s sin jefe también abre una, en la pantalla final.
+- Al principio salen dos familias de tropa por mundo, sin cabecillas ni apoyos; la primera vez que llega cada una se explica con una frase.
+- El Taller enseña sus mejoras por tandas (las ya compradas siempre se ven).
+- Ritmo: mundos de 110 s con el jefe a los 62, primera horda a los 80–90 s, dureza y cantidad suben más despacio, menos subidas de nivel y consejos más espaciados.
+- «Resetear» también devuelve el aprendizaje al principio.
 
 ## V0.77 · Retratos nuevos
 

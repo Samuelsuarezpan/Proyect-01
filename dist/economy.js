@@ -30,7 +30,7 @@ const Loot=(()=>{
  function touch(b){for(const g of gems)if(!g.gone&&!g.fly&&g.age>.25&&(b.x-g.x)**2+(b.y-g.y)**2<(b.r+(g.rare?20:12))**2)grab(g)}
  // Objetos del suelo.
  const items={heal:'heal',iman:'gemMagnet',bomba:'explosive',reloj:'clock',double:'spread'},bag=['heal','heal','iman','iman','iman','bomba','bomba','reloj','reloj','double'];
- function rareKind(){let k=bag[Math.floor(Math.random()*bag.length)];return k==='heal'&&life>=MAX_LIFE?'iman':k}
+ function rareKind(){const own=bag.filter(k=>Learn.item(k));let k=own[Math.floor(Math.random()*own.length)];return k==='heal'&&life>=MAX_LIFE&&Learn.item('iman')?'iman':k}
  function use(k){if(k==='iman'){for(const g of gems)if(g.xp)g.fly=g.fly||1;combo('¡IMÁN!','gemMagnet')}
   else if(k==='bomba'){flash=.2;shake=.35;combo('¡BOMBA!','explosive');sound(70,.1,.45);rings.push({x:210,y:(DANGER+FLOOR)/2,r:120,t:.5,max:.5,c:'#ffba87'});for(const e of [...enemies])if(!e.dead&&e.type!=='boss'&&e.y-e.r<FLOOR)hurt(e,e.max*.75,null,null,true)}
   else if(k==='reloj'){combo('¡TIEMPO!','clock');sound(1200,.03,.3);for(const e of enemies)if(!e.dead&&e.type!=='boss'&&e.y-e.r<FLOOR)e.frozen=Math.max(e.frozen,4)}}
@@ -48,7 +48,7 @@ const Loot=(()=>{
    if(u){grantCannon(u.id);got.push({icon:u.id,name:u.name,text:'Nivel '+cannonLevels[u.id]+'/'+u.max})}else if(ballLevel<=DAMAGE_MAX){grantBall();got.push({icon:'damage',name:'DAÑO',text:'Nivel '+(ballLevel-1)+'/'+DAMAGE_MAX})}else{gold(20);got.push({icon:'coin',name:'ORO',text:'+20'})}}
   const coins=Math.round((10+5*n)*(1+.2*Math.min(5,Math.floor(time/ROOM_TIME))));gold(coins);prize={got,coins};
   dragging=false;dragId=null;state='chest';overlay.classList.remove('hidden');Chip.fx('win');
-  panel.innerHTML='<h2>Cofre</h2><div class="chestArt">'+tile('collector','Cofre abierto')+'</div><div class="prizes">'+got.map((g,i)=>'<div class="ware card prize'+(g.evo?' evo':'')+'" style="animation-delay:'+(.25+i*.22).toFixed(2)+'s">'+tile(g.icon)+'<span><b>'+nice(g.name)+'</b><small>'+g.text+'</small></span></div>').join('')+'</div><div class="purse">'+tile('coin','Oro')+'<b>+'+coins+'</b></div><button class="go" id="go">Seguir</button>';
+  panel.innerHTML='<h2>Cofre</h2><div class="chestArt">'+tile('collector','Cofre abierto')+'</div><div class="prizes">'+got.map((g,i)=>'<div class="ware card prize'+(g.evo?' evo':'')+'" style="animation-delay:'+(.25+i*.22).toFixed(2)+'s">'+tile(g.icon)+'<span><b>'+nice(g.name)+'</b><small>'+g.text+'</small></span></div>').join('')+Learn.row()+'</div><div class="purse">'+tile('coin','Oro')+'<b>+'+coins+'</b></div><button class="go" id="go">Seguir</button>';
   panel.querySelector('#go').onclick=close}
  function close(){if(state!=='chest')return false;state='play';overlay.classList.add('hidden');prize=null;return true}
  return {SLOTS,reset,kill,xpGem,update,touch,grab,gold,items,rareKind,use,allowed,full,fillers,filler,slots,ready,open,close,reach,get evolved(){return evolved},get taken(){return taken},get prize(){return prize},set wait(v){wait=v}};

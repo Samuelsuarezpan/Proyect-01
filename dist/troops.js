@@ -7,10 +7,10 @@ const Troops=(()=>{
  // Cada mundo solo saca a los suyos.
  const squads=[
   {name:'SLIMES',t:['bud','mini'],L:['splitter'],s:['healer'],at:0,w:0},{name:'GOBLINS',t:['runner'],L:['saboteur','builder'],s:['thief'],at:0,w:0},
-  {name:'LOBOS',t:['wolf'],L:['wolf'],at:10,w:0,f:[['.L.','t.t'],['..L..','.t.t.','t...t']]},{name:'ABEJAS',t:['bee'],L:['bee'],s:['regen'],at:22,w:0,f:[['t.t.','.L.t','t.t.'],['.tt','tLs','.tt']]},{name:'SETAS',t:['healer','bud'],L:['breeder'],s:['regen'],at:38,w:0},
-  {name:'HUESOS',t:['cog','linked'],L:['pusher'],at:0,w:1,grave:1,f:[['t.t','tLt'],['tt.','.Lt','tt.']]},{name:'MURCIÉLAGOS',t:['zigzag','jumper'],L:['skater'],at:0,w:1,f:[['t...','.L..','..t.','...t'],['t.t','.L.','t.t']]},{name:'ARAÑAS',t:['crab','sweeper'],L:['crab'],at:12,w:1,f:[['t.t','.L.'],['.t.','t.t','.L.']]},{name:'MOMIAS',t:['mummy'],L:['mummy'],at:24,w:1,grave:1,f:[['t.t','.L.'],['tLt','t.t']]},{name:'OJOS',t:['eye'],L:['eye'],s:['zigzag'],at:34,w:1},{name:'FANTASMAS',t:['ghost','chameleon'],L:['ghost'],s:['parasite'],at:44,w:1},
-  {name:'DIABLILLOS',t:['ember','explosive'],L:['ember'],at:0,w:2},{name:'ORCOS',t:['tank','breaker'],L:['brute'],s:['commander'],at:0,w:2,f:[['tLt','t.t'],['t.t','.L.','ts.']]},{name:'SALAMANDRAS',t:['lizard'],L:['lizard'],at:12,w:2},{name:'TORTUGAS',t:['turtle'],L:['turtle'],at:24,w:2,f:[['t.t','.L.'],['tt','Lt']]},{name:'GÓLEMS',t:['crystalline'],L:['carrier'],s:['fuser'],at:38,w:2},
-  {name:'PINGÜINOS',t:['penguin'],L:['penguin'],at:0,w:3,f:[['tttt','.L..'],['t.t.','.t.L','t.t.']]},{name:'MUÑECOS',t:['snowman'],L:['snowman'],at:0,w:3},{name:'CABALLEROS',t:['shield','shell'],L:['deflector'],s:['protector'],at:12,w:3,f:[['tttt','.Ls.'],['ttt','tLt','.s.']]},{name:'MAGOS',t:['cryo','magnetic'],L:['artillery'],s:['generator'],at:28,w:3}];
+  {name:'LOBOS',t:['wolf'],L:['wolf'],at:13,w:0,f:[['.L.','t.t'],['..L..','.t.t.','t...t']]},{name:'ABEJAS',t:['bee'],L:['bee'],s:['regen'],at:29,w:0,f:[['t.t.','.L.t','t.t.'],['.tt','tLs','.tt']]},{name:'SETAS',t:['healer','bud'],L:['breeder'],s:['regen'],at:49,w:0},
+  {name:'HUESOS',t:['cog','linked'],L:['pusher'],at:0,w:1,grave:1,f:[['t.t','tLt'],['tt.','.Lt','tt.']]},{name:'MURCIÉLAGOS',t:['zigzag','jumper'],L:['skater'],at:0,w:1,f:[['t...','.L..','..t.','...t'],['t.t','.L.','t.t']]},{name:'ARAÑAS',t:['crab','sweeper'],L:['crab'],at:16,w:1,f:[['t.t','.L.'],['.t.','t.t','.L.']]},{name:'MOMIAS',t:['mummy'],L:['mummy'],at:31,w:1,grave:1,f:[['t.t','.L.'],['tLt','t.t']]},{name:'OJOS',t:['eye'],L:['eye'],s:['zigzag'],at:44,w:1},{name:'FANTASMAS',t:['ghost','chameleon'],L:['ghost'],s:['parasite'],at:57,w:1},
+  {name:'DIABLILLOS',t:['ember','explosive'],L:['ember'],at:0,w:2},{name:'ORCOS',t:['tank','breaker'],L:['brute'],s:['commander'],at:0,w:2,f:[['tLt','t.t'],['t.t','.L.','ts.']]},{name:'SALAMANDRAS',t:['lizard'],L:['lizard'],at:16,w:2},{name:'TORTUGAS',t:['turtle'],L:['turtle'],at:31,w:2,f:[['t.t','.L.'],['tt','Lt']]},{name:'GÓLEMS',t:['crystalline'],L:['carrier'],s:['fuser'],at:49,w:2},
+  {name:'PINGÜINOS',t:['penguin'],L:['penguin'],at:0,w:3,f:[['tttt','.L..'],['t.t.','.t.L','t.t.']]},{name:'MUÑECOS',t:['snowman'],L:['snowman'],at:0,w:3},{name:'CABALLEROS',t:['shield','shell'],L:['deflector'],s:['protector'],at:16,w:3,f:[['tttt','.Ls.'],['ttt','tLt','.s.']]},{name:'MAGOS',t:['cryo','magnetic'],L:['artillery'],s:['generator'],at:36,w:3}];
  const shapes=[['.L.','ttt','tst'],['ttt','tLt','.s.'],['t.t','tLt','tst'],['tt','Lt','st','tt'],['.tt.','tLst','.tt.'],['t..','tL.','tst'],['..t','.Lt','tst']];
  // Carácter de cada mundo: bosque, muchos y ligeros; cripta, salen de tumbas y se lanzan; volcán, lentos y duros
  // que avanzan a pisotones; cumbre, filas que patinan juntas.
@@ -24,7 +24,7 @@ const Troops=(()=>{
  const any=a=>a[Math.floor(Math.random()*a.length)];let last='';
  // Tras un salto o un pisotón: 0..1 mientras dura el polvo, -1 si no toca.
  const landed=e=>{if(!heavies.has(e.type))return -1;const u=(time*.95+(e.block||0)%3*.2)%1;return u>=.5&&u<.8?(u-.5)/.3:-1};
- const local=t=>{const w=roomIndex(t),into=t>=ROOM_TIME*4?999:t%ROOM_TIME;return squads.filter(q=>q.w===w&&into>=q.at)};
+ const local=t=>{const w=roomIndex(t),into=t>=ROOM_TIME*4?999:t%ROOM_TIME;return squads.filter(q=>q.w===w).slice(0,Learn.squads()).filter((q,i)=>into>=Math.max(q.at,Learn.points<6?i*30:0))};
  function choose(at=time){const ok=local(at),q=any(ok.length>1?ok.filter(q=>q.name!==last):ok);last=q.name;return q}
  // Al cambiar de mundo, los que aún no han entrado se quedan fuera.
  function enter(){enemies=enemies.filter(e=>e.type==='boss'||e.owner||e.y-e.r<FLOOR);rushes=[];plannedBlock=null;spawnTimer=Math.min(spawnTimer,.6)}
@@ -34,13 +34,13 @@ const Troops=(()=>{
  function trim(shape){const cells=[];shape.forEach((r,i)=>[...r].forEach((k,c)=>{if(k!=='.')cells.push([k==='L'?-1:Math.random(),i+','+c])}));return new Set(cells.sort((a,b)=>a[0]-b[0]).slice(0,cap()).map(c=>c[1]))}
  function pack(q,reinforcement){
   const [shape,o]=Divide.spot(any(q.f||shapes)),n=shape[0].length,keep=trim(shape),id=++blockId,y=nextEntryY(lanesOf(o,n)),gap=Math.min(54,rowSpacing()),linked=[],mine=[];
-  shape.forEach((r,i)=>{marchRow++;for(let c=0;c<n;c++){if(r[c]==='.'||!keep.has(i+','+c))continue;const type=any(r[c]==='L'?q.L:r[c]==='s'?q.s||q.t:q.t),e=laneEnemy(type,y+i*gap,o+c,reinforcement,marchRow);fit(e);e.block=id;mine.push(e);if(type==='linked')linked.push(e)}});
+  shape.forEach((r,i)=>{marchRow++;for(let c=0;c<n;c++){if(r[c]==='.'||!keep.has(i+','+c))continue;const type=any(r[c]==='L'&&Learn.leaders?q.L:r[c]==='s'&&Learn.helpers?q.s||q.t:q.t),e=laneEnemy(type,y+i*gap,o+c,reinforcement,marchRow);fit(e);e.block=id;mine.push(e);if(type==='linked')linked.push(e)}});
   for(let i=0;i+1<linked.length;i+=2){linked[i].linkMate=linked[i+1];linked[i+1].linkMate=linked[i]}
   // Los muertos no llegan por abajo: salen de la tierra dentro del tablero, si hay sitio.
   if(q.grave){const ys=mine.map(e=>FLOOR-46-Math.round((Math.max(...mine.map(m=>m.y))-e.y)));if(mine.every((e,i)=>!enemies.some(a=>!a.dead&&!mine.includes(a)&&Math.abs(a.x-e.x)<44&&Math.abs(a.y-ys[i])<46))){mine.forEach((e,i)=>{e.y=ys[i];e.grave=GRAVE+i*.09});return id}}
   rushBlock(id);return id}
  // Un grupo normal; las hordas son dos o tres grupos de la misma familia a la vez.
- function send(q,reinforcement,horde){const n=horde?hordeCount>7?3:2:1;for(let i=0;i<n;i++)pack(q,reinforcement);return blockInterval(time,horde)*(horde?.85:.42)}
+ function send(q,reinforcement,horde){Learn.meet(q);const n=horde?hordeCount>7?3:2:1;for(let i=0;i<n;i++)pack(q,reinforcement);return blockInterval(time,horde)*(horde?.85:.42)}
  const door=()=>any(local(time)).t[0];
  const march=e=>(e.type==='wolf'&&e.dash>0?2.2:e.type==='turtle'&&e.tuck>0?.2:1)*step(e)[0],lift=e=>calmMotion||e.grave>0?0:step(e)[1];
  function act(e,dt){

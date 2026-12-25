@@ -30,16 +30,17 @@ const Divide=(()=>{
    ['...n.b.n...','.....n.....','.....d.....','.....n.....','.....n.....','.n.d...d.n.'],
    ['..n..u..n..','.....d.....','.....n.....','.....s.....','.....n.....','.n.m...m.n.']]},
  };
- // Se empieza en el claro y los demás salen barajados, distintos en cada partida. `beaten` cuenta los jefes vencidos.
- const order=['claro','muro','rampas','placas','setos','ruinas','pasillos','aspas'],skins=['hedge','brick','rock','ice'];
- let up=1,last=0,now='claro',forced=null,list=[],beaten=0,fight=false,hold=0;
+ // Se empieza en el claro. Tras cada jefe sale el campo recién aprendido (learn.js) o uno conocido al azar, sin
+ // repetir hasta haberlos visto todos. `beaten` cuenta los jefes vencidos.
+ const skins=['hedge','brick','rock','ice'];
+ let up=1,last=0,now='claro',next='claro',seen=[],forced=null,list=[],beaten=0,fight=false,hold=0;
  const chief=()=>enemies.some(e=>e.type==='boss'&&!e.dead),stage=()=>Math.floor(time/ROOM_TIME);
- const want=()=>forced||order[beaten%order.length],Y=f=>DANGER+f*(FLOOR-DANGER),solid=()=>up>.9;
+ const want=()=>forced||next,Y=f=>DANGER+f*(FLOOR-DANGER),solid=()=>up>.9;
  const place=()=>{list=shapes[now].walls(time).map(q=>({x:q.x,y:Y(q.y),x2:q.x2,y2:Y(q.y2),r:q.r}))};
  function set(id){now=id;shapes[id].cols.forEach((x,i)=>COLUMN_X[i]=x)}
- function shuffle(){for(let i=order.length-1;i>1;i--){const j=1+Math.floor(Math.random()*i);[order[i],order[j]]=[order[j],order[i]]}}
- function reset(){shuffle();beaten=hold=0;fight=false;set(want());up=1;last=Math.random()<.5?0:1;place()}
- function update(dt){const c=chief();if(fight&&!c){beaten++;hold=1.7}fight=c;
+ function choose(){const f=Learn.fresh?.field;let left=Learn.fields.filter(q=>!seen.includes(q));if(!left.length){seen=[next];left=Learn.fields.filter(q=>q!==next)}next=f||left[Math.floor(Math.random()*left.length)]||next;seen.push(next)}
+ function reset(){next='claro';seen=['claro'];beaten=hold=0;fight=false;set(want());up=1;last=Math.random()<.5?0:1;place()}
+ function update(dt){const c=chief();if(fight&&!c){beaten++;hold=1.7;choose()}fight=c;
   // El campo nuevo espera a que pasen el cofre y la reliquia, y entonces sale del suelo.
   const w=want();if(hold>0&&(hold-=dt)<=0){combo(shapes[now].name.toUpperCase(),'split');sound(95,.05,.5);shake=Math.max(shake,.2)}
   if(w!==now){up-=2*dt;if(up<=0||!list.length){up=0;set(w);for(const e of enemies)if(e.block)e.homeX=clamp(e.homeX,lo(e),hi(e))}}
@@ -77,5 +78,5 @@ const Divide=(()=>{
   // Flecha en la punta de los muros que hay que cruzar.
   const s=other();if(s&&(calmMotion||Math.floor(time*4)%3))for(const q of list){if(q.y>Y(.1)||Math.sign(q.x-gunX)!==s)continue;const cx=R(q.x*n),y=R(q.y*n);ctx.fillStyle='#102c20';ctx.fillRect(cx-5,y-6,11,13);ctx.fillStyle='#c7d98b';for(let i=0;i<5;i++)ctx.fillRect(s>0?cx-2+i:cx+2-i,y-4+i,1,9-i*2)}
   ctx.restore()}
- return {shapes,order,reset,update,ball,lo,hi,spot,draw,other,get beaten(){return beaten},set forced(v){forced=v},get forced(){return forced},get now(){return now},get list(){return list},get hard(){return shapes[now].hard},get key(){return now+':'+beaten},get plan(){const p=shapes[now].plans;return p[Math.floor(beaten/(forced?1:8))%p.length]},get up(){return up}};
+ return {shapes,reset,update,ball,lo,hi,spot,draw,other,get beaten(){return beaten},set forced(v){forced=v},get forced(){return forced},get now(){return now},get list(){return list},get hard(){return shapes[now].hard},get key(){return now+':'+beaten},get plan(){const p=shapes[now].plans;return p[Math.floor(beaten/(forced?1:8))%p.length]},get up(){return up}};
 })();

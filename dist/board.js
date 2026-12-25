@@ -9,7 +9,7 @@ const Board=(()=>{
  const columns=r=>[...r].flatMap((k,c)=>code[k]?[X(r,c)]:[]);
  const rows=6;let slots=[],plan=-1;
  const y=s=>DANGER+48+(FLOOR-DANGER)*.54*s.row/(rows-1);
- function load(i,delay=0){for(const p of pegs)if(p.slot){p.broken=true;particle(p.x,p.y,'#ffe9b0',4)}plan=i;slots=[];Divide.plan.forEach((r,row)=>[...r].forEach((c,col)=>{if(code[c])slots.push({row,x:X(r,col),kind:code[c],peg:null,lit:false,wait:delay+row*.12+Math.abs(col-3)*.03})}));targetProgress=0}
+ function load(i,delay=0){for(const p of pegs)if(p.slot){p.broken=true;particle(p.x,p.y,'#ffe9b0',4)}plan=i;slots=[];Divide.plan.forEach((r,row)=>[...r].forEach((c,col)=>{if(code[c]&&Learn.piece(c))slots.push({row,x:X(r,col),kind:code[c],peg:null,lit:false,wait:delay+row*.12+Math.abs(col-3)*.03})}));targetProgress=0}
  function reset(){plan=-1;slots=[]}
  function update(dt){
   const i=Divide.key;if(i!==plan)load(i,plan===-1?0:.4);
