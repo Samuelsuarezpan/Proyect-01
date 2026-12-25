@@ -1,8 +1,13 @@
-# Pocket Siege — V0.67
+# Pocket Siege — V0.68
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.68 · Golpes más limpios
+
+- Fuera las estrellas y las pausas de la V0.66. Ahora el enemigo retrocede en la dirección de la bola y vuelve con suavidad, y saltan unas pocas esquirlas hacia ese lado. Los golpes fuertes lo echan más atrás y suenan graves.
+- También se quitan las partículas antiguas de cada golpe, que llenaban la pantalla de puntos.
 
 ## V0.67 · Vuelve el mago de la referencia
 
