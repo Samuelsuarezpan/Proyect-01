@@ -12,7 +12,7 @@ const Loot=(()=>{
  function xpGem(x,y,value){if(y<DANGER-10||y>FLOOR+30)return;const own=gems.filter(g=>g.xp&&!g.gone&&!g.fly);
   if(own.length>=MAX){let best=own[0],d=1e9;for(const g of own){const q=Math.hypot(g.x-x,g.y-y);if(q<d){d=q;best=g}}best.value+=value;return}put(x,y,{xp:true,value})}
  function kill(e){const v=worth(e);if(e.type==='boss'){for(let i=-2;i<3;i++)xpGem(e.x+i*22,e.y+(i%2?14:0),3);for(const g of gems)if(!g.rare)g.fly=g.fly||1;wait=.9;return}
-  if(!(e.reinforcement&&Math.random()<.25))xpGem(e.x,e.y,v);if(Math.random()<(v>1?.16:.05))put(e.x+rnd(-12,12),e.y-8,{value:1})}
+  if(!(e.reinforcement&&Math.random()<.25))xpGem(e.x,e.y,v);if(Math.random()<(v>1?.05:.015))put(e.x+rnd(-12,12),e.y-8,{value:1})}
  const reach=()=>(22+20*cannonLevels.gemMagnet)*(1+.25*Progress.level('iman'));
  function grab(g){if(g.fly||g.gone)return;if(g.xp){g.fly=1;if(cannonLevels.gemBlast&&++blast>=3){blast=0;burst(g)}}else{g.gone=true;if(g.rare){applyRare(g);Chip.fx('buy')}else{Fx.collect(g.x,g.y);gold(g.value);sound(1180,.014,.07)}}}
  // Gema ígnea: cada tercera gema estalla al levantarse; con Reacción en cadena, además suelta una bola.
@@ -36,8 +36,8 @@ const Loot=(()=>{
   else if(k==='reloj'){combo('¡TIEMPO!','clock');sound(1200,.03,.3);for(const e of enemies)if(!e.dead&&e.type!=='boss'&&e.y-e.r<FLOOR)e.frozen=Math.max(e.frozen,4)}}
  // Cartas
  const full=()=>ownedIds().length>=SLOTS,allowed=u=>cannonLevels[u.id]>0||!full();
- const fillers=[{id:'gold',icon:'coin',name:'ORO',text:'+30 monedas'},{id:'food',icon:'heal',name:'CORAZÓN',text:'+1 vida'}];
- function filler(id){if(id==='gold')gold(30);else if(life<MAX_LIFE)life++;else return gold(15),true;return true}
+ const fillers=[{id:'gold',icon:'coin',name:'ORO',text:'+15 monedas'},{id:'food',icon:'heal',name:'CORAZÓN',text:'+1 vida'}];
+ function filler(id){if(id==='gold')gold(15);else if(life<MAX_LIFE)life++;else return gold(10),true;return true}
  const slots=()=>'<span class="slots" aria-label="Poderes: '+ownedIds().length+' de '+SLOTS+'">'+Array.from({length:Math.max(0,SLOTS-ownedIds().length)},()=>'<i></i>').join('')+'</span>';
  const ready=()=>evolutionDefs.filter(e=>!evolved.has(e.id)&&cannonLevels[e.a]>=rankMax(e.a)&&cannonLevels[e.b]>=rankMax(e.b));
  // Cofre: primero las evoluciones que estén listas; lo demás sube poderes que ya llevas.
@@ -45,8 +45,8 @@ const Loot=(()=>{
   const r=Math.random(),n=r<.1?5:r<.35?3:1,got=[];
   for(let i=0;i<n;i++){const ev=ready()[0];if(ev){evolved.add(ev.id);got.push({icon:ev.a,name:ev.name,text:'¡Evolución!',evo:true});continue}
    const own=cannonUpgrades.filter(u=>cannonLevels[u.id]>0&&cannonLevels[u.id]<u.max),u=own[Math.floor(Math.random()*own.length)];
-   if(u){grantCannon(u.id);got.push({icon:u.id,name:u.name,text:'Nivel '+cannonLevels[u.id]+'/'+u.max})}else{grantBall();got.push({icon:'damage',name:'DAÑO',text:'Nivel '+ballLevel})}}
-  const coins=Math.round((20+10*n)*(1+.25*Math.min(6,Math.floor(time/ROOM_TIME))));gold(coins);prize={got,coins};
+   if(u){grantCannon(u.id);got.push({icon:u.id,name:u.name,text:'Nivel '+cannonLevels[u.id]+'/'+u.max})}else if(ballLevel<=DAMAGE_MAX){grantBall();got.push({icon:'damage',name:'DAÑO',text:'Nivel '+(ballLevel-1)+'/'+DAMAGE_MAX})}else{gold(20);got.push({icon:'coin',name:'ORO',text:'+20'})}}
+  const coins=Math.round((10+5*n)*(1+.2*Math.min(5,Math.floor(time/ROOM_TIME))));gold(coins);prize={got,coins};
   dragging=false;dragId=null;state='chest';overlay.classList.remove('hidden');Chip.fx('win');
   panel.innerHTML='<h2>Cofre</h2><div class="chestArt">'+tile('collector','Cofre abierto')+'</div><div class="prizes">'+got.map((g,i)=>'<div class="ware card prize'+(g.evo?' evo':'')+'" style="animation-delay:'+(.25+i*.22).toFixed(2)+'s">'+tile(g.icon)+'<span><b>'+nice(g.name)+'</b><small>'+g.text+'</small></span></div>').join('')+'</div><div class="purse">'+tile('coin','Oro')+'<b>+'+coins+'</b></div><button class="go" id="go">Seguir</button>';
   panel.querySelector('#go').onclick=close}

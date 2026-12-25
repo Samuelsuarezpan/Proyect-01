@@ -1,8 +1,15 @@
-# Pocket Siege — V0.71
+# Pocket Siege — V0.72
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.72 · Balance
+
+- La carta de Daño multiplicaba sin tope (×1,2 cada vez) y, junto a la experiencia, disparaba la partida: con ella ganabas siempre y sin ella morías de golpe. Ahora **cada nivel** da un 7 % de fuerza sea cual sea la carta, y Daño suma un 12 % fijo, hasta 8 veces.
+- Cada nivel cuesta más experiencia que el anterior (`xpNeed` = 7 + 3,2·n), así que matar más ayuda sin desbocarse.
+- La vida de los enemigos sube antes y de forma más gradual (`DOUBLING`, `STEEP_AT`, `STEEP`): aprieta desde el principio y sin muro repentino.
+- Menos oro por bajas y cofres, para que el Taller siga siendo una meta a largo plazo.
 
 ## V0.71 · Economía al estilo Vampire Survivors
 

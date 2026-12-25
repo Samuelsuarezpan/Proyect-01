@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Pocket Siege V0.71</title><link rel="icon" type="image/png" href="./icon.png"><link rel="apple-touch-icon" href="./icon.png"><meta name="apple-mobile-web-app-title" content="Pocket Siege"><meta name="theme-color" content="#2a2c38">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Pocket Siege V0.72</title><link rel="icon" type="image/png" href="./icon.png"><link rel="apple-touch-icon" href="./icon.png"><meta name="apple-mobile-web-app-title" content="Pocket Siege"><meta name="theme-color" content="#2a2c38">
 <style>
 *{box-sizing:border-box}html,body{height:100%;margin:0;overscroll-behavior:none}body{background:#262744;color:#392749;font-family:system-ui,-apple-system,sans-serif;display:flex;justify-content:center;align-items:center;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}#game{height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:none;width:min(100%,calc(100dvh * .52),570px);position:relative;background:#ffca81;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 70px #0008;touch-action:auto}canvas{width:100%;height:100%;display:block;touch-action:none}#overlay{position:absolute;inset:0;background:#292444bd;display:flex;justify-content:center;align-items:center;padding:24px;backdrop-filter:blur(5px);z-index:5;touch-action:pan-y}#overlay.hidden{display:none}.panel{width:100%;max-width:380px;text-align:center;padding:30px 21px 24px;background:#fff2ce;border:4px solid #392952;border-radius:28px;box-shadow:0 10px 0 #f29b6f,0 15px 0 #392952}.eyebrow{font-size:12px;letter-spacing:2px;color:#a35b7a;font-weight:900}h1{font-size:clamp(35px,10vw,50px);line-height:.9;letter-spacing:-2px;margin:12px 0 18px;font-weight:1000;color:#633f8c;text-shadow:0 4px #efb7d1}h2{font-size:26px;margin:8px 0;color:#633f8c}p{font-size:15px;line-height:1.55;color:#5a4567;margin:10px 0 20px}button{font:inherit;font-weight:900;border:3px solid #392952;border-radius:16px;background:#ffba53;color:#392952;padding:13px 15px;width:100%;box-shadow:0 4px #392952;cursor:pointer;touch-action:manipulation}button:active{transform:translateY(3px);box-shadow:0 1px #392952}.secondary{background:#b3dacc;color:#392952;margin-top:12px}.tip{font-size:12px;color:#866d80;margin-top:16px}.hidden{display:none!important}.biomeGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:17px 0 3px}.biomeBtn{text-align:left;padding:13px 10px 12px;min-height:91px;border-radius:13px;line-height:1.15;font-size:15px}.biomeBtn small{display:block;font-weight:600;font-size:11px;margin-top:8px;line-height:1.2}.panel{max-height:100%;overflow:auto;touch-action:pan-y}.upgradeChoices{display:grid;gap:12px}.upgradeChoices button{text-align:left;padding:13px 15px}.upgradeChoices small{display:block;font-weight:600;font-size:13px;line-height:1.3;margin-top:5px}.tacticGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tacticGrid button{padding:10px 8px;font-size:14px;min-height:84px;line-height:1.1}.tacticGrid small{font-size:12px;line-height:1.2}
 @media (orientation:portrait){#game{width:100%;max-width:none;box-shadow:none}}
@@ -253,16 +253,17 @@ function compact(n){if(n<100)return String(Math.round(n*10)/10);if(n<1000)return
 /* Ritmo (medido con partidas simuladas): la vida enemiga sube despacio y la presión viene de más grupos y más prisa,
    así las bajas no decaen. Desde 1:40 la cuesta se empina poco a poco para que la partida acabe en alto. */
 // Dureza general de las tropas (la vida de los jefes se compensa en spawnBoss).
-const DAMAGE_STEP=1.2;let TOUGH=1.45,DOUBLING=55;const STEEP_AT=100,STEEP=180;
+// Cada nivel da fuerza sea cual sea la carta (LEVEL_STEP); la carta de Daño suma aparte y tiene tope.
+const LEVEL_STEP=1.07,DAMAGE_CARD=.12,DAMAGE_MAX=8;let TOUGH=1.55,DOUBLING=50;const STEEP_AT=240,STEEP=270;
 function threatScale(t=time){return Math.pow(2,Math.min(86,Math.max(0,t)/DOUBLING+Math.pow(Math.max(0,t-STEEP_AT)/STEEP,2)))}
-// Primeros niveles muy seguidos y después cada vez más espaciados.
-function xpNeed(n=upgradeCount){return Math.ceil(7+52*(1-Math.exp(-n/9)))}
+// Cada nivel cuesta más que el anterior: matar más ayuda, pero no se dispara.
+function xpNeed(n=upgradeCount){return Math.ceil(7+3.2*n)}
+function setDamage(){const old=damage;damage=damageBase()*Math.pow(LEVEL_STEP,upgradeCount)*(1+DAMAGE_CARD*(ballLevel-1));for(const b of balls)b.power*=damage/old}
 function buyBall(){
  if(state!=='upgrade')return false;grantBall();combo('DAÑO '+ballLevel,'damage');return true
 }
 function grantBall(){
- let old=damage;ballLevel++;damage=damageBase()*Math.pow(DAMAGE_STEP,ballLevel-1);let increase=damage-old;
- for(let b of balls)b.power*=damage/old;
+ ballLevel++;setDamage();
  upgradePulse=.65;particle(gunX,TOP+3,'#ffe58f',15);sound(850,.04,.16)
 }
 const CANNON_BASE_RATE=1.15/1.2;
@@ -414,13 +415,13 @@ function showCannonUpgrade(){
    let second=eligible.find(u=>u!==first&&familyOf(u.id)&&familyOf(u.id)!==familyOf(first?.id))||eligible.find(u=>u!==first);
    // Occasionally allow a utility choice without abandoning the build path.
    if(upgradeCount%4===0)second=eligible.find(u=>u!==first&&!familyOf(u.id))||second;
-   cannonOffer=['damage',...[first,second].filter(Boolean).map(u=>u.id)];
+   cannonOffer=[...(ballLevel<=DAMAGE_MAX?['damage']:[]),...[first,second,...eligible.filter(u=>u!==first&&u!==second)].filter(Boolean).map(u=>u.id)].slice(0,3);
    for(const f of Loot.fillers)if(cannonOffer.length<3)cannonOffer.push(f.id);
   }
  }
  const cards=cannonOffer.map(id=>{
   const extra=Loot.fillers.find(f=>f.id===id);if(extra)return {...extra,level:0,max:0,link:''};
-  if(id==='damage')return {id,name:'DAÑO',level:ballLevel+1,max:0,text:compact(damage)+' → <b>'+compact(damage*DAMAGE_STEP)+'</b>',link:''};
+  if(id==='damage')return {id,name:'DAÑO',level:ballLevel,max:DAMAGE_MAX,text:'+12% daño',link:''};
   const u=cannonUpgrades.find(v=>v.id===id),sy=synergyHints(id)[0],ev=evolvesWith(id)[0],pair=sy||ev,mate=pair&&(pair.a===id?pair.b:pair.a);
   return {...u,level:cannonLevels[id]+1,text:shortText[id],link:pair?'<span class="link">+'+tile(mate,'Combo: '+pair.name)+'</span>':''};
  });
@@ -432,7 +433,7 @@ function showCannonUpgrade(){
 }
 function chooseCannonUpgrade(id){Coach.learn('level');
  if(state!=='upgrade'||id!=='skip'&&!cannonOffer.includes(id))return false;
- let ok=id==='skip'?(Loot.gold(10),true):Loot.fillers.some(f=>f.id===id)?Loot.filler(id):id==='damage'?buyBall():buyCannon(id);if(!ok)return false;xp-=need;upgradeCount++;need=xpNeed();cannonOffer=[];state='play';overlay.classList.add('hidden');if(xp>=need)showCannonUpgrade();return true
+ let ok=id==='skip'?(Loot.gold(10),true):Loot.fillers.some(f=>f.id===id)?Loot.filler(id):id==='damage'?buyBall():buyCannon(id);if(!ok)return false;xp-=need;upgradeCount++;setDamage();need=xpNeed();cannonOffer=[];state='play';overlay.classList.add('hidden');if(xp>=need)showCannonUpgrade();return true
 }
 function cannonIcon(id,x,y,sz=13){
  ctx.save();ctx.translate(x,y);let ink='#49375e';
@@ -457,11 +458,11 @@ function resize(){
 window.addEventListener('resize',resize);if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(game);
 function sound(f,vol,len){Chip.tone(f,vol,len)}
 function beginAudio(){Chip.start()}
-function menu(title,body,button,action){overlay.classList.remove('hidden');panel.innerHTML='<div class="eyebrow">PLINKO · V0.71</div><h1>'+title+'</h1><p>'+body+'</p><button id="go">'+button+'</button><div class="tip">Control táctil · Arrastra a izquierda y derecha</div>';panel.querySelector('#go').onclick=action}
+function menu(title,body,button,action){overlay.classList.remove('hidden');panel.innerHTML='<div class="eyebrow">PLINKO · V0.72</div><h1>'+title+'</h1><p>'+body+'</p><button id="go">'+button+'</button><div class="tip">Control táctil · Arrastra a izquierda y derecha</div>';panel.querySelector('#go').onclick=action}
 new MutationObserver(()=>{if(!panel.querySelector('.logo'))overlay.classList.remove('home')}).observe(panel,{childList:true});
 function showBoards(){
  state='menu';overlay.classList.remove('hidden');
- panel.innerHTML=Pocket.logo()+'<p>¡Defiende la muralla!</p><div class="chips" style="grid-template-columns:1fr 1fr"><div class="chip">'+tile('clock','Récord')+'<b>'+clock(bestTime)+'</b></div><div class="chip">'+tile('skull','Bajas')+'<b>'+totalKills+'</b></div></div><button class="go" id="go">'+tile('play')+'Jugar</button>'+Progress.button()+'<button class="secondary guideBtn" id="guideBtn">'+tile('scroll')+'Cómo jugar</button><div class="btnRow"><button class="secondary" id="arsenal">'+tile('face-'+starter)+starters.find(x=>x.id===starter).name+'</button><button class="secondary" id="unlockMenu">'+tile('trophy')+Progress.won+'/'+Progress.total+'</button>'+optionButtons()+'</div><div class="tip">V0.71</div>';
+ panel.innerHTML=Pocket.logo()+'<p>¡Defiende la muralla!</p><div class="chips" style="grid-template-columns:1fr 1fr"><div class="chip">'+tile('clock','Récord')+'<b>'+clock(bestTime)+'</b></div><div class="chip">'+tile('skull','Bajas')+'<b>'+totalKills+'</b></div></div><button class="go" id="go">'+tile('play')+'Jugar</button>'+Progress.button()+'<button class="secondary guideBtn" id="guideBtn">'+tile('scroll')+'Cómo jugar</button><div class="btnRow"><button class="secondary" id="arsenal">'+tile('face-'+starter)+starters.find(x=>x.id===starter).name+'</button><button class="secondary" id="unlockMenu">'+tile('trophy')+Progress.won+'/'+Progress.total+'</button>'+optionButtons()+'</div><div class="tip">V0.72</div>';
  overlay.classList.add('menuPanel','home');panel.querySelector('.btnRow').classList.add('menuRow');panel.querySelector('#go').onclick=start;panel.querySelector('#guideBtn').onclick=()=>Coach.guide(showBoards);bindOptions();
  panel.querySelector('#arsenal').onclick=showArsenal;panel.querySelector('#unlockMenu').onclick=()=>Progress.hall(showBoards);panel.querySelector('#shopBtn').onclick=()=>Progress.shop(showBoards);
 }
@@ -600,7 +601,7 @@ function hitFixedPeg(b,p){
  if(b.vx*nx+b.vy*ny<35){const q=35-(b.vx*nx+b.vy*ny);b.vx+=q*nx;b.vy+=q*ny}
  if(Math.abs(b.vx)<44)b.vx=(Math.abs(nx)>.06?Math.sign(nx):Math.random()<.5?-1:1)*85;
  p.pulse=1;Board.hit(p);if(p.kind==='normal')Bosses.rune(p);let fresh=!(b.visited||[]).includes(p);onBounce(b,p);if(p.disabled>0){particle(p.x,p.y,'#c5b7ce',2);return}pinballImpact(b,p,nx,ny,fresh);Worlds.touch(b,p);if(p.broken)return;
- if(p.kind==='crystal'&&--p.hits<=0){dropCrystal(p.x,p.y,2+cannonLevels.miner);breakPeg(p)}
+ if(p.kind==='crystal'&&--p.hits<=0){dropCrystal(p.x,p.y,1+cannonLevels.miner);breakPeg(p)}
  if(p.kind==='multiplier'&&!(b.chargedPegs||[]).includes(p)){(b.chargedPegs||(b.chargedPegs=[])).push(p);if(b.chargedPegs.length<=3){b.power*=1.13;addLabel(p.x,p.y-17,'+13%','damage')}}
  if(p.kind==='elastic'){b.vx*=1.20;b.vy*=1.25}
  if(p.kind==='divider'&&!b.child&&!b.pegDivided){b.pegDivided=true;childBall(b,p,nx,ny,.42,1)}
