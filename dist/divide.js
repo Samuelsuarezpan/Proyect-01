@@ -1,39 +1,78 @@
-/* Muro central: parte el campo en dos, izquierda y derecha. Las bolas no lo cruzan, así que hay que moverse para
-   defender cada lado. Los grupos se turnan de lado y las hordas llegan por los dos. Con un jefe, el muro se
-   recoge hacia abajo y el campo queda entero. */
+/* Campos: cada mundo tiene su forma de tablero, y en la segunda vuelta cambia. Los obstáculos paran las bolas
+   (no a las tropas, que solo respetan los muros enteros) para que haya que buscar sitio. Con un jefe se recogen
+   bajo tierra y el campo queda libre. En el menú, «Campos» deja jugar con uno fijo para compararlos.
+   Un obstáculo es una cápsula: de (x,y) a (x2,y2) con radio r; la y va de 0 (muralla) a 1 (suelo). */
 const Divide=(()=>{
- const X=210,HALF=17,TOPY=136;let up=1,last=1,warn=0;
- const chief=()=>enemies.some(e=>e.type==='boss'&&!e.dead);
- const top=()=>TOPY+(1-up)*(FLOOR-TOPY+30),solid=()=>up>.02;
- function reset(){up=1;last=Math.random()<.5?0:1;warn=0}
- function update(dt){up=clamp(up+(chief()?-1.7:.9)*dt,0,1);const s=other();warn=s?Math.min(1,warn+dt*3):0}
- // Las bolas rebotan en los costados y en la punta redonda.
- // b.side recuerda en qué lado estaba: aunque algo la empuje dentro del muro, sale por donde entró.
- function ball(b){const y=top(),r=HALF+b.r;if(!solid()||b.y<y-b.r||b.y>FLOOR+20){b.side=0;return}
-  if(b.y<y+HALF){b.side=0;const dx=b.x-X||rnd(-1,1),dy=b.y-(y+HALF),d=Math.hypot(dx,dy)||1;if(d>=r)return;const nx=dx/d,ny=dy/d,v=b.vx*nx+b.vy*ny;b.x=X+nx*r;b.y=y+HALF+ny*r;if(v<0){b.vx-=1.7*v*nx;b.vy-=1.7*v*ny}if(Math.abs(b.vx)<70)b.vx=70*Math.sign(dx);return}
-  const s=b.x<X?-1:1;if(Math.abs(b.x-X)>=r){b.side=s;return}
-  const k=b.side||s;b.side=k;b.x=X+k*r;b.vx=k*Math.abs(b.vx)*.85*Worlds.wall}
- // Hasta dónde puede moverse un enemigo: solo su lado.
- function lo(e){return solid()&&e.type!=='boss'&&e.homeX>=X?X+HALF+e.r-3:LEFT+e.r}
- function hi(e){return solid()&&e.type!=='boss'&&e.homeX<X?X-HALF-e.r+3:RIGHT-e.r}
- // Carriles del siguiente grupo: tres de un lado, alternando.
- function next(){last=1-last;return last*3}
- // Formaciones de cuatro o cinco columnas, encogidas a tres.
- const squeeze=shape=>{const n=shape[0].length;if(n<=3)return shape;return shape.map(r=>{const o=['.','.','.'];[...r].forEach((k,c)=>{if(k==='.')return;const i=Math.floor(c*3/n);if(o[i]==='.'||k==='L')o[i]=k});return o.join('')})};
- // Lado sin defender: el enemigo más adelantado si está al otro lado del héroe. -1 izquierda, 1 derecha, 0 nada.
- function other(){if(!solid())return 0;let e=null;for(const a of enemies)if(!a.dead&&a.type!=='boss'&&a.y<FLOOR-20&&(!e||a.y<e.y))e=a;return e&&(e.x<X)!==(gunX<X)?(e.x<X?-1:1):0}
- // Dibujo: el mismo muro de la muralla, en píxeles LCD.
- function draw(){if(!solid()||!Pocket.on)return;const n=canvas.width/W,cx=Math.round(X*n),h=Math.round(HALF*n),y0=Math.round(top()*n),y1=Math.ceil(FLOOR*n);if(y0>=y1)return;const D='#102c20',M='#35603b',G='#8bac50',L='#c7d98b';
-  ctx.save();ctx.setTransform(1,0,0,1,0,0);const f=(c,x,y,w,q)=>{q=Math.min(q,y1-y);if(q>0){ctx.fillStyle=c;ctx.fillRect(x,y,w,q)}};
-  f(G,cx+h,y0+h,3,y1);f(D,cx-h,y0+h,h*2,y1);f(M,cx-h+4,y0+h,h*2-8,y1);
-  // Almenas a los dos lados.
-  for(let y=y0+h+3;y<y1;y+=10){f(L,cx-h+1,y,3,6);f(G,cx-h+1,y+5,3,1);f(L,cx+h-4,y,3,6);f(G,cx+h-4,y+5,3,1)}
-  // Losas del paso.
-  for(let y=y0+h+4,i=0;y<y1;y+=7,i++){f(D,cx-h+5,y,h*2-10,1);f(D,cx+(i%2?-3:2),y+1,1,6)}
-  // Torre de la punta.
-  for(let j=-h;j<=h;j++){const w=Math.floor(Math.sqrt((h+.4)**2-j*j));f(D,cx-w,y0+h+j,w*2,1);if(w>2&&Math.abs(j)<h-1)f(Math.abs(j)>h-4?L:M,cx-w+1,y0+h+j,w*2-2,1);if(w>5&&Math.abs(j)<=h-4){f(L,cx-w+1,y0+h+j,2,1);f(L,cx+w-3,y0+h+j,2,1)}}
-  // Señal: hacia el lado que nadie defiende.
-  const s=other();if(s&&(calmMotion||Math.floor(time*4)%3))for(let i=0;i<5;i++)f(L,s>0?cx-2+i:cx+1-i,y0+h-4+i,1,9-i*2);
+ const WIDE=[48,113,178,242,307,372],TWO=[46,103,160,260,317,374],THREE=[45,102,182,238,318,375];
+ const wall=(x,r,a=.04,b=1.2)=>({x,y:a,x2:x,y2:b,r});
+ const SPLIT=[
+  ['n.n|.b.','.d.|n.n','n.n|.d.','.m.|n.n','n.n|.m.','.c.|.c.'],
+  ['.p.|n.n','n.n|.s.','.s.|n.n','n.n|.d.','.d.|.k.','.x.|.p.'],
+  ['.b.|n.n','n.n|.b.','.v.|n.n','n.n|.v.','.d.|.s.','.x.|.l.']];
+ const shapes={
+  claro:{name:'Claro',text:'Campo abierto',cols:WIDE,hard:1.3,walls:()=>[],plans:[
+   ['...n...n...','.d...b...d.','...n...n...','.n...d...n.','...m...m...','.c...n...c.'],
+   ['.d...d...d.','...n.n.n...','.f...b...f.','...n...n...','.l...c...l.','.n.v...v.n.']]},
+  muro:{name:'Muro',text:'Dos lados',cols:TWO,zones:[[12,193],[227,408]],hard:1,walls:()=>[wall(210,17)],plans:SPLIT},
+  rampas:{name:'Rampas',text:'La bola rueda',cols:WIDE,hard:.8,walls:()=>[{x:20,y:.21,x2:160,y2:.33,r:10},{x:400,y:.43,x2:260,y2:.55,r:10}],plans:[
+   ['..n..b..n..','.......n.n.','.......d...','.n.d.......','...n.n.....','.c..m......'],
+   ['...u...n...','.......s...','.......n.n.','.d..n......','..n..n.....','.n..x......']]},
+  placas:{name:'Placas',text:'El hueco se mueve',cols:WIDE,hard:1.1,walls:t=>[{f:.34,s:1,w:.55},{f:.66,s:-1,w:.42}].map(q=>{const x=210+q.s*112*Math.sin(t*q.w);return {x:x-66,x2:x+66,y:q.f,y2:q.f,r:11}}),plans:[
+   ['...n...n...','.d...b...d.','','','.n.n...n.n.',''],
+   ['..n..u..n..','...n...n...','','','.d...f...d.','']]},
+  setos:{name:'Setos',text:'Tres calles cortas',cols:THREE,hard:1.15,walls:()=>[wall(144,10,.1,.5),wall(276,10,.1,.5)],plans:[
+   ['n|b|n','d|n|d','n|m|n','s|n|s','n|d|n','c|n|c'],['n|d|n','b|n|b','n|v|n','d|n|d','n|k|n','x|n|l']]},
+  ruinas:{name:'Ruinas',text:'Muro con ventanas',cols:TWO,zones:[[12,195],[225,408]],hard:1,walls:()=>[wall(210,15,.05,.2),wall(210,15,.38,.54),wall(210,15,.74,1.2)],plans:SPLIT},
+  pasillos:{name:'Pasillos',text:'Tres lados',cols:THREE,zones:[[12,135],[153,267],[285,408]],hard:.85,walls:()=>[wall(144,9),wall(276,9)],plans:[
+   ['n|d|n','b|n|m','n|s|n','d|n|d','m|b|k','n|c|n'],['p|n|t','n|b|n','s|n|d','n|d|n','d|n|m','c|p|x']]},
+ };
+ // Una por mundo; la segunda vuelta trae otras.
+ const order=['claro','muro','rampas','placas','setos','ruinas','pasillos','placas'],skins=['hedge','brick','rock','ice'];
+ let up=1,last=0,now='claro',forced=null,list=[],lap=0;
+ const chief=()=>enemies.some(e=>e.type==='boss'&&!e.dead),stage=()=>Math.floor(time/ROOM_TIME);
+ const want=()=>forced||order[stage()%order.length],Y=f=>DANGER+f*(FLOOR-DANGER),solid=()=>up>.9;
+ const place=()=>{list=shapes[now].walls(time).map(q=>({x:q.x,y:Y(q.y),x2:q.x2,y2:Y(q.y2),r:q.r}))};
+ function set(id){now=id;shapes[id].cols.forEach((x,i)=>COLUMN_X[i]=x)}
+ function reset(){set(want());up=1;last=Math.random()<.5?0:1;place()}
+ function update(dt){const w=want();if(w!==now){up-=2*dt;if(up<=0){up=0;set(w);for(const e of enemies)if(e.block)e.homeX=clamp(e.homeX,lo(e),hi(e))}}
+  else if(list.length||shapes[now].walls(time).length)up=clamp(up+(chief()?-1.7:1.1)*dt,0,1);else up=1;place()}
+ // Rebote contra las cápsulas. Nunca deja una bola quieta encima.
+ function ball(b){if(!solid())return;for(const q of list){const ax=q.x2-q.x,ay=q.y2-q.y,t=clamp(((b.x-q.x)*ax+(b.y-q.y)*ay)/(ax*ax+ay*ay||1),0,1),r=q.r+b.r;let dx=b.x-q.x-ax*t,dy=b.y-q.y-ay*t,d=Math.hypot(dx,dy);if(d>=r)continue;
+   if(d<.01){dx=Math.random()-.5;dy=-.3;d=Math.hypot(dx,dy)}const nx=dx/d,ny=dy/d,v=b.vx*nx+b.vy*ny;b.x=q.x+ax*t+nx*r;b.y=q.y+ay*t+ny*r;
+   if(v<0){const k=v*(1+.8*Worlds.wall);b.vx-=k*nx;b.vy-=k*ny;const o=b.vx*nx+b.vy*ny;if(o<70){b.vx+=(70-o)*nx;b.vy+=(70-o)*ny}if(ny<-.6&&Math.abs(b.vx)<60)b.vx=60*(b.vx<0?-1:1)}}}
+ const zone=x=>{const z=shapes[now].zones;if(!z)return -1;let k=0;z.forEach((q,i)=>{if(Math.abs(x-(q[0]+q[1])/2)<Math.abs(x-(z[k][0]+z[k][1])/2))k=i});return k};
+ const edge=(e,i)=>{const z=shapes[now].zones,free=e.type==='boss'||!z||up<=0;return free?(i?RIGHT:LEFT):z[zone(e.homeX)][i]};
+ function lo(e){return edge(e,0)+e.r-(edge(e,0)>LEFT?3:0)}
+ function hi(e){return edge(e,1)-e.r+(edge(e,1)<RIGHT?3:0)}
+ // Formación más ancha que su lado: se encoge.
+ const squeeze=(shape,m)=>{const n=shape[0].length;if(n<=m)return shape;return shape.map(r=>{const o=Array(m).fill('.');[...r].forEach((k,c)=>{if(k==='.')return;const i=Math.floor(c*m/n);if(o[i]==='.'||k==='L')o[i]=k});return o.join('')})};
+ // Sitio del siguiente grupo: siempre en otro lado que el anterior.
+ function spot(shape){const z=shapes[now].zones?.length||0;if(z===3){last=(last+1+Math.floor(Math.random()*2))%3;return [squeeze(shape,2),last*2]}
+  last=last?0:1;if(!z&&shape[0].length>3)return [shape,Math.floor(Math.random()*(7-shape[0].length))];const s=squeeze(shape,3);return [s,last*3+Math.floor(Math.random()*(4-s[0].length))]}
+ // Lado sin defender: -1 izquierda, 1 derecha, 0 nada.
+ function other(){if(!solid()||!shapes[now].zones)return 0;let e=null;for(const a of enemies)if(!a.dead&&a.type!=='boss'&&a.y<FLOOR-20&&(!e||a.y<e.y))e=a;return e?Math.sign(zone(e.x)-zone(gunX)):0}
+ // Dibujo: cada cápsula se pinta una vez, píxel a píxel, con el material de su mundo.
+ const cache=new Map(),RGB=['#102c20','#35603b','#8bac50','#c7d98b'].map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))),noise=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5;return s-Math.floor(s)};
+ const skin={
+  brick:(u,v,d,r)=>d>r-4?(((u%10)+10)%10<6?3:0):((u%7)+7)%7===0||v===(Math.floor(u/7)%2?-3:2)?0:1,
+  // Seto: matas redondas en fila, con la luz arriba a la izquierda.
+  hedge:(u,v,d,r)=>{const p=r*1.5|0,a=((u%p)+p)%p-p/2+.5,k=Math.hypot(a,v);return k<r*.3&&a<1&&v<1?3:k<r*.72?2:k<r?1:0},
+  rock:(u,v,d,r,x,y)=>{const c=Math.abs(v-Math.round(Math.abs(((u%16)+16)%16-8)/2-2));return c<1?3:c<2?0:d>r-3&&(y<0||x<0)?2:noise(x>>1,y>>1)<.16?0:1},
+  ice:(u,v,d,r,x,y)=>d>r-2?(y<0||x<0?3:1):(((x+y)%16)+16)%16<4?3:1};
+ function sprite(w,h,r,kind){const id=[w,h,r,kind].join();let c=cache.get(id);if(c)return c;const W=Math.abs(w)+r*2+1,H=Math.abs(h)+r*2+1;c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H),L=Math.hypot(w,h)||1,ox=r+(w<0?-w:0),oy=r+(h<0?-h:0);
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const X=i-ox,Z=j-oy,u=(X*w+Z*h)/L,k=Math.max(0,Math.min(L,u)),dx=X-w*k/L,dy=Z-h*k/L,d=Math.hypot(dx,dy);if(d>r+.3)continue;const v=Math.round((X*h-Z*w)/L),t=d>r-.9?0:skin[kind](Math.round(u),v,d,r,kind==='ice'||kind==='hedge'||kind==='rock'?(d>r-3?dx:X):X,d>r-3?dy:Z),o=(j*W+i)*4;im.data.set([...RGB[t],255],o)}
+  g.putImageData(im,0,0);cache.set(id,c);return c}
+ function draw(){if(up<=0||!list.length||!Pocket.on)return;const n=canvas.width/W,bottom=Math.ceil(FLOOR*n),kind=skins[stage()%4],R=Math.round;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();ctx.rect(0,0,canvas.width,bottom);ctx.clip();
+  for(const q of list){const r=R(q.r*n),c=sprite(R((q.x2-q.x)*n),R((q.y2-q.y)*n),r,kind),x=R(Math.min(q.x,q.x2)*n)-r,y=R(Math.min(q.y,q.y2)*n)-r,H=Math.min(c.height,bottom-y),h=R(H*up);if(h<1)continue;
+   if(stage()%4!==1&&up===1){ctx.fillStyle='#8bac50';if(q.x===q.x2)ctx.fillRect(x+c.width,y+r,3,c.height-r*2+2);else ctx.fillRect(Math.min(x+r,x+r),y+c.height,0,0)}
+   ctx.drawImage(c,0,0,c.width,h,x,y+H-h,c.width,h)}
+  // Flecha en la punta de los muros que hay que cruzar.
+  const s=other();if(s&&(calmMotion||Math.floor(time*4)%3))for(const q of list){if(q.y>Y(.1)||Math.sign(q.x-gunX)!==s)continue;const cx=R(q.x*n),y=R(q.y*n);ctx.fillStyle='#102c20';ctx.fillRect(cx-5,y-6,11,13);ctx.fillStyle='#c7d98b';for(let i=0;i<5;i++)ctx.fillRect(s>0?cx-2+i:cx+2-i,y-4+i,1,9-i*2)}
   ctx.restore()}
- return {X,HALF,reset,update,ball,lo,hi,next,squeeze,draw,other,get up(){return up},get last(){return last}};
+ // Menú de campos, con un plano de cada uno.
+ function plan(cv,id){const g=cv.getContext('2d'),W=cv.width,H=cv.height,k=W/420;g.fillStyle='#c7d98b';g.fillRect(0,0,W,H);g.fillStyle='#8bac50';for(const [j,r] of shapes[id].plans[0].entries())for(const x of Board.columns(r))g.fillRect(Math.round(x*k),Math.round(H*(.1+j*.11)),2,2);
+  g.fillStyle='#102c20';for(const q of shapes[id].walls(1.6)){const n=60;for(let i=0;i<=n;i++){const X=(q.x+(q.x2-q.x)*i/n)*k,Z=(q.y+(q.y2-q.y)*i/n)*H,r=Math.max(1,Math.round(q.r*k));g.fillRect(Math.round(X)-r,Math.round(Z)-r,r*2,r*2)}}}
+ function menu(back){panel.innerHTML='<h2>Campos</h2><p>Toca uno para jugarlo entero</p><div class="fields">'+Object.entries(shapes).map(([id,s])=>'<button class="ware field'+(forced===id?' on':'')+'" data-field="'+id+'"><canvas width="42" height="42"></canvas><span><b>'+s.name+'</b></span></button>').join('')+'<button class="ware field'+(forced?'':' on')+'" data-field="">'+tile('scroll')+'<span><b>Por mundo</b></span></button></div><button class="secondary" id="back">Volver</button>';
+  panel.querySelectorAll('[data-field]').forEach(b=>{const id=b.dataset.field;if(id)plan(b.querySelector('canvas'),id);b.onclick=()=>{forced=id||null;start()}});panel.querySelector('#back').onclick=back}
+ return {shapes,order,reset,update,ball,lo,hi,spot,draw,other,menu,set forced(v){forced=v},get forced(){return forced},get now(){return now},get list(){return list},get hard(){return shapes[now].hard},get key(){return now+':'+stage()},get plan(){const p=shapes[now].plans;return p[Math.floor(stage()/(forced?1:4))%p.length]},get up(){return up}};
 })();

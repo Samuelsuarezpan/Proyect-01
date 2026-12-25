@@ -1,8 +1,15 @@
-# Pocket Siege — V0.73
+# Pocket Siege — V0.74
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.74 · Un campo por bioma
+
+- `divide.js` pasa de un muro a **siete formas**: Claro, Muro, Rampas, Placas (móviles), Setos, Ruinas y Pasillos. Son cápsulas (segmento con grosor) con un único cálculo de rebote; las bolas nunca se quedan quietas encima.
+- Primera vuelta: bosque Claro, cripta Muro, volcán Rampas, cumbre Placas. Segunda: Setos, Ruinas, Pasillos, Placas.
+- Cada forma trae sus piezas, carriles y dureza (`hard`), y el material del mundo: seto, ladrillo, roca con lava o hielo.
+- Menú «Campos», con un plano de cada uno, para jugar una partida entera con la misma forma y comparar.
 
 ## V0.73 · Muro central y arranque con calma
 

@@ -33,7 +33,7 @@ const Troops=(()=>{
  const cap=()=>3+Math.round(5*crowd());
  function trim(shape){const cells=[];shape.forEach((r,i)=>[...r].forEach((k,c)=>{if(k!=='.')cells.push([k==='L'?-1:Math.random(),i+','+c])}));return new Set(cells.sort((a,b)=>a[0]-b[0]).slice(0,cap()).map(c=>c[1]))}
  function pack(q,reinforcement){
-  const shape=Divide.squeeze(any(q.f||shapes)),n=shape[0].length,keep=trim(shape),o=Divide.next()+Math.floor(Math.random()*(4-n)),id=++blockId,y=nextEntryY(lanesOf(o,n)),gap=Math.min(54,rowSpacing()),linked=[],mine=[];
+  const [shape,o]=Divide.spot(any(q.f||shapes)),n=shape[0].length,keep=trim(shape),id=++blockId,y=nextEntryY(lanesOf(o,n)),gap=Math.min(54,rowSpacing()),linked=[],mine=[];
   shape.forEach((r,i)=>{marchRow++;for(let c=0;c<n;c++){if(r[c]==='.'||!keep.has(i+','+c))continue;const type=any(r[c]==='L'?q.L:r[c]==='s'?q.s||q.t:q.t),e=laneEnemy(type,y+i*gap,o+c,reinforcement,marchRow);fit(e);e.block=id;mine.push(e);if(type==='linked')linked.push(e)}});
   for(let i=0;i+1<linked.length;i+=2){linked[i].linkMate=linked[i+1];linked[i+1].linkMate=linked[i]}
   // Los muertos no llegan por abajo: salen de la tierra dentro del tablero, si hay sitio.
