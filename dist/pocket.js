@@ -81,7 +81,7 @@ window.Pocket=(()=>{
  const fly=new Set(['bee','eye','zigzag','jumper','skater','ghost','parasite','chameleon']);
  function shade(ctx,x,y,r,k){const a=Math.max(2,Math.round(r*k)),b=Math.max(1,Math.round(a*.36));bitmap(ctx,'s:'+a,()=>Array.from({length:b*2+1},(_,j)=>Array.from({length:a*2+1},(_,i)=>((i-a)/(a+.3))**2+((j-b)/(b+.3))**2<=1?'2':'.').join('')),x,y,k)}
  // Logotipo (tools/logo.cjs), siempre a tamaño real de píxel.
- const logo=()=>'<img class="logo" alt="Muralla Arcana" src="./pocket-logo.webp">';
+ const logo=()=>'<img class="logo" alt="Pocket Siege" src="./pocket-logo.webp">';
  function gem(ctx,x,y,r){const f=(p,c)=>{ctx.beginPath();for(const [a,b] of p)ctx.lineTo(x+a*r,y+b*r);ctx.closePath();ctx.fillStyle=c;ctx.fill()};f([[-1.15,-.25],[-.6,-1.1],[.6,-1.1],[1.15,-.25],[0,1.3]],tones[0]);f([[-.75,-.25],[-.4,-.75],[.4,-.75],[.75,-.25]],tones[3]);f([[-.75,-.1],[.75,-.1],[0,.85]],tones[2])}
  // Bolas: disco con brillo y contorno claro, para que se sigan sobre cualquier fondo.
  function ball(ctx,b,k){
@@ -121,7 +121,7 @@ window.Pocket=(()=>{
   const engraved=(t,x,y,f,k)=>{g.font=f;g.fillStyle='#ffffffb0';g.fillText(t,x,y+1);g.fillStyle=k;g.fillText(t,x,y)};
   box(x0-3,cy-8,x1-x0+6,16,8,'#a2977b');box(x0-3,cy-6.5,x1-x0+6,16,8,'#fff8e4');box(x0-2,cy-7,x1-x0+4,14,7,grad(0,cy-7,0,cy+7,[0,'#0d1614'],[1,'#2c3b36']));
   for(let i=0;i<=10;i++){const x=x0+30*u+(x1-x0-60*u)*i/10,l=i%5?4:7;g.fillStyle='#8a7f63';g.fillRect(x-.6,cy+kh()/2+4,1.2,l);g.fillStyle='#ffffff90';g.fillRect(x+.6,cy+kh()/2+4,.8,l)}
-  g.textAlign='left';const ly=T-Math.max(13,h*.13);engraved('MURALLA ARCANA',x0+1,ly,'italic 900 '+Math.min(17,G*.041)+'px "Arial Black",Arial,system-ui,sans-serif','#35407c');
+  g.textAlign='left';const ly=T-Math.max(13,h*.13);engraved('POCKET SIEGE',x0+1,ly,'italic 900 '+Math.min(17,G*.041)+'px "Arial Black",Arial,system-ui,sans-serif','#35407c');
   g.save();g.beginPath();g.arc(X,Y,r+15*u,0,7);g.fillStyle='#fff8e6';g.fill();g.beginPath();g.arc(X,Y-1.2,r+15*u,0,7);g.fillStyle=grad(0,Y-r,0,Y+r,[0,'#b3a88c'],[1,'#d6ccb2']);g.fill();g.beginPath();g.arc(X,Y,r+3*u,0,7);g.fillStyle='#4a4234';g.fill();g.restore();
   g.save();for(let i=0;i<5;i++){const x=x1-42*u+i*9*u-4,y=T-h*.16;g.translate(x,y);g.rotate(-.5);box(-2.2,-h*.085,4.4,h*.17,2.2,'#fff8e6');box(-2.2,-h*.085-1,4.4,h*.17,2.2,'#4b4434');g.rotate(.5);g.translate(-x,-y)}g.restore();
   M.last='';}

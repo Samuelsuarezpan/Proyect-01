@@ -1,8 +1,15 @@
-# Muralla Arcana — V0.59
+# Pocket Siege — V0.60
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.60 · Pocket Siege — nueva identidad y presentación
+
+- Nuevo logotipo y splash aprobado: dibujo raster de 320×568, cuatro colores LCD exactos, sin suavizado ni dithering. Se conserva el original en `arte/splash/pocket-siege-320.png`; herramienta de importación en `tools/pack-pocket-siege-splash.cjs`.
+- Presentación animada por capas: entrada del dragón y el arquero, caída del logo, proyectil que se desplaza y rebota, destellos de impacto y parpadeo del texto. Todo se pinta sobre la rejilla LCD, sin interpolación. El mago y el guerrero permanecen en la ilustración base; no son ciclos dibujados nuevos.
+- Nuevo nombre visible, logo del menú e icono. Las claves de progreso, controles, físicas, reglas y sonido existentes no cambian.
+- Conserva las animaciones de combate y mejoras de V0.59. Respeta reducción de movimiento.
 
 ## V0.59 · Animación más limpia y contenida
 
