@@ -1,8 +1,18 @@
-# Pocket Siege — V0.83
+# Pocket Siege — V0.84
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.84 · Los ocho jefes tienen duelo propio
+
+- `dist/boss-lich.js` · Lich. 1: trileros; enseña cuál es, se baraja con dos copias y hay que acertarle (una copia rota maldice). 2: portales; sale del que está lleno y solo entonces se le puede dar. 3: ritual; enseña en orden las zonas a salvo y descarga en ese orden.
+- `dist/boss-bull.js` · Minotauro. 1: hay que atraerlo al escudo de hierro y apartarse. 2: clava el hacha y la arrastra; quedarse detrás, y sin ella está indefenso. 3: ola que recorre la muralla y embestidas.
+- `dist/boss-lava.js` · Coloso. 1: golpes seguidos calientan la coraza hasta partirla. 2: dos puños que aplastan media muralla; tirar los dos lo abre. 3: erupciones por casillas alternas.
+- `dist/boss-dragon.js` · Dragón. 1: chorro que persigue; golpearle la boca lo atraganta. 2: vuela soltando carámbanos; hay que derribarlo. 3: el hielo cierra la muralla hasta que se atraganta.
+- `dist/boss-yeti.js` · Yeti. 1: romper la bola antes de que la lance. 2: pulso con un bloque de hielo. 3: ventisca que arrastra hacia los pinchos.
+- `dist/duel.js`: esqueleto común (`make`), golpes anunciados (`strike`) y piezas golpeables (`puppet`). Lo que queda ardiendo se puede cruzar corriendo; quema si te quedas.
+- Durante un duelo llegan menos tropas y, en los mundos avanzados, marchan más despacio. Todos los jefes tienen tres actos.
 
 ## V0.83 · Jefes, uno a uno: Reina Araña
 

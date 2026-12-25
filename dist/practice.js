@@ -2,7 +2,7 @@
    La partida empieza en el mundo del jefe y con las mejoras que se suelen llevar a esas alturas. No guarda nada:
    ni oro, ni bajas, ni trofeos, ni récord, ni novedades. Para retirarlo basta quitar este archivo y sus llamadas. */
 const Practice=(()=>{
- const list=[['tar','Slime',0],['tree','Árbol',0],['split','Araña',1],['lich','Lich',1],['breaker','Minotauro',2],['lava','Coloso',2],['frost','Dragón',3],['yeti','Yeti',3]],done=['tar','tree','split'];
+ const list=[['tar','Slime',0],['tree','Árbol',0],['split','Araña',1],['lich','Lich',1],['breaker','Minotauro',2],['lava','Coloso',2],['frost','Dragón',3],['yeti','Yeti',3]],done=list.map(q=>q[0]);
  let on=null,next=null,won=0;
  // Lo llama start(): una partida normal siempre apaga la práctica.
  function begin(){on=next;next=null;won=0}
