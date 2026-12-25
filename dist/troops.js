@@ -22,6 +22,8 @@ const Troops=(()=>{
   if(heavies.has(e.type)){const u=(time*.95+(e.block||0)%3*.2)%1;return u<.5?[1.9,still?0:Math.sin(u*2*Math.PI)*4]:[.1,0]}
   if(divers.has(e.type)){const u=((e.moveAge+e.phase)/2.8)%1;return u<.7?[.35,0]:[2.5,0]}return [1,0]}
  const any=a=>a[Math.floor(Math.random()*a.length)];let last='';
+ // Tras un salto o un pisotón: 0..1 mientras dura el polvo, -1 si no toca.
+ const landed=e=>{if(!heavies.has(e.type))return -1;const u=(time*.95+(e.block||0)%3*.2)%1;return u>=.5&&u<.8?(u-.5)/.3:-1};
  const local=t=>{const w=roomIndex(t),into=t>=ROOM_TIME*4?999:t%ROOM_TIME;return squads.filter(q=>q.w===w&&into>=q.at)};
  function choose(at=time){const ok=local(at),q=any(ok.length>1?ok.filter(q=>q.name!==last):ok);last=q.name;return q}
  // Al cambiar de mundo, los que aún no han entrado se quedan fuera.
@@ -55,5 +57,5 @@ const Troops=(()=>{
  function rise(e){if(e.type!=='mummy'||e.risen)return false;e.risen=true;e.hp=e.max*.35;e.frozen=Math.max(e.frozen,1.2);particle(e.x,e.y,'#fff3c4',12);addLabel(e.x,e.y-e.r,'','redo');return true}
  // Salamandra: al caer enciende la pieza más cercana.
  function die(e){if(e.type!=='lizard')return;const p=pegs.filter(p=>p.slot&&!p.broken&&!['normal','multiball','teleport'].includes(p.kind)&&Math.hypot(p.x-e.x,p.y-e.y)<130).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];if(p){p.ember=2;arcs.push({x:e.x,y:e.y,x2:p.x,y2:p.y,t:.3})}}
- return {types,squads,shapes,GRAVE,fit,lift,enter,choose,send,door,march,act,sway,shield,rise,die,reset(){last=''}};
+ return {types,squads,shapes,GRAVE,fit,lift,landed,enter,choose,send,door,march,act,sway,shield,rise,die,reset(){last=''}};
 })();

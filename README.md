@@ -1,8 +1,17 @@
-# Pocket Siege — V0.69
+# Pocket Siege — V0.70
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.70 · Efectos nuevos, píxel a píxel
+
+- `dist/effects.js` (`Fx`): efectos con los cuatro tonos y la misma rejilla de píxel. Solo pintan; no cambian la partida.
+- Explosiones en forma de nube que se abre y se deshace en bocanadas (como mucho cinco a la vez); los meteoritos dejan marca en el suelo.
+- Cada enemigo cae según lo que es: los slimes dejan baba, los muertos sueltan huesos, los de fuego arden, los de nieve y los de piedra se rompen y el resto se va en humo. Los jefes, con cuatro explosiones.
+- Rayos quebrados que cambian de forma, congelados dentro de un cristal y burbujas en los envenenados.
+- Las gemas saltan al caer, brillan y vuelan hasta el marcador. Los orcos y gólems levantan polvo al pisar.
+- Ambiente propio y discreto: hojas, motas de luz, brasas y copos. Con «menos movimiento» se apaga.
 
 ## V0.69 · Mundos largos, tropas propias y jefes con vidas
 
