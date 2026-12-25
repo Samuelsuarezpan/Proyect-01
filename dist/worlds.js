@@ -29,7 +29,7 @@ const Worlds=(()=>{
    for(let i=0;i<5;i++){const q=(i-2)/2,X=x+q*r*1.05,h=r*(1.95-Math.abs(q)*.75)*k*(.86+((f*3+i*5)%7)*.05)+g*1.5,l=(f+i)%2?2:-2;ctx.lineTo(X+l+q*3,y-h);ctx.lineTo(X+r*.27+g*.3,y-r*.75)}
    ctx.lineTo(x+r+g,y+r*.5);ctx.arc(x,y+r*.1,Math.max(2,r+g),.4,2.74);ctx.fill()}}
  function embers(){for(const p of pegs)if(p.ember>0&&!p.broken)flame(p.x,p.y,p.kind==='target'?15:p.r+3,.85+p.ember*.08)}
- // Oscuridad: velo con agujeros de luz. Las siluetas se siguen viendo y los ojos brillan.
+ // Oscuridad: velo con agujeros de luz. Las siluetas se siguen viendo y su dibujo asoma tenue.
  function dark(){
   if(!is(1))return;const age=time%ROOM_TIME,a=Math.min(1,age/1.5,(ROOM_TIME-age)/1.2)*(flare>0?Math.max(0,1-flare*2):1);if(a<=.02)return;
   const P=Pocket.on,k=P?canvas.width/W:1,w=Math.round(W*k),h=Math.round((FLOOR+2)*k);if(!mask)mask=document.createElement('canvas');if(mask.width!==w||mask.height!==h){mask.width=w;mask.height=h}
@@ -37,7 +37,7 @@ const Worlds=(()=>{
   const hole=(x,y,r)=>{if(P){for(const [q,o] of [[r+11,.55],[r,1]]){g.globalAlpha=o;g.beginPath();g.arc(x,y,q,0,7);g.fill()}}else{const q=g.createRadialGradient(x,y,r*.45,x,y,r+14);q.addColorStop(0,'#000');q.addColorStop(1,'#0000');g.fillStyle=q;g.beginPath();g.arc(x,y,r+14,0,7);g.fill()}};
   const beat=calmMotion?0:Math.sin(time*7)*2;hole(gunX,DANGER+4,62);for(const p of lamps())hole(p.x,p.y,HALO+beat);for(const b of balls)if(!b.captured)hole(b.x,b.y,34);for(const e of enemies)if(e.type==='boss'&&!e.dead)hole(e.x,e.y,e.r+34);
   ctx.save();ctx.imageSmoothingEnabled=!P;ctx.drawImage(mask,0,0,W,h/k);ctx.restore();
-  if(a>.5)for(const e of enemies){if(e.dead||e.type==='boss'||e.y-e.r>FLOOR||light(e)>1||balls.some(b=>Math.hypot(b.x-e.x,b.y-e.y)<40))continue;if(!calmMotion&&Math.sin(time*1.7+e.phase*9)>.97)continue;for(const s of [-1,1]){circle(e.x+s*e.r*.3,e.y-e.r*.12,3.4,P?'#102c20':'#0a0620');circle(e.x+s*e.r*.3,e.y-e.r*.12,2.3,P?'#c7d98b':'#ffe27a')}}}
+  if(a>.5)for(const e of enemies){if(e.dead||e.type==='boss'||e.y-e.r>FLOOR||light(e)>1||balls.some(b=>Math.hypot(b.x-e.x,b.y-e.y)<40))continue;const art=pocketArt();if(art&&!e.egg){const id=enemyKey(e);ctx.save();ctx.globalAlpha=.42*(e.type==='ghost'&&e.phaseOut>0?.45:1);Pocket.sprite(ctx,art,id,Pocket.frame(e,time,calmMotion),e.x,Pocket.feet(art,id,e.y,e.r,k),k);ctx.restore();continue}if(!calmMotion&&Math.sin(time*1.7+e.phase*9)>.97)continue;for(const s of [-1,1]){circle(e.x+s*e.r*.3,e.y-e.r*.12,3.4,P?'#102c20':'#0a0620');circle(e.x+s*e.r*.3,e.y-e.r*.12,2.3,P?'#c7d98b':'#ffe27a')}}}
  // Rótulo al entrar: nombre del mundo y su regla. No detiene la partida.
  function sign(){if(note<=0)return false;const P=Pocket.on,r=rules[roomIndex()],s=calmMotion?1:Math.min(1,(NOTE-note)*5,note*4),y=DANGER+15,h=42*s,dk=P?'#102c20':'#2a1440',lo=P?'#c7d98b':'#fff3c4';ctx.save();ctx.beginPath();ctx.rect(9,y,402,h);ctx.clip();ctx.fillStyle=dk;ctx.fillRect(9,y,402,42);ctx.fillStyle=lo;ctx.fillRect(9,y+38,402,2);
   drawIcon(r.icon,36,y+19,30);txt(nice(rooms[roomIndex()].name),62,y+12,P?12:17,P?lo:'#ffd84f','left',900);txt(r.text,62,y+28,P?12:14,lo,'left',800);ctx.restore();return true}

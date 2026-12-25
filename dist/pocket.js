@@ -16,20 +16,27 @@ window.Pocket=(()=>{
   for(const k of ['fillStyle','strokeStyle']){const d=Object.getOwnPropertyDescriptor(p,k);Object.defineProperty(g,k,{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,on&&!raw?color(v):v)}})}
   for(const k of ['createLinearGradient','createRadialGradient'])g[k]=function(...a){const q=p[k].apply(this,a);if(!on||raw)return q;const add=q.addColorStop.bind(q);q.addColorStop=(o,c)=>add(o,color(c));return q};
   return g}
- const slow=new Set(['tank','brute','breaker','shell','shield','protector','deflector','crystalline','shard','carrier']);
- function frame(e,t,calm){if(calm||e.frozen>0)return 0;const hz=e.type==='boss'?(e.bossWind>0?20:9):slow.has(e.type)?9:14;return ((Math.floor(t*hz+(e.phase||0)*2.5)%16)+16)%16}
- // Los ciclos de los héroes: 0-2 reposo, 3-6 carga, 7-11 golpe, 12-15 vuelta.
- function heroFrame(o){
-  if(o.cast)return o.cast.k<.2?3+Math.floor(o.cast.k*20):o.cast.hold?6:Math.min(15,7+Math.floor((o.cast.k-.2)*11));
-  if(o.calm||!o.active)return 0;const gone=o.rate-o.fireTimer,A=Math.min(.2,o.rate*.32),B=Math.min(.42,o.rate*.6);
-  if(o.fired&&gone<B)return 7+Math.min(8,Math.floor(gone/B*9));if(o.fireTimer<A)return 3+Math.min(3,Math.floor((1-o.fireTimer/A)*4));return Math.floor(o.t*5)%3}
+ /* Ritmo de los dibujos animados: 24 fotogramas por ciclo, 6 de golpe y 10 de derrota. */
+ const beat={bud:.95,mini:.75,splitter:1,fuser:.95,fused:1.05,regen:1,runner:.55,thief:.6,saboteur:.65,builder:.72,explosive:.7,ember:.62,cog:.7,linked:.72,pusher:.72,mummy:.6,tank:1.05,brute:1.1,breaker:1,shield:.9,shell:1.1,protector:1.05,deflector:1,crystalline:1.05,shard:.95,healer:.9,breeder:1.05,commander:.95,generator:.95,magnetic:.95,cryo:.95,artillery:.95,zigzag:.8,jumper:.72,skater:.7,eye:.9,bee:.7,ghost:1.3,parasite:1.2,chameleon:1.35,crab:.8,sweeper:.8,wolf:.6,lizard:.7,turtle:1.4,carrier:1.1,snowman:1,penguin:.7},bossBeat={frost:1.3,tar:1.2,breaker:.8,split:1.1,tree:1.8,lich:1.6,lava:1.3,yeti:1.2};
+ function frame(e,t,calm){const c=window.cartoonArt?.cast;if(calm||!c)return 0;const boss=e.type==='boss';
+  if(e.hit>.2&&!(t-e.popAt<(boss?.5:.24)&&t>=e.popAt))e.popAt=t;const q=Math.floor((t-e.popAt)*(e.frozen>0?40:28));if(q>=0&&q<c.hit)return c.loop+q;if(e.frozen>0)return 0;
+  const T=boss?(bossBeat[e.bossKind]||1.2)*(e.bossWind>0?.5:1):beat[e.type]||.9;return Math.floor(((t/T+(e.phase||0)/6.283)%1+1)%1*c.loop)}
+ // Los ciclos de los héroes: 24 de reposo y 26 de ataque (poses 3-6 carga, 7-11 golpe, 12-15 vuelta, con pasos intermedios).
+ function heroFrame(o){const at=p=>24+Math.max(0,Math.min(25,Math.floor((p-3)*2)));
+  if(o.cast)return at(o.cast.k<.2?3+o.cast.k*20:o.cast.hold?6+(Math.floor(o.t*14)%2)*.5:7+(o.cast.k-.2)*11);
+  if(o.calm)return 0;const idle=Math.floor(o.t/1.5%1*24);if(!o.active)return idle;const gone=o.rate-o.fireTimer,A=Math.min(.24,o.rate*.36),B=Math.min(.42,o.rate*.6);
+  if(o.fired&&gone<B)return at(7+gone/B*9);if(o.fireTimer<A)return at(3+(1-o.fireTimer/A)*4);return idle}
  // Todo se dibuja en un lienzo pequeño donde 1 píxel del dibujo = 1 píxel de la pantalla. Al terminar,
  // cada píxel pasa a su tono exacto: ni bordes difuminados ni medios píxeles.
  const low=document.createElement('canvas'),lowCtx=low.getContext('2d',{willReadFrequently:true}),P32=new Uint32Array(rgb.map(([r,g,b])=>(255<<24|b<<16|g<<8|r)>>>0));
  function present(out,rows){const w=low.width,h=Math.min(low.height,rows),img=lowCtx.getImageData(0,0,w,h),d=img.data,p=new Uint32Array(d.buffer);for(let i=0,k=0;i<p.length;i++,k+=4){const y=d[k]*54+d[k+1]*183+d[k+2]*19;p[i]=P32[y<15104?0:y<29440?1:y<45312?2:3]}out.putImageData(img,0,0)}
  function sprite(ctx,art,id,n,x,feet,px){
-  const e=px>.72&&art.frames.index[id+'+']||art.frames.index[id];if(!e)return false;
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(art.sheet,n*e.c,e.y,e.c,e.c,Math.round(x*px-e.c/2)/px,Math.round(feet*px-e.b)/px,e.c/px,e.c/px);return true}
+  const I=art.cast.index,e=px>.72&&I[id+'+']||I[id];if(!e)return false;const f=e.f,i=n*6,w=f[i+2],h=f[i+3];
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(art.castSheet,f[i],f[i+1],w,h,(Math.round(x*px)+f[i+4])/px,(Math.round(feet*px)+f[i+5])/px,w/px,h/px);return true}
+ // Altura de los pies: la figura queda centrada entre su zona de golpe y el suelo que pisa.
+ function feet(art,id,y,r,px){const h=art.cast.index[id]?.h||0;return y+Math.max(r+2,(r+2+h/px/2)/2)}
+ // Figuras vivas de los menús: cada <canvas data-fig> enseña su ciclo.
+ function figures(root,t,calm){const art=window.cartoonArt;if(!art?.cast)return;for(const c of root.querySelectorAll('canvas[data-fig]')){const n=calm||c.dataset.still?0:Math.floor((t/(+c.dataset.beat||1))%1*24);if(c.dataset.n===String(n))continue;c.dataset.n=n;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);sprite(g,art,c.dataset.fig,n,c.width/2,c.height-3,1);if(c.dataset.still){g.globalCompositeOperation='source-in';g.fillStyle=tones[2];g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over'}}}
  // Pinta un mapa de tonos ('0'-'3', '.' = hueco) centrado y alineado a la rejilla.
  const maps=new Map();
  function bitmap(ctx,key,rows,x,y,px){let c=maps.get(key);if(!c){rows=rows();c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const g=c.getContext('2d');rows.forEach((r,Y)=>[...r].forEach((t,X)=>{if(t!=='.'){g.fillStyle=tones[t];g.fillRect(X,Y,1,1)}}));if(maps.size>1200)maps.clear();maps.set(key,c)}
@@ -40,7 +47,7 @@ window.Pocket=(()=>{
   heal:['000000000','000333000','000333000','033333330','033333330','033333330','000333000','000333000','000000000'],frost:['000000000','030030030','003030300','000333000','033333330','000333000','003030300','030030030','000000000'],electric:['000000000','000033300','000333000','003330000','033333300','000333000','003300000','003000000','000000000'],metal:['000000000','033333330','032222230','032222230','032222230','003222300','000323000','000030000','000000000'],explosive:['000003000','000030300','000300000','003333300','033333330','033333330','033333330','003333300','000000000'],gemMagnet:['000000000','033000330','033000330','022000220','022000220','022202220','002222200','000222000','000000000']};
  tiny.damage=['000000000','000000330','000003330','000033300','030333000','033330000','003300000','030330000','000000000'];
  function mini(ctx,art,id,x,y,px,size){const k=id.slice(2);if(size*px<13&&tiny[k]){bitmap(ctx,'t:'+k,()=>tiny[k],x,y,px);return true}
-  const e=art.frames.mini[size*px>=32?id+'+':id];if(!e)return false;ctx.imageSmoothingEnabled=false;ctx.drawImage(art.mini,e.x,e.y,e.w,e.h,Math.round(x*px-e.w/2)/px,Math.round(y*px-e.h/2)/px,e.w/px,e.h/px);return true}
+  const e=art.frames.mini[size*px>=32?id+'+':id];if(!e)return false;ctx.imageSmoothingEnabled=false;const m=ctx.getTransform(),fx=m.b||m.c?0:m.e,fy=m.b||m.c?0:m.f;ctx.drawImage(art.mini,e.x,e.y,e.w,e.h,(Math.round(x*px-e.w/2+fx)-fx)/px,(Math.round(y*px-e.h/2+fy)-fy)/px,e.w/px,e.h/px);return true}
  // Letra de píxel: 8 o 16 puntos de alto con su propia letra, siempre a tamaño real y sin suavizado.
  const words=new Map(),scaleOf=size=>size<22?1:2;
  const plain=t=>String(t).replace(/−/g,'-').replace(/→/g,'>').replace(/≋/g,'~');
@@ -73,13 +80,8 @@ window.Pocket=(()=>{
  // Sombra ovalada en el suelo: da altura a todo lo que está de pie o vuela.
  const fly=new Set(['bee','eye','zigzag','jumper','skater','ghost','parasite','chameleon']);
  function shade(ctx,x,y,r,k){const a=Math.max(2,Math.round(r*k)),b=Math.max(1,Math.round(a*.36));bitmap(ctx,'s:'+a,()=>Array.from({length:b*2+1},(_,j)=>Array.from({length:a*2+1},(_,i)=>((i-a)/(a+.3))**2+((j-b)/(b+.3))**2<=1?'2':'.').join('')),x,y,k)}
- // Título: letra de 32 puntos con contorno, luz y canto.
- function logo(lines,halo){const n=32,step=33,W=Math.max(...lines.map(l=>l.length))*step+12,H=lines.length*39+14,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.font='32px "Toy Pixel 32",monospace';g.textBaseline='alphabetic';lines.forEach((l,i)=>[...l].forEach((q,j)=>g.fillText(q,Math.round((W-l.length*step)/2)+j*step+2,(i+1)*39-3)));
-  const d=g.getImageData(0,0,W,H),A=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&d.data[(y*W+x)*4+3]>110,B=(x,y)=>{for(let i=0;i<6;i++)if(A(x,y-i))return true;return false},o=new Int8Array(W*H).fill(-1);
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(A(x,y)){const v=y%39,edge=!A(x,y-1)||!A(x-1,y);o[y*W+x]=edge?3:v>23?1:v>21?((x+y)%2?1:2):2}else if(B(x,y))o[y*W+x]=0;else{let q=false;for(let i=-2;i<3&&!q;i++)for(let j=-2;j<3;j++)if(i*i+j*j<6&&B(x+j,y+i)){q=true;break}if(q)o[y*W+x]=0}}
-  if(halo){const q=o.slice();for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(q[i]<0&&(q[i-1]>=0||q[i+1]>=0||q[i-W]>=0||q[i+W]>=0))o[i]=3}}
-  for(let i=0;i<o.length;i++){const t=rgb[o[i]];d.data[i*4+3]=t?255:0;if(t)for(let j=0;j<3;j++)d.data[i*4+j]=t[j]}g.putImageData(d,0,0);
-  return '<img class="logo" alt="'+lines.join(' ')+'" src="'+c.toDataURL()+'" style="width:calc(var(--lp)*'+W+');height:calc(var(--lp)*'+H+')">'}
+ // Logotipo (tools/logo.cjs), siempre a tamaño real de píxel.
+ const logo=()=>'<img class="logo" alt="Muralla Arcana" src="./pocket-logo.webp">';
  function gem(ctx,x,y,r){const f=(p,c)=>{ctx.beginPath();for(const [a,b] of p)ctx.lineTo(x+a*r,y+b*r);ctx.closePath();ctx.fillStyle=c;ctx.fill()};f([[-1.15,-.25],[-.6,-1.1],[.6,-1.1],[1.15,-.25],[0,1.3]],tones[0]);f([[-.75,-.25],[-.4,-.75],[.4,-.75],[.75,-.25]],tones[3]);f([[-.75,-.1],[.75,-.1],[0,.85]],tones[2])}
  // Bolas: disco con brillo y contorno claro, para que se sigan sobre cualquier fondo.
  function ball(ctx,b,k){
@@ -96,7 +98,7 @@ window.Pocket=(()=>{
   // Cada píxel del LCD ocupa un número entero de píxeles reales, así todos miden exactamente lo mismo.
   const lw=Math.floor(room*d/n),css=lw*n/d;
   const lh=Math.floor((T-top-6)*lw/css);M.g={G,T,d,side:(G-css)/2,top,css,u:css/W,lcd:css/lw};
-  canvas.width=low.width=lw;canvas.height=low.height=lh;game.style.setProperty('--lp',css/lw+'px');Object.assign(canvas.style,{left:M.g.side+'px',top:top+'px',width:css+'px',height:lh*css/lw+'px'});return M.g}
+  canvas.width=low.width=lw;canvas.height=low.height=lh;game.style.setProperty('--lp',css/lw+'px');game.classList.toggle('short',lh<650);Object.assign(canvas.style,{left:M.g.side+'px',top:top+'px',width:css+'px',height:lh*css/lw+'px'});return M.g}
  const seedy=n=>{const v=Math.sin(n*91.7)*43758.5;return v-Math.floor(v)};
  function machine(game,overlay,floor,H,W,button){
   const {G,T,d,side,top,css,u,lcd}=M.g,q=Math.min(d,3),end=top+(floor+38)*u,ctl=end+15*u;Object.assign(M.g,{end,ctl,q,floor});
@@ -119,7 +121,7 @@ window.Pocket=(()=>{
   const engraved=(t,x,y,f,k)=>{g.font=f;g.fillStyle='#ffffffb0';g.fillText(t,x,y+1);g.fillStyle=k;g.fillText(t,x,y)};
   box(x0-3,cy-8,x1-x0+6,16,8,'#a2977b');box(x0-3,cy-6.5,x1-x0+6,16,8,'#fff8e4');box(x0-2,cy-7,x1-x0+4,14,7,grad(0,cy-7,0,cy+7,[0,'#0d1614'],[1,'#2c3b36']));
   for(let i=0;i<=10;i++){const x=x0+30*u+(x1-x0-60*u)*i/10,l=i%5?4:7;g.fillStyle='#8a7f63';g.fillRect(x-.6,cy+kh()/2+4,1.2,l);g.fillStyle='#ffffff90';g.fillRect(x+.6,cy+kh()/2+4,.8,l)}
-  g.textAlign='left';const ly=T-Math.max(13,h*.13);engraved('TOY ATTACK',x0+1,ly,'italic 900 '+Math.min(17,G*.041)+'px "Arial Black",Arial,system-ui,sans-serif','#35407c');
+  g.textAlign='left';const ly=T-Math.max(13,h*.13);engraved('MURALLA ARCANA',x0+1,ly,'italic 900 '+Math.min(17,G*.041)+'px "Arial Black",Arial,system-ui,sans-serif','#35407c');
   g.save();g.beginPath();g.arc(X,Y,r+15*u,0,7);g.fillStyle='#fff8e6';g.fill();g.beginPath();g.arc(X,Y-1.2,r+15*u,0,7);g.fillStyle=grad(0,Y-r,0,Y+r,[0,'#b3a88c'],[1,'#d6ccb2']);g.fill();g.beginPath();g.arc(X,Y,r+3*u,0,7);g.fillStyle='#4a4234';g.fill();g.restore();
   g.save();for(let i=0;i<5;i++){const x=x1-42*u+i*9*u-4,y=T-h*.16;g.translate(x,y);g.rotate(-.5);box(-2.2,-h*.085,4.4,h*.17,2.2,'#fff8e6');box(-2.2,-h*.085-1,4.4,h*.17,2.2,'#4b4434');g.rotate(.5);g.translate(-x,-y)}g.restore();
   M.last='';}
@@ -141,5 +143,5 @@ window.Pocket=(()=>{
  }
  // Símbolo grabado en el botón: solo las partes claras del icono, en crema.
  const engraves={};function tinted(art,id,e){if(engraves[id])return engraves[id];const c=document.createElement('canvas');c.width=e.w;c.height=e.h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(art.mini,e.x,e.y,e.w,e.h,0,0,e.w,e.h);const d=g.getImageData(0,0,e.w,e.h);for(let i=0;i<d.data.length;i+=4){const l=d.data[i+1],k=i>>2,x=k%e.w,y=k/e.w|0,rim=x<3||y<3||x>e.w-4||y>e.h-4;d.data[i+3]=!rim&&l>150?255:0;d.data[i]=255;d.data[i+1]=236;d.data[i+2]=214}g.putImageData(d,0,0);return engraves[id]=c}
- return {low,lowCtx,present,bitmap,tiny,gem,ball,skin,mini,text,textWidth,layout,machine,controls,frame,heroFrame,sprite,ground,roof,parapet,face,shade,fly,logo,tones,get on(){return on},set on(v){on=v},free(f){raw++;try{return f()}finally{raw--}}};
+ return {low,lowCtx,present,bitmap,tiny,gem,ball,skin,mini,text,textWidth,layout,machine,controls,frame,heroFrame,sprite,ground,roof,parapet,face,shade,fly,logo,feet,figures,tones,get on(){return on},set on(v){on=v},free(f){raw++;try{return f()}finally{raw--}}};
 })();

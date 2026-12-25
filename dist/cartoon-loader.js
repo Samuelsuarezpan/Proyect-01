@@ -7,10 +7,10 @@
  const loadJSON=url=>retry(()=>fetch(url).then(r=>{if(!r.ok)throw Error('No se pudo cargar '+url);return r.json()}));
  let turn=0;const ready=(art,mine)=>{if(mine!==turn)return;window.cartoonArt=art;window.toyAtlas={index:art.index,image:art.image};window.dispatchEvent(new Event('cartoon-art-ready'))};
  async function pocket(mine){
-  const [data,frames,icons,image,mini,sheet,floors]=await Promise.all([loadJSON('./pocket-data.json'),loadJSON('./pocket-frames.json'),loadJSON('./pocket-icons.json'),...['atlas','icons','frames','floors'].map(n=>loadImage('./pocket-'+n+'.webp'))]),bosses=await loadImage('./pocket-bosses.webp').catch(()=>null);
+  const [data,frames,icons,cast,image,mini,castSheet,floors]=await Promise.all([loadJSON('./pocket-data.json'),loadJSON('./pocket-frames.json'),loadJSON('./pocket-icons.json'),loadJSON('./pocket-cast.json'),...['atlas','icons','cast','floors'].map(n=>loadImage('./pocket-'+n+'.webp'))]),bosses=await loadImage('./pocket-bosses.webp').catch(()=>null);
   await Promise.race([Promise.all([8,16,32].map(n=>document.fonts?.load(n+'px "Toy Pixel '+n+'"'))).catch(()=>{}),wait(4000)]);
   frames.mini=icons.index;const iconIndex={};for(const [k,v] of Object.entries(frames.mini))if(/^i:.*[^+]$/.test(k))iconIndex[k.slice(2)]=v;
-  ready({...data,iconIndex,pocket:true,frames,image,icons:mini,mini,sheet,floors,bosses},mine)}
+  ready({...data,iconIndex,pocket:true,frames,image,icons:mini,mini,cast,castSheet,floors,bosses},mine)}
  window.loadArt=async()=>{
  const mine=++turn;
  try{return await pocket(mine)}catch(e){

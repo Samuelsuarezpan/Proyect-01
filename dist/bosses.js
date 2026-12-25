@@ -96,7 +96,9 @@ const Bosses=(()=>{
   if(k<.95){if(calmMotion||Math.floor(k*6.5)%2===0){txt('¡Peligro!',cx,top+H0/2-14,30,lo,'center',900);txt('Llega un jefe',cx,top+H0/2+20,14,mi,'center',900)}ctx.restore();return}
   const art=window.cartoonArt?.bosses,w=272,h=232,q=k-.95,room=H0-44-92*Math.max(1,px),fall=calmMotion?0:Math.max(0,1-q*8),jolt=calmMotion||q>.45?0:Math.sin(q*70)*(1-q/.45)*7,X=Math.round((cx+jolt)*n-w/2)/n,Y=Math.round((top+26+Math.max(0,(room-h*px)/2)-fall*340)*n)/n;
   box(X-5*px,Y-5*px,(w+10)*px,(h+10)*px,lo);box(X-3*px,Y-3*px,(w+6)*px,(h+6)*px,dk);
-  if(art){ctx.imageSmoothingEnabled=false;ctx.drawImage(art,0,ART[e.bossKind]*h,w,h,X,Y,w*px,h*px)}else{box(X,Y,w*px,h*px,mi);spriteEnemy({...e,x:cx,y:Y+h*px/2,hit:0,bossWind:0,open:0,phased:false})}
+  if(art){const row=ART[e.bossKind]*236,z=calmMotion?1:Math.min(1,Math.max(0,(q-.1)/.42)),up=z>=1?0:Math.round(236*(1-(1+2.2*Math.pow(z-1,3)+1.2*Math.pow(z-1,2))));ctx.imageSmoothingEnabled=false;ctx.drawImage(art,0,row,w,h,X,Y,w*px,h*px);
+   // El jefe salta desde abajo, se pasa un poco y se queda respirando.
+   ctx.save();ctx.beginPath();ctx.rect(X,Y,w*px,h*px);ctx.clip();ctx.drawImage(art,w+(calmMotion?0:Math.floor(q*13)%12)*236,row,236,236,X+18*px,Y+(up-2)*px,236*px,236*px);ctx.restore()}else{box(X,Y,w*px,h*px,mi);spriteEnemy({...e,x:cx,y:Y+h*px/2,hit:0,bossWind:0,open:0,phased:false})}
   if(q>.12&&q<.2&&!calmMotion)box(X,Y,w*px,h*px,lo);
   const y=Y+(h+14)*px,slide=calmMotion?0:Math.max(0,1-(q-.25)*7)*420;
   if(q>.25||calmMotion){box(9-slide,y,402,34,lo);txt(bossSpecs[e.bossKind].name.toLowerCase().replace(/(^| )./g,c=>c.toUpperCase()).replace(' De ',' de '),cx-slide,y+17,24,dk,'center',900)}

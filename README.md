@@ -1,8 +1,18 @@
-# Toy Attack — V0.57
+# Muralla Arcana — V0.58
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.58 · Muralla Arcana: nombre, logotipo y animación de dibujos animados
+
+- **Nombre nuevo:** Toy Attack pasa a llamarse **Muralla Arcana**. El progreso guardado se conserva (las claves internas no cambian).
+- **Logotipo** dibujado punto a punto (`tools/logo.cjs`): menú, presentación e icono del juego. Versiones para compartir en `arte/logo/`.
+- **Criaturas a su tamaño original:** los 48 enemigos y 8 jefes de `arte/pocket-refresh` ya no se encogen; se ven alrededor de un 40 % más grandes. La zona de golpe y la dificultad no cambian.
+- **Animación fluida** (`tools/cast-frames.cjs` → `dist/pocket-cast.webp/json`): ciclos de 24 fotogramas con aplastar y estirar, arrastre y anticipación según la familia; 6 fotogramas de golpe y 10 de derrota. Los héroes pasan a 24 de reposo y 26 de ataque.
+- **Un solo tamaño de píxel:** nada se amplía ni se reduce al pintarlo y todo cae en la rejilla. Contornos de un punto, sin líneas dobles ni puntos sueltos.
+- **Jefes:** la ilustración de llegada usa el dibujo nuevo, salta a escena y respira (`tools/boss-scenes.cjs`).
+- **Cripta:** en la oscuridad asoma tenue el dibujo de cada criatura en vez de dos puntos por ojos.
 
 ## V0.57 — Actualización artística del bestiario
 
