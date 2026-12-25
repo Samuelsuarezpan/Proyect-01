@@ -47,9 +47,9 @@ const Loot=(()=>{
    const own=cannonUpgrades.filter(u=>cannonLevels[u.id]>0&&cannonLevels[u.id]<u.max),u=own[Math.floor(Math.random()*own.length)];
    if(u){grantCannon(u.id);got.push({icon:u.id,name:u.name,text:'Nivel '+cannonLevels[u.id]+'/'+u.max})}else if(ballLevel<=DAMAGE_MAX){grantBall();got.push({icon:'damage',name:'DAÑO',text:'Nivel '+(ballLevel-1)+'/'+DAMAGE_MAX})}else{gold(20);got.push({icon:'coin',name:'ORO',text:'+20'})}}
   const coins=Math.round((10+5*n)*(1+.2*Math.min(5,Math.floor(time/ROOM_TIME))));gold(coins);prize={got,coins};
-  dragging=false;dragId=null;state='chest';overlay.classList.remove('hidden');Chip.fx('win');
-  panel.innerHTML='<h2>Cofre</h2><div class="chestArt">'+tile('collector','Cofre abierto')+'</div><div class="prizes">'+got.map((g,i)=>'<div class="ware card prize'+(g.evo?' evo':'')+'" style="animation-delay:'+(.25+i*.22).toFixed(2)+'s">'+tile(g.icon)+'<span><b>'+nice(g.name)+'</b><small>'+g.text+'</small></span></div>').join('')+Learn.row()+'</div><div class="purse">'+tile('coin','Oro')+'<b>+'+coins+'</b></div><button class="go" id="go">Seguir</button>';
+  dragging=false;dragId=null;state='chest';overlay.classList.remove('hidden');Chip.fx('chest');
+  panel.innerHTML='<h2>¡Cofre!</h2>'+Moments.canvas('cofre',200,112)+'<div class="late"><div class="prizes">'+got.map((g,i)=>'<div class="ware card prize'+(g.evo?' evo':'')+'" style="animation-delay:'+(1.75+i*.25).toFixed(2)+'s">'+tile(g.icon)+'<span><b>'+nice(g.name)+'</b><small>'+g.text+'</small></span></div>').join('')+Learn.row()+'</div><div class="purse">'+tile('coin','Oro')+'<b>+'+coins+'</b></div><button class="go" id="go">Seguir</button></div>';Moments.open('mCofre');
   panel.querySelector('#go').onclick=close}
- function close(){if(state!=='chest')return false;state='play';overlay.classList.add('hidden');prize=null;return true}
- return {SLOTS,reset,kill,xpGem,update,touch,grab,gold,items,rareKind,use,allowed,full,fillers,filler,slots,ready,open,close,reach,get evolved(){return evolved},get taken(){return taken},get prize(){return prize},set wait(v){wait=v}};
+ function close(){if(state!=='chest')return false;Moments.close();state='play';overlay.classList.add('hidden');prize=null;return true}
+ return {SLOTS,reset,kill,xpGem,update,touch,grab,gold,items,rareKind,use,allowed,full,fillers,filler,slots,ready,open,close,reach,get evolved(){return evolved},get taken(){return taken},get prize(){return prize},get pending(){return wait>0},set wait(v){wait=v}};
 })();

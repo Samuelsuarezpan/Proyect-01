@@ -1,8 +1,14 @@
-# Pocket Siege — V0.78
+# Pocket Siege — V0.79
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.79 · Más lento y tres momentos de premio
+
+- `dist/moments.js`: nivel (franja de rayos, el héroe brilla al volver), cofre (cae, tiembla y se abre) y reliquia (pantalla a oscuras y dos altares). Van separados: el nivel espera a que pasen cofre y reliquia, y hay un respiro de 3,5 s entre momentos.
+- Reliquias: se elige entre dos; dibujos de 72 píxeles en `dist/relics.webp` (los genera `tools/icons.cjs`).
+- Ritmo: la mitad de subidas de nivel, pero cada una da +16% de fuerza; enemigos más lentos, grupos y hordas más espaciados; mundos de 130 s con el jefe a los 78.
 
 ## V0.78 · Aprender poco a poco
 

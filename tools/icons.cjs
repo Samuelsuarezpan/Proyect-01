@@ -72,9 +72,9 @@ const I={
  smash:at(15,12,.8,at(-15,-16,1,hammer))+f('M2 30l5-6 3 2 2-5 4 4 4-4 2 5 3-2 5 6z',2)+s('M3 22l-2-3M29 22l2-3',3,2)
 };
 const svg=(n,art)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}" viewBox="0 0 32 32"><g stroke-linejoin="round" stroke-linecap="round">${art}</g></svg>`;
-async function badge(art,N){ // placa de N píxeles con el dibujo dentro
+async function badge(art,N,bare){ // placa de N píxeles con el dibujo dentro
  const b=N>20?3:2,n=N-b*2,{data}=await sharp(Buffer.from(svg(n*K,art))).ensureAlpha().raw().toBuffer({resolveWithObject:true}),px=new Int8Array(N*N).fill(-1),c=N>20?2:1;
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){const e=Math.min(x,y,N-1-x,N-1-y),q=Math.min(x,N-1-x)+Math.min(y,N-1-y);if(q<c)continue;px[y*N+x]=e===0||q===c?0:N>20&&(e===1||q===c+1)?(y>N/2?1:2):0}
+ if(!bare)for(let y=0;y<N;y++)for(let x=0;x<N;x++){const e=Math.min(x,y,N-1-x,N-1-y),q=Math.min(x,N-1-x)+Math.min(y,N-1-y);if(q<c)continue;px[y*N+x]=e===0||q===c?0:N>20&&(e===1||q===c+1)?(y>N/2?1:2):0}
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const t=[0,0,0,0];let on=0;for(let j=0;j<K;j++)for(let i=0;i<K;i++){const k=((y*K+j)*n*K+x*K+i)*4;if(data[k+3]<128)continue;on++;t[Math.round(data[k]/85)]++}if(on<K*K*.5)continue;px[(y+b)*N+x+b]=t.indexOf(Math.max(...t))}
  return px}
 // Caras de los héroes: recortes del dibujo de referencia (tools/heroes.cjs).
@@ -90,5 +90,9 @@ if(require.main===module)(async()=>{
  for(let y=0;y<A*2;y++)kept.copy(buf,(Y3+y)*W*4,y*A*12,(y+1)*A*12);
  ['..00000..','.0333330.','033000330','030333020','030333020','033000220','.0332220.','..00000..'].forEach((q,y)=>[...q].forEach((t,x)=>{if(t!=='.'){const k=((Y3+y)*W+336+x)*4;TONES[t].forEach((v,c)=>buf[k+c]=v);buf[k+3]=255}}));
  await sharp(buf,{raw:{width:W,height:H,channels:4}}).webp({lossless:true,effort:6}).toFile(path.join(__dirname,'..','dist','pocket-icons.webp'));
+ // Reliquias en grande (72 puntos) para su pantalla, en el orden de dist/relics.js.
+ const R=['breath','jelly','horn','web','rune','bricks','crown','hourglass','phoenix','ghost','amulet'],big=Buffer.alloc(R.length*72*72*4);
+ for(const [i,id] of R.entries()){const p=await badge(I[id],72,true),o=p.slice();for(let y=0;y<72;y++)for(let x=0;x<72;x++)if(o[y*72+x]<0&&[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1],[2,0],[-2,0],[0,2],[0,-2]].some(([a,b])=>x+a>=0&&x+a<72&&y+b>=0&&y+b<72&&o[(y+b)*72+x+a]>=0))p[y*72+x]=0;for(let y=0;y<72;y++)for(let x=0;x<72;x++){const t=p[y*72+x];if(t<0)continue;const k=(y*R.length*72+i*72+x)*4;TONES[t].forEach((v,c)=>big[k+c]=v);big[k+3]=255}}
+ await sharp(big,{raw:{width:R.length*72,height:72,channels:4}}).webp({lossless:true,effort:6}).toFile(path.join(D,'relics.webp'));
  fs.writeFileSync(path.join(__dirname,'..','dist','pocket-icons.json'),JSON.stringify({w:W,h:H,index}));console.log(names.length,'iconos',W+'x'+H)
 })().catch(e=>{console.error(e);process.exit(1)});
