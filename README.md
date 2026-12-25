@@ -1,8 +1,17 @@
-# Toy Attack — V0.55
+# Toy Attack — V0.56
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.56 — Un solo píxel, caras grandes, iconos nuevos y cámara de aventura
+
+- **Píxel único**: letras, títulos, iconos, figuras y caras se dibujan a tamaño real; nada se amplía. Tres letras propias (`Toy Pixel 8/16/32`, derivadas de Press Start 2P con licencia OFL, `tools/pixel-font.py`). Las mayúsculas con tilde ya se leen bien.
+- **Elegir héroe**: retrato grande de cada uno (`tools/faces.cjs`); los bloqueados salen en sombra con su progreso.
+- **Iconos**: 61 nuevos en dos tallas (`tools/icons.cjs`). Cada mejora, poder, reliquia y compra del Taller tiene el suyo.
+- **Cámara desde arriba e inclinada**: suelos de baldosas de 16×16 (`tools/floors.cjs`), muros laterales por mundo, azotea y cara sur de la muralla, piezas con altura y sombras. Al cambiar de mundo la cámara se desliza a la sala siguiente por una escalera.
+- No cambian las reglas ni la dificultad.
+- Pendiente: probar fluidez en un móvil real.
 
 ## V0.55 — Tropas, ocho jefes y llegada ilustrada
 

@@ -3,17 +3,17 @@
 const Relics=(()=>{
  const SLOTS=5;
  const list=[
-  {id:'fuego',boss:'frost',icon:'explosive',name:'Aliento',text:'Cada 5 tiros, uno de fuego'},
-  {id:'suelo',boss:'tar',icon:'rebound',name:'Gelatina',text:'Las bolas botan en el suelo'},
-  {id:'cuerno',boss:'breaker',icon:'heavy',name:'Cuerno',text:'Atraviesa al primer enemigo'},
-  {id:'seda',boss:'split',icon:'frost',name:'Seda',text:'Frena a las tropas junto a la muralla'},
-  {id:'runas',boss:'lava',icon:'gemBlast',name:'Runa viva',text:'Las runas estallan al encenderse'},
-  {id:'muros',boss:'tree',icon:'metal',name:'Muros',text:'+20% daño por bote en pared'},
-  {id:'corona',icon:'collector',name:'Corona',text:'Cada 30 gemas, 3 bolas gratis'},
-  {id:'reloj',boss:'yeti',icon:'clock',name:'Reloj',text:'Congela a todos cada 18 s'},
-  {id:'fenix',icon:'heal',name:'Fénix',text:'Revives una vez'},
-  {id:'almas',boss:'lich',icon:'skull',name:'Almas',text:'Cada 6 bajas, una bola'},
-  {id:'talisman',icon:'wave',name:'Talismán',text:'Tu poder enciende las runas'}];
+  {id:'fuego',boss:'frost',icon:'breath',name:'Aliento',text:'Cada 5 tiros, uno de fuego'},
+  {id:'suelo',boss:'tar',icon:'jelly',name:'Gelatina',text:'Las bolas botan en el suelo'},
+  {id:'cuerno',boss:'breaker',icon:'horn',name:'Cuerno',text:'Atraviesa al primer enemigo'},
+  {id:'seda',boss:'split',icon:'web',name:'Seda',text:'Frena a las tropas junto a la muralla'},
+  {id:'runas',boss:'lava',icon:'rune',name:'Runa viva',text:'Las runas estallan al encenderse'},
+  {id:'muros',boss:'tree',icon:'bricks',name:'Muros',text:'+20% daño por bote en pared'},
+  {id:'corona',icon:'crown',name:'Corona',text:'Cada 30 gemas, 3 bolas gratis'},
+  {id:'reloj',boss:'yeti',icon:'hourglass',name:'Reloj',text:'Congela a todos cada 18 s'},
+  {id:'fenix',icon:'phoenix',name:'Fénix',text:'Revives una vez'},
+  {id:'almas',boss:'lich',icon:'ghost',name:'Almas',text:'Cada 6 bajas, una bola'},
+  {id:'talisman',icon:'amulet',name:'Talismán',text:'Tu poder enciende las runas'}];
  let own=new Set(),offer=[],wait=0,count={},reborn=false;
  const has=id=>own.has(id),every=(k,n,by=1)=>{count[k]=(count[k]||0)+by;if(count[k]<n)return false;count[k]%=n;return true};
  function reset(){own=new Set();offer=[];wait=0;count={};reborn=false}

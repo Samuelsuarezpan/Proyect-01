@@ -4,7 +4,7 @@
    acaban estallando. Cumbre: nada frena, ni las bolas al rebotar ni las tropas empujadas. */
 const Worlds=(()=>{
  const NOTE=3.4,LIT=1.35,HALO=66,GUST=175;
- const rules=[{icon:'speed',text:'El viento curva el tiro'},{icon:'target',text:'Enciende runas: luz y daño'},{icon:'explosive',text:'Las brasas dan fuego'},{icon:'frost',text:'Todo resbala'}];
+ const rules=[{icon:'wind',text:'El viento curva el tiro'},{icon:'target',text:'Enciende runas: luz y daño'},{icon:'explosive',text:'Las brasas dan fuego'},{icon:'frost',text:'Todo resbala'}];
  let wind=0,note=0,flare=0,emberTimer=0,mask=null;
  const is=n=>roomIndex()===n;
  function reset(){wind=flare=emberTimer=0;note=NOTE}

@@ -4,14 +4,17 @@
 Pocket.pegs=(()=>{
  const sign={frost:['3..3..3','.3.3.3.','..333..','3333333','..333..','.3.3.3.','3..3..3'],explosive:['...3...','...33..','.3.333.','3333333','3332333','3322233','.33333.'],electric:['...333.','..333..','.333...','333333.','..333..','.333...','.33....'],venom:['...3...','..333..','..333..','.33333.','.32333.','.33333.','..333..']};
  // Lienzo de tonos con lo justo: punto, caja, elipse y sello.
+ const p3=3;
  function grid(w,h=w){const a=new Int8Array(w*h).fill(-1),g={w,h,a,
   dot(x,y,t){x=Math.floor(x);y=Math.floor(y);if(x>=0&&y>=0&&x<w&&y<h)a[y*w+x]=t},get:(x,y)=>x<0||y<0||x>=w||y>=h?-1:a[y*w+x],
   box(x,y,W,H,t){for(let j=0;j<H;j++)for(let i=0;i<W;i++)g.dot(x+i,y+j,t)},
   paint(f){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const t=f(x+.5,y+.5,a[y*w+x]);if(t!==undefined&&t!==null)a[y*w+x]=t}},
   oval(cx,cy,rx,ry,t){g.paint((x,y)=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1?t:null)},
   stamp(rows,x,y,flip){rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')g.dot(x+(flip?r.length-1-i:i),y+j,+r[i])})},
+  // Altura: la pieza se ve desde arriba, con su canto sur y una sombra en el suelo.
+  lift(n){const b=a.slice();for(let y=h-1;y>=0;y--)for(let x=0;x<w;x++){if(b[y*w+x]>=0)continue;let d=0;for(let i=1;i<=n+2&&y-i>=0;i++){const q=(y-i)*w+x;if(b[q]>=0&&(b[q-1]>=0||b[q+1]>=0)){d=i;break}}if(d&&d<=n)a[y*w+x]=d===n?0:1;else if(d)a[y*w+x]=4}},
   // Halo claro de un píxel y salida como filas de texto, reflejada si hace falta.
-  rows(flip){const o=[];for(let y=0;y<h;y++){let r='';for(let i=0;i<w;i++){const x=flip?w-1-i:i;let t=g.get(x,y);if(t<0&&(g.get(x-1,y)>=0||g.get(x+1,y)>=0||g.get(x,y-1)>=0||g.get(x,y+1)>=0))t=3;r+=t<0?'.':t}o.push(r)}return o}};return g}
+  rows(flip){g.lift(p3);const o=[];for(let y=0;y<h;y++){let r='';for(let i=0;i<w;i++){const x=flip?w-1-i:i;let t=g.get(x,y);const near=(u,v)=>{const q=g.get(u,v);return q>=0&&q<4};if(t===4)t=2;else if(t<0&&(near(x-1,y)||near(x+1,y)||near(x,y-1)))t=3;r+=t<0?'.':t}o.push(r)}return o}};return g}
  const round=(g,c,cy,R,o)=>{const q=o.hit?1:0;g.oval(c,cy+q*.5,R+q*.6,R-q,0);g.paint((x,y,t)=>t===0&&((x-c)/(R-1.3))**2+((y-cy)/(R-1.3))**2<=1&&((x-c-R*.28)/R)**2+((y-cy-R*.3)/R)**2>.92?1:null)};
  const draw={
   // Runa en rombo: apagada es piedra oscura; encendida brilla con destellos. Nunca redonda, como las bolas.
@@ -59,15 +62,15 @@ Pocket.pegs=(()=>{
   deflect(g,c,R,o){const a=o.hit?-.45:.35,x0=c-R*.75,y0=c-(o.hit?-2:2),L=R*1.75,C=Math.cos(a),S=Math.sin(a);const bar=(e,t)=>g.paint((x,y)=>{const u=Math.max(0,Math.min(L,(x-x0)*C+(y-y0)*S)),d=Math.hypot(x-x0-u*C,y-y0-u*S);return d<=R*.52*(1-u/L*.45)-e?t:null});bar(0,0);bar(1.3,o.hit?3:2);g.oval(x0,y0,R*.24,R*.24,0)},
  };
  function wedge(o,px,pts){ // Rampa gruñona: la bola resbala siguiendo las flechas. Usa el triángulo real del choque.
-  const P=pts.map(([x,y])=>[x*px*(o.flip?-1:1),y*px]),x0=Math.floor(Math.min(...P.map(p=>p[0])))-3,y0=Math.floor(Math.min(...P.map(p=>p[1])))-3,x1=Math.ceil(Math.max(...P.map(p=>p[0])))+3,y1=Math.ceil(Math.max(...P.map(p=>p[1])))+3,W=2*Math.max(-x0,x1),H=2*Math.max(-y0,y1),g=grid(W,H);
+  const P=pts.map(([x,y])=>[x*px*(o.flip?-1:1),y*px]),x0=Math.floor(Math.min(...P.map(p=>p[0])))-3,y0=Math.floor(Math.min(...P.map(p=>p[1])))-3,x1=Math.ceil(Math.max(...P.map(p=>p[0])))+3,y1=Math.ceil(Math.max(...P.map(p=>p[1])))+3,W=2*Math.max(-x0,x1),H=2*Math.max(-y0,y1)+6,g=grid(W,H);
   const E=P.map((a,i)=>{const b=P[(i+1)%3],c=P[(i+2)%3],l=Math.hypot(b[0]-a[0],b[1]-a[1]);let n=[(a[1]-b[1])/l,(b[0]-a[0])/l];const s=(c[0]-a[0])*n[0]+(c[1]-a[1])*n[1];if(s<0)n=[-n[0],-n[1]];return {a,b,n,l}}),long=E.reduce((a,b)=>b.l>a.l?b:a),dir=long.b[0]>long.a[0]?1:-1;
   g.paint((X,Y)=>{const x=X-W/2,y=Y-H/2,d=E.map(e=>(x-e.a[0])*e.n[0]+(y-e.a[1])*e.n[1]),q=Math.min(...d);if(q<-1.2)return null;if(q<.6)return 0;const h=(x-long.a[0])*long.n[0]+(y-long.a[1])*long.n[1];if(h<6){const u=((x-long.a[0])*(long.b[0]-long.a[0])+(y-long.a[1])*(long.b[1]-long.a[1]))/long.l*dir;return h<5&&((u-Math.abs(h-2.7)*-1-o.f*1.5)%6+6)%6<(o.hit?4:2.4)?3:0}return 1});
   return g}
  function blade(o,px,a){ // Espada giratoria: solo choca la hoja, y ahora solo se ve la hoja.
-  const L=24.5*px,T=5.6*px,W=Math.ceil(L+3)*2+1,c=W/2,g=grid(W),C=Math.cos(a),S=Math.sin(a);
+  const L=24.5*px,T=5.6*px,W=Math.ceil(L+6)*2+1,c=W/2,g=grid(W),C=Math.cos(a),S=Math.sin(a);
   g.paint((X,Y)=>{const x=X-c,y=Y-c,u=x*C+y*S,v=-x*S+y*C,w=T*Math.min(1,(L-Math.abs(u))/(T*1.5));return Math.abs(v)<=w?Math.abs(v)>w-1.2?0:Math.abs(v)<.8?0:v<0?o.hit?3:2:1:null});g.oval(c,c,6.2*px+1,6.2*px+1,0);g.oval(c,c,2.4,2.4,3);g.dot(c,c,2);return g}
  function target(o,px){ // Diana abatible: tres encendidas dan doble tiro.
-  const w=Math.round(20*px),h=Math.round(7*px),W=w*2+7,H=h*2+9,g=grid(W,H),c=W/2,y=H/2,k=o.lit||o.hit;
+  const w=Math.round(20*px),h=Math.round(7*px),W=w*2+7,H=h*2+13,g=grid(W,H),c=W/2,y=H/2,k=o.lit||o.hit;
   g.paint((X,Y)=>{const x=Math.max(0,Math.abs(X-c)-(w-h)),d=Math.hypot(x,Y-y);return d<=h+.4?d>h-.9?0:k?3:1:null});
   for(const s of [-1,1])for(const q of [.52,.74])g.box(Math.round(c+s*w*q)-1,Math.round(y-h*.5),2,Math.round(h),k?2:0);
   g.oval(c,y,h+1.6,h+1.6,0);g.oval(c,y,h+.3,h+.3,3);g.oval(c,y,h*.66,h*.66,o.lit?1:0);g.oval(c,y,h*.3,h*.3,3);return g}

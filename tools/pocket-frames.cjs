@@ -49,20 +49,11 @@ const move={
     if(t<0)continue;const o=((e.y+y)*W+n*C+x)*4;P[t].forEach((v,c)=>out[o+c]=v);out[o+3]=255}}
   if(m)e.b=low}
  await sharp(out,{raw:{width:W,height:Y,channels:4}}).webp({lossless:true,effort:5}).toFile(path.join(dist,'pocket-frames.webp'));
- // Iconos a tamaño original.
- const small=Object.keys(art).filter(k=>/^i:/.test(k)),B=20,cols=10,mini={},mb=Buffer.alloc(B*cols*B*Math.ceil(small.length/cols)*4),put=(buf,w,x,y,t)=>{const o=(y*w+x)*4;P[t].forEach((v,c)=>buf[o+c]=v);buf[o+3]=255};
- small.forEach((id,i)=>{const s=art[id];mini[id]={x:i%cols*B,y:(i/cols|0)*B,w:s.w,h:s.h};for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++)if(s.px[y*s.w+x]>=0)put(mb,B*cols,mini[id].x+x,mini[id].y+y,s.px[y*s.w+x])});
- await sharp(mb,{raw:{width:B*cols,height:mb.length/4/(B*cols),channels:4}}).webp({lossless:true}).toFile(path.join(dist,'pocket-mini.webp'));
+ const put=(buf,w,x,y,t)=>{const o=(y*w+x)*4;P[t].forEach((v,c)=>buf[o+c]=v);buf[o+3]=255};
  // Atlas de los menús: las mismas figuras a ×5, sin píxeles partidos.
- const ab=Buffer.alloc(1536*1728*4);for(const id of ids){const e=data.index[id],s=art[id];if(e.x===null)continue;const k=Math.min(5,Math.floor(188/Math.max(s.w,s.h))),l=(192-s.w*k)>>1,t=186-s.h*k;for(let y=0;y<s.h*k;y++)for(let x=0;x<s.w*k;x++){const v=s.px[(y/k|0)*s.w+(x/k|0)];if(v>=0)put(ab,1536,e.x+l+x,e.y+Math.max(0,t)+y,v)}}
+ const ab=Buffer.alloc(1536*1728*4);for(const id of ids){const e=data.index[id],s=art[id];if(e.x===null)continue;const k=e.k=Math.min(5,Math.floor(188/Math.max(s.w,s.h))),l=(192-s.w*k)>>1,t=186-s.h*k;for(let y=0;y<s.h*k;y++)for(let x=0;x<s.w*k;x++){const v=s.px[(y/k|0)*s.w+(x/k|0)];if(v>=0)put(ab,1536,e.x+l+x,e.y+Math.max(0,t)+y,v)}}
  await sharp(ab,{raw:{width:1536,height:1728,channels:4}}).webp({lossless:true}).toFile(path.join(dist,'pocket-atlas.webp'));
- // Suelos: líneas en el tono medio claro sobre el más claro; el resto de tonos queda para los personajes.
- const src=path.join(__dirname,'..','arte','pocket','07-mundos.webp'),fl=[];
- for(let i=0;i<4;i++){const one=await widen(await floor(src,i,[12,110,2]),i,34,false),f=await widen(one,i,34,false),w=352,l=(f.W-w)>>1,data=Buffer.alloc(w*f.T*3);for(let y=0;y<f.T;y++)f.data.copy(data,y*w*3,(y*f.W+l)*3,(y*f.W+l+w)*3);fl.push({W:w,T:f.T,data})}
- const fw=Math.max(...fl.map(f=>f.W)),fh=Math.max(...fl.map(f=>f.T)),board=Buffer.alloc(fw*4*fh*3);
- fl.forEach((f,i)=>{for(let y=0;y<f.T;y++)for(let x=0;x<f.W;x++){const k=(y*f.W+x)*3,o=(y*fw*4+i*fw+x)*3,t=tone(f.data[k],f.data[k+1],f.data[k+2])<2&&(x+y)%2===0?2:3; // trama alterna: el suelo se insinúa
-   for(let c=0;c<3;c++)board[o+c]=P[t][c]}});
- await sharp(board,{raw:{width:fw*4,height:fh,channels:3}}).webp({lossless:true}).toFile(path.join(dist,'pocket-floors.webp'));
- fs.writeFileSync(path.join(dist,'pocket-frames.json'),JSON.stringify({frames:N,index,mini,floors:{cell:fw,heights:fl.map(f=>f.T)}}));
- console.log(ids.length,'personajes x',N,'suelos',fw,fl.map(f=>f.T).join(' '));
+ fs.writeFileSync(path.join(dist,'pocket-data.json'),JSON.stringify(data));
+ fs.writeFileSync(path.join(dist,'pocket-frames.json'),JSON.stringify({frames:N,index}));
+ console.log(ids.length,'personajes x',N,'— ahora ejecuta tools/floors.cjs');
 })().catch(e=>{console.error(e);process.exit(1)});

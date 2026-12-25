@@ -40,23 +40,45 @@ window.Pocket=(()=>{
   heal:['000000000','000333000','000333000','033333330','033333330','033333330','000333000','000333000','000000000'],frost:['000000000','030030030','003030300','000333000','033333330','000333000','003030300','030030030','000000000'],electric:['000000000','000033300','000333000','003330000','033333300','000333000','003300000','003000000','000000000'],metal:['000000000','033333330','032222230','032222230','032222230','003222300','000323000','000030000','000000000'],explosive:['000003000','000030300','000300000','003333300','033333330','033333330','033333330','003333300','000000000'],gemMagnet:['000000000','033000330','033000330','022000220','022000220','022202220','002222200','000222000','000000000']};
  tiny.damage=['000000000','000000330','000003330','000033300','030333000','033330000','003300000','030330000','000000000'];
  function mini(ctx,art,id,x,y,px,size){const k=id.slice(2);if(size*px<13&&tiny[k]){bitmap(ctx,'t:'+k,()=>tiny[k],x,y,px);return true}
-  const e=art.frames.mini[id];if(!e)return false;ctx.imageSmoothingEnabled=false;ctx.drawImage(art.mini,e.x,e.y,e.w,e.h,Math.round(x*px-e.w/2)/px,Math.round(y*px-e.h/2)/px,e.w/px,e.h/px);return true}
- // Letra de píxel: se dibuja a 8 px exactos, sin suavizado, a tamaño real de pantalla (o al doble en titulares).
+  const e=art.frames.mini[size*px>=32?id+'+':id];if(!e)return false;ctx.imageSmoothingEnabled=false;ctx.drawImage(art.mini,e.x,e.y,e.w,e.h,Math.round(x*px-e.w/2)/px,Math.round(y*px-e.h/2)/px,e.w/px,e.h/px);return true}
+ // Letra de píxel: 8 o 16 puntos de alto con su propia letra, siempre a tamaño real y sin suavizado.
  const words=new Map(),scaleOf=size=>size<22?1:2;
  const plain=t=>String(t).replace(/−/g,'-').replace(/→/g,'>').replace(/≋/g,'~');
  function textWidth(t,size,px){return plain(t).length*8*scaleOf(size,px)/px}
  function text(ctx,t,x,y,size,col,align,px,edge){
-  t=plain(t);const key=t+'|'+col+'|'+(edge||'');let c=words.get(key);
-  if(!c){c=document.createElement('canvas');const w=t.length*8+2,h=14;c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.font='8px "Press Start 2P",monospace';g.textBaseline='alphabetic';g.fillText(t,1,11);const d=g.getImageData(0,0,w,h),a=new Uint8Array(w*h);for(let i=0;i<a.length;i++)a[i]=d.data[i*4+3]>110?1:0;
+  t=plain(t);const m=scaleOf(size),key=t+'|'+col+'|'+(edge||'')+m;let c=words.get(key);
+  if(!c){c=document.createElement('canvas');const w=t.length*8*m+2,h=14*m;c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.font=8*m+'px "Toy Pixel '+8*m+'",monospace';g.textBaseline='alphabetic';g.fillText(t,1,11*m);const d=g.getImageData(0,0,w,h),a=new Uint8Array(w*h);for(let i=0;i<a.length;i++)a[i]=d.data[i*4+3]>110?1:0;
    const I=tones.indexOf(color(col)),E=edge?tones.indexOf(color(edge)):-1,F=rgb[I<0?3:I];for(let i=0;i<a.length;i++){let v=a[i]?F:null;if(!v&&E>=0){const X=i%w;for(const [u,q] of [[1,0],[-1,0],[0,w],[0,-w],[1,w],[1,-w],[-1,w],[-1,-w]])if(X+u>=0&&X+u<w&&a[i+u+q]){v=rgb[E];break}}d.data[i*4+3]=v?255:0;if(v){d.data[i*4]=v[0];d.data[i*4+1]=v[1];d.data[i*4+2]=v[2]}}
    g.putImageData(d,0,0);if(words.size>500)words.clear();words.set(key,c)}
-  const m=scaleOf(size,px),W=(c.width-2)*m,L=align==='left'?0:align==='right'?W:W/2;ctx.imageSmoothingEnabled=false;ctx.drawImage(c,(Math.round(x*px-L)-m)/px,Math.round(y*px-7.5*m)/px,c.width*m/px,c.height*m/px)}
+  const W=c.width-2,L=align==='left'?0:align==='right'?W:W/2;ctx.imageSmoothingEnabled=false;ctx.drawImage(c,(Math.round(x*px-L)-1)/px,Math.round(y*px-7.5*m)/px,c.width/px,c.height/px)}
+/* Cámara de aventura portátil: la sala se ve desde arriba y algo inclinada. El suelo son baldosas, los muros
+    enseñan la parte de arriba y su cara sur, y al cambiar de mundo la cámara pasa de una sala a la siguiente. */
  function ground(ctx,o,art){
-  const f=art.frames.floors,px=o.px,z=1/px,w=f.cell*z;ctx.save();ctx.beginPath();ctx.rect(o.x,o.y,o.w,o.h);ctx.clip();ctx.imageSmoothingEnabled=false;
-  const one=(i,a)=>{const h=f.heights[i]*z,x=Math.round((o.x+(o.w-w)/2)*px)/px;ctx.globalAlpha=a;for(let y=o.y-(o.scroll%h);y<o.y+o.h;y+=h)ctx.drawImage(art.floors,i*f.cell,0,f.cell,f.heights[i],x,Math.round(y*px)/px,w,h)};
-  if(o.k<1)one(o.prev,1);
-  // Cambio de mundo a franjas, como en las consolas antiguas.
-  if(o.k<1){ctx.beginPath();for(let y=0;y<o.h;y+=24)ctx.rect(o.x,o.y+y,o.w,24*o.k);ctx.clip()}one(o.i,1);ctx.restore();return true}
+  const f=art.frames.floors,px=o.px,w=ctx.canvas.width,y0=Math.round(o.y*px),h=Math.round(o.h*px),E=Math.round(o.edge*px),off=Math.round(o.scroll*px+o.pan*h),mod=(a,b)=>(a%b+b)%b;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
+  const room=(i,a,b)=>{if(b<=a)return;ctx.save();ctx.beginPath();ctx.rect(0,a,w,b-a);ctx.clip();const X=(w-f.cell)>>1;
+   for(let y=y0-mod(off,f.height);y<y0+h;y+=f.height)ctx.drawImage(art.floors,i*f.cell,0,f.cell,f.height,X,y,f.cell,f.height);
+   for(let y=y0-mod(off,f.wallH);y<y0+h;y+=f.wallH){ctx.drawImage(art.floors,i*f.cell,f.height,f.wall,f.wallH,E-f.wall,y,f.wall,f.wallH);ctx.drawImage(art.floors,i*f.cell+f.wall,f.height,f.wall,f.wallH,w-E,y,f.wall,f.wallH)}
+   ctx.fillStyle=tones[2];ctx.fillRect(E,a,2,b-a);ctx.restore()};
+  const cut=o.k<1?y0+Math.round(h*(1-o.k*o.k*(3-2*o.k))):y0;if(o.k<1)room(o.prev,y0,cut);room(o.i,cut,y0+h);
+  // Escalera entre salas.
+  if(o.k<1)for(let i=0;i<4;i++){ctx.fillStyle=tones[0];ctx.fillRect(0,cut-8+i*4,w,4);ctx.fillStyle=tones[i<2?2:1];ctx.fillRect(E,cut-7+i*4,w-E*2,3)}
+  ctx.restore();return true}
+ const px=(ctx,x,y,w,h,t)=>{ctx.fillStyle=tones[t];ctx.fillRect(x,y,w,h)};
+ // Azotea del castillo: losas vistas desde arriba y el murete del fondo.
+ function roof(ctx,w,a,b){px(ctx,0,a,w,b-a,3);const X=(w>>1)%16;for(let y=a+11,r=0;y<b;y+=12,r++){px(ctx,0,y,w,1,2);for(let x=X-16+(r%2?8:0);x<w;x+=16)px(ctx,x,y,1,12,2)}px(ctx,0,a,w,8,0);for(let x=X-16;x<w;x+=16){px(ctx,x+1,a,15,4,2);px(ctx,x+1,a+4,15,3,1)}px(ctx,0,a+8,w,2,2)}
+ // Paseo de ronda: almenas con su cara de arriba y su cara sur.
+ function parapet(ctx,w,a,b){ctx.save();ctx.setTransform(1,0,0,1,0,0);px(ctx,0,a+5,w,b-a-5,0);px(ctx,0,a+6,w,b-a-6,2);px(ctx,0,a+6,w,1,3);const X=(w>>1)%18;for(let x=X-18;x<w;x+=18){px(ctx,x,a-1,12,11,0);px(ctx,x+1,a,10,5,3);px(ctx,x+1,a+5,10,1,2);px(ctx,x+1,a+6,10,3,1);px(ctx,x+14,a+13,1,b-a,1)}ctx.restore()}
+ // Cara sur de la muralla, con sillares y la sombra que echa sobre el suelo. En peligro parpadea.
+ function face(ctx,w,a,b,alarm){ctx.save();ctx.setTransform(1,0,0,1,0,0);px(ctx,0,a,w,b-a,0);const n=2,H=Math.floor((b-a-3)/n);px(ctx,0,a+1,w,1,3);for(let r=0;r<n;r++)for(let x=((w>>1)%16)-16+(r%2?8:0);x<w;x+=16){const y=a+3+r*H;px(ctx,x+1,y,15,H-1,alarm?2:1);px(ctx,x+1,y,15,1,alarm?3:2)}px(ctx,0,b,w,1,0);px(ctx,0,b+1,w,4,2);ctx.restore()}
+ // Sombra ovalada en el suelo: da altura a todo lo que está de pie o vuela.
+ const fly=new Set(['bee','eye','zigzag','jumper','skater','ghost','parasite','chameleon']);
+ function shade(ctx,x,y,r,k){const a=Math.max(2,Math.round(r*k)),b=Math.max(1,Math.round(a*.36));bitmap(ctx,'s:'+a,()=>Array.from({length:b*2+1},(_,j)=>Array.from({length:a*2+1},(_,i)=>((i-a)/(a+.3))**2+((j-b)/(b+.3))**2<=1?'2':'.').join('')),x,y,k)}
+ // Título: letra de 32 puntos con contorno, luz y canto.
+ function logo(lines){const n=32,step=33,W=Math.max(...lines.map(l=>l.length))*step+12,H=lines.length*39+14,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.font='32px "Toy Pixel 32",monospace';g.textBaseline='alphabetic';lines.forEach((l,i)=>[...l].forEach((q,j)=>g.fillText(q,Math.round((W-l.length*step)/2)+j*step+2,(i+1)*39-3)));
+  const d=g.getImageData(0,0,W,H),A=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&d.data[(y*W+x)*4+3]>110,B=(x,y)=>{for(let i=0;i<6;i++)if(A(x,y-i))return true;return false},o=new Int8Array(W*H).fill(-1);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(A(x,y)){const v=y%39,edge=!A(x,y-1)||!A(x-1,y);o[y*W+x]=edge?3:v>23?1:v>21?((x+y)%2?1:2):2}else if(B(x,y))o[y*W+x]=0;else{let q=false;for(let i=-2;i<3&&!q;i++)for(let j=-2;j<3;j++)if(i*i+j*j<6&&B(x+j,y+i)){q=true;break}if(q)o[y*W+x]=0}}
+  for(let i=0;i<o.length;i++){const t=rgb[o[i]];d.data[i*4+3]=t?255:0;if(t)for(let j=0;j<3;j++)d.data[i*4+j]=t[j]}g.putImageData(d,0,0);
+  return '<img class="logo" alt="'+lines.join(' ')+'" src="'+c.toDataURL()+'" style="width:calc(var(--lp)*'+W+');height:calc(var(--lp)*'+H+')">'}
  function gem(ctx,x,y,r){const f=(p,c)=>{ctx.beginPath();for(const [a,b] of p)ctx.lineTo(x+a*r,y+b*r);ctx.closePath();ctx.fillStyle=c;ctx.fill()};f([[-1.15,-.25],[-.6,-1.1],[.6,-1.1],[1.15,-.25],[0,1.3]],tones[0]);f([[-.75,-.25],[-.4,-.75],[.4,-.75],[.75,-.25]],tones[3]);f([[-.75,-.1],[.75,-.1],[0,.85]],tones[2])}
  // Bolas: disco con brillo y contorno claro, para que se sigan sobre cualquier fondo.
  function ball(ctx,b,k){
@@ -114,9 +136,9 @@ window.Pocket=(()=>{
   for(let i=0;i<12;i++){const a=-Math.PI/2+i*Math.PI/6,x=L.X+Math.cos(a)*(L.r+9*L.u),y=L.Y+Math.sin(a)*(L.r+9*L.u),on=i<lit;if(on){g.beginPath();g.arc(x,y,5,0,7);g.fillStyle=blink?'#ffe08a88':'#ff6a4a55';g.fill()}g.beginPath();g.arc(x,y,2.5,0,7);g.fillStyle=on?blink?'#fff2b8':'#ff5a3c':'#5e4a3c';g.fill()}
   const y=L.Y+(o.press?2:0),r=L.r;g.save();if(!o.press){g.shadowColor='#0009';g.shadowBlur=7;g.shadowOffsetY=4}g.beginPath();g.arc(L.X,y,r,0,7);g.fillStyle='#5c1230';g.fill();g.restore();
   const v=g.createRadialGradient(L.X-r*.35,y-r*.5,r*.1,L.X,y,r*1.05);v.addColorStop(0,o.ready?'#e8608e':'#b84a72');v.addColorStop(.5,o.ready?'#b92c60':'#8c2a50');v.addColorStop(1,'#6b1638');g.beginPath();g.arc(L.X,y-1.5,r-1.5,0,7);g.fillStyle=v;g.fill();g.beginPath();g.arc(L.X,y-1.5,r-2.5,3.6,5.4);g.strokeStyle='#ffffff66';g.lineWidth=1.6;g.stroke();
-  const art=window.cartoonArt,e=art?.frames?.mini['i:'+o.icon];if(e){const m=Math.max(1,Math.round(r*1.12*L.d/e.w))/L.d;g.imageSmoothingEnabled=false;g.globalAlpha=o.ready?1:.6;g.drawImage(tinted(art,'i:'+o.icon,e),L.X-e.w*m/2,y-1.5-e.h*m/2,e.w*m,e.h*m);g.globalAlpha=1}
+  const art=window.cartoonArt,e=art?.frames?.mini['i:'+o.icon+'+'];if(e){const m=L.lcd;g.imageSmoothingEnabled=false;g.globalAlpha=o.ready?1:.6;g.drawImage(tinted(art,'i:'+o.icon,e),L.X-e.w*m/2,y-1.5-e.h*m/2,e.w*m,e.h*m);g.globalAlpha=1}
  }
  // Símbolo grabado en el botón: solo las partes claras del icono, en crema.
- const engraves={};function tinted(art,id,e){if(engraves[id])return engraves[id];const c=document.createElement('canvas');c.width=e.w;c.height=e.h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(art.mini,e.x,e.y,e.w,e.h,0,0,e.w,e.h);const d=g.getImageData(0,0,e.w,e.h);for(let i=0;i<d.data.length;i+=4){const l=d.data[i+1],k=i>>2,x=k%e.w,y=k/e.w|0,rim=x<2||y<2||x>e.w-3||y>e.h-3;d.data[i+3]=!rim&&l>200?255:0;d.data[i]=255;d.data[i+1]=236;d.data[i+2]=214}g.putImageData(d,0,0);return engraves[id]=c}
- return {low,lowCtx,present,bitmap,tiny,gem,ball,skin,mini,text,textWidth,layout,machine,controls,frame,heroFrame,sprite,ground,tones,get on(){return on},set on(v){on=v},free(f){raw++;try{return f()}finally{raw--}}};
+ const engraves={};function tinted(art,id,e){if(engraves[id])return engraves[id];const c=document.createElement('canvas');c.width=e.w;c.height=e.h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(art.mini,e.x,e.y,e.w,e.h,0,0,e.w,e.h);const d=g.getImageData(0,0,e.w,e.h);for(let i=0;i<d.data.length;i+=4){const l=d.data[i+1],k=i>>2,x=k%e.w,y=k/e.w|0,rim=x<3||y<3||x>e.w-4||y>e.h-4;d.data[i+3]=!rim&&l>150?255:0;d.data[i]=255;d.data[i+1]=236;d.data[i+2]=214}g.putImageData(d,0,0);return engraves[id]=c}
+ return {low,lowCtx,present,bitmap,tiny,gem,ball,skin,mini,text,textWidth,layout,machine,controls,frame,heroFrame,sprite,ground,roof,parapet,face,shade,fly,logo,tones,get on(){return on},set on(v){on=v},free(f){raw++;try{return f()}finally{raw--}}};
 })();
