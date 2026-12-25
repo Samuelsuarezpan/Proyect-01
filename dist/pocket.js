@@ -98,10 +98,13 @@ window.Pocket=(()=>{
   // Cada píxel del LCD ocupa un número entero de píxeles reales, así todos miden exactamente lo mismo.
   const lw=Math.floor(room*d/n),css=lw*n/d;
   const lh=Math.floor((T-top-6)*lw/css);M.g={G,T,d,side:(G-css)/2,top,css,u:css/W,lcd:css/lw};
-  canvas.width=low.width=lw;canvas.height=low.height=lh;game.style.setProperty('--lp',css/lw+'px');game.classList.toggle('short',lh<650);Object.assign(canvas.style,{left:M.g.side+'px',top:top+'px',width:css+'px',height:lh*css/lw+'px'});return M.g}
+  canvas.width=low.width=lw;canvas.height=low.height=lh;game.style.setProperty('--lp',css/lw+'px');
+  game.classList.toggle('short',lh<650);Object.assign(canvas.style,{left:M.g.side+'px',top:top+'px',width:css+'px',height:lh*css/lw+'px'});return M.g}
  const seedy=n=>{const v=Math.sin(n*91.7)*43758.5;return v-Math.floor(v)};
  function machine(game,overlay,floor,H,W,button){
   const {G,T,d,side,top,css,u,lcd}=M.g,q=Math.min(d,3),end=top+(floor+38)*u,ctl=end+15*u;Object.assign(M.g,{end,ctl,q,floor});
+  // Alto de cada retrato en «Elige héroe», en píxeles enteros: lo que deja libre el panel tras el título, los márgenes y «Volver».
+  const rows=Math.max(64,Math.min(112,Math.floor(((end-top)/lcd-112)/3)));game.style.setProperty('--faceRows',rows);game.style.setProperty('--faceCut',Math.round((112-rows)*.7));
   Object.assign(overlay.style,{left:side+'px',top:top+'px',width:css+'px',height:end-top+'px'});Object.assign(M.glass.style,{left:side+'px',top:top+'px',width:css+'px',height:end-top+'px'});
   const c=M.body,g=c.getContext('2d');c.width=Math.round(G*q);c.height=Math.round(T*q);c.style.width=G+'px';c.style.height=T+'px';g.scale(q,q);
   const box=(x,y,w,h,r,f,s,l=1)=>{g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=l;g.stroke()}},grad=(x0,y0,x1,y1,...a)=>{const v=g.createLinearGradient(x0,y0,x1,y1);a.forEach(([o,k])=>v.addColorStop(o,k));return v};

@@ -1,8 +1,13 @@
-# Pocket Siege — V0.61
+# Pocket Siege — V0.62
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.62 · Retratos nuevos de los héroes
+
+- **Elige héroe:** caras en grande del mago seta, el pícaro asustado y el guerrero del cuerno roto, redibujadas a 1 píxel a partir del nuevo diseño (`tools/faces.cjs`; se empaquetan con `tools/icons.cjs`). También cambian en el icono de héroe del menú.
+- La altura de los retratos sale del hueco real de la pantalla, así que «Volver» cabe siempre entero.
 
 ## V0.61 · Presentación a tamaño real y menú oscuro
 
