@@ -28,7 +28,7 @@ const Worlds=(()=>{
  function flame(x,y,r,k){const f=calmMotion?0:Math.floor(time*8),P=Pocket.on;for(const [c,g] of P?[['#c7d98b',5.5],['#102c20',3],['#8bac50',0]]:[['#c23a12',2],['#ff8a2a',0],['#ffe27a',-3]]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x-r-g,y+r*.5);
    for(let i=0;i<5;i++){const q=(i-2)/2,X=x+q*r*1.05,h=r*(1.95-Math.abs(q)*.75)*k*(.86+((f*3+i*5)%7)*.05)+g*1.5,l=(f+i)%2?2:-2;ctx.lineTo(X+l+q*3,y-h);ctx.lineTo(X+r*.27+g*.3,y-r*.75)}
    ctx.lineTo(x+r+g,y+r*.5);ctx.arc(x,y+r*.1,Math.max(2,r+g),.4,2.74);ctx.fill()}}
- function embers(){if(!is(2))return;for(const p of pegs)if(p.ember>0&&!p.broken)flame(p.x,p.y,p.kind==='target'?15:p.r+3,.85+p.ember*.08)}
+ function embers(){for(const p of pegs)if(p.ember>0&&!p.broken)flame(p.x,p.y,p.kind==='target'?15:p.r+3,.85+p.ember*.08)}
  // Oscuridad: velo con agujeros de luz. Las siluetas se siguen viendo y los ojos brillan.
  function dark(){
   if(!is(1))return;const age=time%ROOM_TIME,a=Math.min(1,age/1.5,(ROOM_TIME-age)/1.2)*(flare>0?Math.max(0,1-flare*2):1);if(a<=.02)return;

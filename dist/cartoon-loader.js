@@ -1,4 +1,4 @@
-/* Carga el arte ilustrado. Reintenta si falla la red; como último recurso usa los modelos
+/* Carga el arte de la consola verde. Reintenta si falla la red; como último recurso usa los modelos
    RPG de V0.39 (toy-atlas), nunca los robots originales. */
 (()=>{
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -7,22 +7,13 @@
  const loadJSON=url=>retry(()=>fetch(url).then(r=>{if(!r.ok)throw Error('No se pudo cargar '+url);return r.json()}));
  let turn=0;const ready=(art,mine)=>{if(mine!==turn)return;window.cartoonArt=art;window.toyAtlas={index:art.index,image:art.image};window.dispatchEvent(new Event('cartoon-art-ready'))};
  async function pocket(mine){
-  const [data,frames,image,mini,sheet,floors]=await Promise.all([loadJSON('./pocket-data.json'),loadJSON('./pocket-frames.json'),...['atlas','mini','frames','floors'].map(n=>loadImage('./pocket-'+n+'.webp'))]);
+  const [data,frames,image,mini,sheet,floors]=await Promise.all([loadJSON('./pocket-data.json'),loadJSON('./pocket-frames.json'),...['atlas','mini','frames','floors'].map(n=>loadImage('./pocket-'+n+'.webp'))]),bosses=await loadImage('./pocket-bosses.webp').catch(()=>null);
   await Promise.race([document.fonts?.load('8px "Press Start 2P"').catch(()=>{}),wait(4000)]);
   const iconIndex={};for(const [k,v] of Object.entries(frames.mini))if(k[0]==='i')iconIndex[k.slice(2)]=v;
-  ready({...data,iconIndex,pocket:true,frames,image,icons:mini,mini,sheet,floors},mine)}
- window.loadArt=async style=>{
+  ready({...data,iconIndex,pocket:true,frames,image,icons:mini,mini,sheet,floors,bosses},mine)}
+ window.loadArt=async()=>{
  const mine=++turn;
- if(style==='pocket')try{return await pocket(mine)}catch(e){console.warn(e.message+'; se usa el estilo pintado');return setStyle('painted',false)}
- try{
-  const [data,image]=await Promise.all([loadJSON('./cartoon-data.json'),loadImage('./cartoon-atlas.webp')]);
-  // Iconos, fondos y poses son opcionales: el juego sabe dibujar los suyos.
-  const [icons,worldsImage,actions,materialsImage,rig]=await Promise.all([...['cartoon-icons','cartoon-worlds','cartoon-actions','gouache-ui'].map(n=>loadImage('./'+n+'.webp').catch(()=>null)),loadJSON('./cartoon-heroes.json').catch(()=>null)]);
-  // Las animaciones pesan: se carga la del héroe en uso y las otras dos cuando la página ya está lista.
-  const heroes={};if(rig){let mine='normal';try{mine=JSON.parse(localStorage.getItem('toy-attack-unlocks-v18'))?.starter||mine}catch{}
-   const load=id=>loadImage('./cartoon-hero-'+id+'.webp').then(im=>(im.decode?im.decode().catch(()=>{}):null,heroes[id]=im)).catch(()=>{});load(mine).then(()=>['normal','rapid','impact'].forEach(id=>heroes[id]||load(id)))}
-  ready({...data,iconIndex:icons?data.iconIndex:{},image,icons,worldsImage,actions,materialsImage,rig,heroes},mine);
- }catch(e){
+ try{return await pocket(mine)}catch(e){
   console.warn(e.message+'; se usan las figuras de reserva');
   try{
    const [index,image]=await Promise.all([loadJSON('./toy-atlas.json'),loadImage('./toy-atlas.png')]);
@@ -33,5 +24,5 @@
   }catch(e2){console.warn(e2.message)}
  }
 };
- setStyle(visualStyle,false).then(()=>{if(state==='menu')showBoards()});
+ setStyle().then(()=>{if(state==='menu')showBoards()});
 })();

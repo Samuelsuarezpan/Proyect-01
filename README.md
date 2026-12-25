@@ -1,8 +1,19 @@
-# Toy Attack — V0.54
+# Toy Attack — V0.55
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.55 — Tropas, ocho jefes y llegada ilustrada
+
+- **Un solo estilo**: se quita el selector de estilo; el juego usa siempre la consola verde. El arte pintado queda solo como fuente y reserva si falla la carga.
+- **Tropas** (`dist/troops.js`): los enemigos llegan en grupos de una misma familia (20 tropas, 5 por mundo) con cabecilla y formación compacta. Si quedan pocos a la vista entra otro grupo. Por las puertas laterales salen parejas.
+- **Ocho enemigos nuevos**: lobo (la manada corre a la vez), abeja (zigzag), momia (se levanta una vez), ojo (esquiva), salamandra (al caer enciende una pieza), tortuga (se esconde), muñeco de nieve (crece) y pingüino (patina).
+- **Cuatro jefes nuevos**: Roble Maldito (golpear 4 runas), Rey Lich (se desvanece y marca dónde vuelve), Coloso de Lava (golpes seguidos lo agrietan) y Yeti (romper su bola de nieve). Cada uno con trofeo y reliquia. No se repite jefe hasta ver los ocho.
+- **Llegada del jefe**: alarma, ilustración propia, nombre y pista; se salta con un toque. Después entra a pisotones.
+- Arte: `tools/creatures.cjs` (dibujo vectorial), `tools/pocket-frames.cjs` (muñecos), `tools/boss-scenes.cjs` (ilustraciones).
+- Simulación: 0 % del tiempo sin enemigos a la vista (antes 0,6 %) y menos de 0,5 % con menos de tres (antes 7,4 %).
+- Pendiente: probar fluidez y sonido en un móvil real.
 
 ## V0.54 — Mundos con reglas propias y reliquias de jefe
 - `dist/worlds.js`: Bosque, rachas de viento que curvan el tiro (la mira enseña la curva). Cripta, a oscuras: las runas encendidas alumbran y lo alumbrado recibe +35% de daño; un pleno ilumina todo 7 s. Volcán, dos piezas al rojo encienden las bolas y estallan al tercer golpe. Cumbre helada, las bolas no pierden velocidad y las tropas retroceden más.

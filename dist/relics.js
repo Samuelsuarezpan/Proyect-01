@@ -7,12 +7,12 @@ const Relics=(()=>{
   {id:'suelo',boss:'tar',icon:'rebound',name:'Gelatina',text:'Las bolas botan en el suelo'},
   {id:'cuerno',boss:'breaker',icon:'heavy',name:'Cuerno',text:'Atraviesa al primer enemigo'},
   {id:'seda',boss:'split',icon:'frost',name:'Seda',text:'Frena a las tropas junto a la muralla'},
-  {id:'runas',icon:'gemBlast',name:'Runa viva',text:'Las runas estallan al encenderse'},
-  {id:'muros',icon:'metal',name:'Muros',text:'+20% daño por bote en pared'},
+  {id:'runas',boss:'lava',icon:'gemBlast',name:'Runa viva',text:'Las runas estallan al encenderse'},
+  {id:'muros',boss:'tree',icon:'metal',name:'Muros',text:'+20% daño por bote en pared'},
   {id:'corona',icon:'collector',name:'Corona',text:'Cada 30 gemas, 3 bolas gratis'},
-  {id:'reloj',icon:'clock',name:'Reloj',text:'Congela a todos cada 18 s'},
+  {id:'reloj',boss:'yeti',icon:'clock',name:'Reloj',text:'Congela a todos cada 18 s'},
   {id:'fenix',icon:'heal',name:'Fénix',text:'Revives una vez'},
-  {id:'almas',icon:'skull',name:'Almas',text:'Cada 6 bajas, una bola'},
+  {id:'almas',boss:'lich',icon:'skull',name:'Almas',text:'Cada 6 bajas, una bola'},
   {id:'talisman',icon:'wave',name:'Talismán',text:'Tu poder enciende las runas'}];
  let own=new Set(),offer=[],wait=0,count={},reborn=false;
  const has=id=>own.has(id),every=(k,n,by=1)=>{count[k]=(count[k]||0)+by;if(count[k]<n)return false;count[k]%=n;return true};
