@@ -19,8 +19,8 @@ window.Pocket=(()=>{
  /* Ritmo de los dibujos animados: 24 fotogramas por ciclo, 6 de golpe y 10 de derrota. */
  const beat={bud:.95,mini:.75,splitter:1,fuser:.95,fused:1.05,regen:1,runner:.55,thief:.6,saboteur:.65,builder:.72,explosive:.7,ember:.62,cog:.7,linked:.72,pusher:.72,mummy:.6,tank:1.05,brute:1.1,breaker:1,shield:.9,shell:1.1,protector:1.05,deflector:1,crystalline:1.05,shard:.95,healer:.9,breeder:1.05,commander:.95,generator:.95,magnetic:.95,cryo:.95,artillery:.95,zigzag:.8,jumper:.72,skater:.7,eye:.9,bee:.7,ghost:1.3,parasite:1.2,chameleon:1.35,crab:.8,sweeper:.8,wolf:.6,lizard:.7,turtle:1.4,carrier:1.1,snowman:1,penguin:.7},bossBeat={frost:1.3,tar:1.2,breaker:.8,split:1.1,tree:1.8,lich:1.6,lava:1.3,yeti:1.2};
  function frame(e,t,calm){const c=window.cartoonArt?.cast;if(calm||!c)return 0;const boss=e.type==='boss';
-  if(e.hit>.2&&!(t-e.popAt<(boss?.5:.24)&&t>=e.popAt))e.popAt=t;const q=Math.floor((t-e.popAt)*(e.frozen>0?40:28));if(q>=0&&q<c.hit)return c.loop+q;if(e.frozen>0)return 0;
-  const T=boss?(bossBeat[e.bossKind]||1.2)*(e.bossWind>0?.5:1):beat[e.type]||.9;return Math.floor(((t/T+(e.phase||0)/6.283)%1+1)%1*c.loop)}
+  if(e.hit>.2&&!(t-e.popAt<(boss?.7:.5)&&t>=e.popAt))e.popAt=t;const q=Math.floor((t-e.popAt)*(e.frozen>0?40:28));if(q>=0&&q<c.hit)return c.loop+q;if(e.frozen>0)return 0;
+  const T=boss?(bossBeat[e.bossKind]||1.2)*1.25*(e.bossWind>0?.6:1):(beat[e.type]||.9)*1.35;return Math.floor(((t/T+(e.phase||0)/6.283)%1+1)%1*c.loop)}
  // Los ciclos de los héroes: 24 de reposo y 26 de ataque (poses 3-6 carga, 7-11 golpe, 12-15 vuelta, con pasos intermedios).
  function heroFrame(o){const at=p=>24+Math.max(0,Math.min(25,Math.floor((p-3)*2)));
   if(o.cast)return at(o.cast.k<.2?3+o.cast.k*20:o.cast.hold?6+(Math.floor(o.t*14)%2)*.5:7+(o.cast.k-.2)*11);
@@ -33,8 +33,8 @@ window.Pocket=(()=>{
  function sprite(ctx,art,id,n,x,feet,px){
   const I=art.cast.index,e=px>.72&&I[id+'+']||I[id];if(!e)return false;const f=e.f,i=n*6,w=f[i+2],h=f[i+3];
   ctx.imageSmoothingEnabled=false;ctx.drawImage(art.castSheet,f[i],f[i+1],w,h,(Math.round(x*px)+f[i+4])/px,(Math.round(feet*px)+f[i+5])/px,w/px,h/px);return true}
- // Altura de los pies: la figura queda centrada entre su zona de golpe y el suelo que pisa.
- function feet(art,id,y,r,px){const h=art.cast.index[id]?.h||0;return y+Math.max(r+2,(r+2+h/px/2)/2)}
+ // Altura de los pies: justo bajo la zona de golpe.
+ const feet=(art,id,y,r)=>y+r+2;
  // Figuras vivas de los menús: cada <canvas data-fig> enseña su ciclo.
  function figures(root,t,calm){const art=window.cartoonArt;if(!art?.cast)return;for(const c of root.querySelectorAll('canvas[data-fig]')){const n=calm||c.dataset.still?0:Math.floor((t/(+c.dataset.beat||1))%1*24);if(c.dataset.n===String(n))continue;c.dataset.n=n;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);sprite(g,art,c.dataset.fig,n,c.width/2,c.height-3,1);if(c.dataset.still){g.globalCompositeOperation='source-in';g.fillStyle=tones[2];g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over'}}}
  // Pinta un mapa de tonos ('0'-'3', '.' = hueco) centrado y alineado a la rejilla.

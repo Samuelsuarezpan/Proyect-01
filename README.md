@@ -1,8 +1,15 @@
-# Muralla Arcana — V0.58
+# Muralla Arcana — V0.59
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.59 · Animación más limpia y contenida
+
+- **Sin parpadeo:** cada criatura tiene un único dibujo limpio y la animación solo mueve piezas enteras (cabeza, patas, alas, cola) o quita y repite siempre las mismas filas lisas. La cara no se deforma. El parpadeo medido baja un 70 %.
+- **Menos exagerado:** los movimientos, los golpes y las derrotas quedan en torno a la mitad de amplitud y los ciclos van más despacio. La medida general es `CALM` en `tools/cast-frames.cjs`.
+- **Tamaño de siempre:** los monstruos vuelven a unos 34 píxeles y los jefes a sus dos tallas anteriores (en la V0.58 se habían agrandado). Cada uno se redibuja limpio a esa medida; el píxel sigue siendo único.
+- El destello de golpe dura un fotograma y no se repite antes de medio segundo.
 
 ## V0.58 · Muralla Arcana: nombre, logotipo y animación de dibujos animados
 

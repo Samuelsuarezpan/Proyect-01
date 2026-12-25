@@ -16,13 +16,13 @@ function scene(w){const r=rnd(77+w),g=[],p=(d,t)=>g.push(`<path d="${d}" fill="$
  p(`M0 206Q70 192 136 198T272 204V${H}H0z`,0);p('M0 212q70-10 136-8t136 6v4q-70-6-136-6T0 218z',w===3?3:1);
  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" shape-rendering="crispEdges">${g.join('')}</svg>`}
 (async()=>{
- const {prep,draw,M,of,soft,halo}=require('./cast-frames.cjs'),src=path.join(__dirname,'..','arte','pocket-refresh'),spec=JSON.parse(require('fs').readFileSync(path.join(src,'index.json'))).entries;
+ const {prep,master,pose,calm,M,of,halo}=require('./cast-frames.cjs'),src=path.join(__dirname,'..','arte','pocket-refresh'),spec=JSON.parse(require('fs').readFileSync(path.join(src,'index.json'))).entries;
  const N=12,C=236,B=226,TW=W+N*C,TH=C*order.length,buf=Buffer.alloc(TW*TH*4),put=(x,y,t)=>{const o=(y*TW+x)*4;P[t].forEach((v,c)=>buf[o+c]=v);buf[o+3]=255};
  const sheet=await sharp(path.join(src,'05-bosses.png')).ensureAlpha().raw().toBuffer({resolveWithObject:true}),tone=(r,g,b)=>{const y=(r*54+g*183+b*19)/256;return y<62?0:y<122?1:y<184?2:3};
  for(const [i,id] of order.entries()){
   const {data}=await sharp(Buffer.from(scene(place[id]))).removeAlpha().raw().toBuffer({resolveWithObject:true});for(let k=0;k<W*H;k++)put(k%W,i*C+(k/W|0),Math.round(data[k*3]/85));
   // El jefe, al doble de alto que en la partida pero redibujado: mismo píxel, contorno de 2 y halo claro de 2.
   const e=spec['e:boss-'+id],c=e.content,w=c.width/2,h=c.height/2,px=new Int8Array(w*h).fill(-1);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const k=((e.y+c.y+y*2)*sheet.info.width+e.x+c.x+x*2)*4;if(sheet.data[k+3]>127)px[y*w+x]=tone(sheet.data[k],sheet.data[k+1],sheet.data[k+2])}
-  const s=prep({w,h,px}),m=M[of('boss-'+id)],a=(soft['boss-'+id]||1)*.8;for(let n=0;n<N;n++){const p=halo(halo(draw(s,C,B,(x,y)=>{const q=m(x,y,n/N,a);return [x+(q[0]-x)*.7,y+(q[1]-y)*.7]},{k:2,line:1}),C),C);p.forEach((t,k)=>{if(t>=0)put(W+n*C+k%C,i*C+(k/C|0),t)})}}
+  const A=master(prep({w,h,px}),{k:2,line:1}),mv=M[of('boss-'+id)];for(let n=0;n<N;n++){const p=halo(halo(pose(A,C,B,calm(mv(n/N,1))),C),C);p.forEach((t,k)=>{if(t>=0)put(W+n*C+k%C,i*C+(k/C|0),t)})}}
  const out=path.join(__dirname,'..','dist','pocket-bosses.webp');await sharp(buf,{raw:{width:TW,height:TH,channels:4}}).webp({lossless:true,effort:4}).toFile(out);console.log('escenas',order.length,TW+'x'+TH,require('fs').statSync(out).size)
 })().catch(e=>{console.error(e);process.exit(1)});
