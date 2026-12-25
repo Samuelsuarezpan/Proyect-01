@@ -1,8 +1,16 @@
-# Pocket Siege — V0.63
+# Pocket Siege — V0.64
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.64 · Ritmo nivelado y tutoriales
+
+- **Ritmo:** la vida enemiga sube más despacio y la presión viene de más grupos y más prisa; desde 1:40 la cuesta se empina poco a poco. Medido con partidas simuladas: las bajas ya no se hunden a partir del minuto 3, las subidas de nivel no se cortan y la partida dura unos 5-6 minutos.
+- **Experiencia:** cada nivel pide algo más, con un tope de 91, en vez de crecer sin límite.
+- **Consejos (`dist/coach.js`):** carteles pequeños que salen cuando hacen falta, sin parar el juego: deslizar, apuntar, rebotes, runas, muralla y poder. Cada uno se va al hacerlo y no se repite. Se quitan desde la pausa.
+- **Cómo jugar:** en el menú y la pausa; cinco escenas animadas y el catálogo de las 19 piezas.
+- `tools/ritmo.cjs`: simula partidas con jugador torpe, normal o bueno y da los datos del ritmo.
 
 ## V0.63 · Los héroes de la referencia, tal cual
 
