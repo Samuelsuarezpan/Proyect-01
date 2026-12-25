@@ -1,7 +1,7 @@
 """Letra de píxel con el mismo punto en todos los tamaños.
 De Press Start 2P (OFL) salen tres familias con otro nombre, como pide la licencia:
   Toy Pixel 8   rejilla original; las mayúsculas con tilde llevan la tilde por encima, legible.
-  Toy Pixel 16  cada letra de 16 puntos con esquinas trabajadas (Scale2x), no 8 puntos ampliados.
+  Toy Pixel 16  las mismas letras cuadradas a 16 puntos, sin redondear esquinas.
   Toy Pixel 32  igual, a 32.
 Uso: python3 tools/pixel-font.py  (necesita fonttools y brotli)."""
 from fontTools.ttLib import TTFont
@@ -23,14 +23,7 @@ def grid(name):
                 if (y0<=y)!=(y1<=y) and x<x0+(y-y0)*(x1-x0)/(y1-y0):w+=1 if y1>y0 else -1
         return w!=0
     return [[inside(x*U+U/2,1000-(y*U+U/2)) for x in range(8)] for y in range(8)]   # fila 0 arriba
-def up(g):
-    h,w=len(g),len(g[0]);at=lambda x,y:0<=x<w and 0<=y<h and g[y][x];o=[[False]*(w*2) for _ in range(h*2)]
-    for y in range(h):
-        for x in range(w):
-            e=at(x,y);a,b,c,d=at(x,y-1),at(x+1,y),at(x-1,y),at(x,y+1)
-            o[2*y][2*x]=a if c==a and c!=d and a!=b else e;o[2*y][2*x+1]=b if a==b and a!=c and b!=d else e
-            o[2*y+1][2*x]=c if d==c and d!=b and c!=a else e;o[2*y+1][2*x+1]=d if b==d and b!=a and d!=c else e
-    return o
+def up(g):return [[v for v in r for _ in (0,1)] for r in g for _ in (0,1)]   # misma forma cuadrada, al doble
 base={c:grid(n) for c,n in cm.items()}
 ACC={'´':['...##...','..##....'],'~':['..##.#..','.#.##...'],'¨':['.##.##..','........']}
 for c in ':.·':   # centrados: la letra original los corrige con reglas que el lienzo no aplica

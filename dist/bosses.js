@@ -65,7 +65,7 @@ const Bosses=(()=>{
  // El minotauro va hacia tu columna; cerca de un borde no frena y se estampa.
  const goal=e=>gunX<112?LEFT+e.r:gunX>308?RIGHT-e.r:clamp(gunX,LEFT+e.r+6,RIGHT-e.r-6);
  // Premio: cristales y, si falta, una vida.
- function reward(e){Relics.drop(e.bossKind);Progress.award(e.bossKind);for(let i=-2;i<3;i++)dropCrystal(clamp(e.x+i*26,30,390),e.y-10,3);if(life<MAX_LIFE){life++;addLabel(e.x,e.y-30,'+1','heart')}}
+ function reward(e){Chip.fx('win');Relics.drop(e.bossKind);Progress.award(e.bossKind);for(let i=-2;i<3;i++)dropCrystal(clamp(e.x+i*26,30,390),e.y-10,3);if(life<MAX_LIFE){life++;addLabel(e.x,e.y-30,'+1','heart')}}
  const INK='#102c20',ink=c=>Pocket.on?c:null;
  // Debajo de las figuras: hilos de la reina y recorrido de la embestida.
  function under(){for(const e of enemies){if(e.type!=='boss'||e.dead)continue;const lo=ink('#c7d98b')||'#fff3c4',dk=ink(INK)||'#3b2050';

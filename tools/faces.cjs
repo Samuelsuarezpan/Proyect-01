@@ -42,3 +42,4 @@ const F={
   +P('M30 84Q100 58 170 84L172 100Q100 76 28 100z',1)+both(O(46,88,4,4,3,0)+O(70,81,4,4,3,0))+P('M88 2H112V74L118 116L100 126L82 116L88 74z',3)+N('M102 6h8v70l5 38l-13 7z',2)
 };
 module.exports=(id,n)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${n}" height="${n}" viewBox="-14 -26 228 228"><g stroke-linejoin="round" stroke-linecap="round">${F[id]}</g></svg>`;
+module.exports.art=F;module.exports.kit={P,N,L,O,both};

@@ -155,6 +155,15 @@ html.pocket .panel button.card{animation-name:cardPocket;animation-timing-functi
 html.pocket .panel.panel .logo{margin:calc(var(--lp)*4) auto}html.pocket .menuPanel .panel p{margin:calc(var(--lp)*3) 0 calc(var(--lp)*8)}
 @media(max-height:780px){html.pocket .menuPanel .logo{margin:calc(var(--lp)*2) auto}html.pocket .menuPanel p,.menuPanel .tip{display:none}html.pocket .menuPanel .chips{margin-bottom:calc(var(--lp)*4)}html.pocket .menuPanel .go{min-height:calc(var(--lp)*46);padding:calc(var(--lp)*2)}html.pocket .menuPanel .btnRow{margin-top:calc(var(--lp)*4)}}
 @media(max-height:680px){html.pocket .menuPanel .parade{height:calc(var(--lp)*62);overflow:hidden}}
+/* Presentación */
+html.pocket #overlay.splashOn .panel{padding:0;background:#102c20;overflow:hidden}html.pocket button#splash{position:relative;display:block;width:100%;height:100%;min-height:0;margin:0;padding:0;border:0;background:#102c20;box-shadow:none;overflow:hidden;outline:0}
+.sp{--up:0;--s:0;position:absolute;left:50%;bottom:calc(var(--lp)*(var(--b) - var(--low,0)));width:calc(var(--lp)*var(--w));height:calc(var(--lp)*var(--h));margin-left:calc(var(--lp)*var(--l));background:url(./pocket-splash.webp) calc(var(--lp)*-1*var(--x)) calc(var(--lp)*-1*var(--y))/calc(var(--lp)*829) calc(var(--lp)*1212) no-repeat;image-rendering:pixelated}
+.sp.bg{--x:0;--y:0;--w:440;--h:700;--l:-220;--b:0}.sp.normal{--x:0;--y:804;--w:313;--h:408;--l:-136;--b:60}.sp.rapid{--x:313;--y:804;--w:258;--h:222;--l:-186;--b:66}.sp.impact{--x:571;--y:804;--w:258;--h:222;--l:-38;--b:66}.sp.wall{--x:0;--y:700;--w:440;--h:104;--l:-220;--b:-16}
+.sp.normal{animation:spUp .5s steps(9) .15s both,spBob 1.6s steps(1) 1.4s infinite}.sp.rapid{animation:spUp .4s steps(7) .45s both,spBob 1.2s steps(1) 1.6s infinite}.sp.impact{animation:spUp .4s steps(7) .65s both,spBob 1.4s steps(1) 1.8s infinite}
+@keyframes spUp{from{transform:translateY(calc(var(--lp)*260))}to{transform:none}}@keyframes spBob{0%,49%{transform:none}50%,100%{transform:translateY(calc(var(--lp)*2))}}@keyframes spDrop{from{transform:translateY(calc(var(--lp)*-130))}to{transform:none}}@keyframes spBlink{0%,59%{visibility:visible}60%,100%{visibility:hidden}}@keyframes spFlash{0%,24%,50%,74%{filter:invert(1) hue-rotate(180deg)}25%,49%,75%,100%{filter:none}}
+html.pocket #splash .logo{position:absolute;left:50%;top:calc(var(--lp)*var(--top,14));margin:0 0 0 calc(var(--lp)*-105);animation:spDrop .3s steps(6) .95s both}
+html.pocket #splash b{position:absolute;left:50%;bottom:calc(var(--lp)*14);width:calc(var(--lp)*160);margin-left:calc(var(--lp)*-80);background:#102c20;color:#c7d98b;padding:calc(var(--lp)*5) 0;line-height:calc(var(--lp)*10);box-shadow:0 0 0 calc(var(--lp)*1) #c7d98b}html.pocket #splash.ready b{animation:spBlink 1.1s steps(1) infinite}html.pocket #splash.go b{animation:spBlink .12s steps(1) infinite}
+@media(prefers-reduced-motion:reduce){.sp,html.pocket #splash .logo,html.pocket #splash.ready b,html.pocket #splash.go b{animation:none!important}}
 /* Elegir héroe: la cara manda. */
 html.pocket .heroes{display:grid;gap:calc(var(--lp)*6)}
 html.pocket button.heroCard{display:grid;grid-template-columns:calc(var(--lp)*112) 1fr;gap:calc(var(--lp)*8);align-items:center;text-align:left;padding:0;min-height:0;margin:0;width:100%;overflow:hidden;opacity:1;background:#8bac50}
@@ -169,7 +178,7 @@ html.pocket .heroCard:disabled{background:#35603b;color:#c7d98b;box-shadow:none}
 <body><main id="game"><canvas id="canvas" aria-label="Tablero de defensa Plinko: arrastra horizontalmente para apuntar"></canvas><div id="overlay"><div class="panel" id="panel"></div></div></main>
 <script src="./cartoon-anim.js"></script>
 <script src="./pocket.js"></script>
-<script src="./pocket-pegs.js"></script><script src="./bosses.js"></script><script src="./board.js"></script><script src="./progress.js"></script><script src="./worlds.js"></script><script src="./relics.js"></script><script src="./troops.js"></script><script src="./world-bg.js"></script>
+<script src="./pocket-pegs.js"></script><script src="./bosses.js"></script><script src="./board.js"></script><script src="./progress.js"></script><script src="./worlds.js"></script><script src="./relics.js"></script><script src="./troops.js"></script><script src="./world-bg.js"></script><script src="./audio.js"></script><script src="./splash.js"></script>
 <script>
 'use strict';
 const canvas=document.querySelector('canvas'), mainCtx=canvas.getContext('2d'), game=document.querySelector('#game'), overlay=document.querySelector('#overlay'), panel=document.querySelector('#panel');
@@ -211,15 +220,15 @@ const bossSpecs={frost:{name:'DRAGÓN',color:'#a6eaff',effect:'freeze'},tar:{nam
 let plannedBlock=null;
 const COLUMN_X=[48,113,178,242,307,372];let marchRow=0,blockId=0,formationOffset=0,breachGrace=0;
 let reinforcementTimer=0,nextHorde=22,hordeRemain=0,hordeSpawn=0,hordeCount=0,hordeAlert=0;
-let state='menu',balls=[],enemies=[],pegs=[],fx=[],labels=[],time=0,last=0,acc=0,spawnTimer=0,fireTimer=0,life=MAX_LIFE,score=0,kills=0,wave=1,waveTime=0,xp=0,need=16,gunX=210,targetX=210,damage=3.0,fireRate=1.15/1.2,multi=1,blast=0,heavy=0,heal=0,lastBoss=0,shot=0,shake=0,flash=0,breach=0,special=0,usedSpecial=0,ended=false,muted=false,audio=null;
+let state='menu',balls=[],enemies=[],pegs=[],fx=[],labels=[],time=0,last=0,acc=0,spawnTimer=0,fireTimer=0,life=MAX_LIFE,score=0,kills=0,wave=1,waveTime=0,xp=0,need=16,gunX=210,targetX=210,damage=3.0,fireRate=1.15/1.2,multi=1,blast=0,heavy=0,heal=0,lastBoss=0,shot=0,shake=0,flash=0,breach=0,special=0,usedSpecial=0,ended=false,muted=Chip.mode===2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), rnd=(a,b)=>a+Math.random()*(b-a);
 const palette={bg:'#18333d',mint:'#a7dbad',gold:'#f9ce79',ink:'#102731',teal:'#72b9a2'};
 let ballLevel=1,upgradePulse=0,bestTime=0,upgradeCount=0,cannonOffer=[],roots=[],totalKills=0,banked=false,starter='normal';
 const unlocks=[{at:140,name:'Pícaro'},{at:190,name:'Guerrero'}];
 const starters=[{id:'normal',name:'Mago',at:0,desc:'Equilibrado · Meteoritos'},{id:'rapid',name:'Pícaro',at:140,desc:'Rápido · Flechas'},{id:'impact',name:'Guerrero',at:190,desc:'Fuerte · Martillazo'}];
 try{let m=JSON.parse(localStorage.getItem('toy-attack-unlocks-v18')||'{}');totalKills=Math.max(0,Number(m.kills)||0);if(starters.some(x=>x.id===m.starter&&totalKills>=x.at))starter=m.starter}catch{}
-try{muted=localStorage.getItem('toy-attack-muted')==='1'}catch{}
-function toggleSound(btn){muted=!muted;try{localStorage.setItem('toy-attack-muted',muted?'1':'0')}catch{}if(!muted){beginAudio();sound(660,.04,.1)}btn.innerHTML=soundLabel()}
+// Un toque: música y efectos → solo efectos → mudo.
+function toggleSound(btn){Chip.setMode((Chip.mode+1)%3);muted=Chip.mode===2;btn.innerHTML=soundLabel()}
 // Drag gain: how far the cannon travels for each finger movement.
 const gains=[{name:'Suave',k:1},{name:'Normal',k:1.4},{name:'Rápido',k:1.9}];let gainIndex=1;
 try{const g=localStorage.getItem('toy-attack-gain');if(g!==null&&gains[+g])gainIndex=+g}catch{}
@@ -227,7 +236,7 @@ function cycleGain(btn){gainIndex=(gainIndex+1)%gains.length;try{localStorage.se
 function gainLabel(){return tile('swipe')+gains[gainIndex].name}
 function bindOptions(){const a=panel.querySelector('#soundBtn'),b=panel.querySelector('#gainBtn');if(a)a.onclick=()=>toggleSound(a);if(b)b.onclick=()=>cycleGain(b)}
 const optionButtons=()=>'<button class="secondary" id="soundBtn">'+soundLabel()+'</button><button class="secondary" id="gainBtn" aria-label="Velocidad del control">'+gainLabel()+'</button>';
-function soundLabel(){return tile(muted?'soundOff':'soundOn')+(muted?'Mudo':'Sonido')}
+function soundLabel(){return tile(Chip.icon())+Chip.label()}
 function saveMeta(){try{localStorage.setItem('toy-attack-unlocks-v18',JSON.stringify({kills:totalKills,starter}))}catch{}}
 function bankRun(){Progress.deposit();if(banked)return [];banked=true;let old=totalKills;totalKills+=kills;saveMeta();return unlocks.filter(x=>x.at>old&&x.at<=totalKills).map(x=>x.name)}
 function shotBase(){return Progress.rate()*CANNON_BASE_RATE*(starter==='rapid'?.79:starter==='impact'?1.25:1)}
@@ -321,7 +330,7 @@ function buyCannon(id){
  if(id==='speed'||id==='sniper'){let old=fireRate;fireRate=effectiveRate();fireTimer*=fireRate/old}
  if(id==='caliber'){for(let b of balls)b.r=ballRadius()}
  if(id==='spread')multi=1+cannonLevels.spread;
- const newEvo=activeEvolutions().find(e=>!previousEvos.includes(e.id));combo(newEvo?'¡EVOLUCIÓN: '+newEvo.name+'!':u.name,id);particle(gunX,TOP-8,u.color,15);sound(745,.04,.14);return true
+ const newEvo=activeEvolutions().find(e=>!previousEvos.includes(e.id));combo(newEvo?'¡EVOLUCIÓN: '+newEvo.name+'!':u.name,id);particle(gunX,TOP-8,u.color,15);Chip.fx('pick');return true
 }
 // One icon set for cards, HUD and floating labels. Shapes live on a 24x24 grid.
 const iconPaths={
@@ -380,7 +389,7 @@ function rerollUpgrade(){
 function showCannonUpgrade(){
  if(state!=='play'||xp<need)return false;
  dragging=false;dragId=null;state='upgrade';overlay.classList.remove('hidden');
- if(!cannonOffer.length){
+ if(!cannonOffer.length){Chip.fx('level');
   let eligible=cannonUpgrades.filter(u=>cannonLevels[u.id]<u.max&&upgradeCount>=(u.unlock||0)&&totalKills>=(u.meta||0)&&!(u.id==='heavy'&&cannonLevels.light)&&!(u.id==='light'&&cannonLevels.heavy));
   for(let i=eligible.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[eligible[i],eligible[j]]=[eligible[j],eligible[i]]}
   let available=f=>eligible.filter(u=>f.ids.includes(u.id)), ranked=[...builds].sort((a,b)=>buildRanks(b)-buildRanks(a)), lead=ranked[0];
@@ -432,12 +441,12 @@ function resize(){
  draw()
 }
 window.addEventListener('resize',resize);if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(game);
-function sound(f=400,vol=.025,len=.06){if(muted||!audio)return;try{let o=audio.createOscillator(),g=audio.createGain();o.frequency.setValueAtTime(f,audio.currentTime);o.frequency.exponentialRampToValueAtTime(f*.55,audio.currentTime+len);g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+len);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+len)}catch{}}
-function beginAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
-function menu(title,body,button,action){overlay.classList.remove('hidden');panel.innerHTML='<div class="eyebrow">PLINKO · V0.56</div><h1>'+title+'</h1><p>'+body+'</p><button id="go">'+button+'</button><div class="tip">Control táctil · Arrastra a izquierda y derecha</div>';panel.querySelector('#go').onclick=action}
+function sound(f,vol,len){Chip.tone(f,vol,len)}
+function beginAudio(){Chip.start()}
+function menu(title,body,button,action){overlay.classList.remove('hidden');panel.innerHTML='<div class="eyebrow">PLINKO · V0.57</div><h1>'+title+'</h1><p>'+body+'</p><button id="go">'+button+'</button><div class="tip">Control táctil · Arrastra a izquierda y derecha</div>';panel.querySelector('#go').onclick=action}
 function showBoards(){
  state='menu';overlay.classList.remove('hidden');
- panel.innerHTML='<div class="parade" aria-hidden="true">'+figure('e:bud',6)+figure('e:wolf',6)+figure('e:boss-frost',8)+figure('e:mummy',6)+figure('e:carrier',6)+'</div>'+Pocket.logo(['TOY','ATTACK'])+'<p>¡Defiende la muralla!</p><div class="chips" style="grid-template-columns:1fr 1fr"><div class="chip">'+tile('clock','Récord')+'<b>'+clock(bestTime)+'</b></div><div class="chip">'+tile('skull','Bajas')+'<b>'+totalKills+'</b></div></div><button class="go" id="go">'+tile('play')+'Jugar</button>'+Progress.button()+'<div class="btnRow"><button class="secondary" id="arsenal">'+tile('face-'+starter)+starters.find(x=>x.id===starter).name+'</button><button class="secondary" id="unlockMenu">'+tile('trophy')+Progress.won+'/'+Progress.total+'</button>'+optionButtons()+'</div><div class="tip">V0.56</div>';
+ panel.innerHTML='<div class="parade" aria-hidden="true">'+figure('e:bud',6)+figure('e:wolf',6)+figure('e:boss-frost',8)+figure('e:mummy',6)+figure('e:carrier',6)+'</div>'+Pocket.logo(['TOY','ATTACK'])+'<p>¡Defiende la muralla!</p><div class="chips" style="grid-template-columns:1fr 1fr"><div class="chip">'+tile('clock','Récord')+'<b>'+clock(bestTime)+'</b></div><div class="chip">'+tile('skull','Bajas')+'<b>'+totalKills+'</b></div></div><button class="go" id="go">'+tile('play')+'Jugar</button>'+Progress.button()+'<div class="btnRow"><button class="secondary" id="arsenal">'+tile('face-'+starter)+starters.find(x=>x.id===starter).name+'</button><button class="secondary" id="unlockMenu">'+tile('trophy')+Progress.won+'/'+Progress.total+'</button>'+optionButtons()+'</div><div class="tip">V0.57</div>';
  overlay.classList.add('menuPanel');panel.querySelector('.btnRow').classList.add('menuRow');panel.querySelector('#go').onclick=start;bindOptions();
  panel.querySelector('#arsenal').onclick=showArsenal;panel.querySelector('#unlockMenu').onclick=()=>Progress.hall(showBoards);panel.querySelector('#shopBtn').onclick=()=>Progress.shop(showBoards);
 }
@@ -602,7 +611,7 @@ function biomeEnemy(){
  if(time>23&&Math.random()<Math.min(.34,.10+time*.0016)){let elite=elitePools[0].slice(0,time<45?4:8);return elite[Math.floor(Math.random()*elite.length)]}
  return pool[Math.floor(Math.random()*pool.length)]
 }
-function start(){Progress.begin();Relics.reset();Worlds.reset();Bosses.intro=0;resetPower();cartoonDeaths=[];beginAudio();rushes=[];doors=[];doorTimer=0;comboSeen={};nums=[];pushTime=slowmo=hordeFrom=crystalTotal=rerolls=bestChain=roomSeen=0;banked=false;roots=[];state='play';boardIndex=0;overlay.classList.add('hidden');balls=[];enemies=[];fx=[];labels=[];gems=[];rings=[];arcs=[];comboFlash=0;comboText='';collectionPulse=0;crystals=crystalCharge=crystalBurst=crystalBuff=0;pinReleaseQueue=[];targetProgress=0;bossShots=[];bossIndex=0;cannonFreeze=cannonSlow=cannonJam=statusGrace=0;time=0;waveTime=0;spawnTimer=.45;reinforcementTimer=0;fireTimer=0;life=MAX_LIFE;score=kills=xp=0;need=16;wave=1;damage=damageBase();ballLevel=1;upgradePulse=0;fireRate=shotBase();nextHorde=rnd(15,23);hordeRemain=0;hordeSpawn=0;hordeCount=0;hordeAlert=0;formation='';formationBatch=0;danger=alarmTimer=doubleShots=0;explosions=[];announce='';multi=1;blast=heavy=heal=lastBoss=shot=shake=flash=breach=special=usedSpecial=0;ended=false;gunX=targetX=210;cannonLevels=blankLevels();upgradeCount=0;cannonOffer=[];biomeFlash=0;initPegs();marchRow=0;blockId=0;formationOffset=0;breachGrace=0;plannedBlock=null;Troops.reset();Bosses.reset();Troops.send(Troops.squads[0],false,false);spawnTimer=Troops.send(Troops.squads[1],false,false);plannedBlock=planNextBlock(spawnTimer);Progress.ready();sound(440,.05,.18)}
+function start(){Progress.begin();Relics.reset();Worlds.reset();Bosses.intro=0;resetPower();cartoonDeaths=[];beginAudio();rushes=[];doors=[];doorTimer=0;comboSeen={};nums=[];pushTime=slowmo=hordeFrom=crystalTotal=rerolls=bestChain=roomSeen=0;banked=false;roots=[];state='play';boardIndex=0;overlay.classList.add('hidden');balls=[];enemies=[];fx=[];labels=[];gems=[];rings=[];arcs=[];comboFlash=0;comboText='';collectionPulse=0;crystals=crystalCharge=crystalBurst=crystalBuff=0;pinReleaseQueue=[];targetProgress=0;bossShots=[];bossIndex=0;cannonFreeze=cannonSlow=cannonJam=statusGrace=0;time=0;waveTime=0;spawnTimer=.45;reinforcementTimer=0;fireTimer=0;life=MAX_LIFE;score=kills=xp=0;need=16;wave=1;damage=damageBase();ballLevel=1;upgradePulse=0;fireRate=shotBase();nextHorde=rnd(15,23);hordeRemain=0;hordeSpawn=0;hordeCount=0;hordeAlert=0;formation='';formationBatch=0;danger=alarmTimer=doubleShots=0;explosions=[];announce='';multi=1;blast=heavy=heal=lastBoss=shot=shake=flash=breach=special=usedSpecial=0;ended=false;gunX=targetX=210;cannonLevels=blankLevels();upgradeCount=0;cannonOffer=[];biomeFlash=0;initPegs();marchRow=0;blockId=0;formationOffset=0;breachGrace=0;plannedBlock=null;Troops.reset();Bosses.reset();Troops.send(Troops.squads[0],false,false);spawnTimer=Troops.send(Troops.squads[1],false,false);plannedBlock=planNextBlock(spawnTimer);Progress.ready();Chip.fx('start')}
 function spawn(type,y=FLOOR+23,x=null){
  const types={artillery:[15,5.4,16],crab:[14,4.8,20],sweeper:[12,4.5,25],bud:[13,4.3,23],runner:[10,3.8,34],tank:[18,7,14],zigzag:[12,4.6,29],splitter:[16,6.6,19],mini:[9,2,37],boss:[31,45,17],shield:[16,6.1,19],healer:[14,4.7,21],saboteur:[13,4.4,24],magnetic:[15,5.1,21],protector:[18,7.2,17],explosive:[14,3.8,25],cog:[14,4.6,22],cryo:[14,4.6,24],ember:[13,4.2,25],jumper:[13,4.4,22],regen:[15,5.4,18],deflector:[15,5.2,18],shell:[18,6.1,14],ghost:[13,4.0,23],skater:[12,4.6,24],breeder:[17,6.7,15],brute:[22,8.5,12],pusher:[15,5.4,19],fuser:[11,3.8,24],fused:[23,10,16],carrier:[18,7.2,22],thief:[12,4.9,27],shard:[15,8,22],builder:[14,6,19],breaker:[17,7,18],linked:[13,5.2,20],generator:[15,5.8,17],commander:[14,5.3,18],crystalline:[15,5.7,18],chameleon:[14,5.5,20],parasite:[12,4.7,21],...Troops.types};
  const [baseR,baseHp,speed]=types[type]||types.bud;const r=Math.round(baseR*1.25);
@@ -816,7 +825,7 @@ function upgradeIcon(id,x,y,sz=13){
 function finish(){
  if(state==='end')return;state='end';ended=true;life=0;
  let newly=bankRun();let record=time>bestTime;if(record){bestTime=time;try{localStorage.setItem('toy-attack-endless-best-v12',String(bestTime))}catch{}}
- overlay.classList.remove('hidden');
+ overlay.classList.remove('hidden');Chip.fx(record?'record':'over');
  const chip=(v,i,t)=>'<div class="chip">'+tile(i,t)+'<b>'+v+'</b></div>';
  panel.innerHTML='<div class="eyebrow">'+(record?'¡Nuevo récord!':'Récord '+clock(bestTime))+'</div><div class="bigTime">'+clock(time)+'</div><div class="chips">'+chip(kills,'skull','Bajas')+chip(hordeCount,'flag','Oleadas')+chip('+'+Progress.earned,'gem','Cristales')+'</div>'+loadout()+((newly=[...newly,...Progress.fresh.map(t=>t.name+' +'+t.pay)]).length?'<p style="display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 14px">'+tile('trophy','Desbloqueado')+'<b>'+newly.join(' · ')+'</b></p>':'')+'<button class="go" id="go">'+tile('play')+'Otra vez</button>'+Progress.button();
  panel.querySelector('#go').onclick=start;const keep=()=>[...panel.childNodes];let board;panel.querySelector('#shopBtn').onclick=()=>{board=keep();Progress.shop(()=>{panel.replaceChildren(...board);const old=panel.querySelector('#shopBtn'),run=old.onclick;old.outerHTML=Progress.button();panel.querySelector('#shopBtn').onclick=run})};
@@ -837,7 +846,7 @@ const POWER_KILL=1.5,POWER_SECOND=.6;
 let power=0,cast=null,meteors=[],arrows=[],quake=0,powerUses=0,powerKnown=false;
 try{powerKnown=localStorage.getItem('toy-attack-power-known')==='1'}catch{}
 function resetPower(){power=0;cast=null;meteors=[];arrows=[];quake=0;powerUses=0}
-function addPower(n){if(cast||meteors.length||arrows.length)return;const old=power;power=Math.min(100,power+n*Progress.charge());if(old<100&&power>=100){sound(660,.05,.2);sound(990,.04,.3);if(!powerKnown)combo('¡TOCA EL PODER!',heroPowers[starter].icon)}}
+function addPower(n){if(cast||meteors.length||arrows.length)return;const old=power;power=Math.min(100,power+n*Progress.charge());if(old<100&&power>=100){Chip.fx('ready');if(!powerKnown)combo('¡TOCA EL PODER!',heroPowers[starter].icon)}}
 function chargePower(e){addPower(POWER_KILL*(e.type==='boss'?10:e.reinforcement?.6:1))}
 function powerHit(e,share){if(e.type==='boss')Bosses.crack(e);hurt(e,e.type==='boss'?e.max*share*.10:e.max*share+damage*.5,null,null,true)}
 const onBoard=e=>!e.dead&&e.y-e.r<FLOOR&&e.y+e.r>DANGER;
@@ -900,7 +909,7 @@ function drawPowerButton(){
  ctx.beginPath();ctx.arc(0,0,r-3,-Math.PI/2,-Math.PI/2+Math.PI*2*k);ctx.strokeStyle=ready?'#fff3c4':'#ffc84a';ctx.lineWidth=3.6;ctx.lineCap='round';if(k>.01)ctx.stroke();ctx.lineCap='butt';
  ctx.globalAlpha=ready||cast?1:.55;powerArt(starter,0,0,r/33);ctx.globalAlpha=1;ctx.restore()
 }
-function lastStand(){power=Math.min(100,power+35);pushTime=PUSH_FOR;breachGrace=2.5;hordeAlert=2.1;announce=life===1?'¡ÚLTIMA VIDA!':'¡RETROCEDEN!';flash=.25;rings.push({x:210,y:DANGER,r:330,t:.7,max:.7,c:'#ffe08a'});sound(90,.08,.5);for(const e of [...enemies])if(!e.dead&&e.type!=='boss')hurt(e,e.max*.35,null,null,true)}
+function lastStand(){power=Math.min(100,power+35);pushTime=PUSH_FOR;breachGrace=2.5;hordeAlert=2.1;announce=life===1?'¡ÚLTIMA VIDA!':'¡RETROCEDEN!';flash=.25;rings.push({x:210,y:DANGER,r:330,t:.7,max:.7,c:'#ffe08a'});Chip.fx('life');sound(90,.08,.5);for(const e of [...enemies])if(!e.dead&&e.type!=='boss')hurt(e,e.max*.35,null,null,true)}
 function reinforce(dt){
  reinforcementTimer=Math.max(0,reinforcementTimer-dt);
  const visible=enemies.filter(e=>!e.dead&&!e.owner&&e.y<FLOOR-22).length;
@@ -1417,5 +1426,5 @@ for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addE
 window.addEventListener('pointerdown',()=>Bosses.skip());
 window.addEventListener('keydown',e=>{if(state==='play'){if(e.key==='ArrowLeft')targetX=clamp(targetX-35,33,387);if(e.key==='ArrowRight')targetX=clamp(targetX+35,33,387);if(e.key===' '){castPower();e.preventDefault()}if(e.key==='Escape')pause()}});
 function frame(ts){requestAnimationFrame(frame);let delta=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(state==='play'&&slowmo>0){slowmo=Math.max(0,slowmo-delta);delta*=.35}if(state==='play'&&Bosses.intro>0){Bosses.intro-=delta;acc=0}else if(state==='play'){acc+=delta;while(acc>=1/120&&state==='play'){update(1/120);acc-=1/120;if(state==='play'&&xp>=need)showCannonUpgrade()}}else acc=0;draw()}
-initPegs();resize();showBoards();requestAnimationFrame(frame);
+initPegs();resize();Splash.show();requestAnimationFrame(frame);
 </script><script src="./cartoon-loader.js"></script></body></html>

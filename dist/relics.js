@@ -20,7 +20,7 @@ const Relics=(()=>{
  function drop(kind){const free=list.filter(r=>!has(r.id));if(own.size>=SLOTS||!free.length){for(let i=0;i<3;i++)dropCrystal(rnd(60,360),rnd(DANGER+60,FLOOR-60),5);return}
   const first=free.find(r=>r.boss===kind),rest=free.filter(r=>r!==first).sort(()=>Math.random()-.5);offer=[first,...rest].filter(Boolean).slice(0,3).map(r=>r.id);wait=1.1}
  const icons=()=>[...own].map(id=>{const r=list.find(r=>r.id===id);return '<span class="relic">'+tile(r.icon,'Reliquia '+r.name)+'</span>'}).join('');
- function show(){if(state!=='play'||!offer.length)return false;dragging=false;dragId=null;state='relic';overlay.classList.remove('hidden');sound(520,.05,.2);sound(780,.05,.4);
+ function show(){if(state!=='play'||!offer.length)return false;dragging=false;dragId=null;state='relic';overlay.classList.remove('hidden');Chip.fx('relic');
   panel.innerHTML='<h2>Elige reliquia</h2><div class="loadout">'+icons()+Array.from({length:SLOTS-own.size},()=>'<span class="relic slot"></span>').join('')+'</div><div class="upgradeChoices">'+offer.map(id=>{const r=list.find(r=>r.id===id);return '<button class="card relicCard" data-relic="'+id+'">'+tile(r.icon)+'<span><strong>'+r.name+'</strong><small>'+r.text+'</small></span></button>'}).join('')+'</div>';
   panel.querySelectorAll('[data-relic]').forEach(b=>b.onclick=()=>pick(b.dataset.relic));return true}
  function pick(id){if(state!=='relic'||!offer.includes(id))return false;own.add(id);offer=[];state='play';overlay.classList.add('hidden');const r=list.find(r=>r.id===id);combo(r.name.toUpperCase(),r.icon);particle(gunX,TOP-8,'#ffe08a',18);return true}

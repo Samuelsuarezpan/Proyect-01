@@ -1,8 +1,16 @@
-# Toy Attack — V0.56
+# Toy Attack — V0.57
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.57 — Presentación, música de consola y letra original
+
+- **Presentación** (`dist/splash.js`, `tools/splash.cjs`): Mago, Pícaro y Guerrero suben a la muralla de noche, cae el título y espera un toque, que también enciende el sonido.
+- **Sonido de consola** (`dist/audio.js`): dos voces de pulso, bajo triangular y ruido, generados al vuelo sin archivos. Música propia para el menú, cada mundo y los jefes; se acelera con la muralla en peligro. Avisos para nivel, reliquia, poder listo, vida perdida, récord y jefe vencido.
+- El botón de sonido pasa por Música, Efectos y Mudo, y se recuerda (`toy-attack-music`, además de `toy-attack-muted`).
+- **Letra**: los títulos vuelven a la forma cuadrada original de Press Start 2P; se mantiene la tilde legible en mayúsculas.
+- Pendiente: escuchar la mezcla y probar la fluidez en un móvil real.
 
 ## V0.56 — Un solo píxel, caras grandes, iconos nuevos y cámara de aventura
 
