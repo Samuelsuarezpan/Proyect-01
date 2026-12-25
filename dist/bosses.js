@@ -10,21 +10,25 @@ const Bosses=(()=>{
  const isOpen=e=>e.arrived&&(e.open>0||e.bossKind==='frost'&&e.bossWind>0||e.bossKind==='tar'&&!minions(e).length||e.bossKind==='split'&&!minions(e).length||e.bossKind==='lich'&&!e.phased);
  const say=(e,t,icon)=>addLabel(e.x,e.y-e.r-14,t,icon);
  function open(e,t){e.open=Math.max(e.open||0,t);e.bossWind=0;e.y+=0;rings.push({x:e.x,y:e.y,r:e.r*2,t:.4,max:.4,c:'#ffe08a'});sound(620,.05,.2)}
- function setup(e){Object.assign(e,{r:R,open:0,step:2.6,mode:'walk',low:1,gulp:0,back:0,rise:0,clink:0,armorSegments:0});api.intro=INTRO;api.who=e;beats=0;dragging=false;dragId=null}
+ function setup(e){Object.assign(e,{r:R,open:0,step:2.6,mode:'walk',low:1,gulp:0,back:0,rise:0,clink:0,grace:0,lives:time<ROOM_TIME?2:time<ROOM_TIME*4?3:4,armorSegments:0});api.intro=INTRO;api.who=e;beats=0;dragging=false;dragId=null}
  let seen=[],beats=0;
- // Sin repetir hasta verlos todos; los del mundo actual tienen preferencia.
- function next(){let left=Object.keys(ART).filter(k=>!seen.includes(k));if(!left.length){seen=seen.slice(-1);left=Object.keys(ART).filter(k=>!seen.includes(k))}const own=left.filter(k=>HOME[roomIndex()].includes(k)),pool=own.length&&Math.random()<.7?own:left,k=pool[Math.floor(Math.random()*pool.length)];seen.push(k);return k}
+ // Cada mundo tiene sus dos jefes: no repite hasta haber visto ambos.
+ function next(){const own=HOME[roomIndex()],left=own.filter(k=>!seen.includes(k)),pool=left.length?left:own,k=pool[Math.floor(Math.random()*pool.length)];if(!left.length)seen=seen.filter(q=>!own.includes(q));seen.push(k);return k}
  // Árbol: cuatro golpes a runas. Coloso: golpes seguidos (el calor baja solo).
  function rune(p){for(const e of enemies)if(e.bossKind==='tree'&&!e.dead&&e.arrived&&!(e.open>0)&&time-(e.runeAt||0)>.15){e.runeAt=time;e.marks=(e.marks||0)+1;arcs.push({x:p.x,y:p.y,x2:e.x,y2:e.y,t:.3});sound(500+e.marks*90,.04,.12);if(e.marks>=RUNES){e.marks=0;e.back=26;open(e,5.2);say(e,'¡Se abre!','explosive')}}}
  function heat(e){if(e.bossKind!=='lava'||e.open>0||!e.arrived)return;e.marks=Math.min(HEAT,(e.marks||0)+1);if(e.marks>=HEAT){e.marks=0;e.back=30;shake=.4;open(e,4.2);say(e,'¡Agrietado!','explosive')}}
  // Multiplicador de daño según la guardia.
  function guard(e,b,direct){
-  if(!e.arrived)return .05;if(e.phased)return .1;if(isOpen(e))return direct?1:e.bossKind==='tar'?2.1:e.bossKind==='lich'&&!(e.open>0)?1.25:OPEN;if(direct)return .5;if(b)heat(e);
+  if(!e.arrived)return .05;if(e.grace>0)return 0;if(e.phased)return .1;if(isOpen(e))return direct?1:e.bossKind==='tar'?2.1:e.bossKind==='lich'&&!(e.open>0)?1.25:OPEN;if(direct)return .5;if(b)heat(e);
   if(time-(e.clink||0)>.3){e.clink=time;sound(1500,.02,.05)}
   return e.bossKind==='tar'?.08:CLOSED}
  function struck(e,n){
   if(e.bossKind==='frost'&&e.bossWind>0){e.gulp+=n;if(e.gulp>=e.max*.05){e.gulp=0;open(e,3.4);e.mode='walk';e.step=2.6;e.back=34;say(e,'¡Zas!','explosive');shake=.4}}
   if(e.bossKind==='tar'&&e.hp>0&&e.hp/e.max<e.low-.13&&!minions(e).length&&e.arrived&&!(e.open>0)){e.low=e.hp/e.max;for(const d of [-1,1]){const a=spawn('mini',e.y-20,clamp(e.x+d*40,30,390));Object.assign(a,{owner:e,kin:1,age:0,side:d,hp:e.max*.04,max:e.max*.04,r:14,reinforcement:true})}sound(300,.05,.2)}}
+ // Cada vida es una barra entera. Al perder una se rehace, cierra la guardia, llama a los suyos y pelea más deprisa.
+ function revive(e){if(!(e.lives>1))return false;e.lives--;Object.assign(e,{hp:e.max,low:1.2,open:0,gulp:0,marks:0,grace:1.3,bossWind:0,bossPhase:e.bossPhase+1,phased:false,mode:'walk',step:2,back:42});
+  for(const a of minions(e))a.dead=true;if(e.bossKind==='split')eggs(e);for(const lane of [1,4])Troops.fit(laneEnemy(Troops.door(),Math.min(FLOOR-16,e.y+62),lane,true));for(let i=-1;i<2;i++)dropCrystal(clamp(e.x+i*30,30,390),e.y-10,2);
+  shake=.45;rings.push({x:e.x,y:e.y,r:150,t:.7,max:.7,c:'#ffe08a'});announce=e.lives>1?'¡LE QUEDAN '+e.lives+' VIDAS!':'¡ÚLTIMA VIDA DEL JEFE!';hordeAlert=2.1;sound(135,.06,.25);sound(66,.1,.5);return true}
  // El poder del héroe abre la guardia.
  function crack(e){e.phased=false;if(!isOpen(e))say(e,'¡Guardia rota!','explosive');open(e,2.4);if(e.mode!=='walk'){e.mode='walk';e.step=2.4}}
  function minion(e,dt){const o=e.owner;if(e.snowball&&!o.dead){e.x=o.x;e.y=o.y-o.r-24;return}if(o.dead){e.dead=true;particle(e.x,e.y,'#d8f0a0',8);return}
@@ -35,13 +39,13 @@ const Bosses=(()=>{
  const eggs=e=>{for(const slot of [-1,0,1]){const a=spawn('cocoon',e.y-90,210+slot*112);for(const p of pegs)if(p.fixed&&Math.hypot(p.x-a.x,p.y-e.y+100)<40)breakPeg(p);Object.assign(a,{owner:e,egg:1,slot,hp:e.max*.05,max:e.max*.05,r:17,reinforcement:true})}sound(260,.05,.25)};
  function shoot(e,dx,effect){const c=bossSpecs[e.bossKind].color,sx=e.x,sy=e.y-e.r*.5,tx=clamp(e.bossLockedX+dx,20,400),d=Math.hypot(tx-sx,85-sy)||1;bossShots.push({x:sx,y:sy,vx:(tx-sx)/d*225,vy:(85-sy)/d*225,target:tx,effect:effect||bossSpecs[e.bossKind].effect,color:c,owner:e});particle(sx,sy,c,10);sound(210,.05,.18)}
  function motion(e,dt){
-  if(!e.mode)setup(e);const stop=bossStopY();
+  if(!e.mode)setup(e);const stop=bossStopY();e.grace=Math.max(0,(e.grace||0)-dt);
   // Aplasta los pivotes que pisa: nada queda escondido detrás.
   for(const p of pegs)if(p.fixed&&!p.broken&&p.y<FLOOR&&Math.hypot(p.x-e.x,p.y-e.y)<e.r+p.r)breakPeg(p);
   // Entra a pisotones: tiembla la máquina y las tropas se apartan.
   if(!e.arrived){e.y=Math.max(stop,e.y-70*dt);e.stomp=(e.stomp||0)-dt;if(e.stomp<=0){e.stomp=.42;shake=.2;sound(62,.12,.22);for(const d of [-1,1])smoke(e.x+d*34,e.y+e.r,13)}if(e.y<=stop+.01){e.arrived=true;shake=.55;sound(48,.16,.6);rings.push({x:e.x,y:e.y,r:190,t:.6,max:.6,c:'#ffe08a'});for(const a of enemies)if(a!==e&&!a.dead&&!a.owner&&Math.hypot(a.x-e.x,a.y-e.y)<150)a.ky=(a.ky||0)+130;if(e.bossKind==='split')eggs(e)}return}
   // Sube sin prisa; aturdido, retrocede. Si llega arriba, cuesta una vida.
-  if(e.back>0){const d=Math.min(e.back,70*dt);e.back-=d;e.rise=Math.max(-20,e.rise-d)}else if(!(e.open>0)&&e.mode!=='charge')e.rise+=CLIMB*dt*(e.frozen>0?.4:1);
+  if(e.back>0){const d=Math.min(e.back,70*dt);e.back-=d;e.rise=Math.max(-20,e.rise-d)}else if(!(e.open>0)&&e.mode!=='charge')e.rise+=CLIMB*(1+.35*(e.bossPhase-1))*dt*(e.frozen>0?.4:1);
   e.y=stop-e.rise;
   if(e.y-e.r<DANGER){e.rise=0;e.y=stop;life-=1;Relics.phoenix();breach=.55;shake=.5;sound(80,.12,.5);if(life<=0){finish(false);return}lastStand();return}
   if(e.open>0){e.open-=dt;if(e.open<=0&&e.bossKind==='split'&&!minions(e).length)eggs(e);return}
@@ -106,5 +110,5 @@ const Bosses=(()=>{
   ctx.restore()}
  // Bordes de la arena marcados mientras dura el combate.
  function arena(){if(!enemies.some(e=>e.type==='boss'&&!e.dead))return;const a=calmMotion?0:time*14%24;ctx.save();ctx.beginPath();ctx.rect(LEFT-3,DANGER,10,FLOOR-DANGER);ctx.rect(RIGHT-7,DANGER,10,FLOOR-DANGER);ctx.clip();ctx.fillStyle=Pocket.on?'#35603b':'#c8283c';for(let y=DANGER-24+a;y<FLOOR+24;y+=24)for(const x of [LEFT-3,RIGHT-7]){ctx.beginPath();ctx.moveTo(x,y+10);ctx.lineTo(x+10,y);ctx.lineTo(x+10,y+11);ctx.lineTo(x,y+21);ctx.fill()}ctx.restore()}
- return Object.assign(api,{next,rune,ball,skip,reset(){seen=[]},ART,setup,guard,struck,crack,minion,motion,reward,under,over,card,arena,isOpen,minions});
+ return Object.assign(api,{next,rune,ball,skip,reset(){seen=[]},ART,setup,guard,struck,revive,crack,minion,motion,reward,under,over,card,arena,isOpen,minions});
 })();

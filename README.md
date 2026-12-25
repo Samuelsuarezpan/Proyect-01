@@ -1,8 +1,15 @@
-# Pocket Siege — V0.68
+# Pocket Siege — V0.69
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.69 · Mundos largos, tropas propias y jefes con vidas
+
+- Cada mundo dura 90 s (antes 60) y tiene un jefe, a los 48 s, siempre uno de sus dos.
+- Ningún enemigo aparece en dos mundos. Bosque: slimes, goblins, lobos, abejas y setas. Cripta: huesos, murciélagos, arañas, momias, ojos y fantasmas. Volcán: diablillos, orcos, salamandras, tortugas y gólems. Cumbre: pingüinos, muñecos, caballeros y magos.
+- Se mueven distinto: los slimes avanzan a saltos y los goblins serpentean; los muertos salen de la tierra dentro del tablero (hasta que salen no reciben golpes) y los murciélagos se lanzan de golpe; los orcos y gólems avanzan a pisotones, con más vida y más lentos; en la cumbre las filas patinan juntas. Varias tropas llevan formación propia.
+- Los jefes tienen varias barras de vida: 2 en el primer mundo, 3 en los siguientes y 4 desde la segunda vuelta (×N en el marcador). Al perder una se rehacen, cierran la guardia, llaman a tropas de su mundo y pelean más deprisa.
 
 ## V0.68 · Golpes más limpios
 
