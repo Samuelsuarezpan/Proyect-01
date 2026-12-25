@@ -5,12 +5,11 @@
    3 Partido en dos: las mitades se turnan para saltar; si no caen las dos en poco rato, la primera vuelve. */
 const SlimeKing=(()=>{
  const HALF_R=31,REFORM=10,WAVES=[.68,.36];
- let puddles=[],blobs=[],safe=0;
- // 0 en el primer mundo (se aprende) y 1 a partir del sexto.
- const hard=()=>clamp(Math.floor(time/ROOM_TIME)/5,0,1),act=e=>4-clamp(e.lives,1,3);
+ let puddles=[],blobs=[];
+ const {hard,act,pain,climbed,T,box}=Duel;
  const kids=e=>enemies.filter(a=>!a.dead&&a.owner===e&&!a.half),halves=e=>enemies.filter(a=>!a.dead&&a.owner===e&&a.half);
  const leapOf=half=>({track:half?.85:1.05,lock:(half?.88:.98)-.36*hard(),speed:(half?125:140)+95*hard(),wide:(half?38:50)+8*hard(),stuck:(half?1.8:3.5)-.4*hard()});
- function setup(e){puddles=[];blobs=[];safe=0;Object.assign(e,{lives:3,m:'walk',q:1.6,wave:0,leaps:0,gone:0});e.max*=1.15;e.hp=e.max}
+ function setup(e){puddles=[];blobs=[];Duel.reset();Object.assign(e,{lives:3,m:'walk',q:1.6,wave:0,leaps:0,gone:0});e.max*=1.15;e.hp=e.max}
  const open=e=>e.arrived&&!e.phased&&(e.open>0||act(e)===1&&!kids(e).length||act(e)===2&&e.m==='stuck');
  function guard(e,direct){if(e.ending)return 1;if(e.grace>0||e.phased)return 0;return open(e)?direct?1:act(e)===1?2.8:2.6:direct?.4:.06}
  function brood(e,n){for(let i=0;i<n;i++){const d=n===1?0:i/(n-1)*2-1,a=spawn('mini',e.y-20,clamp(e.x+d*46,30,390));Object.assign(a,{owner:e,kin:1,age:0,side:d||(i%2?1:-1),hp:e.max*.035,max:e.max*.035,r:14,reinforcement:true})}sound(300,.05,.2)}
@@ -22,9 +21,7 @@ const SlimeKing=(()=>{
  function cut(e,s,k){const h=spawn('mini',e.y,clamp(e.x+s*50,LEFT+HALF_R,RIGHT-HALF_R));Object.assign(h,{owner:e,half:1,side:s,skin:'b:tar',r:HALF_R,max:e.max*.5,hp:e.max*.5*k,m:'walk',q:s<0?1.6:3.9,rise:e.rise||0,reinforcement:true,patrol:s});particle(h.x,h.y,'#b7e778',18);return h}
  // Un golpe sobre la muralla. Tras recibir uno hay un respiro.
  function smash(x,wide){shake=.55;sound(48,.17,.5);sound(120,.08,.2);rings.push({x,y:DANGER-6,r:wide*1.7,t:.45,max:.45,c:'#ffe08a'});for(const d of [-1,1])for(let i=0;i<4;i++)chip(x+d*wide*.5,DANGER-8,d<0?3.6+i*.25:-.45-i*.25,150+i*25,4);
-  puddles.push({x,w:wide*.8,t:2.6});if(Math.abs(gunX-x)<wide&&safe<=0)pain()}
- function pain(){safe=2.4;life-=1;Relics.phoenix();flash=.3;breach=.55;Chip.fx('life');addLabel(gunX,DANGER+26,'-1','heart');if(life<=0)return finish(false);power=Math.min(100,power+25)}
- function climbed(b){if(b.y-b.r>=DANGER)return false;b.rise=0;b.y=bossStopY();if(safe<=0)pain();shake=.5;return true}
+  puddles.push({x,w:wide*.8,t:2.6});if(Math.abs(gunX-x)<wide)pain()}
  function leap(b,dt,o){const next=(m,q)=>{b.m=m;b.q=q;return true};b.q-=dt;
   if(b.m==='track')b.zx=clamp(b.zx+clamp(gunX-b.zx,-o.speed*dt,o.speed*dt),LEFT+20,RIGHT-20);
   if(b.q>0)return;
@@ -38,7 +35,7 @@ const SlimeKing=(()=>{
  const busy=b=>b.m!=='walk';
  function clear(b){for(const p of pegs)if(p.fixed&&!p.broken&&p.y<FLOOR&&Math.hypot(p.x-b.x,p.y-b.y)<b.r+p.r)breakPeg(p)}
  function motion(e,dt){
-  const v=dt*(e.frozen>0?.5:1),stop=bossStopY(),n=act(e);safe=Math.max(0,safe-dt);
+  const v=dt*(e.frozen>0?.5:1),stop=bossStopY(),n=act(e);Duel.tick(dt);
   for(const p of puddles){p.t-=dt;if(Math.abs(gunX-p.x)<p.w)cannonSlow=Math.max(cannonSlow,.3)}puddles=puddles.filter(p=>p.t>0);
   for(const b of blobs){b.k+=dt/b.fly;if(b.k>=1){puddles.push({x:b.to,w:34,t:4.6});sound(200,.05,.15);particle(b.to,DANGER-8,'#b7e778',10);if(Math.abs(gunX-b.to)<34)cannonSlow=1.6}}blobs=blobs.filter(b=>b.k<1);
   if(e.open>0)e.open-=dt;
@@ -66,7 +63,6 @@ const SlimeKing=(()=>{
   e.hp=Math.max(1,list.reduce((s,h)=>s+Math.max(0,h.hp),0))}
  function crack(e){const n=act(e);if(n===3)return;if(n===1){for(const a of kids(e))a.dead=true;e.open=2.6}else if(!e.phased){e.q=Math.max(2.6,e.m==='stuck'?e.q:0);e.m='stuck'}if(!e.phased)addLabel(e.x,e.y-e.r-14,'¡Guardia rota!','explosive')}
  // ---- Dibujo ----
- const T=['#102c20','#35603b','#8bac50','#c7d98b'],box=(c,x,y,w,h)=>{ctx.fillStyle=T[c];ctx.fillRect(x,y,w,h)};
  const air=e=>[e,...halves(e)].filter(b=>b.phased&&b.m&&b.m!=='walk'&&!(b===e&&act(e)===3));
  // Zonas peligrosas ahora mismo: x, medio ancho y segundos que faltan (también lo usan las pruebas).
  function danger(e){return air(e).filter(b=>b.m==='track'||b.m==='lock').map(b=>{const o=leapOf(!!b.half);return {x:b.zx,w:o.wide,t:b.m==='lock'?b.q:b.q+o.lock,lock:b.m==='lock'}})}
@@ -78,10 +74,9 @@ const SlimeKing=(()=>{
   for(const b of blobs){const x=b.x+(b.to-b.x)*b.k,y=b.y+(DANGER-4-b.y)*b.k-Math.sin(b.k*Math.PI)*46;ellipse(b.to,DANGER+4,34*(.4+.6*b.k),6,null,T[0],2.5);circle(x,y,13,T[0]);circle(x,y,10.5,T[2]);circle(x-3,y-3,3.5,T[3])}
   const art=window.cartoonArt,k=canvas.width/W;
   for(const b of air(e)){const o=leapOf(!!b.half);
-   if(b.m==='track'||b.m==='lock'){const lock=b.m==='lock',grow=lock?1:clamp(1-b.q/o.track,.25,1),x0=b.zx-o.wide,w=o.wide*2,on=calmMotion||Math.floor(time*(lock?14:6))%2===0;
+   if(b.m==='track'||b.m==='lock'){const lock=b.m==='lock',grow=lock?1:clamp(1-b.q/o.track,.25,1),x0=b.zx-o.wide,w=o.wide*2;
     // Franja rayada en la muralla: ahí va a caer.
-    ctx.save();ctx.beginPath();ctx.rect(x0,DANGER-3,w,15);ctx.clip();box(lock&&on?3:0,x0,DANGER-3,w,15);ctx.fillStyle=T[lock&&on?0:3];for(let x=-20+(calmMotion?0:time*40%20);x<w+20;x+=20){ctx.beginPath();ctx.moveTo(x0+x,DANGER+12);ctx.lineTo(x0+x+10,DANGER+12);ctx.lineTo(x0+x+20,DANGER-3);ctx.lineTo(x0+x+10,DANGER-3);ctx.fill()}ctx.restore();
-    for(const s of [x0,x0+w-4])for(let y=44;y<DANGER-3;y+=14){box(0,s-1,y-1,6,10);box(lock||on?3:2,s,y,4,8)}
+    Duel.stripe(x0,w,lock);
     ellipse(b.zx,HERO_Y-3,o.wide*.8*grow,8*grow,T[0]);
     if(lock)for(let i=0;i<2;i++){const y=50+i*13+(calmMotion?0:(1-b.q/o.lock)*18);for(const [g,c] of [[3,0],[0,3]]){ctx.fillStyle=T[c];ctx.beginPath();ctx.moveTo(b.zx-13-g,y-g);ctx.lineTo(b.zx+13+g,y-g);ctx.lineTo(b.zx,y+12+g);ctx.fill()}}}
    let x=b.zx,y=null;if(b.m==='up'){const q=1-b.q/.34;x=b.x;y=b.y-(b.y+90)*q*(.4+.6*q)}else if(b.m==='lock'&&b.q<.14)y=DANGER-b.r-(b.q/.14)*170;else if(b.m==='land')y=DANGER-b.r+4;else if(b.m==='drop')y=DANGER-b.r+4+(b.y-DANGER+b.r-4)*(1-b.q/.3)**2;

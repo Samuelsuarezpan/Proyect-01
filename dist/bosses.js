@@ -3,11 +3,11 @@
    Reina Araña: romper los huevos. El poder del héroe rompe cualquier guardia unos segundos.
    Mientras viven suben poco a poco hacia la muralla. */
 const Bosses=(()=>{
- const R=50,CLOSED=.03,OPEN=3,CLIMB=2.6,INTRO=3.7,ART={frost:0,tar:1,breaker:2,split:3,tree:4,lich:5,lava:6,yeti:7},HOME=[['tar','tree'],['split','lich'],['breaker','lava'],['frost','yeti']],RUNES=4,HEAT=8;
- const info={frost:['Golpea la boca','cuando la abra'],tar:['Cuidado con su sombra','y pégale al caer'],breaker:['Haz que embista','contra la pared'],split:['Rompe los huevos','que la protegen'],tree:['Golpea runas:','a la cuarta se abre'],lich:['Mira dónde','va a aparecer'],lava:['Muchos golpes','seguidos lo agrietan'],yeti:['Rompe la bola','antes de que la lance']};
+ const R=50,CLOSED=.03,OPEN=3,CLIMB=2.6,INTRO=3.7,ART={frost:0,tar:1,breaker:2,split:3,tree:4,lich:5,lava:6,yeti:7},HOME=[['tar','tree'],['split','lich'],['breaker','lava'],['frost','yeti']],HEAT=8;
+ const info={frost:['Golpea la boca','cuando la abra'],tar:['Cuidado con su sombra','y pégale al caer'],breaker:['Haz que embista','contra la pared'],split:['Rompe los huevos','que la protegen'],tree:['Acierta sus runas','y huye de las raíces'],lich:['Mira dónde','va a aparecer'],lava:['Muchos golpes','seguidos lo agrietan'],yeti:['Rompe la bola','antes de que la lance']};
  const api={intro:0,who:null};
  // Jefes con duelo propio, cada uno en su módulo. Los demás siguen las reglas de este.
- const solo={tar:SlimeKing},own=e=>solo[e.bossKind];
+ const solo={tar:SlimeKing,tree:OldTree},own=e=>solo[e.bossKind];
  const minions=e=>enemies.filter(a=>!a.dead&&a.owner===e);
  const isOpen=e=>own(e)?own(e).open(e):e.arrived&&(e.open>0||e.bossKind==='frost'&&e.bossWind>0||e.bossKind==='tar'&&!minions(e).length||e.bossKind==='split'&&!minions(e).length||e.bossKind==='lich'&&!e.phased);
  const say=(e,t,icon)=>addLabel(e.x,e.y-e.r-14,t,icon);
@@ -16,8 +16,8 @@ const Bosses=(()=>{
  let seen=[],beats=0;
  // Cada mundo tiene sus dos jefes: no repite hasta haber visto ambos.
  function next(){const own=HOME[roomIndex()],left=own.filter(k=>!seen.includes(k)),pool=left.length?left:own,k=pool[Math.floor(Math.random()*pool.length)];if(!left.length)seen=seen.filter(q=>!own.includes(q));seen.push(k);return k}
- // Árbol: cuatro golpes a runas. Coloso: golpes seguidos (el calor baja solo).
- function rune(p){for(const e of enemies)if(e.bossKind==='tree'&&!e.dead&&e.arrived&&!(e.open>0)&&time-(e.runeAt||0)>.15){e.runeAt=time;e.marks=(e.marks||0)+1;arcs.push({x:p.x,y:p.y,x2:e.x,y2:e.y,t:.3});sound(500+e.marks*90,.04,.12);if(e.marks>=RUNES){e.marks=0;e.back=26;open(e,5.2);say(e,'¡Se abre!','explosive')}}}
+ // Árbol: sus runas marcadas. Coloso: golpes seguidos (el calor baja solo).
+ function rune(p){for(const e of enemies)if(e.type==='boss'&&!e.dead)own(e)?.rune?.(e,p)}
  function heat(e){if(e.bossKind!=='lava'||e.open>0||!e.arrived)return;e.marks=Math.min(HEAT,(e.marks||0)+1);if(e.marks>=HEAT){e.marks=0;e.back=30;shake=.4;open(e,4.2);say(e,'¡Agrietado!','explosive')}}
  // Multiplicador de daño según la guardia.
  function guard(e,b,direct){
@@ -33,7 +33,7 @@ const Bosses=(()=>{
   shake=.45;rings.push({x:e.x,y:e.y,r:150,t:.7,max:.7,c:'#ffe08a'});announce=own(e)?own(e).turn(e):e.lives>1?'¡LE QUEDAN '+e.lives+' VIDAS!':'¡ÚLTIMA VIDA DEL JEFE!';hordeAlert=2.1;sound(135,.06,.25);sound(66,.1,.5);return true}
  // El poder del héroe abre la guardia.
  function crack(e){if(own(e))return own(e).crack(e);e.phased=false;if(!isOpen(e))say(e,'¡Guardia rota!','explosive');open(e,2.4);if(e.mode!=='walk'){e.mode='walk';e.step=2.4}}
- function minion(e,dt){const o=e.owner;if(e.half){if(o.dead)e.dead=true;return}if(e.snowball&&!o.dead){e.x=o.x;e.y=o.y-o.r-24;return}if(o.dead){e.dead=true;particle(e.x,e.y,'#d8f0a0',8);return}
+ function minion(e,dt){const o=e.owner;if(e.half||e.fruit){if(o.dead)e.dead=true;return}if(e.snowball&&!o.dead){e.x=o.x;e.y=o.y-o.r-24;return}if(o.dead){e.dead=true;particle(e.x,e.y,'#d8f0a0',8);return}
   if(e.egg){e.x=clamp(o.x*.25+210*.75+e.slot*112,36,384);e.y=Math.max(DANGER+34,o.y-104+(e.slot?16:0)+Math.sin(time*2+e.slot)*3);return}
   e.age+=dt;const slow=e.frozen>0?.4:1;if(e.age<.8){e.x=clamp(e.x+e.side*105*dt*slow,24,396);e.y=Math.max(DANGER+30,e.y-85*dt*slow);return}
   const dx=o.x-e.x,dy=o.y-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*24*dt*slow;e.y+=dy/d*24*dt*slow;
@@ -86,7 +86,6 @@ const Bosses=(()=>{
  // Encima: guardia cerrada (anillo roto y escudo) o punto débil (flechas).
  function over(e){if(e.type!=='boss'||e.dead||!e.arrived)return;const lo=ink('#c7d98b')||'#ffffff',dk=ink(INK)||'#3b2050',t=calmMotion?0:time;if(own(e)?.hidden(e))return;
   if(e.phased){const q=30+Math.sin(t*12)*4;for(const [w,c] of [[8,lo],[4,dk]]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.arc(e.goal,e.y,q,0,7);ctx.stroke()}for(let i=0;i<4;i++){const a=t*3+i*Math.PI/2;circle(e.goal+Math.cos(a)*q,e.y+Math.sin(a)*q,6,lo);circle(e.goal+Math.cos(a)*q,e.y+Math.sin(a)*q,4,dk)}circle(e.x,e.y,5,dk);return}
-  if(!(e.open>0)&&e.bossKind==='tree'){marks(e,e.marks||0,RUNES);for(const p of pegs)if(p.kind==='normal'&&!p.broken){const q=15+Math.sin(t*6)*2.5;ctx.strokeStyle=dk;ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(p.x,p.y,q,0,7);ctx.stroke()}}
   if(!(e.open>0)&&e.bossKind==='lava')marks(e,Math.floor(e.marks||0),HEAT);
   if(isOpen(e)){const y=e.y-e.r-(Pocket.on?34:46)+Math.abs(Math.sin(t*7))*8,mouth=e.bossKind==='frost'&&e.bossWind>0;for(const [w,c] of [[9,lo],[4.5,dk]]){ctx.strokeStyle=c;ctx.lineWidth=w;for(const d of [0,11]){ctx.beginPath();ctx.moveTo(e.x-13,y+d-6);ctx.lineTo(e.x,y+d+5);ctx.lineTo(e.x+13,y+d-6);ctx.stroke()}}
    if(e.open>0&&!mouth)for(let i=0;i<3;i++){const a=t*4+i*2.1,x=e.x+Math.cos(a)*36,Y=e.y-e.r+Math.sin(a)*9;circle(x,Y,5,dk);circle(x,Y,3,lo)}}

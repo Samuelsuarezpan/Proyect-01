@@ -1,8 +1,14 @@
-# Pocket Siege — V0.80
+# Pocket Siege — V0.81
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.81 · Jefes, uno a uno: Árbol
+
+- `dist/boss-tree.js`: enraizado, quita sitio en la muralla. 1: se abre al acertar sus tres runas marcadas mientras brotan raíces por zonas. 2: lanza frutas que suben hacia el héroe; reventadas vuelven a él y lo abren, si llegan explotan. 3: zarzas en toda la muralla menos un hueco que se mueve; mientras duran, está abierto.
+- `dist/duel.js`: base común de los duelos (dureza por mundo, pérdida de corazón con respiro, franja de aviso).
+- Las ráfagas del Bosque se dibujan más suaves.
 
 ## V0.80 · Jefes, uno a uno: Rey Slime
 

@@ -22,8 +22,8 @@ const Worlds=(()=>{
  // Curva de la mira con viento: puntos hasta el primer choque.
  function sight(stop){const o=[];let x=gunX,y=TOP+10,vx=0,vy=95,r=ballRadius();for(let i=0;i<120&&y<stop;i++){vx+=wind/60;vy=Math.min(475,vy+620/60);x=clamp(x+vx/60,LEFT+r,RIGHT-r);y+=vy/60;if(y<DANGER+14)continue;o.push([x,y]);if([...enemies,...pegs].some(q=>!q.dead&&!q.broken&&Math.hypot(q.x-x,q.y-y)<q.r+r))break}return o}
  // Bajo las piezas: hojas y rayas que van con el viento.
- function under(){if(!wind)return;const s=Math.sign(wind),a=Math.abs(wind)/GUST;ctx.save();ctx.globalAlpha=Pocket.on?1:a*.75;for(let i=0;i<11;i++){const w=30+i%3*16,v=calmMotion?0:time*(230+i%4*45)*s,x=((i*131+v)%470+470)%470-35,y=DANGER+34+(i*67%(FLOOR-DANGER-50));if(a<.35&&i%2)continue;
-   ctx.fillStyle=Pocket.on?'#35603b':'#e9ffd0';ctx.fillRect(x-(s>0?w:0),y,w,2.6);ctx.save();ctx.translate(x+s*8,y+Math.sin(time*5+i)*5);ctx.rotate(time*4*s+i);ctx.fillStyle=Pocket.on?'#102c20':'#b9e86a';ctx.fillRect(-5,-3,10,6);ctx.restore()}ctx.restore()}
+ function under(){if(!wind)return;const s=Math.sign(wind),a=Math.abs(wind)/GUST;ctx.save();ctx.globalAlpha=Pocket.on?1:a*.75;for(let i=0,m=Bosses.duel()?6:9;i<m;i++){const w=30+i%3*16,v=calmMotion?0:time*(230+i%4*45)*s,x=((i*131+v)%470+470)%470-35,y=DANGER+34+(i*67%(FLOOR-DANGER-50));if(a<.35&&i%2)continue;
+   ctx.fillStyle=Pocket.on?'#8bac50':'#e9ffd0';ctx.fillRect(x-(s>0?w:0),y,w,2.6);ctx.save();ctx.translate(x+s*8,y+Math.sin(time*5+i)*5);ctx.rotate(time*4*s+i);ctx.fillStyle=Pocket.on?'#35603b':'#b9e86a';ctx.fillRect(-5,-3,10,6);ctx.restore()}ctx.restore()}
  // Llamas detrás de la pieza: cinco lenguas que asoman por arriba y a los lados.
  function flame(x,y,r,k){const f=calmMotion?0:Math.floor(time*8),P=Pocket.on;for(const [c,g] of P?[['#c7d98b',5.5],['#102c20',3],['#8bac50',0]]:[['#c23a12',2],['#ff8a2a',0],['#ffe27a',-3]]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x-r-g,y+r*.5);
    for(let i=0;i<5;i++){const q=(i-2)/2,X=x+q*r*1.05,h=r*(1.95-Math.abs(q)*.75)*k*(.86+((f*3+i*5)%7)*.05)+g*1.5,l=(f+i)%2?2:-2;ctx.lineTo(X+l+q*3,y-h);ctx.lineTo(X+r*.27+g*.3,y-r*.75)}
