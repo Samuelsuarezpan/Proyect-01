@@ -1,8 +1,12 @@
-# Pocket Siege — V0.81
+# Pocket Siege — V0.82
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.82 · Botón «Jefes»
+
+- `dist/practice.js`: menú → Jefes abre la lista de los ocho y lleva directo al duelo, en su mundo y con mejoras acordes. Al acabar se puede repetir o cambiar de jefe. No guarda oro, bajas, trofeos, récord ni novedades.
 
 ## V0.81 · Jefes, uno a uno: Árbol
 

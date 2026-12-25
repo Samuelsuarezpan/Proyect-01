@@ -23,9 +23,9 @@ const Progress=(()=>{
  try{const m=JSON.parse(localStorage.getItem(KEY)||'{}'),n=v=>Math.max(0,Math.floor(Number(v)||0));bank=n(m.bank);plenos=n(m.plenos);for(const i of items)lv[i.id]=Math.min(i.max,n(m.lv?.[i.id]));for(const t of trophies)done[t.id]=!!m.done?.[t.id]}catch{for(const i of items)lv[i.id]=0}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({bank,lv,done,plenos}))}catch{}};
  const level=id=>lv[id]||0,price=i=>Math.round(i.cost*Math.pow(i.grow||GROW,level(i.id))/10)*10,can=i=>level(i.id)<i.max&&bank>=price(i);
- function award(id){if(done[id])return;const t=trophies.find(t=>t.id===id);done[id]=true;bank+=t.pay;fresh.push(t);save();if(state==='play'){combo('¡TROFEO: '+t.name.toUpperCase()+'!','trophy');Chip.fx('buy')}}
+ function award(id){if(done[id]||Practice.on)return;const t=trophies.find(t=>t.id===id);done[id]=true;bank+=t.pay;fresh.push(t);save();if(state==='play'){combo('¡TROFEO: '+t.name.toUpperCase()+'!','trophy');Chip.fx('buy')}}
  // Guarda lo recogido desde la última vez: también al salir de la app a mitad de partida.
- function deposit(){const total=earned();if(total>saved){bank+=total-saved;saved=total}for(const t of trophies)if(t.time&&time>=t.time)award(t.id);save()}
+ function deposit(){if(Practice.on)return;const total=earned();if(total>saved){bank+=total-saved;saved=total}for(const t of trophies)if(t.time&&time>=t.time)award(t.id);save()}
  const earned=()=>Math.round(crystalTotal*(1+.1*level('fortuna')));
  function begin(){overlay.classList.remove('menuPanel');saved=0;fresh=[];MAX_LIFE=2+level('muralla');freeRerolls=level('cambio')}
  // Tras preparar la partida: carga inicial del poder y mejoras de salida.
