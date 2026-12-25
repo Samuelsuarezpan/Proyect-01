@@ -19,6 +19,7 @@ const Coach=(()=>{
   {id:'chain',icon:'rebound',a:'MÁS REBOTES',b:'más daño',when:()=>done.aim,ok:()=>seenChain&&shown>4,max:8,at:()=>pegs.find(p=>p.slot&&!p.broken&&p.kind==='bumper')||pegs.find(p=>p.slot&&!p.broken&&p.kind!=='normal')},
   {id:'rune',icon:'rune',a:'ENCIENDE LAS RUNAS',b:'todas dan un pleno',when:()=>done.chain,ok:()=>shown>4&&lit()>=5,max:9,at:()=>pegs.find(p=>p.slot&&!p.broken&&p.kind==='normal'&&!p.lamp)}];
  const busy=()=>Bosses.intro>0||hordeAlert>0||comboFlash>0||(Worlds.note>0&&done.move);
+ function wipe(){done={};now=null;try{localStorage.removeItem(KEY)}catch{}}
  function begin(){now=null;shown=rest=walked=0;lastX=null}
  function update(dt){
   if(lastX!==null&&hasDragged)walked+=Math.abs(gunX-lastX);lastX=gunX;
@@ -77,5 +78,5 @@ const Coach=(()=>{
  function tick(t){if(calmMotion)t=.9;for(const c of panel.querySelectorAll('canvas[data-scene]')){const g=c.getContext('2d');bx(g,0,0,SW,SH,M);for(let y=0;y<SH;y+=16)for(let x=(y/16%2)*16;x<SW;x+=32)bx(g,x+7,y+7,2,2,'#c7d98b');Pocket.free(()=>scenes[c.dataset.scene].d(g,t))}
   for(const c of panel.querySelectorAll('canvas[data-piece]')){const g=c.getContext('2d'),p=fake(c.dataset.piece,25,20);g.clearRect(0,0,50,40);p.lamp=t%2>1;Pocket.free(()=>peg(g,p,t))}}
  const learn=id=>{if(!done[id]){done[id]=1;save()}};
- return {learn,begin,update,draw,guide,tick,skip,pending,get now(){return now?.id},get done(){return done},steps,total}
+ return {learn,wipe,begin,update,draw,guide,tick,skip,pending,get now(){return now?.id},get done(){return done},steps,total}
 })();

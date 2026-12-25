@@ -1,8 +1,12 @@
-# Pocket Siege — V0.75
+# Pocket Siege — V0.76
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.76 · Sin botones de prueba
+
+- Fuera el menú «Campos». Nuevo botón **Resetear** en el menú principal, con confirmación: borra oro, Taller, trofeos, héroes, récord y consejos vistos; conserva sonido y velocidad del control.
 
 ## V0.75 · Campo nuevo tras cada jefe
 

@@ -1,6 +1,6 @@
 /* Campos: al caer cada jefe sale otra forma de tablero, que dura hasta el siguiente. Los obstáculos paran las bolas
    (no a las tropas, que solo respetan los muros enteros) para que haya que buscar sitio. Con un jefe se recogen
-   bajo tierra y el campo queda libre. En el menú, «Campos» deja jugar con uno fijo para compararlos.
+   bajo tierra y el campo queda libre. `forced` fija una forma: solo lo usan las pruebas.
    Un obstáculo es una cápsula: de (x,y) a (x2,y2) con radio r; la y va de 0 (muralla) a 1 (suelo). */
 const Divide=(()=>{
  const WIDE=[48,113,178,242,307,372],TWO=[46,103,160,260,317,374],THREE=[45,102,182,238,318,375];
@@ -10,23 +10,23 @@ const Divide=(()=>{
   ['.p.|n.n','n.n|.s.','.s.|n.n','n.n|.d.','.d.|.k.','.x.|.p.'],
   ['.b.|n.n','n.n|.b.','.v.|n.n','n.n|.v.','.d.|.s.','.x.|.l.']];
  const shapes={
-  claro:{name:'Claro',text:'Campo abierto',cols:WIDE,hard:1.3,walls:()=>[],plans:[
+  claro:{name:'Claro',cols:WIDE,hard:1.3,walls:()=>[],plans:[
    ['...n...n...','.d...b...d.','...n...n...','.n...d...n.','...m...m...','.c...n...c.'],
    ['.d...d...d.','...n.n.n...','.f...b...f.','...n...n...','.l...c...l.','.n.v...v.n.']]},
-  muro:{name:'Muro',text:'Dos lados',cols:TWO,zones:[[12,193],[227,408]],hard:1,walls:()=>[wall(210,17)],plans:SPLIT},
-  rampas:{name:'Rampas',text:'La bola rueda',cols:WIDE,hard:.8,walls:()=>[{x:20,y:.21,x2:160,y2:.33,r:10},{x:400,y:.43,x2:260,y2:.55,r:10}],plans:[
+  muro:{name:'Muro',cols:TWO,zones:[[12,193],[227,408]],hard:1,walls:()=>[wall(210,17)],plans:SPLIT},
+  rampas:{name:'Rampas',cols:WIDE,hard:.8,walls:()=>[{x:20,y:.21,x2:160,y2:.33,r:10},{x:400,y:.43,x2:260,y2:.55,r:10}],plans:[
    ['..n..b..n..','.......n.n.','.......d...','.n.d.......','...n.n.....','.c..m......'],
    ['...u...n...','.......s...','.......n.n.','.d..n......','..n..n.....','.n..x......']]},
-  placas:{name:'Placas',text:'El hueco se mueve',cols:WIDE,hard:1.1,walls:t=>[{f:.34,s:1,w:.55},{f:.66,s:-1,w:.42}].map(q=>{const x=210+q.s*112*Math.sin(t*q.w);return {x:x-66,x2:x+66,y:q.f,y2:q.f,r:11}}),plans:[
+  placas:{name:'Placas',cols:WIDE,hard:1.1,walls:t=>[{f:.34,s:1,w:.55},{f:.66,s:-1,w:.42}].map(q=>{const x=210+q.s*112*Math.sin(t*q.w);return {x:x-66,x2:x+66,y:q.f,y2:q.f,r:11}}),plans:[
    ['...n...n...','.d...b...d.','','','.n.n...n.n.',''],
    ['..n..u..n..','...n...n...','','','.d...f...d.','']]},
-  setos:{name:'Setos',text:'Tres calles cortas',cols:THREE,hard:1.15,walls:()=>[wall(144,10,.1,.5),wall(276,10,.1,.5)],plans:[
+  setos:{name:'Setos',cols:THREE,hard:1.15,walls:()=>[wall(144,10,.1,.5),wall(276,10,.1,.5)],plans:[
    ['n|b|n','d|n|d','n|m|n','s|n|s','n|d|n','c|n|c'],['n|d|n','b|n|b','n|v|n','d|n|d','n|k|n','x|n|l']]},
-  ruinas:{name:'Ruinas',text:'Muro con ventanas',cols:TWO,zones:[[12,195],[225,408]],hard:1,walls:()=>[wall(210,15,.05,.2),wall(210,15,.38,.54),wall(210,15,.74,1.2)],plans:SPLIT},
-  pasillos:{name:'Pasillos',text:'Tres lados',cols:THREE,zones:[[12,135],[153,267],[285,408]],hard:.85,walls:()=>[wall(144,9),wall(276,9)],plans:[
+  ruinas:{name:'Ruinas',cols:TWO,zones:[[12,195],[225,408]],hard:1,walls:()=>[wall(210,15,.05,.2),wall(210,15,.38,.54),wall(210,15,.74,1.2)],plans:SPLIT},
+  pasillos:{name:'Pasillos',cols:THREE,zones:[[12,135],[153,267],[285,408]],hard:.85,walls:()=>[wall(144,9),wall(276,9)],plans:[
    ['n|d|n','b|n|m','n|s|n','d|n|d','m|b|k','n|c|n'],['p|n|t','n|b|n','s|n|d','n|d|n','d|n|m','c|p|x']]},
   // Dos brazos que giran al revés uno del otro; el ángulo va a saltos de 1/40 de vuelta.
-  aspas:{name:'Aspas',text:'Giran y desvían',cols:WIDE,hard:1.05,walls:t=>[{x:128,y:.36,s:1},{x:292,y:.36,s:-1}].map(q=>{const a=q.s*Math.round((t*.5+.6)/Math.PI*20)*Math.PI/20,w=Math.cos(a)*52,h=Math.sin(a)*52/(FLOOR-DANGER);return {x:q.x-w,x2:q.x+w,y:q.y-h,y2:q.y+h,r:10}}),plans:[
+  aspas:{name:'Aspas',cols:WIDE,hard:1.05,walls:t=>[{x:128,y:.36,s:1},{x:292,y:.36,s:-1}].map(q=>{const a=q.s*Math.round((t*.5+.6)/Math.PI*20)*Math.PI/20,w=Math.cos(a)*52,h=Math.sin(a)*52/(FLOOR-DANGER);return {x:q.x-w,x2:q.x+w,y:q.y-h,y2:q.y+h,r:10}}),plans:[
    ['...n.b.n...','.....n.....','.....d.....','.....n.....','.....n.....','.n.d...d.n.'],
    ['..n..u..n..','.....d.....','.....n.....','.....s.....','.....n.....','.n.m...m.n.']]},
  };
@@ -77,10 +77,5 @@ const Divide=(()=>{
   // Flecha en la punta de los muros que hay que cruzar.
   const s=other();if(s&&(calmMotion||Math.floor(time*4)%3))for(const q of list){if(q.y>Y(.1)||Math.sign(q.x-gunX)!==s)continue;const cx=R(q.x*n),y=R(q.y*n);ctx.fillStyle='#102c20';ctx.fillRect(cx-5,y-6,11,13);ctx.fillStyle='#c7d98b';for(let i=0;i<5;i++)ctx.fillRect(s>0?cx-2+i:cx+2-i,y-4+i,1,9-i*2)}
   ctx.restore()}
- // Menú de campos, con un plano de cada uno.
- function plan(cv,id){const g=cv.getContext('2d'),W=cv.width,H=cv.height,k=W/420;g.fillStyle='#c7d98b';g.fillRect(0,0,W,H);g.fillStyle='#8bac50';for(const [j,r] of shapes[id].plans[0].entries())for(const x of Board.columns(r))g.fillRect(Math.round(x*k),Math.round(H*(.1+j*.11)),2,2);
-  g.fillStyle='#102c20';for(const q of shapes[id].walls(1.6)){const n=60;for(let i=0;i<=n;i++){const X=(q.x+(q.x2-q.x)*i/n)*k,Z=(q.y+(q.y2-q.y)*i/n)*H,r=Math.max(1,Math.round(q.r*k));g.fillRect(Math.round(X)-r,Math.round(Z)-r,r*2,r*2)}}}
- function menu(back){panel.innerHTML='<h2>Campos</h2><p>Toca uno para jugar solo en él</p><div class="fields"><button class="ware field all'+(forced?'':' on')+'" data-field="">'+tile('scroll')+'<span><b>Todos · cambia con cada jefe</b></span></button>'+Object.entries(shapes).map(([id,s])=>'<button class="ware field'+(forced===id?' on':'')+'" data-field="'+id+'"><canvas width="42" height="42"></canvas><span><b>'+s.name+'</b></span></button>').join('')+'</div><button class="secondary" id="back">Volver</button>';
-  panel.querySelectorAll('[data-field]').forEach(b=>{const id=b.dataset.field;if(id)plan(b.querySelector('canvas'),id);b.onclick=()=>{forced=id||null;start()}});panel.querySelector('#back').onclick=back}
- return {shapes,order,reset,update,ball,lo,hi,spot,draw,other,menu,get beaten(){return beaten},set forced(v){forced=v},get forced(){return forced},get now(){return now},get list(){return list},get hard(){return shapes[now].hard},get key(){return now+':'+beaten},get plan(){const p=shapes[now].plans;return p[Math.floor(beaten/(forced?1:8))%p.length]},get up(){return up}};
+ return {shapes,order,reset,update,ball,lo,hi,spot,draw,other,get beaten(){return beaten},set forced(v){forced=v},get forced(){return forced},get now(){return now},get list(){return list},get hard(){return shapes[now].hard},get key(){return now+':'+beaten},get plan(){const p=shapes[now].plans;return p[Math.floor(beaten/(forced?1:8))%p.length]},get up(){return up}};
 })();

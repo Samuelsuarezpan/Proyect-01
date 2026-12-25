@@ -34,6 +34,7 @@ const Progress=(()=>{
  // Devolver: recupera entero lo gastado en el Taller, para probar otro reparto.
  const spent=()=>items.reduce((n,i)=>{for(let k=0;k<level(i.id);k++)n+=Math.round(i.cost*Math.pow(i.grow||GROW,k)/10)*10;return n},0);
  function refund(){const n=spent();bank+=n;for(const i of items)lv[i.id]=0;save();return n}
+ function wipe(){bank=plenos=saved=0;done={};fresh=[];for(const i of items)lv[i.id]=0;try{localStorage.removeItem(KEY)}catch{}}
  const pips=(n,max)=>'<span class="pips">'+Array.from({length:max},(_,k)=>'<i class="'+(k<n?'on':'')+'"></i>').join('')+'</span>';
  const purse=()=>'<div class="purse">'+tile('coin','Oro')+'<b>'+bank+'</b></div>';
  function shop(back){state=state==='end'?'end':'menu';overlay.classList.remove('hidden');
@@ -45,7 +46,7 @@ const Progress=(()=>{
  const affordable=()=>items.some(can);
  const button=()=>'<button class="secondary shopBtn" id="shopBtn">'+tile('metal')+'Taller '+tile('coin')+bank+(affordable()?'<span class="new">!</span>':'')+'</button>';
  let freeRerolls=0;
- return {items,trophies,begin,ready,deposit,buy,refund,spent,shop,hall,button,award,price,level,
+ return {items,trophies,begin,ready,deposit,buy,refund,wipe,spent,shop,hall,button,award,price,level,
   damage:()=>1+.1*level('fuerza'),rate:()=>1/(1+.06*level('ritmo')),charge:()=>1+.12*level('poder'),boss:()=>1+.15*level('cazador'),
   pleno(){plenos++;if(plenos>=25)award('pleno')},get bank(){return bank},get earned(){return earned()},get fresh(){return fresh},get free(){return freeRerolls},useFree(){freeRerolls--},
   get won(){return trophies.filter(t=>done[t.id]).length+unlocks.filter(u=>totalKills>=u.at).length},get total(){return trophies.length+unlocks.length}};
