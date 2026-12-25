@@ -14,6 +14,7 @@ const Coach=(()=>{
   {id:'wall',icon:'wall',a:'¡QUE NO LLEGUEN!',b:'cada uno quita vida',when:()=>{const e=front();return e&&e.y<DANGER+(FLOOR-DANGER)*.42},ok:()=>false,max:5,at:()=>front()},
   {id:'move',icon:'swipe',a:'DESLIZA EL DEDO',b:'mueve al héroe',when:()=>time>.4,ok:()=>walked>170,max:12},
   {id:'aim',icon:'target',a:'PONTE ENCIMA',b:'dispara él solo',when:()=>done.move&&!!front(),ok:()=>kills-kills0>=4,max:12,at:()=>front()},
+  {id:'side',icon:'swipe',a:'EL MURO PARA EL TIRO',b:'ve al otro lado',when:()=>done.aim&&Divide.other()!==0,ok:()=>shown>.8&&Divide.other()===0,max:8,at:()=>front()},
   {id:'gems',icon:'gem',a:'RECOGE LAS GEMAS',b:'subes de nivel',when:()=>done.aim&&gems.some(g=>g.xp&&!g.fly&&g.age>1.2),ok:()=>shown>1&&Loot.taken-taken0>=6,max:9,at:()=>gems.filter(g=>g.xp&&!g.fly&&!g.gone).sort((a,b)=>Math.abs(a.x-gunX)-Math.abs(b.x-gunX))[0]},
   {id:'chain',icon:'rebound',a:'MÁS REBOTES',b:'más daño',when:()=>done.aim,ok:()=>seenChain&&shown>4,max:8,at:()=>pegs.find(p=>p.slot&&!p.broken&&p.kind==='bumper')||pegs.find(p=>p.slot&&!p.broken&&p.kind!=='normal')},
   {id:'rune',icon:'rune',a:'ENCIENDE LAS RUNAS',b:'todas dan un pleno',when:()=>done.chain,ok:()=>shown>4&&lit()>=5,max:9,at:()=>pegs.find(p=>p.slot&&!p.broken&&p.kind==='normal'&&!p.lamp)}];

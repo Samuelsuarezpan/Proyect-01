@@ -1,26 +1,22 @@
 /* Tablero fijo de pinball entre la muralla y las tropas. Las piezas no caminan: están siempre en el mismo
-   sitio, así se aprenden y se puede apuntar a ellas. Cada diseño dura un mundo. Las columnas impares caen
-   entre carriles, de modo que siempre hay pasillos rectos para disparar directo a las tropas.
+   sitio, así se aprenden y se puede apuntar a ellas. Cada diseño dura un mundo. Las piezas caen entre
+   carriles, de modo que siempre hay pasillos rectos para disparar directo a las tropas.
    Las runas (n) se encienden al tocarlas; con todas encendidas, pleno. */
 const Board=(()=>{
  const code={n:'normal',b:'bumper',t:'triangle',c:'crystal',d:'target',m:'multiplier',s:'spinner',u:'multiball',i:'icepeg',x:'blastpeg',k:'bankpeg',f:'deflect',p:'teleport',g:'magnet',v:'divider',e:'elastic',l:'elemental',r:'fragile',a:'boost'};
+ // Cada fila: tres huecos del lado izquierdo y tres del derecho. Los dos lados no tienen las mismas piezas, y las
+ // runas están repartidas: el pleno pide pasar por ambos.
  const plans=[
-  // Centro de pinball: tambor grande en medio y tres dianas alrededor.
-  ['...n...n...','.d...b...d.','...n...n...','.n...d...n.','...m...m...','.c...n...c.'],
-  // Portales: el de abajo devuelve la bola arriba.
-  ['.n...p...n.','...s...s...','.d...n...d.','...n...n...','.k...d...k.','...x.p.i...'],
-  // Embudo: las rampas llevan al tambor de tres bolas.
-  ['.t...n...t.','...n...n...','.e...u...e.','.n.d...d.n.','.g...d...g.','...m...m...'],
-  // Doble rebote: dos bumpers arriba y divisores debajo.
-  ['...b...b...','.n...d...n.','...v...v...','.d...s...d.','.n.n...n.n.','.x...l...x.'],
-  // Galería de tiro: las tres dianas a la vista.
-  ['.d...d...d.','...n.n.n...','.f...b...f.','...n...n...','.l...c...l.','.n.v...v.n.'],
-  // Molino: aspas arriba, guantes que devuelven al centro.
-  ['...s...s...','.n...a...n.','.d.n...n.d.','.n...u...n.','...k.d.k...','.r...m...r.'],
+  ['n.n|.b.','.d.|n.n','n.n|.d.','.m.|n.n','n.n|.m.','.c.|.c.'],
+  ['.p.|n.n','n.n|.s.','.s.|n.n','n.n|.d.','.d.|.k.','.x.|.p.'],
+  ['n.n|.t.','.u.|n.n','n.n|.e.','.d.|n.n','.g.|.d.','.m.|.m.'],
+  ['.b.|n.n','n.n|.b.','.v.|n.n','n.n|.v.','.d.|.s.','.x.|.l.'],
+  ['.d.|n.n','n.n|.b.','.f.|n.n','n.n|.d.','.v.|.l.','.c.|.d.'],
+  ['.s.|n.n','n.n|.a.','.d.|n.n','n.n|.u.','.k.|.d.','.r.|.m.'],
  ];
- const X=c=>48+32.4*c,rows=6;let slots=[],plan=-1;
+ const X=c=>[75,103,131,0,289,317,345][c],rows=6;let slots=[],plan=-1;
  const y=s=>DANGER+48+(FLOOR-DANGER)*.54*s.row/(rows-1);
- function load(i,delay=0){for(const p of pegs)if(p.slot){p.broken=true;particle(p.x,p.y,'#ffe9b0',4)}plan=i;slots=[];plans[i%plans.length].forEach((r,row)=>[...r].forEach((c,col)=>{if(c!=='.')slots.push({row,x:X(col),kind:code[c],peg:null,lit:false,wait:delay+row*.12+Math.abs(col-5)*.03})}));targetProgress=0}
+ function load(i,delay=0){for(const p of pegs)if(p.slot){p.broken=true;particle(p.x,p.y,'#ffe9b0',4)}plan=i;slots=[];plans[i%plans.length].forEach((r,row)=>[...r].forEach((c,col)=>{if(code[c])slots.push({row,x:X(col),kind:code[c],peg:null,lit:false,wait:delay+row*.12+Math.abs(col-3)*.03})}));targetProgress=0}
  function reset(){plan=-1;slots=[]}
  function update(dt){
   const i=Math.floor(time/ROOM_TIME)%plans.length;if(i!==plan)load(i,plan<0?0:.4);

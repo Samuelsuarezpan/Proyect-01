@@ -1,8 +1,15 @@
-# Pocket Siege — V0.72
+# Pocket Siege — V0.73
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.73 · Muro central y arranque con calma
+
+- `dist/divide.js` (`Divide`): un muro parte el campo en dos y las bolas rebotan en él, así que hay que cambiar de lado para defender. Los grupos se turnan de lado, las hordas llegan por los dos y ningún enemigo cruza. La torre de la punta señala el lado desatendido. Con un jefe el muro se recoge y el campo queda entero.
+- `board.js`: tableros nuevos con piezas distintas a cada lado y runas repartidas; el pleno pide pasar por ambos.
+- Arranque con menos gente (`crowd`: grupos de tres que crecen hasta los tres minutos y medio), primera horda más tarde y disparo más pausado, pero enemigos más duros (`TOUGH`, `warmup`).
+- Consejo nuevo en partida: «El muro para el tiro».
 
 ## V0.72 · Balance
 

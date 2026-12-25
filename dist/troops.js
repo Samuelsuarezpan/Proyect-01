@@ -29,11 +29,12 @@ const Troops=(()=>{
  // Al cambiar de mundo, los que aún no han entrado se quedan fuera.
  function enter(){enemies=enemies.filter(e=>e.type==='boss'||e.owner||e.y-e.r<FLOOR);rushes=[];plannedBlock=null;spawnTimer=Math.min(spawnTimer,.6)}
  const lanesOf=(o,n)=>Array.from({length:n},(_,i)=>o+i);
- // Hueco más libre donde quepa un grupo de n carriles.
- function side(n){let best=[],y=1e9;for(let o=0;o+n<=6;o++){const q=nextEntryY(lanesOf(o,n));if(q<y-4){y=q;best=[o]}else if(q<y+4)best.push(o)}return any(best)}
+ // Tamaño del grupo: de tres al empezar a completo; la cabecilla nunca falta.
+ const cap=()=>3+Math.round(5*crowd());
+ function trim(shape){const cells=[];shape.forEach((r,i)=>[...r].forEach((k,c)=>{if(k!=='.')cells.push([k==='L'?-1:Math.random(),i+','+c])}));return new Set(cells.sort((a,b)=>a[0]-b[0]).slice(0,cap()).map(c=>c[1]))}
  function pack(q,reinforcement){
-  const shape=any(q.f||shapes),n=shape[0].length,o=side(n),id=++blockId,y=nextEntryY(lanesOf(o,n)),gap=Math.min(54,rowSpacing()),linked=[],mine=[];
-  shape.forEach((r,i)=>{marchRow++;for(let c=0;c<n;c++){if(r[c]==='.')continue;const type=any(r[c]==='L'?q.L:r[c]==='s'?q.s||q.t:q.t),e=laneEnemy(type,y+i*gap,o+c,reinforcement,marchRow);fit(e);e.block=id;mine.push(e);if(type==='linked')linked.push(e)}});
+  const shape=Divide.squeeze(any(q.f||shapes)),n=shape[0].length,keep=trim(shape),o=Divide.next()+Math.floor(Math.random()*(4-n)),id=++blockId,y=nextEntryY(lanesOf(o,n)),gap=Math.min(54,rowSpacing()),linked=[],mine=[];
+  shape.forEach((r,i)=>{marchRow++;for(let c=0;c<n;c++){if(r[c]==='.'||!keep.has(i+','+c))continue;const type=any(r[c]==='L'?q.L:r[c]==='s'?q.s||q.t:q.t),e=laneEnemy(type,y+i*gap,o+c,reinforcement,marchRow);fit(e);e.block=id;mine.push(e);if(type==='linked')linked.push(e)}});
   for(let i=0;i+1<linked.length;i+=2){linked[i].linkMate=linked[i+1];linked[i+1].linkMate=linked[i]}
   // Los muertos no llegan por abajo: salen de la tierra dentro del tablero, si hay sitio.
   if(q.grave){const ys=mine.map(e=>FLOOR-46-Math.round((Math.max(...mine.map(m=>m.y))-e.y)));if(mine.every((e,i)=>!enemies.some(a=>!a.dead&&!mine.includes(a)&&Math.abs(a.x-e.x)<44&&Math.abs(a.y-ys[i])<46))){mine.forEach((e,i)=>{e.y=ys[i];e.grave=GRAVE+i*.09});return id}}
@@ -45,11 +46,11 @@ const Troops=(()=>{
  function act(e,dt){
   if(e.tuck>0)e.tuck-=dt;
   if(e.type==='wolf'&&e.ability<=0){for(const a of enemies)if(a.type==='wolf'&&!a.dead&&a.block===e.block){a.dash=.6;a.ability=rnd(3.4,4.2)}}
-  else if(e.type==='eye'&&e.ability<=0){const b=balls.find(b=>!b.captured&&b.vy>0&&Math.abs(b.x-e.x)<e.r+b.r&&e.y-b.y>20&&e.y-b.y<95);if(b){e.homeX=clamp(e.x+(b.x>e.x?-1:1)*48,LEFT+e.r,RIGHT-e.r);e.ability=2.4;particle(e.x,e.y,'#d8cbff',4)}}
+  else if(e.type==='eye'&&e.ability<=0){const b=balls.find(b=>!b.captured&&b.vy>0&&Math.abs(b.x-e.x)<e.r+b.r&&e.y-b.y>20&&e.y-b.y<95);if(b){e.homeX=clamp(e.x+(b.x>e.x?-1:1)*48,Divide.lo(e),Divide.hi(e));e.ability=2.4;particle(e.x,e.y,'#d8cbff',4)}}
   else if(e.type==='snowman'&&e.ability<=0){e.ability=1;if((e.grown=(e.grown||0)+1)<=8){e.hp+=e.max*.05;e.max*=1.05;e.r=Math.min(24,e.r+.45)}}}
  // Vaivén propio: devuelve el destino o null.
  function sway(e,t,dt){if(e.type==='bee')return e.homeX+Math.sin(t*3.1+e.phase)*24;if(e.type==='eye')return e.homeX;
-  if(e.type==='penguin'){e.homeX+=(e.dashDir||1)*62*dt;if(e.homeX<LEFT+e.r)e.dashDir=1;if(e.homeX>RIGHT-e.r)e.dashDir=-1;return e.homeX}
+  if(e.type==='penguin'){e.homeX+=(e.dashDir||1)*62*dt;if(e.homeX<Divide.lo(e))e.dashDir=1;if(e.homeX>Divide.hi(e))e.dashDir=-1;return e.homeX}
   if(gliders.has(e.type)&&e.block)return e.homeX+Math.sin(time*.9+e.block)*24;return null}
  // Tortuga: tras un golpe se mete en el caparazón un momento.
  function shield(e,b){if(e.type!=='turtle')return 1;if(e.tuck>0)return .2;if(b&&time-(e.tucked??-9)>3.2){e.tucked=time;e.tuck=1.1}return 1}
