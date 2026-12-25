@@ -1,12 +1,18 @@
-# Pocket Siege — V0.62
+# Pocket Siege — V0.63
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
 
+## V0.63 · Los héroes de la referencia, tal cual
+
+- `arte/heroes/`: la imagen de referencia y su cuadrícula original recuperada, un mapa de píxeles por héroe. De ahí salen los retratos de «Elige héroe», el icono del menú y los personajes de la partida.
+- `tools/heroes.cjs`: 24 fotogramas de reposo y 26 de ataque moviendo piezas del propio dibujo (orbe y báculo, arco y flecha, martillo), a 1 punto = 1 píxel. Usar `node tools/cast-frames.cjs` y `node tools/icons.cjs`.
+- El héroe pisa el borde de la muralla; en pantallas con pocos puntos la experiencia es una línea fina arriba del todo y los datos se pintan por encima del sombrero.
+
 ## V0.62 · Retratos nuevos de los héroes
 
-- **Elige héroe:** caras en grande del mago seta, el pícaro asustado y el guerrero del cuerno roto, redibujadas a 1 píxel a partir del nuevo diseño (`tools/faces.cjs`; se empaquetan con `tools/icons.cjs`). También cambian en el icono de héroe del menú.
+- **Elige héroe:** caras en grande del mago seta, el pícaro asustado y el guerrero del cuerno roto, redibujadas a 1 píxel a partir del nuevo diseño. También cambian en el icono de héroe del menú.
 - La altura de los retratos sale del hueco real de la pantalla, así que «Volver» cabe siempre entero.
 
 ## V0.61 · Presentación a tamaño real y menú oscuro

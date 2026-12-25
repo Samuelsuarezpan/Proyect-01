@@ -76,13 +76,8 @@ async function badge(art,N){ // placa de N píxeles con el dibujo dentro
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const e=Math.min(x,y,N-1-x,N-1-y),q=Math.min(x,N-1-x)+Math.min(y,N-1-y);if(q<c)continue;px[y*N+x]=e===0||q===c?0:N>20&&(e===1||q===c+1)?(y>N/2?1:2):0}
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const t=[0,0,0,0];let on=0;for(let j=0;j<K;j++)for(let i=0;i<K;i++){const k=((y*K+j)*n*K+x*K+i)*4;if(data[k+3]<128)continue;on++;t[Math.round(data[k]/85)]++}if(on<K*K*.5)continue;px[(y+b)*N+x+b]=t.indexOf(Math.max(...t))}
  return px}
-// Caras de los héroes: dibujo limpio sobre rayos oscuros, con halo claro.
-const faceSvg=require('./faces.cjs'),faces=['normal','rapid','impact'];
-async function face(id,N,rays=true){const q=N>50?6:8,{data}=await sharp(Buffer.from(faceSvg(id,N*q))).ensureAlpha().raw().toBuffer({resolveWithObject:true}),px=new Int8Array(N*N).fill(-1);
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=[0,0,0,0];let on=0;for(let j=0;j<q;j++)for(let i=0;i<q;i++){const k=((y*q+j)*N*q+x*q+i)*4;if(data[k+3]<128)continue;on++;t[Math.round(data[k]/85)]++}if(on<q*q*.5)continue;t[0]*=N>50?1.3:.9;px[y*N+x]=t.indexOf(Math.max(...t))}
- const p=px.slice(),h=N>50?2:1;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(p[y*N+x]<0){let near=false;for(let i=-h;i<=h&&!near;i++)for(let j=-h;j<=h;j++)if(i*i+j*j<(h>1?6:2)&&x+j>=0&&y+i>=0&&x+j<N&&y+i<N&&p[(y+i)*N+x+j]>=0){near=true;break}
-  px[y*N+x]=near?3:rays&&((Math.atan2(y-N*.55,x-N/2)/(Math.PI/8)%2)+2)%2<1?1:0}
- return px}
+// Caras de los héroes: recortes del dibujo de referencia (tools/heroes.cjs).
+const heroes=require('./heroes.cjs'),faces=['normal','rapid','impact'],face=async(id,N,rays=true)=>heroes.face(id,N,rays);
 module.exports={ids:Object.keys(I)};
 if(require.main===module)(async()=>{
  const names=Object.keys(I),cols=12,rows=Math.ceil((names.length+3)/cols),B=36,A=112,W=cols*B,Y2=rows*B,Y3=Y2+rows*18,H=Y3+A*2,buf=Buffer.alloc(W*H*4),index={},put=(px,N,X,Y,map=t=>t)=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=px[y*N+x];if(t<0)continue;const k=((Y+y)*W+X+x)*4;TONES[map(t)].forEach((v,c)=>buf[k+c]=v);buf[k+3]=255}};

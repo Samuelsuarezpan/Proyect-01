@@ -37,7 +37,7 @@ function tidy(o,C){const edge=(i)=>o[i-1]<0||o[i+1]<0||o[i-C]<0||o[i+C]<0;
   // Punto oscuro en el rincón de dos del contorno: engorda la línea sin aportar forma.
   if(t===0){const d=N.filter(k=>o[k]===0);if(d.length===2&&d.every(edge)&&abs(d[0]-d[1])!==2&&abs(d[0]-d[1])!==2*C){const c=[0,0,0,0];for(const k of N)if(o[k]>0)c[o[k]]++;o[i]=c.indexOf(max(...c))}}}}
 /* Dibujo maestro: la figura limpia, recortada, con sus filas y columnas ordenadas de más lisa a menos. */
-function master(s,o={}){const C=Math.ceil(max(s.w,s.h)*(o.k||1))+8,p=draw(s,C,C-4,(x,h)=>[x,h],o);let a=C,b=0,c=C,d=0;for(let i=0;i<p.length;i++)if(p[i]>=0){const x=i%C,y=i/C|0;a=min(a,x);b=max(b,x);c=min(c,y);d=max(d,y)}
+function master(s,o={}){const C=Math.ceil(max(s.w,s.h)*(o.k||1))+8,p=o.exact?new Int8Array(C*C).fill(-1):draw(s,C,C-4,(x,h)=>[x,h],o);if(o.exact)for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++)p[(y+C-4-s.h)*C+x+(C>>1)-o.exact]=s.px[y*s.w+x];let a=C,b=0,c=C,d=0;for(let i=0;i<p.length;i++)if(p[i]>=0){const x=i%C,y=i/C|0;a=min(a,x);b=max(b,x);c=min(c,y);d=max(d,y)}
  const w=b-a+1,h=d-c+1,px=new Int8Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)px[y*w+x]=p[(y+c)*C+x+a];const m={w,h,px,cx:C/2-a,base:C-4-c,S:max(w,h)},T=(x,y)=>at(m,x,y);
  // La cara (mitad alta, centro) se protege: ahí no se quitan ni se repiten filas.
  const face=o.face||[.36,.86],pick=(n,cost,gap)=>{const all=[...Array(n).keys()].map(k=>[cost(k),k]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]),out=[];for(let g=gap;g>=1;g--)for(const [,k] of all)if(!out.includes(k)&&out.every(z=>abs(z-k)>=g))out.push(k);return out};
@@ -106,19 +106,8 @@ if(require.main===module||!isMainThread)(async()=>{
   [.10,.06,-.05,-.03,0,0].forEach((v,n)=>push(name,pose(A,C,B,{q:v*A.h*(boss?.45:1),wide:v*A.w*(boss?.3:.7),flash:n===0}),C,B));
   const R=A.S*.56;for(let n=0;n<DEATH;n++)push(name,n<3?pose(A,C,B,{q:[.12,-.06,-.1][n]*A.h,wide:[.08,-.04,-.06][n]*A.w,lift:[0,2,4][n],flash:n===1}):puff(C,C/2,B-A.h/2-2,R,(n-3)/(DEATH-3)),C,B)}
   if(boss){const t='b:'+id.slice(5),b=master(s,{k:.6});index[t]={n:0,w:Math.round(w*.6),h:Math.round(h*.6)};for(let n=0;n<LOOP;n++)push(t,pose(b,88,78,calm(mv(n/LOOP,.6))),88,78)}}
- // Héroes: los dibujos de cada pose, con reposo que respira y pasos intermedios entre poses de ataque.
- const motion=await raw(path.join(dist,'pocket-motion.webp')),drawn=JSON.parse(fs.readFileSync(path.join(dist,'pocket-motion.json')));
- for(const id of ['h:normal','h:rapid','h:impact']){if(!jobs.has(id))continue;const m=drawn[id],poses=[];for(let n=0;n<16;n++){const px=new Int8Array(4096).fill(-1);let low=0;for(let y=0;y<64;y++)for(let x=0;x<64;x++){const i=((m.y+y)*motion.w+m.x+n*64+x)*4;if(motion.data[i+3]>128){px[y*64+x]=tone(motion.data[i],motion.data[i+1],motion.data[i+2])}}
-   // Motas claras sueltas fuera (salvo la chispa del ataque).
-   const seen=new Set();for(let i=0;i<4096;i++){if(px[i]<0||seen.has(i))continue;const q=[i];seen.add(i);for(let f=0;f<q.length;f++)for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]){const x=q[f]%64+a,y=(q[f]>>6)+b,k=y*64+x;if(x>=0&&y>=0&&x<64&&y<64&&px[k]>=0&&!seen.has(k)){seen.add(k);q.push(k)}}if(q.length<6||(n<7&&q.length<60))for(const k of q)px[k]=-1}
-   for(let i=0;i<4096;i++)if(px[i]>=0&&i%64>16&&i%64<46)low=max(low,(i>>6)+1);const s=prep({w:64,h:64,px});poses.push({...s,low,box:bx(px)})}
-  const base=poses[0].low,feet=(64-base)/64;
-  for(const [tag,k] of [['',1],['+',1.35]]){const key=id+tag,C=k>1?116:88,B=C-14;index[key]={n:0,w:Math.round(54*k),h:Math.round(54*k)};const ms=poses.map(p=>master(p,{k,face:[.3,.72]}));
-   // Todas las poses comparten centro y suelo del lienzo de 64.
-   const go=(n,o)=>push(key,pose(ms[n],C,B+Math.round(feet*64*k),o),C,B);
-   for(let n=0;n<LOOP;n++){const f=n/LOOP;go(0,{q:.6*k+.6*k*wv(f),shift:u=>u>.62?.7*k*wv(f,1,.18):0})}
-   for(let n=3;n<16;n++){const a=poses[n],b=poses[n===15?0:n+1];go(n,{});const dy=a.box.h-b.box.h,dx=b.box.x-a.box.x;go(n,{q:max(-3,min(3,dy*k*.4)),shift:u=>u>.25?max(-2,min(2,dx*k*.4)):0})}}}
- function bx(px){let a=64,b=0,c=64,d=0;for(let i=0;i<4096;i++)if(px[i]>=0){const x=i%64,y=i>>6;a=min(a,x);b=max(b,x);c=min(c,y);d=max(d,y)}return {w:b-a+1,h:d-c+1,x:(a+b)/2}}
+ // Héroes: el dibujo de referencia con sus piezas en movimiento (tools/heroes.cjs), siempre a su tamaño real.
+ for(const id of ['h:normal','h:rapid','h:impact']){if(!jobs.has(id))continue;const r=require('./heroes.cjs').cast(id.slice(2),{master,pose});index[id]={n:0,w:r.w,h:r.h};for(const f of r.frames)push(id,f,r.C,r.B)}
  if(!isMainThread){parentPort.postMessage({index,all});return}
  // Empaquetado por estantes; los fotogramas iguales se guardan una vez.
  const W=2048,seen=new Map(),order=[...all].sort((a,b)=>b.h-a.h||b.w-a.w);let X=0,Y=0,H=0;for(const f of order){const key=f.w+'x'+f.h+':'+Buffer.from(f.q.buffer).toString('latin1');const o=seen.get(key);if(o){f.x=o.x;f.y=o.y;continue}if(X+f.w>W){X=0;Y+=H+1;H=0}f.x=X;f.y=Y;X+=f.w+1;H=max(H,f.h);seen.set(key,f)}
