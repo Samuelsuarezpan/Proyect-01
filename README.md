@@ -1,8 +1,13 @@
-# Pocket Siege — V0.74
+# Pocket Siege — V0.75
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.75 · Campo nuevo tras cada jefe
+
+- El campo ya no cambia con el reloj sino **al vencer a cada jefe** (`Divide.beaten`): tras el cofre y la reliquia sale del suelo el siguiente, con su nombre, y dura hasta el próximo jefe.
+- Octava forma, Aspas: dos brazos que giran. Ocho campos sin repetir: el Claro abre siempre y los demás se barajan en cada partida.
 
 ## V0.74 · Un campo por bioma
 

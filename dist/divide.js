@@ -1,4 +1,4 @@
-/* Campos: cada mundo tiene su forma de tablero, y en la segunda vuelta cambia. Los obstáculos paran las bolas
+/* Campos: al caer cada jefe sale otra forma de tablero, que dura hasta el siguiente. Los obstáculos paran las bolas
    (no a las tropas, que solo respetan los muros enteros) para que haya que buscar sitio. Con un jefe se recogen
    bajo tierra y el campo queda libre. En el menú, «Campos» deja jugar con uno fijo para compararlos.
    Un obstáculo es una cápsula: de (x,y) a (x2,y2) con radio r; la y va de 0 (muralla) a 1 (suelo). */
@@ -25,17 +25,25 @@ const Divide=(()=>{
   ruinas:{name:'Ruinas',text:'Muro con ventanas',cols:TWO,zones:[[12,195],[225,408]],hard:1,walls:()=>[wall(210,15,.05,.2),wall(210,15,.38,.54),wall(210,15,.74,1.2)],plans:SPLIT},
   pasillos:{name:'Pasillos',text:'Tres lados',cols:THREE,zones:[[12,135],[153,267],[285,408]],hard:.85,walls:()=>[wall(144,9),wall(276,9)],plans:[
    ['n|d|n','b|n|m','n|s|n','d|n|d','m|b|k','n|c|n'],['p|n|t','n|b|n','s|n|d','n|d|n','d|n|m','c|p|x']]},
+  // Dos brazos que giran al revés uno del otro; el ángulo va a saltos de 1/40 de vuelta.
+  aspas:{name:'Aspas',text:'Giran y desvían',cols:WIDE,hard:1.05,walls:t=>[{x:128,y:.36,s:1},{x:292,y:.36,s:-1}].map(q=>{const a=q.s*Math.round((t*.5+.6)/Math.PI*20)*Math.PI/20,w=Math.cos(a)*52,h=Math.sin(a)*52/(FLOOR-DANGER);return {x:q.x-w,x2:q.x+w,y:q.y-h,y2:q.y+h,r:10}}),plans:[
+   ['...n.b.n...','.....n.....','.....d.....','.....n.....','.....n.....','.n.d...d.n.'],
+   ['..n..u..n..','.....d.....','.....n.....','.....s.....','.....n.....','.n.m...m.n.']]},
  };
- // Una por mundo; la segunda vuelta trae otras.
- const order=['claro','muro','rampas','placas','setos','ruinas','pasillos','placas'],skins=['hedge','brick','rock','ice'];
- let up=1,last=0,now='claro',forced=null,list=[],lap=0;
+ // Se empieza en el claro y los demás salen barajados, distintos en cada partida. `beaten` cuenta los jefes vencidos.
+ const order=['claro','muro','rampas','placas','setos','ruinas','pasillos','aspas'],skins=['hedge','brick','rock','ice'];
+ let up=1,last=0,now='claro',forced=null,list=[],beaten=0,fight=false,hold=0;
  const chief=()=>enemies.some(e=>e.type==='boss'&&!e.dead),stage=()=>Math.floor(time/ROOM_TIME);
- const want=()=>forced||order[stage()%order.length],Y=f=>DANGER+f*(FLOOR-DANGER),solid=()=>up>.9;
+ const want=()=>forced||order[beaten%order.length],Y=f=>DANGER+f*(FLOOR-DANGER),solid=()=>up>.9;
  const place=()=>{list=shapes[now].walls(time).map(q=>({x:q.x,y:Y(q.y),x2:q.x2,y2:Y(q.y2),r:q.r}))};
  function set(id){now=id;shapes[id].cols.forEach((x,i)=>COLUMN_X[i]=x)}
- function reset(){set(want());up=1;last=Math.random()<.5?0:1;place()}
- function update(dt){const w=want();if(w!==now){up-=2*dt;if(up<=0){up=0;set(w);for(const e of enemies)if(e.block)e.homeX=clamp(e.homeX,lo(e),hi(e))}}
-  else if(list.length||shapes[now].walls(time).length)up=clamp(up+(chief()?-1.7:1.1)*dt,0,1);else up=1;place()}
+ function shuffle(){for(let i=order.length-1;i>1;i--){const j=1+Math.floor(Math.random()*i);[order[i],order[j]]=[order[j],order[i]]}}
+ function reset(){shuffle();beaten=hold=0;fight=false;set(want());up=1;last=Math.random()<.5?0:1;place()}
+ function update(dt){const c=chief();if(fight&&!c){beaten++;hold=1.7}fight=c;
+  // El campo nuevo espera a que pasen el cofre y la reliquia, y entonces sale del suelo.
+  const w=want();if(hold>0&&(hold-=dt)<=0){combo(shapes[now].name.toUpperCase(),'split');sound(95,.05,.5);shake=Math.max(shake,.2)}
+  if(w!==now){up-=2*dt;if(up<=0||!list.length){up=0;set(w);for(const e of enemies)if(e.block)e.homeX=clamp(e.homeX,lo(e),hi(e))}}
+  else up=clamp(up+(c||hold>0?-1.7:1.1)*dt,0,1);place()}
  // Rebote contra las cápsulas. Nunca deja una bola quieta encima.
  function ball(b){if(!solid())return;for(const q of list){const ax=q.x2-q.x,ay=q.y2-q.y,t=clamp(((b.x-q.x)*ax+(b.y-q.y)*ay)/(ax*ax+ay*ay||1),0,1),r=q.r+b.r;let dx=b.x-q.x-ax*t,dy=b.y-q.y-ay*t,d=Math.hypot(dx,dy);if(d>=r)continue;
    if(d<.01){dx=Math.random()-.5;dy=-.3;d=Math.hypot(dx,dy)}const nx=dx/d,ny=dy/d,v=b.vx*nx+b.vy*ny;b.x=q.x+ax*t+nx*r;b.y=q.y+ay*t+ny*r;
@@ -72,7 +80,7 @@ const Divide=(()=>{
  // Menú de campos, con un plano de cada uno.
  function plan(cv,id){const g=cv.getContext('2d'),W=cv.width,H=cv.height,k=W/420;g.fillStyle='#c7d98b';g.fillRect(0,0,W,H);g.fillStyle='#8bac50';for(const [j,r] of shapes[id].plans[0].entries())for(const x of Board.columns(r))g.fillRect(Math.round(x*k),Math.round(H*(.1+j*.11)),2,2);
   g.fillStyle='#102c20';for(const q of shapes[id].walls(1.6)){const n=60;for(let i=0;i<=n;i++){const X=(q.x+(q.x2-q.x)*i/n)*k,Z=(q.y+(q.y2-q.y)*i/n)*H,r=Math.max(1,Math.round(q.r*k));g.fillRect(Math.round(X)-r,Math.round(Z)-r,r*2,r*2)}}}
- function menu(back){panel.innerHTML='<h2>Campos</h2><p>Toca uno para jugarlo entero</p><div class="fields">'+Object.entries(shapes).map(([id,s])=>'<button class="ware field'+(forced===id?' on':'')+'" data-field="'+id+'"><canvas width="42" height="42"></canvas><span><b>'+s.name+'</b></span></button>').join('')+'<button class="ware field'+(forced?'':' on')+'" data-field="">'+tile('scroll')+'<span><b>Por mundo</b></span></button></div><button class="secondary" id="back">Volver</button>';
+ function menu(back){panel.innerHTML='<h2>Campos</h2><p>Toca uno para jugar solo en él</p><div class="fields"><button class="ware field all'+(forced?'':' on')+'" data-field="">'+tile('scroll')+'<span><b>Todos · cambia con cada jefe</b></span></button>'+Object.entries(shapes).map(([id,s])=>'<button class="ware field'+(forced===id?' on':'')+'" data-field="'+id+'"><canvas width="42" height="42"></canvas><span><b>'+s.name+'</b></span></button>').join('')+'</div><button class="secondary" id="back">Volver</button>';
   panel.querySelectorAll('[data-field]').forEach(b=>{const id=b.dataset.field;if(id)plan(b.querySelector('canvas'),id);b.onclick=()=>{forced=id||null;start()}});panel.querySelector('#back').onclick=back}
- return {shapes,order,reset,update,ball,lo,hi,spot,draw,other,menu,set forced(v){forced=v},get forced(){return forced},get now(){return now},get list(){return list},get hard(){return shapes[now].hard},get key(){return now+':'+stage()},get plan(){const p=shapes[now].plans;return p[Math.floor(stage()/(forced?1:4))%p.length]},get up(){return up}};
+ return {shapes,order,reset,update,ball,lo,hi,spot,draw,other,menu,get beaten(){return beaten},set forced(v){forced=v},get forced(){return forced},get now(){return now},get list(){return list},get hard(){return shapes[now].hard},get key(){return now+':'+beaten},get plan(){const p=shapes[now].plans;return p[Math.floor(beaten/(forced?1:8))%p.length]},get up(){return up}};
 })();
