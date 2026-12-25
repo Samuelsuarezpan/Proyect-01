@@ -84,7 +84,10 @@ if(require.main===module)(async()=>{
  const names=Object.keys(I),cols=12,rows=Math.ceil((names.length+3)/cols),B=36,A=112,W=cols*B,Y2=rows*B,Y3=Y2+rows*18,H=Y3+A*2,buf=Buffer.alloc(W*H*4),index={},put=(px,N,X,Y,map=t=>t)=>{for(let y=0;y<N;y++)for(let x=0;x<N;x++){const t=px[y*N+x];if(t<0)continue;const k=((Y+y)*W+X+x)*4;TONES[map(t)].forEach((v,c)=>buf[k+c]=v);buf[k+3]=255}};
  const all=[...names.map(id=>[id,N=>badge(I[id],N)]),...faces.map(id=>['face-'+id,N=>face(id,N,false)])];
  for(const [i,[id,make]] of all.entries()){const x=i%cols,y=i/cols|0;put(await make(36),36,x*36,y*36);put(await make(18),18,x*18,Y2+y*18);index['i:'+id]={x:x*18,y:Y2+y*18,w:18,h:18};index['i:'+id+'+']={x:x*36,y:y*36,w:36,h:36}}
- for(const [i,id] of faces.entries()){const p=await face(id,A);put(p,A,i*A,Y3);put(p,A,i*A,Y3+A,t=>[0,0,1,1][t]);index['face:'+id]={x:i*A,y:Y3,w:A,h:A,off:Y3+A}}
+ for(const [i,id] of faces.entries())index['face:'+id]={x:i*A,y:Y3,w:A,h:A,off:Y3+A};
+ // Los retratos grandes del selector están dibujados a mano en dist/pocket-icons.webp: se copian tal cual.
+ const D=path.join(__dirname,'..','dist'),from=JSON.parse(fs.readFileSync(path.join(D,'pocket-icons.json'))).index['face:normal'].y,kept=await sharp(path.join(D,'pocket-icons.webp')).ensureAlpha().extract({left:0,top:from,width:A*3,height:A*2}).raw().toBuffer();
+ for(let y=0;y<A*2;y++)kept.copy(buf,(Y3+y)*W*4,y*A*12,(y+1)*A*12);
  ['..00000..','.0333330.','033000330','030333020','030333020','033000220','.0332220.','..00000..'].forEach((q,y)=>[...q].forEach((t,x)=>{if(t!=='.'){const k=((Y3+y)*W+336+x)*4;TONES[t].forEach((v,c)=>buf[k+c]=v);buf[k+3]=255}}));
  await sharp(buf,{raw:{width:W,height:H,channels:4}}).webp({lossless:true,effort:6}).toFile(path.join(__dirname,'..','dist','pocket-icons.webp'));
  fs.writeFileSync(path.join(__dirname,'..','dist','pocket-icons.json'),JSON.stringify({w:W,h:H,index}));console.log(names.length,'iconos',W+'x'+H)
