@@ -31,7 +31,7 @@ window.Pocket=(()=>{
  const low=document.createElement('canvas'),lowCtx=low.getContext('2d',{willReadFrequently:true}),P32=new Uint32Array(rgb.map(([r,g,b])=>(255<<24|b<<16|g<<8|r)>>>0));
  function present(out,rows){const w=low.width,h=Math.min(low.height,rows),img=lowCtx.getImageData(0,0,w,h),d=img.data,p=new Uint32Array(d.buffer);for(let i=0,k=0;i<p.length;i++,k+=4){const y=d[k]*54+d[k+1]*183+d[k+2]*19;p[i]=P32[y<15104?0:y<29440?1:y<45312?2:3]}out.putImageData(img,0,0)}
  function sprite(ctx,art,id,n,x,feet,px){
-  const I=art.cast.index,e=px>.72&&I[id+'+']||I[id];if(!e)return false;const f=e.f,i=n*6,w=f[i+2],h=f[i+3];
+  const I=art.cast.index,e=px>.72&&I[id+'+']||I[id];if(!e)return false;const f=e.f,i=(n*6<f.length?n:n%24)*6,w=f[i+2],h=f[i+3];
   ctx.imageSmoothingEnabled=false;ctx.drawImage(art.castSheet,f[i],f[i+1],w,h,(Math.round(x*px)+f[i+4])/px,(Math.round(feet*px)+f[i+5])/px,w/px,h/px);return true}
  // Altura de los pies: justo bajo la zona de golpe.
  const feet=(art,id,y,r)=>y+r+2;

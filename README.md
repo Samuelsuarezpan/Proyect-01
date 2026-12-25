@@ -1,8 +1,14 @@
-# Pocket Siege — V0.79
+# Pocket Siege — V0.80
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.80 · Jefes, uno a uno: Rey Slime
+
+- `dist/boss-slime.js`: duelo propio en tres actos (uno por vida). 1: sus crías lo protegen y escupe charcos que frenan. 2: salta, su sombra sigue al héroe y cae; si acierta quita un corazón, si falla queda aplastado y vulnerable. 3: se parte en dos mitades que se turnan; si no caen las dos en 10 s, la primera vuelve.
+- En el primer mundo avisa con más tiempo; desde el sexto, sombra más rápida y saltos dobles. Al empezar el acto 3 sale un corazón.
+- `Bosses` delega en `solo[jefe]`: los siguientes duelos irán cada uno en su módulo.
 
 ## V0.79 · Más lento y tres momentos de premio
 
