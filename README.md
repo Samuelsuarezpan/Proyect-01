@@ -4,6 +4,13 @@ Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de C
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
 
+## V0.57 — Actualización artística del bestiario
+
+- 56 diseños aprobados: 48 enemigos de 128×128 y 8 jefes de 256×256. Siluetas simplificadas, personalidad cartoon, cuatro tonos exactos y fondo transparente. Los originales editables están en `arte/pocket-refresh/`.
+- Actualizados los tres atlas activos: combate (1.024 celdas de animación, 16 por ciclo y dos tallas de jefe), miniaturas y retratos de aparición. Las poses se adaptan automáticamente a los ciclos originales; no se han generado nuevos ciclos dibujados a mano.
+- No se cambia el código de ejecución, los héroes, pivotes, interfaz, sonido ni las mecánicas. Ver `arte/pocket-refresh/README.md` para regenerar los atlas.
+- Prueba del motor sin audio: partida de 8 segundos a 120 Hz, con render en el lienzo LCD. Pendiente comprobar las animaciones en Safari/iPhone real.
+
 ## V0.57 — Presentación, música de consola y letra original
 
 - **Presentación** (`dist/splash.js`, `tools/splash.cjs`): Mago, Pícaro y Guerrero suben a la muralla de noche, cae el título y espera un toque, que también enciende el sonido.
