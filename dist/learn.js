@@ -38,7 +38,7 @@ const Learn=(()=>{
  const squads=()=>2+Math.floor(points/3);
  // El aviso espera a que no haya otro rótulo, jefe ni primeros consejos.
  function meet(q){if(!Practice.on&&!met[q.name]&&traits[q.name]&&!queue.includes(q.name))queue.push(q.name)}
- function tick(){if(!queue.length||comboFlash>0||Worlds.note>0||hordeAlert>0||Bosses.intro>0||time<4||!Coach.done.move||!Coach.done.aim)return;const n=queue.shift();met[n]=1;save();combo(n+': '+traits[n],'skull');comboFlash=2.8}
+ function tick(){if(!queue.length||comboFlash>0||Bosses.duel()||Worlds.note>0||hordeAlert>0||Bosses.intro>0||time<4||!Coach.done.move||!Coach.done.aim)return;const n=queue.shift();met[n]=1;save();combo(n+': '+traits[n],'skull');comboFlash=2.8}
  function wipe(){points=0;met={};fresh=null;build();try{localStorage.removeItem(KEY)}catch{}}
  return {path,begin,win,lose,row,meet,tick,squads,wipe,card:id=>open.cards.has(id),item:k=>open.items.has(k),piece:c=>open.pieces.has(c),ware:id=>points>=(ware[id]||0),
   get fields(){return open.fields},get relics(){return open.relics},get rules(){return open.rules},get fresh(){return fresh},get points(){return points},set points(v){points=v;build()},get leaders(){return points>=1},get helpers(){return points>=4}};

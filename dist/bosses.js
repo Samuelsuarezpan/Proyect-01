@@ -1,15 +1,15 @@
 /* Jefes: cada uno es un acertijo. Por defecto llevan la guardia puesta y casi no reciben daño; hay que
    provocar su punto débil. Dragón: boca abierta. Rey Slime: primero las crías. Minotauro: contra la pared.
-   Reina Araña: romper los huevos. El poder del héroe rompe cualquier guardia unos segundos.
+   El poder del héroe rompe cualquier guardia unos segundos.
    Mientras viven suben poco a poco hacia la muralla. */
 const Bosses=(()=>{
  const R=50,CLOSED=.03,OPEN=3,CLIMB=2.6,INTRO=3.7,ART={frost:0,tar:1,breaker:2,split:3,tree:4,lich:5,lava:6,yeti:7},HOME=[['tar','tree'],['split','lich'],['breaker','lava'],['frost','yeti']],HEAT=8;
- const info={frost:['Golpea la boca','cuando la abra'],tar:['Cuidado con su sombra','y pégale al caer'],breaker:['Haz que embista','contra la pared'],split:['Rompe los huevos','que la protegen'],tree:['Acierta sus runas','y huye de las raíces'],lich:['Mira dónde','va a aparecer'],lava:['Muchos golpes','seguidos lo agrietan'],yeti:['Rompe la bola','antes de que la lance']};
+ const info={frost:['Golpea la boca','cuando la abra'],tar:['Cuidado con su sombra','y pégale al caer'],breaker:['Haz que embista','contra la pared'],split:['Rompe sus huevos','y no te enredes'],tree:['Acierta sus runas','y huye de las raíces'],lich:['Mira dónde','va a aparecer'],lava:['Muchos golpes','seguidos lo agrietan'],yeti:['Rompe la bola','antes de que la lance']};
  const api={intro:0,who:null};
  // Jefes con duelo propio, cada uno en su módulo. Los demás siguen las reglas de este.
- const solo={tar:SlimeKing,tree:OldTree},own=e=>solo[e.bossKind];
+ const solo={tar:SlimeKing,tree:OldTree,split:SpiderQueen},own=e=>solo[e.bossKind];
  const minions=e=>enemies.filter(a=>!a.dead&&a.owner===e);
- const isOpen=e=>own(e)?own(e).open(e):e.arrived&&(e.open>0||e.bossKind==='frost'&&e.bossWind>0||e.bossKind==='tar'&&!minions(e).length||e.bossKind==='split'&&!minions(e).length||e.bossKind==='lich'&&!e.phased);
+ const isOpen=e=>own(e)?own(e).open(e):e.arrived&&(e.open>0||e.bossKind==='frost'&&e.bossWind>0||e.bossKind==='tar'&&!minions(e).length||e.bossKind==='lich'&&!e.phased);
  const say=(e,t,icon)=>addLabel(e.x,e.y-e.r-14,t,icon);
  function open(e,t){e.open=Math.max(e.open||0,t);e.bossWind=0;e.y+=0;rings.push({x:e.x,y:e.y,r:e.r*2,t:.4,max:.4,c:'#ffe08a'});sound(620,.05,.2)}
  function setup(e){Object.assign(e,{r:R,open:0,step:2.6,mode:'walk',low:1,gulp:0,back:0,rise:0,clink:0,grace:0,lives:time<ROOM_TIME?2:time<ROOM_TIME*4?3:4,armorSegments:0});own(e)?.setup(e);api.intro=INTRO;api.who=e;beats=0;dragging=false;dragId=null}
@@ -29,30 +29,27 @@ const Bosses=(()=>{
   if(e.bossKind==='tar'&&e.hp>0&&e.hp/e.max<e.low-.13&&!minions(e).length&&e.arrived&&!(e.open>0)){e.low=e.hp/e.max;for(const d of [-1,1]){const a=spawn('mini',e.y-20,clamp(e.x+d*40,30,390));Object.assign(a,{owner:e,kin:1,age:0,side:d,hp:e.max*.04,max:e.max*.04,r:14,reinforcement:true})}sound(300,.05,.2)}}
  // Cada vida es una barra entera. Al perder una se rehace, cierra la guardia, llama a los suyos y pelea más deprisa.
  function revive(e){if(!(e.lives>1))return false;e.lives--;Object.assign(e,{hp:e.max,low:1.2,open:0,gulp:0,marks:0,grace:1.3,bossWind:0,bossPhase:e.bossPhase+1,phased:false,mode:'walk',step:2,back:42});
-  for(const a of minions(e))a.dead=true;if(e.bossKind==='split')eggs(e);for(const lane of [1,4])Troops.fit(laneEnemy(Troops.door(),Math.min(FLOOR-16,e.y+62),lane,true));for(let i=-1;i<2;i++)dropCrystal(clamp(e.x+i*30,30,390),e.y-10,2);
+  for(const a of minions(e))a.dead=true;for(const lane of [1,4])Troops.fit(laneEnemy(Troops.door(),Math.min(FLOOR-16,e.y+62),lane,true));for(let i=-1;i<2;i++)dropCrystal(clamp(e.x+i*30,30,390),e.y-10,2);
   shake=.45;rings.push({x:e.x,y:e.y,r:150,t:.7,max:.7,c:'#ffe08a'});announce=own(e)?own(e).turn(e):e.lives>1?'¡LE QUEDAN '+e.lives+' VIDAS!':'¡ÚLTIMA VIDA DEL JEFE!';hordeAlert=2.1;sound(135,.06,.25);sound(66,.1,.5);return true}
  // El poder del héroe abre la guardia.
  function crack(e){if(own(e))return own(e).crack(e);e.phased=false;if(!isOpen(e))say(e,'¡Guardia rota!','explosive');open(e,2.4);if(e.mode!=='walk'){e.mode='walk';e.step=2.4}}
  function minion(e,dt){const o=e.owner;if(e.half||e.fruit){if(o.dead)e.dead=true;return}if(e.snowball&&!o.dead){e.x=o.x;e.y=o.y-o.r-24;return}if(o.dead){e.dead=true;particle(e.x,e.y,'#d8f0a0',8);return}
-  if(e.egg){e.x=clamp(o.x*.25+210*.75+e.slot*112,36,384);e.y=Math.max(DANGER+34,o.y-104+(e.slot?16:0)+Math.sin(time*2+e.slot)*3);return}
   e.age+=dt;const slow=e.frozen>0?.4:1;if(e.age<.8){e.x=clamp(e.x+e.side*105*dt*slow,24,396);e.y=Math.max(DANGER+30,e.y-85*dt*slow);return}
   const dx=o.x-e.x,dy=o.y-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*24*dt*slow;e.y+=dy/d*24*dt*slow;
   if(d<o.r+4){e.dead=true;o.hp=Math.min(o.max,o.hp+o.max*.04);particle(e.x,e.y,'#b7e778',10);say(o,'','heal');sound(240,.05,.2)}}
- const eggs=e=>{for(const slot of [-1,0,1]){const a=spawn('cocoon',e.y-90,210+slot*112);for(const p of pegs)if(p.fixed&&Math.hypot(p.x-a.x,p.y-e.y+100)<40)breakPeg(p);Object.assign(a,{owner:e,egg:1,slot,hp:e.max*.05,max:e.max*.05,r:17,reinforcement:true})}sound(260,.05,.25)};
  function shoot(e,dx,effect){const c=bossSpecs[e.bossKind].color,sx=e.x,sy=e.y-e.r*.5,tx=clamp(e.bossLockedX+dx,20,400),d=Math.hypot(tx-sx,85-sy)||1;bossShots.push({x:sx,y:sy,vx:(tx-sx)/d*225,vy:(85-sy)/d*225,target:tx,effect:effect||bossSpecs[e.bossKind].effect,color:c,owner:e});particle(sx,sy,c,10);sound(210,.05,.18)}
  function motion(e,dt){
   if(!e.mode)setup(e);const stop=bossStopY();e.grace=Math.max(0,(e.grace||0)-dt);
   // Aplasta los pivotes que pisa: nada queda escondido detrás.
   for(const p of pegs)if(p.fixed&&!p.broken&&p.y<FLOOR&&Math.hypot(p.x-e.x,p.y-e.y)<e.r+p.r)breakPeg(p);
   // Entra a pisotones: tiembla la máquina y las tropas se apartan.
-  if(!e.arrived){e.y=Math.max(stop,e.y-70*dt);e.stomp=(e.stomp||0)-dt;if(e.stomp<=0){e.stomp=.42;shake=.2;sound(62,.12,.22);for(const d of [-1,1])smoke(e.x+d*34,e.y+e.r,13)}if(e.y<=stop+.01){e.arrived=true;shake=.55;sound(48,.16,.6);rings.push({x:e.x,y:e.y,r:190,t:.6,max:.6,c:'#ffe08a'});for(const a of enemies)if(a!==e&&!a.dead&&!a.owner&&Math.hypot(a.x-e.x,a.y-e.y)<150)a.ky=(a.ky||0)+130;if(e.bossKind==='split')eggs(e)}return}
+  if(!e.arrived){e.y=Math.max(stop,e.y-70*dt);e.stomp=(e.stomp||0)-dt;if(e.stomp<=0){e.stomp=.42;shake=.2;sound(62,.12,.22);for(const d of [-1,1])smoke(e.x+d*34,e.y+e.r,13)}if(e.y<=stop+.01){e.arrived=true;shake=.55;sound(48,.16,.6);rings.push({x:e.x,y:e.y,r:190,t:.6,max:.6,c:'#ffe08a'});for(const a of enemies)if(a!==e&&!a.dead&&!a.owner&&Math.hypot(a.x-e.x,a.y-e.y)<150)a.ky=(a.ky||0)+130;}return}
   if(own(e))return own(e).motion(e,dt);
   // Sube sin prisa; aturdido, retrocede. Si llega arriba, cuesta una vida.
   if(e.back>0){const d=Math.min(e.back,70*dt);e.back-=d;e.rise=Math.max(-20,e.rise-d)}else if(!(e.open>0)&&e.mode!=='charge')e.rise+=CLIMB*(1+.35*(e.bossPhase-1))*dt*(e.frozen>0?.4:1);
   e.y=stop-e.rise;
   if(e.y-e.r<DANGER){e.rise=0;e.y=stop;life-=1;Relics.phoenix();breach=.55;shake=.5;sound(80,.12,.5);if(life<=0){finish(false);return}lastStand();return}
-  if(e.open>0){e.open-=dt;if(e.open<=0&&e.bossKind==='split'&&!minions(e).length)eggs(e);return}
-  if(e.bossKind==='split'&&!minions(e).length){open(e,7);e.back=30;say(e,'¡Ahora!','explosive');return}
+  if(e.open>0){e.open-=dt;return}
   const v=dt*(e.frozen>0?.45:1),fast=1+.18*(e.bossPhase-1);
   if(e.bossKind==='lava')e.marks=Math.max(0,(e.marks||0)-dt*1.1);
   if(e.bossKind==='lich'){ // Aparece, ataca, se desvanece y reaparece donde marcó el círculo.
@@ -77,7 +74,6 @@ const Bosses=(()=>{
  // Debajo de las figuras: hilos de la reina y recorrido de la embestida.
  function under(){for(const e of enemies){if(e.type!=='boss'||e.dead)continue;own(e)?.under(e);const lo=ink('#c7d98b')||'#fff3c4',dk=ink(INK)||'#3b2050';
    const line=(x,y,X,Y,c,w,d=[])=>{ctx.setLineDash(d);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.stroke();ctx.setLineDash([])};
-   for(const a of minions(e))if(a.egg){line(e.x,e.y-20,a.x,a.y,lo,4.5);line(e.x,e.y-20,a.x,a.y,dk,1.6)}
    if(e.mode==='aim'){const g=goal(e),s=Math.sign(g-e.x)||1,wall=g===LEFT+e.r||g===RIGHT-e.r;for(let x=e.x+s*(e.r+10),i=0;s*(g+s*e.r-x)>4;x+=s*17,i++){const on=calmMotion||Math.floor(time*12)%3===i%3;ctx.beginPath();ctx.moveTo(x,e.y-13);ctx.lineTo(x+s*12,e.y);ctx.lineTo(x,e.y+13);ctx.lineWidth=on?7:4;ctx.strokeStyle=on?dk:ink('#35603b')||'#ff9b6e';ctx.stroke()}
     if(wall){const x=g<210?LEFT:RIGHT;ctx.fillStyle=dk;for(let i=-3;i<4;i++)ctx.fillRect(g<210?x:x-9,e.y+i*14-5,9,9)}}}}
  // Bola de nieve sobre la cabeza del yeti: se agrieta con los golpes.
@@ -113,5 +109,5 @@ const Bosses=(()=>{
  // Bordes de la arena marcados mientras dura el combate.
  function arena(){if(!enemies.some(e=>e.type==='boss'&&!e.dead))return;const a=calmMotion?0:time*14%24;ctx.save();ctx.beginPath();ctx.rect(LEFT-3,DANGER,10,FLOOR-DANGER);ctx.rect(RIGHT-7,DANGER,10,FLOOR-DANGER);ctx.clip();ctx.fillStyle=Pocket.on?'#35603b':'#c8283c';for(let y=DANGER-24+a;y<FLOOR+24;y+=24)for(const x of [LEFT-3,RIGHT-7]){ctx.beginPath();ctx.moveTo(x,y+10);ctx.lineTo(x+10,y);ctx.lineTo(x+10,y+11);ctx.lineTo(x,y+21);ctx.fill()}ctx.restore()}
  const chief=()=>enemies.find(e=>e.type==='boss'&&!e.dead&&own(e)),top=()=>{const e=chief();if(e)own(e).top(e)},danger=()=>{const e=chief();return e?own(e).danger(e):[]};
- return Object.assign(api,{next,top,danger,duel:()=>!!chief(),rune,ball,skip,reset(){seen=[]},ART,setup,guard,struck,revive,crack,minion,motion,reward,under,over,card,arena,isOpen,minions});
+ return Object.assign(api,{next,top,danger,duel:()=>chief(),rune,ball,skip,reset(){seen=[]},ART,setup,guard,struck,revive,crack,minion,motion,reward,under,over,card,arena,isOpen,minions});
 })();

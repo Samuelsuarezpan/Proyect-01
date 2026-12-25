@@ -1,8 +1,13 @@
-# Pocket Siege — V0.82
+# Pocket Siege — V0.83
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.83 · Jefes, uno a uno: Reina Araña
+
+- `dist/boss-spider.js`. 1: tres huevos la protegen y se abre al romperlos; si maduran, nacen arañas. Lanza telas: quien queda preso tiene un instante para soltarse antes de que caiga el veneno. 2: se cuelga de la muralla y salta a morder; hay que cortar el hilo a bolazos para que caiga. 3: deja telas que frenan, lanza veneno en ráfaga y después queda agotada.
+- Los avisos de tropas nuevas esperan a que acabe el duelo.
 
 ## V0.82 · Botón «Jefes»
 
