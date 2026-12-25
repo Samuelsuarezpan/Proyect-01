@@ -45,6 +45,7 @@ function face(id,N,rays){
    if(U!==H&&D!==F)v=[D===U?D:E,(D===U&&E!==C2)||(U===F&&E!==A)?U:E,U===F?F:E,(D===U&&E!==G)||(D===H&&E!==A)?D:E,E,(U===F&&E!==I)||(H===F&&E!==C2)?F:E,D===H?D:E,(D===H&&E!==I)||(H===F&&E!==G)?H:E,H===F?F:E][(y%3)*3+x%3];o[y*N+x]=v}
  else if(N===36)for(let y=0;y<N;y++)for(let x=0;x<N;x++)o[y*N+x]=g(X+x,Y+y);
  else for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=[0,0,0,0];let e=0;for(let j=0;j<2;j++)for(let i=0;i<2;i++){const t=g(X+x*2+i,Y+y*2+j);if(t<0)e++;else c[t]++}o[y*N+x]=e>2?-1:c.indexOf(max(...c))}
+ if(id==='normal')o.set(require('./mago.cjs')(N)); // El mago tiene retrato propio.
  const p=o.slice(),h=N>50?2:1;for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(p[y*N+x]<0){let near=false;for(let i=-h;i<=h&&!near;i++)for(let j=-h;j<=h;j++)if(i*i+j*j<(h>1?6:2)&&x+j>=0&&y+i>=0&&x+j<N&&y+i<N&&p[(y+i)*N+x+j]>=0){near=true;break}
   o[y*N+x]=near?3:rays&&((Math.atan2(y-N*.55,x-N/2)/(PI/8)%2)+2)%2<1?1:0}
  if(k===3&&id==='rapid')for(const [cx,cy,R] of [[84,50,4],[80,70,4]])for(let y=-R*2;y<=R;y++)for(let x=-R;x<=R;x++)if(y<0?abs(x)<=R*(1+y/(R*2)):x*x+y*y<=R*R+1)o[(cy+y)*N+cx+x]=x+y>R?2:3;

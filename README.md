@@ -1,8 +1,13 @@
-# Pocket Siege — V0.65
+# Pocket Siege — V0.66
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.66 · Golpes con peso y cara nueva del mago
+
+- **Golpes:** un destello limpio en el punto de choque. Los fuertes empujan más, suenan graves y detienen la acción unas centésimas (como mucho dos veces por segundo). Los jefes caen con una pausa y una cadena de estallidos. Con movimiento reducido no hay pausas. El humo de las bajas se quita porque tapaba al enemigo.
+- **Mago:** retrato propio visto de cerca (`tools/mago.cjs`), con el sombrero enroscado de lunares, la nariz y el bigote del dibujo de referencia, y dos ojos grandes. Se pinta a cada tamaño, sin reescalar. El personaje de la partida no cambia.
 
 ## V0.65 · El castillo
 
