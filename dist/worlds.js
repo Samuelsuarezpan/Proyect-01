@@ -33,7 +33,7 @@ const Worlds=(()=>{
  function dark(){
   if(!is(1))return;const age=time%ROOM_TIME,a=Math.min(1,age/1.5,(ROOM_TIME-age)/1.2)*(flare>0?Math.max(0,1-flare*2):1);if(a<=.02)return;
   const P=Pocket.on,k=P?canvas.width/W:1,w=Math.round(W*k),h=Math.round((FLOOR+2)*k);if(!mask)mask=document.createElement('canvas');if(mask.width!==w||mask.height!==h){mask.width=w;mask.height=h}
-  const g=mask.getContext('2d');g.setTransform(k,0,0,k,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,FLOOR+2);g.fillStyle=P?'#102c20':'#0a0620';g.globalAlpha=P?.62:.7*a;g.fillRect(9,DANGER+13,402,FLOOR-DANGER);g.globalAlpha=1;g.globalCompositeOperation='destination-out';
+  const g=mask.getContext('2d',{willReadFrequently:true});g.setTransform(k,0,0,k,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,FLOOR+2);g.fillStyle=P?'#102c20':'#0a0620';g.globalAlpha=P?.62:.7*a;g.fillRect(9,DANGER+13,402,FLOOR-DANGER);g.globalAlpha=1;g.globalCompositeOperation='destination-out';
   const hole=(x,y,r)=>{if(P){for(const [q,o] of [[r+11,.55],[r,1]]){g.globalAlpha=o;g.beginPath();g.arc(x,y,q,0,7);g.fill()}}else{const q=g.createRadialGradient(x,y,r*.45,x,y,r+14);q.addColorStop(0,'#000');q.addColorStop(1,'#0000');g.fillStyle=q;g.beginPath();g.arc(x,y,r+14,0,7);g.fill()}};
   const beat=calmMotion?0:Math.sin(time*7)*2;hole(gunX,DANGER+4,P?62+(1-a)*(1-a)*640:62); // En Pocket la luz se cierra sobre el héroe: un velo a medias deja el suelo liso.
   for(const p of lamps())hole(p.x,p.y,HALO+beat);for(const b of balls)if(!b.captured)hole(b.x,b.y,34);for(const e of enemies)if(e.type==='boss'&&!e.dead||e.twin)hole(e.x,e.y,e.r+34);

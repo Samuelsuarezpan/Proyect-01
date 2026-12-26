@@ -68,7 +68,7 @@ const Divide=(()=>{
   hedge:(u,v,d,r)=>{const p=r*1.5|0,a=((u%p)+p)%p-p/2+.5,k=Math.hypot(a,v);return k<r*.3&&a<1&&v<1?3:k<r*.72?2:k<r?1:0},
   rock:(u,v,d,r,x,y)=>{const c=Math.abs(v-Math.round(Math.abs(((u%16)+16)%16-8)/2-2));return c<1?3:c<2?0:d>r-3&&(y<0||x<0)?2:noise(x>>1,y>>1)<.16?0:1},
   ice:(u,v,d,r,x,y)=>d>r-2?(y<0||x<0?3:1):(((x+y)%16)+16)%16<4?3:1};
- function sprite(w,h,r,kind){const id=[w,h,r,kind].join();let c=cache.get(id);if(c)return c;const W=Math.abs(w)+r*2+1,H=Math.abs(h)+r*2+1;c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),im=g.createImageData(W,H),L=Math.hypot(w,h)||1,ox=r+(w<0?-w:0),oy=r+(h<0?-h:0);
+ function sprite(w,h,r,kind){const id=[w,h,r,kind].join();let c=cache.get(id);if(c)return c;const W=Math.abs(w)+r*2+1,H=Math.abs(h)+r*2+1;c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true}),im=g.createImageData(W,H),L=Math.hypot(w,h)||1,ox=r+(w<0?-w:0),oy=r+(h<0?-h:0);
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const X=i-ox,Z=j-oy,u=(X*w+Z*h)/L,k=Math.max(0,Math.min(L,u)),dx=X-w*k/L,dy=Z-h*k/L,d=Math.hypot(dx,dy);if(d>r+.3)continue;const v=Math.round((X*h-Z*w)/L),t=d>r-.9?0:skin[kind](Math.round(u),v,d,r,kind==='ice'||kind==='hedge'||kind==='rock'?(d>r-3?dx:X):X,d>r-3?dy:Z),o=(j*W+i)*4;im.data.set([...RGB[t],255],o)}
   g.putImageData(im,0,0);cache.set(id,c);return c}
  function draw(){if(up<=0||!list.length||!Pocket.on)return;const n=canvas.width/W,bottom=Math.ceil(FLOOR*n),kind=skins[stage()%4],R=Math.round;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();ctx.rect(0,0,canvas.width,bottom);ctx.clip();

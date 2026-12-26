@@ -1,8 +1,16 @@
-# Pocket Siege — V0.91
+# Pocket Siege — V0.92
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.92 · Más ligero en el móvil
+
+- Láminas de jefes y héroes compactas (`tools/siege-pack.py` → `dist/siege-motion/packed`): mismos píxeles, 232 MB en memoria en vez de 728 y 2 MB de descarga en vez de 9. **Si cambia una lámina de `atlases`, hay que ejecutar `python3 tools/siege-pack.py`**; con `--check` comprueba que coinciden.
+- Las posturas se preparan antes de usarse, fuera del dibujo.
+- El paso a cuatro tonos lo hace la gráfica (WebGL) con el mismo resultado; sin WebGL, sigue el método anterior.
+- En pantallas de 90-120 Hz, si pintar cuesta, se pinta uno de cada dos refrescos.
+- Iconos de habilidades, reliquias e interfaz dibujados a mano.
 
 ## V0.91 · Las marcas de los jefes no tapan sus caras
 

@@ -29,6 +29,8 @@ window.Pocket=(()=>{
   if(o.fired&&gone<B)return at(7+gone/B*9);if(o.fireTimer<A)return at(3+(1-o.fireTimer/A)*4);return idle}
  // Todo se dibuja en un lienzo pequeño donde 1 píxel del dibujo = 1 píxel de la pantalla. Al terminar,
  // cada píxel pasa a su tono exacto: ni bordes difuminados ni medios píxeles.
+ // Todo lienzo auxiliar que se copie aquí debe crearse con willReadFrequently: el tablero vive en memoria normal y
+ // traer cada copia desde la gráfica del móvil frena el juego.
  // Las coordenadas de todo el tablero siguen siendo las del LCD original. El búfer de
  // presentación tiene 1.5x muestras por eje: los 54 puntos del nuevo enemigo no se reducen.
  const DETAIL=1.5,low=document.createElement('canvas'),detail=document.createElement('canvas'),
@@ -42,8 +44,26 @@ window.Pocket=(()=>{
    const v=Reflect.get(g,k,g);return typeof v==='function'?v.bind(g):v},
   set(g,k,v){return Reflect.set(g,k,v,g)}
  });
+ // Paso a cuatro tonos en la gráfica: la CPU ya no lee ni reescribe la pantalla en cada fotograma. Mismo cálculo que
+ // el de `present`, que sigue ahí para los equipos sin WebGL o si la gráfica se pierde.
+ let lens;function screen(){if(lens!==undefined)return lens;lens=null;try{
+  const c=document.createElement('canvas'),g=c.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false,failIfMajorPerformanceCaveat:true});
+  if(!g||!g.getShaderPrecisionFormat(g.FRAGMENT_SHADER,g.HIGH_FLOAT)?.precision)return null;
+  const prog=g.createProgram(),v3=t=>'vec4('+rgb[t].map(v=>(v/255).toFixed(6)).join()+',1.)';
+  for(const [k,s] of [[g.VERTEX_SHADER,'attribute vec2 p;varying highp vec2 u;void main(){u=vec2(p.x+1.,1.-p.y)*.5;gl_Position=vec4(p,0.,1.);}'],
+   [g.FRAGMENT_SHADER,'precision highp float;varying highp vec2 u;uniform sampler2D s;uniform float cut;void main(){if(u.y>cut){gl_FragColor=vec4(0.);return;}vec3 c=floor(texture2D(s,u).rgb*255.+.5);float y=c.r*54.+c.g*183.+c.b*19.;gl_FragColor=y<15103.5?'+v3(0)+':y<29439.5?'+v3(1)+':y<45311.5?'+v3(2)+':'+v3(3)+';}']]){const h=g.createShader(k);g.shaderSource(h,s);g.compileShader(h);g.attachShader(prog,h)}
+  g.linkProgram(prog);if(!g.getProgramParameter(prog,g.LINK_STATUS))return null;g.useProgram(prog);
+  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const a=g.getAttribLocation(prog,'p');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
+  g.bindTexture(g.TEXTURE_2D,g.createTexture());for(const [k,q] of [[g.TEXTURE_MIN_FILTER,g.NEAREST],[g.TEXTURE_MAG_FILTER,g.NEAREST],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,q);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  c.id='pocket-view';c.className='pocketPart';c.setAttribute('aria-hidden','true');lens={c,g,cut:g.getUniformLocation(prog,'cut')};
+  c.addEventListener('webglcontextlost',()=>{lens=null;c.remove();detail.style.display=''});
+ }catch{lens=null}return lens}
  function present(out,rows){const w=detail.width,h=Math.min(detail.height,Math.round(rows*sy));if(!w||!h)return;
-  const img=detailCtx.getImageData(0,0,w,h),d=img.data,p=new Uint32Array(d.buffer);for(let i=0,k=0;i<p.length;i++,k+=4){const y=d[k]*54+d[k+1]*183+d[k+2]*19;p[i]=P32[y<15104?0:y<29440?1:y<45312?2:3]}
+  const L=detail.parentNode&&screen();if(L){const {c,g}=L;if(!c.parentNode)detail.after(c);if(c.width!==w||c.height!==detail.height){c.width=w;c.height=detail.height;g.viewport(0,0,w,c.height)}if(c.dataset.at!==detail.style.cssText){detail.style.display='';c.style.cssText=detail.style.cssText;detail.style.display='none';c.dataset.at=detail.style.cssText}
+   g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,detail);g.uniform1f(L.cut,h/detail.height);g.drawArrays(g.TRIANGLES,0,3);out.clearRect(0,0,low.width,low.height);return}
+  const img=detailCtx.getImageData(0,0,w,h),p=new Uint32Array(img.data.buffer),n=p.length;
+  // Casi todos los píxeles repiten el color del anterior o ya son un tono exacto: solo se calcula el resto.
+  let was=p[0]+1|0,to=0;for(let i=0;i<n;i++){const v=p[i];if(v!==was){was=v;const y=(v&255)*54+(v>>>8&255)*183+(v>>>16&255)*19;to=P32[y<15104?0:y<29440?1:y<45312?2:3]}if(v!==to)p[i]=to}
   detailCtx.putImageData(img,0,0);detailCtx.save();detailCtx.setTransform(1,0,0,1,0,0);detailCtx.clearRect(0,h,w,detail.height-h);detailCtx.restore();out.clearRect(0,0,low.width,low.height)}
  function sprite(ctx,art,id,n,x,feet,px){
   const high=art.enemies54?.index[id],I=art.cast.index,e=high||(px>.72&&I[id+'+'])||I[id];if(!e)return false;
@@ -55,7 +75,7 @@ window.Pocket=(()=>{
  function figures(root,t,calm){const art=window.cartoonArt;if(!art?.cast)return;for(const c of root.querySelectorAll('canvas[data-fig]')){const n=calm||c.dataset.still?0:Math.floor((t/(+c.dataset.beat||1))%1*24);if(c.dataset.n===String(n))continue;c.dataset.n=n;const g=c.getContext('2d');const d=art.enemies54?.index[c.dataset.fig]?DETAIL:1;if(!c.dataset.d){c.dataset.d=d;if(d>1){c.width=Math.round(c.width*d);c.height=Math.round(c.height*d)}}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,c.width/d,c.height/d);sprite(g,art,c.dataset.fig,n,c.width/(2*d),c.height/d-3,1);if(c.dataset.still){g.globalCompositeOperation='source-in';g.fillStyle=tones[2];g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over'}}}
  // Pinta un mapa de tonos ('0'-'3', '.' = hueco) centrado y alineado a la rejilla.
  const maps=new Map();
- function bitmap(ctx,key,rows,x,y,px){let c=maps.get(key);if(!c){rows=rows();c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const g=c.getContext('2d');rows.forEach((r,Y)=>[...r].forEach((t,X)=>{if(t!=='.'){g.fillStyle=tones[t];g.fillRect(X,Y,1,1)}}));if(maps.size>1200)maps.clear();maps.set(key,c)}
+ function bitmap(ctx,key,rows,x,y,px){let c=maps.get(key);if(!c){rows=rows();c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const g=c.getContext('2d',{willReadFrequently:true});rows.forEach((r,Y)=>[...r].forEach((t,X)=>{if(t!=='.'){g.fillStyle=tones[t];g.fillRect(X,Y,1,1)}}));if(maps.size>1200)maps.clear();maps.set(key,c)}
   ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x*px-c.width/2)/px,Math.round(y*px-c.height/2)/px,c.width/px,c.height/px)}
  // Iconos de 9×9 para la cabecera y los distintivos; los grandes usan la lámina original (17×17).
  const tiny={heart:['.33...33.','3333.3333','333333333','333333333','.3333333.','..33333..','...333...','....3....'],empty:['.11...11.','1..1.1..1','1...1...1','1.......1','.1.....1.','..1...1..','...1.1...','....1....'],
@@ -77,7 +97,7 @@ window.Pocket=(()=>{
 /* Cámara de aventura portátil: la sala se ve desde arriba y algo inclinada. El suelo son baldosas, los muros
     enseñan la parte de arriba y su cara sur, y al cambiar de mundo la cámara pasa de una sala a la siguiente. */
  let big=null; // El suelo ya ampliado a la densidad de la pantalla: así se desplaza entero, sin deformar sus píxeles.
- function floorSheet(art){if(big?.src===art.floors)return big;const c=document.createElement('canvas'),i=art.floors;c.width=i.width*DETAIL;c.height=i.height*DETAIL;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(i,0,0,c.width,c.height);return big={src:i,c}}
+ function floorSheet(art){if(big?.src===art.floors)return big;const c=document.createElement('canvas'),i=art.floors;c.width=i.width*DETAIL;c.height=i.height*DETAIL;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(i,0,0,c.width,c.height);return big={src:i,c}}
  // o.scroll: lo andado; o.k: paso de sala de 0 a 1; o.n: salas pasadas; o.slide: lo que se anda durante el paso.
  function ground(ctx,o,art){
   const F=art.frames.floors,D=DETAIL,cell=F.cell*D,tall=F.height*D,wall=F.wall*D,wallH=F.wallH*D,sheet=floorSheet(art).c,px=o.px*sy,w=detail.width,y0=Math.round(o.y*px),h=Math.round(o.h*px),E=Math.round(o.edge*o.px*sx),mod=(a,b)=>(a%b+b)%b,u=n=>Math.round(n*D);
@@ -97,7 +117,7 @@ window.Pocket=(()=>{
     el héroe y, por delante de sus pies, las almenas con la cara de la muralla. F: fila donde pisa. */
  const WALK=17;let keep=null;
  function castle(ctx,w,a,F,t,calm,s=0){
-  if(!keep||keep.w!==w||keep.a!==a||keep.F!==F||keep.s!==s){keep=document.createElement('canvas');Object.assign(keep,{width:w,height:F+12-a,w,a,F,s});facade(keep.getContext('2d'),w,F-WALK-a,F+12-a,s)}
+  if(!keep||keep.w!==w||keep.a!==a||keep.F!==F||keep.s!==s){keep=document.createElement('canvas');Object.assign(keep,{width:w,height:F+12-a,w,a,F,s});facade(keep.getContext('2d',{willReadFrequently:true}),w,F-WALK-a,F+12-a,s)}
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(keep,0,a);
   // Antorchas: dos llamas que alternan sin prisa.
   const y=a+Math.round((F-WALK-a)*.5),c=w>>1;for(const d of [-1,1]){const x=c+d*22,n=calm?0:Math.floor(t*5+(d>0?.5:0))%2;px(ctx,x-1,y+3,2,5,0);px(ctx,x-2,y,4,3,2);px(ctx,x-1,y-2,2,4,3);px(ctx,x-n,y-4,1,2,3)}
