@@ -9,7 +9,8 @@ La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se 
 - `python3 tools/siege-fix.py` repasa `dist/siege-motion/atlases` (repetible): cierra los bordes cortados del Yeti y del Coloso sin puños, quita los destellos en los que el jefe desaparecía y cambia los fundidos a puntos por figuras que se hunden o salen del suelo.
 - La derrota de los jefes se ve en partida: el adaptador la buscaba con otro nombre. Las explosiones siguen encima.
 - El récord va en dos líneas en la lápida: en las del Pícaro y el Guerrero tocaba el borde de la piedra.
-- Pendiente: la presentación de cada jefe, el libro, las tumbas y el retrato del Pícaro usan todavía el diseño anterior.
+- Presentaciones nuevas de los ocho jefes (`arte/pocket-refresh/boss-intro-poses.png` → `node tools/boss-scenes.cjs`), con el mismo diseño que en el combate.
+- Pendiente: el libro, las tumbas y el retrato del Pícaro usan todavía el diseño anterior.
 
 ## V0.89 · Bestiario LCD a 54 puntos
 
