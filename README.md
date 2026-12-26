@@ -1,8 +1,14 @@
-# Pocket Siege — V0.90
+# Pocket Siege — V0.91
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.91 · Las marcas de los jefes no tapan sus caras
+
+- El escudo, las flechas de punto débil, el anillo y la vela del Lich suben según el alto de cada jefe (`TALL` en `bosses.js`).
+- Coloso: el puño que cae se ve en el suelo (antes solo quedaba el brazo suelto) y los brazos salen de los hombros.
+- El cofre ya no desaparece un instante al abrirse.
 
 ## V0.90 · Repaso de las láminas de héroes y jefes
 

@@ -29,7 +29,7 @@ const LavaGiant=(()=>{
  function paint(a){if(a.down>0){rock(a.x,a.y,21,0);return true}const w=a.wind>0,k=w?1-a.wind/a.all:0,j=w&&!calmMotion?Math.sin(time*46)*k*2.5:0;rock(a.x+j,a.y,a.r+(a.hit>.12?2:0),w?1+Math.floor((calmMotion?0:time*8)%2):0);if(w)Duel.bar(a,a.y+a.r+7,42);return true}
  function rock(x,y,r,hot){for(const [g,c] of [[4,3],[0,0]]){ctx.fillStyle=T[c];ctx.beginPath();ctx.roundRect(x-r-g,y-r*.85-g,r*2+g*2,r*1.7+g*2,9);ctx.fill()}ctx.fillStyle=T[hot===2?2:1];ctx.beginPath();ctx.roundRect(x-r+4,y-r*.85+4,r*2-8,r*1.7-8,6);ctx.fill();for(let i=1;i<4;i++)box(0,x-r+4+i*(r*2-8)/4-1.5,y-r*.85+4,3,r*.75);box(hot?3:2,x-r*.5,y+r*.15,r,3.5);box(hot?3:2,x-1,y+r*.15,3.5,r*.42)}
  function top(e,n){if(n===1&&!(e.open>0)&&e.arrived)pips(e.x,e.y+e.r+20,Math.floor(e.heat),PLATES)}
- function under(e,n){if(n===2)for(const a of fists)for(const [w,c] of [[13,3],[8,0]]){ctx.strokeStyle=T[c];ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(e.x+a.side*30,e.y-6);ctx.lineTo(a.x,a.y);ctx.stroke()}}
+ function under(e,n){if(n===2)for(const a of fists){if(a.down>0){paint(a);continue}for(const [w,c] of [[13,3],[8,0]]){ctx.strokeStyle=T[c];ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(e.x+a.side*(window.SiegeMotion?52:30),e.y-(window.SiegeMotion?34:6));ctx.lineTo(a.x,a.y);ctx.stroke()}}}
  const giant=make({hp:1,say:['¡TÍRALE LOS PUÑOS!','¡SALTA ENTRE LAS LLAMAS!'],enter,clear,acts:[armor,(e,dt,v)=>{fight(e,dt,v);cancel()},erupt],top,under,
   hit(e,n){if(n===1){e.heat+=1;if(e.heat<PLATES)sound(300+e.heat*45,.025,.07)}},aims:(e,n)=>n===2?[fists.find(a=>a.wind>0)||fists.find(a=>!a.down)||e]:[e],extra:{get fists(){return fists},PLATES}});
  return giant})();

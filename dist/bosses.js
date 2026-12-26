@@ -4,7 +4,7 @@
 const Bosses=(()=>{
  const R=50,INTRO=3.7,ART={frost:0,tar:1,breaker:2,split:3,tree:4,lich:5,lava:6,yeti:7},HOME=[['tar','tree'],['split','lich'],['breaker','lava'],['frost','yeti']];
  const info={frost:['Golpea la boca','cuando la abra'],tar:['Cuidado con su sombra','y pégale al caer'],breaker:['Que se estrelle','contra el escudo'],split:['Rompe sus huevos','y no te enredes'],tree:['Acierta sus runas','y huye de las raíces'],lich:['No pierdas de vista','al verdadero'],lava:['Golpes seguidos','para partir su coraza'],yeti:['Rompe la bola','antes de que la lance']};
- const api={intro:0,who:null};
+ const api={intro:0,who:null,lift:e=>lift(e)};
  const solo={tar:SlimeKing,tree:OldTree,split:SpiderQueen,lich:LichKing,breaker:Minotaur,lava:LavaGiant,frost:IceDragon,yeti:SnowYeti},own=e=>solo[e.bossKind];
  const minions=e=>enemies.filter(a=>!a.dead&&a.owner===e);
  const isOpen=e=>own(e).open(e);
@@ -39,12 +39,14 @@ const Bosses=(()=>{
  function reward(e){Chip.fx('win');if(Practice.on)return Practice.beat();Learn.win();if(Learn.relics)Relics.drop(e.bossKind);Goals.add('jefe');if(Wound.count===hurt0)Goals.add('limpio');Paths.open();Progress.award(e.bossKind);for(let i=-2;i<3;i++)dropCrystal(clamp(e.x+i*26,30,390),e.y-10,3);if(life<MAX_LIFE){life++;addLabel(e.x,e.y-30,'+1','heart')}}
  const INK='#102c20',ink=c=>Pocket.on?c:null;
  function under(){for(const e of enemies)if(e.type==='boss'&&!e.dead)own(e).under(e)}
+ // Los jefes altos llevan sus marcas más arriba, para no taparles la cara. Alto de la lámina, en sus píxeles.
+ const TALL={lich:190,tree:186,lava:184},lift=e=>window.SiegeMotion&&Pocket.on&&TALL[e.bossKind]?Math.max(0,TALL[e.bossKind]/1.5/(canvas.width/W)-e.r*2-13):0;
  // Encima: guardia cerrada (anillo roto y escudo) o punto débil (flechas).
- function over(e){if(e.type!=='boss'||e.dead||!e.arrived)return;const lo=ink('#c7d98b')||'#ffffff',dk=ink(INK)||'#3b2050',t=calmMotion?0:time;if(own(e).hidden(e))return;
-  if(isOpen(e)){const y=e.y-e.r-(Pocket.on?34:46)+Math.abs(Math.sin(t*7))*8;for(const [w,c] of [[9,lo],[4.5,dk]]){ctx.strokeStyle=c;ctx.lineWidth=w;for(const d of [0,11]){ctx.beginPath();ctx.moveTo(e.x-13,y+d-6);ctx.lineTo(e.x,y+d+5);ctx.lineTo(e.x+13,y+d-6);ctx.stroke()}}
-   if(e.open>0)for(let i=0;i<3;i++){const a=t*4+i*2.1,x=e.x+Math.cos(a)*36,Y=e.y-e.r+Math.sin(a)*9;circle(x,Y,5,dk);circle(x,Y,3,lo)}}
-  else{ctx.lineCap='butt';for(const [w,c] of [[7,lo],[3.5,dk]]){ctx.strokeStyle=c;ctx.lineWidth=w;for(let i=0;i<6;i++){const a=t*.7+i*Math.PI/3;ctx.beginPath();ctx.arc(e.x,e.y,e.r+14,a+(w>5?-.03:0),a+.62+(w>5?.03:0));ctx.stroke()}}
-   const y=e.y-e.r-(Pocket.on?27:40);for(const [g,c] of [[3,lo],[0,dk]]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(e.x-11-g,y-11-g);ctx.lineTo(e.x+11+g,y-11-g);ctx.lineTo(e.x+11+g,y+2);ctx.lineTo(e.x,y+13+g*1.4);ctx.lineTo(e.x-11-g,y+2);ctx.fill()}ctx.fillStyle=lo;ctx.fillRect(e.x-2,y-7,4,13);ctx.fillRect(e.x-6,y-3,12,4)}}
+ function over(e){if(e.type!=='boss'||e.dead||!e.arrived)return;const lo=ink('#c7d98b')||'#ffffff',dk=ink(INK)||'#3b2050',t=calmMotion?0:time;if(own(e).hidden(e))return;const up=lift(e);
+  if(isOpen(e)){const y=e.y-e.r-up-(Pocket.on?34:46)+Math.abs(Math.sin(t*7))*8;for(const [w,c] of [[9,lo],[4.5,dk]]){ctx.strokeStyle=c;ctx.lineWidth=w;for(const d of [0,11]){ctx.beginPath();ctx.moveTo(e.x-13,y+d-6);ctx.lineTo(e.x,y+d+5);ctx.lineTo(e.x+13,y+d-6);ctx.stroke()}}
+   if(e.open>0)for(let i=0;i<3;i++){const a=t*4+i*2.1,x=e.x+Math.cos(a)*36,Y=e.y-e.r-up+Math.sin(a)*9;circle(x,Y,5,dk);circle(x,Y,3,lo)}}
+  else{ctx.lineCap='butt';for(const [w,c] of [[7,lo],[3.5,dk]]){ctx.strokeStyle=c;ctx.lineWidth=w;for(let i=0;i<6;i++){const a=t*.7+i*Math.PI/3;ctx.beginPath();ctx.arc(e.x,e.y-up*.6,e.r+14+up*.5,a+(w>5?-.03:0),a+.62+(w>5?.03:0));ctx.stroke()}}
+   const y=e.y-e.r-up-(Pocket.on?27:40);for(const [g,c] of [[3,lo],[0,dk]]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(e.x-11-g,y-11-g);ctx.lineTo(e.x+11+g,y-11-g);ctx.lineTo(e.x+11+g,y+2);ctx.lineTo(e.x,y+13+g*1.4);ctx.lineTo(e.x-11-g,y+2);ctx.fill()}ctx.fillStyle=lo;ctx.fillRect(e.x-2,y-7,4,13);ctx.fillRect(e.x-6,y-3,12,4)}}
  // Llegada: alarma, la ilustración cae de golpe con su nombre y la pista. El juego espera; un toque la salta.
  function skip(){if(api.intro>.25&&api.intro<INTRO-1.5)api.intro=.25}
  function card(){const e=api.who;if(api.intro<=0||!e)return;const k=INTRO-api.intro,n=canvas.width/W,px=1/n,dk=INK,lo='#c7d98b',mi='#8bac50',de='#35603b',top=DANGER,H0=FLOOR-DANGER,cx=210;

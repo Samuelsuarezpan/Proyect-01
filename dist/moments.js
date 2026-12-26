@@ -33,7 +33,7 @@ const Moments=(()=>{
    else{const up=calmMotion?1:q<.12?q/.12*1.25:q<.24?1.25-.25*(q-.12)/.12:1;chest(g,cx-32,y,up);
     for(let i=0;i<14;i++){const a=(i%7-3)*21+(i>6?9:-5),v=150+i*37%70,k=q-i*.03,yy=y-8-v*k+215*k*k;if(k>0&&yy<h-3)coin(g,cx+a*k*1.35,yy,Math.floor(k*14+i))}
     for(let i=0;i<5;i++){const k=(t*1.1+i*.37)%1;if(k<.45)glint(g,cx+[-58,-38,3,40,60][i],[20,8,5,10,24][i],k<.15||k>.3?1:3,0)}
-    if(q<.08)box(g,3,0,0,w,h)}},
+    }},
   // Un altar: el rodillo gira, frena y se para en la reliquia; entonces el fondo arde y ella flota.
   altar(g,t,w,h,i,id){const q=t-(stops[i]??0),cx=w/2,ready=sheet.complete&&sheet.naturalWidth;box(g,0,0,0,w,h);
    if(q<0){const r=-q,V=7,SLOW=1.1,d=r<SLOW?V*r*r/(2*SLOW):V*(r-SLOW/2),n=reel.length||1,at=reel.indexOf(id),gap=84;

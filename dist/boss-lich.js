@@ -36,8 +36,8 @@ const LichKing=(()=>{
  // Chapa redonda con un signo, igual sobre los tres.
  const badge=(x,y,s)=>{circle(x,y,16,T[3]);circle(x,y,13,T[0]);txt(s,x+1,y+1,17,T[3],'center',900)};
  function top(e,n){
-  if(n===1&&e.m==='show'){const y=e.y-e.r-22+(calmMotion?0:Math.sin(time*7)*3);candle(e.x,y,true);ring(e.x,e.y,e.r+12+(calmMotion?0:Math.sin(time*7)*3))}
-  if(n===1&&e.m==='pick')for(const o of [e,...twins]){badge(o.x,e.y-e.r-20+(calmMotion?0:Math.sin(time*5+o.x)*3),'?')}
+  if(n===1&&e.m==='show'){const up=Bosses.lift(e),y=e.y-e.r-up-22+(calmMotion?0:Math.sin(time*7)*3);candle(e.x,y,true);ring(e.x,e.y-up*.6,e.r+12+(calmMotion?0:Math.sin(time*7)*3))}
+  if(n===1&&e.m==='pick')for(const o of [e,...twins]){badge(o.x,e.y-e.r-Bosses.lift(e)-20+(calmMotion?0:Math.sin(time*5+o.x)*3),'?')}
   if(n===2)for(const g of gates){const k=1-e.q/e.all,t=calmMotion?0:time;if(g.real){circle(g.x,g.y,34,T[3]);circle(g.x,g.y,30,T[0]);circle(g.x,g.y,26*k,T[2]);for(let i=0;i<4;i++){const a=t*3.4+i*Math.PI/2;circle(g.x+Math.cos(a)*34,g.y+Math.sin(a)*34,6,T[3]);circle(g.x+Math.cos(a)*34,g.y+Math.sin(a)*34,3.6,T[0])}}else for(let i=0;i<8;i++)ring(g.x,g.y,30,3,i*Math.PI/4-t*.8,i*Math.PI/4-t*.8+.42)}
   // Ritual: la vela marca dónde estar; los puntos, en qué paso va.
   if(n===3&&rite){const show=rite.show,i=Math.max(0,rite.i);for(let z=0;z<3;z++){const x=mid(z),on=show&&rite.i<rite.o.length&&rite.o[i]===z&&rite.q>.12;if(on){box(3,x-third/2+4,DANGER-5,third-8,17);box(0,x-third/2+7,DANGER-2,third-14,11);candle(x,DANGER-28,true)}else if(show)candle(x,DANGER-28,false)}
