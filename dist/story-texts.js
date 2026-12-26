@@ -17,13 +17,13 @@
 const StoryTexts={
  names:{nene:'Oliver',abuelo:'Arthur',padre:'Thomas',madre:'Eleanor'},
  // Nombre que se lee en «Elige héroe». Vacío = no sale.
- heroes:{normal:'{abuelo}',impact:'{padre}',rapid:''},
+ heroes:{normal:'{abuelo}',impact:'{padre}',rapid:'{madre}'},
  console:{maker:'ECHO SYSTEMS',model:'MODEL PS-88',founded:1982,year:1988,motto:'Nothing is ever truly lost.'},
  pace:{gap:30,perRun:3,first:6,queue:6},
  // Última fase abierta. Las siguientes ya tienen sitio, pero no salen hasta subir este número.
  lastPhase:2,
  // Qué hace falta para entrar en cada fase: partidas jugadas, frases vistas de la anterior y pistas concretas.
- phases:{2:{runs:5,seen:6,clues:['f1-abuelo','f1-martillo']},3:{runs:11,seen:7,clues:['f2-arreglar','f2-bosque','f2-dragones']},4:{runs:18,seen:5,clues:['f3-nombre']},5:{runs:25,seen:5,clues:['f4-apagar','f4-perdon']}},
+ phases:{2:{runs:5,seen:6,clues:['f1-abuelo','f1-martillo']},3:{runs:11,seen:7,clues:['f2-arreglar','f2-bosque','f2-dragones','f2-madre']},4:{runs:18,seen:5,clues:['f3-nombre']},5:{runs:25,seen:5,clues:['f4-apagar','f4-perdon']}},
  lines:[
   {id:'f1-chulo',phase:1,on:['run:start'],text:'¡Qué chulo!',pri:9},
   {id:'f1-abuelo',phase:1,on:['hero:see','run:start@2'],text:'{abuelo}… ¡Se llama igual que mi abuelo!',pri:8,after:['f1-chulo']},
@@ -45,6 +45,7 @@ const StoryTexts={
   {id:'f2-dragones',phase:2,on:['boss:appear:frost','enemy:new:lizard','run:start@7'],text:'Mi abuelo me contaba historias sobre dragones.',pri:7,after:['f2-regalo']},
   {id:'f2-arreglar',phase:2,on:['castle:grow','hero:pick:impact','run:start@6'],text:'Papá siempre decía que podía arreglar cualquier cosa.',pri:6},
   {id:'f2-bosque',phase:2,on:['world:enter:0'],text:'Me recuerda al bosque donde íbamos juntos.',pri:5,world:0,after:['f2-regalo']},
+  {id:'f2-madre',phase:2,on:['hero:see','hero:pick:rapid','run:start@8'],text:'{madre}… Así se llama mamá.',pri:7,after:['f2-regalo']},
   {id:'f2-colgante',phase:2,on:['relic:get:talisman','relic:get@9'],text:'Mamá tenía un colgante igual.',pri:7},
   {id:'f2-setas',phase:2,on:['enemy:new:healer'],text:'El abuelo sabía qué setas se podían comer.',pri:3},
   {id:'f2-abejas',phase:2,on:['enemy:new:bee'],text:'A mamá no le daban miedo las abejas.',pri:3},

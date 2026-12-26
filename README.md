@@ -1,8 +1,13 @@
-# Pocket Siege — V0.95
+# Pocket Siege — V0.96
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.96 · La Arquera
+
+- El Pícaro pasa a llamarse Arquera (Eleanor, la madre). Mismo dibujo y mismas reglas; por dentro sigue siendo `rapid`.
+- Frase nueva en la fase 2, que además es pista obligatoria para la fase 3.
 
 ## V0.95 · La historia, primera parte
 
