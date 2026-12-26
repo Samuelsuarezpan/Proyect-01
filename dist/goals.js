@@ -21,7 +21,7 @@ const Goals=(()=>{
   {id:'puertas',on:'puerta',n:2,pay:140,icon:'skull',text:'Elige 2 veces la puerta peligrosa',at:3}];
  let now=[],past=[],won=[],sec=0;
  const def=q=>list.find(d=>d.id===q.id);
- try{const m=JSON.parse(localStorage.getItem(KEY)||'{}');now=(m.now||[]).filter(def).slice(0,3).map(q=>({id:q.id,n:Math.max(0,Number(q.n)||0),ok:!!q.ok}));past=(m.past||[]).filter(id=>list.some(d=>d.id===id))}catch{}
+ try{const m=JSON.parse(localStorage.getItem(KEY)||'{}');now=(m.now||[]).filter((q,i,a)=>def(q)&&a.findIndex(o=>o.id===q.id)===i).slice(0,3).map(q=>({id:q.id,n:Math.max(0,Number(q.n)||0),ok:!!q.ok}));past=(m.past||[]).filter(id=>list.some(d=>d.id===id))}catch{}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({now,past}))}catch{}};
  // Cambia las cumplidas. No repite ninguna de las últimas ni dos que cuenten lo mismo.
  function fill(){let changed=now.some(q=>q.ok);now=now.filter(q=>!q.ok);while(now.length<3){const can=list.filter(d=>!(d.at>Learn.points)&&!now.some(q=>def(q).on===d.on)),pool=can.filter(d=>!past.includes(d.id)),d=(pool.length?pool:can)[Math.floor(Math.random()*(pool.length||can.length))];now.push({id:d.id,n:0,ok:false});changed=true}if(changed)save()}

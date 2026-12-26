@@ -1,8 +1,15 @@
-# Pocket Siege — V0.87
+# Pocket Siege — V0.88
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.88 · Revisión de código y salida desde la pausa
+
+- Pausa: botón «Volver al menú». Guarda oro, bajas, misiones y libro; la partida dejada a medias no cuenta como tumba ni como récord.
+- Puerta «Guarida»: el jefe tiene de verdad una vida más (los duelos fijan tres y pisaban la extra) y con ella repite su primer acto.
+- El mercader ya no puede pasar del máximo de corazones; el libro avisa de cada premio, no solo del primero.
+- Los rótulos largos entran al momento (antes se dibujaban fuera de la pantalla casi un segundo).
 
 ## V0.87 · Sorpresas, puertas y motivos para volver
 

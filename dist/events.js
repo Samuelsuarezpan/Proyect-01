@@ -8,7 +8,7 @@ const Events=(()=>{
   tormenta:{icon:'electric',say:'Tormenta: esquiva'},cofre:{icon:'lock',say:'¡Rompe el cofre!'},hada:{icon:'heal',say:'¡Dale al hada!'},
   estampida:{icon:'flag',say:'¡Estampida!'},fiebre:{icon:'coin',say:'¡Fiebre del oro!'}};
  const herd=['wolf','jumper','lizard','penguin'];
- let wait=40,on=null,t=0,cast=[],bolts=[],past=[],bought=null,deal=null,near=0,drip=0,count=0;
+ let wait=40,on=null,t=0,cast=[],bolts=[],past=[],deal=null,near=0,drip=0,count=0;
  const reset=()=>{wait=rnd(22,42);on=null;t=0;cast=[];bolts=[];past=[];count=0};
  const boss=()=>enemies.some(e=>e.type==='boss'&&!e.dead)||Bosses.intro>0;
  const coin=(x,y,o)=>gems.push({x:clamp(x,LEFT+10,RIGHT-10),y:clamp(y,DANGER+15,FLOOR-14),age:0,phase:rnd(0,6.28),gone:false,value:1,...o});
@@ -17,13 +17,13 @@ const Events=(()=>{
  function end(){on=null;cast=cast.filter(a=>a.leave);bolts=[];deal=null;wait=rnd(14,30)*Paths.calm}
  // Un sitio del campo que no pise ningún muro.
  function spot(){for(let i=0;i<40;i++){const x=rnd(50,370),y=DANGER+rnd(.3,.7)*(FLOOR-DANGER);if(Divide.list.every(q=>{const ax=q.x2-q.x,ay=q.y2-q.y,k=clamp(((x-q.x)*ax+(y-q.y)*ay)/(ax*ax+ay*ay||1),0,1);return Math.hypot(x-q.x-ax*k,y-q.y-ay*k)>q.r+30}))return [x,y]}return [gunX<210?300:120,DANGER+200]}
- const goods=()=>[life<MAX_LIFE&&{icon:'heal',cost:25,give(){life++}},{icon:'spread',cost:12,give(){doubleShots=Math.min(20,doubleShots+12)}},{icon:'staff',cost:15,give(){addPower(70)}},{icon:'gem',cost:20,give(){xp+=need*.6}}].filter(g=>g&&g.cost<=crystals);
+ const goods=()=>[life<MAX_LIFE&&{icon:'heal',cost:25,give(){life=Math.min(MAX_LIFE,life+1)}},{icon:'spread',cost:12,give(){doubleShots=Math.min(20,doubleShots+12)}},{icon:'staff',cost:15,give(){addPower(70)}},{icon:'gem',cost:20,give(){xp+=need*.6}}].filter(g=>g&&g.cost<=crystals);
  const ready=id=>id!=='mercader'||goods().length>0;
  function begin(id){
   if(!id){const pool=Object.keys(list).filter(k=>!past.includes(k)&&ready(k));id=pool[Math.floor(Math.random()*pool.length)]}
   on=id;t=0;past=[id,...past].slice(0,2);say(list[id].say,list[id].icon);sound(880,.03,.1);const d=Math.random()<.5?1:-1,x0=d>0?-20:440,mid=DANGER+(FLOOR-DANGER)*.5;
   if(id==='duende')cast.push({k:'duende',x:x0,y:mid,r:19,d,hp:4,turn:1.6,hit:0});
-  else if(id==='mercader'){const g=goods();deal=g[Math.floor(Math.random()*g.length)];near=0;bought=false;const x=gunX<210?rnd(290,360):rnd(60,130);cast.push({k:'mercader',x:x>210?440:-20,to:x,y:DANGER+58,r:0,hit:0})}
+  else if(id==='mercader'){const g=goods();deal=g[Math.floor(Math.random()*g.length)];near=0;const x=gunX<210?rnd(290,360):rnd(60,130);cast.push({k:'mercader',x:x>210?440:-20,to:x,y:DANGER+58,r:0,hit:0})}
   else if(id==='lluvia')drip=0;
   else if(id==='tormenta')drip=.6;
   else if(id==='cofre'){const [x,y]=spot();cast.push({k:'cofre',x,y,r:22,hp:5,hit:0,drop:.45})}

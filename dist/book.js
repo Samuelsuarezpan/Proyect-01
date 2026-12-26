@@ -8,7 +8,7 @@ const Book=(()=>{
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(n))}catch{}};
  // Cada tropa cuenta para una sola familia: donde es la tropa principal y, si no, donde manda o ayuda.
  let home=null;const family=type=>{if(!home){home={};for(const k of ['t','L','s'])for(const q of Troops.squads)for(const e of q[k]||[])home[e]??=q.name}return home[type]};
- function kill(e){if(Practice.on||e.type==='boss')return;const f=family(e.type);if(!f)return;n[f]=(n[f]||0)+1;if(n[f]===GOAL){Progress.gift(PAY);combo('¡LIBRO! +'+PAY+' ORO','scroll');save()}}
+ function kill(e){if(Practice.on||e.type==='boss')return;const f=family(e.type);if(!f)return;n[f]=(n[f]||0)+1;if(n[f]===GOAL){Progress.gift(PAY);delete comboSeen['¡LIBRO! +'+PAY+' ORO'];combo('¡LIBRO! +'+PAY+' ORO','scroll');save()}}
  function show(p=page){page=(p+4)%4;state='menu';Moments.reset();Bosses.intro=0;overlay.classList.remove('hidden','menuPanel');
   panel.innerHTML='<h2>Libro</h2><div class="turn"><button class="secondary" id="prev" aria-label="Página anterior">&lt;</button><b>'+where[page]+'</b><button class="secondary" id="next" aria-label="Página siguiente">&gt;</button></div><div class="pageGrid">'+
    Troops.squads.filter(q=>q.w===page).map(q=>{const k=n[q.name]||0;return '<div class="beast entry'+(k?' won':'')+'">'+figure('e:'+q.t[0],{still:!k,flat:1})+'<span><b>'+(k?nice(q.name):'???')+'</b><small>'+(k?Learn.traits[q.name]:'Aún no lo has vencido')+'</small><em>'+(k>=GOAL?k+' bajas':k?k+'/'+GOAL+tile('coin')+PAY:'')+'</em></span></div>'}).join('')+'</div><div class="beasts duels">'+

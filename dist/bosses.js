@@ -8,7 +8,7 @@ const Bosses=(()=>{
  const solo={tar:SlimeKing,tree:OldTree,split:SpiderQueen,lich:LichKing,breaker:Minotaur,lava:LavaGiant,frost:IceDragon,yeti:SnowYeti},own=e=>solo[e.bossKind];
  const minions=e=>enemies.filter(a=>!a.dead&&a.owner===e);
  const isOpen=e=>own(e).open(e);
- function setup(e){Object.assign(e,{r:R,open:0,step:2.6,mode:'walk',low:1,gulp:0,back:0,rise:0,clink:0,grace:0,lives:(time<ROOM_TIME?2:time<ROOM_TIME*4?3:4)+(Practice.on?0:Paths.lives),armorSegments:0});own(e).setup(e);hurt0=Wound.count;api.intro=INTRO;api.who=e;beats=0;dragging=false;dragId=null}
+ function setup(e){Object.assign(e,{r:R,open:0,step:2.6,mode:'walk',low:1,gulp:0,back:0,rise:0,clink:0,grace:0,lives:3,armorSegments:0});own(e).setup(e);if(!Practice.on)e.lives+=Paths.lives;hurt0=Wound.count;api.intro=INTRO;api.who=e;beats=0;dragging=false;dragId=null}
  let seen=[],beats=0,hurt0=0;
  // Cada mundo tiene sus dos jefes: no repite hasta haber visto ambos.
  function next(){const own=HOME[roomIndex()],left=own.filter(k=>!seen.includes(k)),pool=left.length?left:own,k=pool[Math.floor(Math.random()*pool.length)];if(!left.length)seen=seen.filter(q=>!own.includes(q));seen.push(k);return k}
@@ -16,10 +16,12 @@ const Bosses=(()=>{
  // Multiplicador de daño según la guardia.
  function guard(e,b,direct){if(!e.arrived)return .05;const n=own(e).guard(e,direct);if(n<.5&&n>0&&time-(e.clink||0)>.3){e.clink=time;sound(1500,.02,.05)}return n}
  function struck(e,n){own(e).struck(e,n)}
+ // Los duelos tienen tres actos: una vida de más (puerta «Guarida») repite el primero desde cero.
+ function again(e){const {lives,max}=e;for(const a of enemies)if(a.owner===e)a.dead=true;own(e).setup(e);Object.assign(e,{lives,max,hp:max});return '¡LE QUEDAN '+lives+' VIDAS!'}
  // Cada vida es una barra entera. Al perder una se rehace, cierra la guardia, llama a los suyos y pelea más deprisa.
  function revive(e){if(!(e.lives>1))return false;e.lives--;Object.assign(e,{hp:e.max,low:1.2,open:0,gulp:0,marks:0,grace:1.3,bossWind:0,bossPhase:e.bossPhase+1,phased:false,mode:'walk',step:2,back:42});
   for(const a of minions(e))a.dead=true;for(const lane of [1,4])Troops.fit(laneEnemy(Troops.door(),Math.min(FLOOR-16,e.y+62),lane,true));for(let i=-1;i<2;i++)dropCrystal(clamp(e.x+i*30,30,390),e.y-10,2);
-  shake=.45;rings.push({x:e.x,y:e.y,r:150,t:.7,max:.7,c:'#ffe08a'});announce=own(e)?own(e).turn(e):e.lives>1?'¡LE QUEDAN '+e.lives+' VIDAS!':'¡ÚLTIMA VIDA DEL JEFE!';hordeAlert=2.1;sound(135,.06,.25);sound(66,.1,.5);return true}
+  shake=.45;rings.push({x:e.x,y:e.y,r:150,t:.7,max:.7,c:'#ffe08a'});announce=e.lives>2?again(e):own(e).turn(e);hordeAlert=2.1;sound(135,.06,.25);sound(66,.1,.5);return true}
  // El poder del héroe abre la guardia.
  function crack(e){own(e).crack(e)}
  function minion(e,dt){const o=e.owner;if(e.half||e.fruit){if(o.dead)e.dead=true;return}if(o.dead){e.dead=true;particle(e.x,e.y,'#d8f0a0',8);return}
