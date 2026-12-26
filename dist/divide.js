@@ -34,7 +34,7 @@ const Divide=(()=>{
  // repetir hasta haberlos visto todos. `beaten` cuenta los jefes vencidos.
  const skins=['hedge','brick','rock','ice'];
  let up=1,last=0,now='claro',next='claro',seen=[],forced=null,list=[],beaten=0,fight=false,hold=0;
- const chief=()=>enemies.some(e=>e.type==='boss'&&!e.dead),stage=()=>Math.floor(time/ROOM_TIME);
+ const chief=()=>enemies.some(e=>e.type==='boss'&&!e.dead),stage=()=>window.stage();
  const want=()=>forced||next,Y=f=>DANGER+f*(FLOOR-DANGER),solid=()=>up>.9;
  const place=()=>{list=shapes[now].walls(time).map(q=>({x:q.x,y:Y(q.y),x2:q.x2,y2:Y(q.y2),r:q.r}))};
  function set(id){now=id;shapes[id].cols.forEach((x,i)=>COLUMN_X[i]=x)}

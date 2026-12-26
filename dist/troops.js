@@ -24,7 +24,8 @@ const Troops=(()=>{
  const any=a=>a[Math.floor(Math.random()*a.length)];let last='';
  // Tras un salto o un pisotón: 0..1 mientras dura el polvo, -1 si no toca.
  const landed=e=>{if(!heavies.has(e.type))return -1;const u=(time*.95+(e.block||0)%3*.2)%1;return u>=.5&&u<.8?(u-.5)/.3:-1};
- const local=t=>{const w=roomIndex(t),into=t>=ROOM_TIME*4?999:t%ROOM_TIME;return squads.filter(q=>q.w===w).slice(0,Learn.squads()).filter((q,i)=>into>=Math.max(q.at,Learn.points<6?i*30:0))};
+ // Con el jefe pendiente no se preparan todavía las tropas del mundo siguiente.
+ const local=t=>{if(bossLeft())t=Math.min(t,held+(stage()+1)*ROOM_TIME-.01);const w=roomIndex(t),into=stage(t)>3?999:roomTime(t)%ROOM_TIME;return squads.filter(q=>q.w===w).slice(0,Learn.squads()).filter((q,i)=>into>=Math.max(q.at,Learn.points<6?i*30:0))};
  function choose(at=time){const ok=local(at),q=any(ok.length>1?ok.filter(q=>q.name!==last):ok);last=q.name;return q}
  // Al cambiar de mundo, los que aún no han entrado se quedan fuera.
  function enter(){enemies=enemies.filter(e=>e.type==='boss'||e.owner||e.y-e.r<FLOOR);rushes=[];plannedBlock=null;spawnTimer=Math.min(spawnTimer,.6)}

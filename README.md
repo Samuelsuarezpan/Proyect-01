@@ -1,8 +1,12 @@
-# Pocket Siege — V0.92
+# Pocket Siege — V0.93
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.93 · No se pasa de mundo sin vencer al jefe
+
+- El reloj del mundo (`roomTime`, `stage`) se para a 2 s del final mientras viva el jefe o quede premio por recoger. El reloj de la partida y la dificultad siguen corriendo.
 
 ## V0.92 · Más ligero en el móvil
 
