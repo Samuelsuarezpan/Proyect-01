@@ -1,8 +1,15 @@
-# Pocket Siege — V0.85
+# Pocket Siege — V0.86
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.86 · La muerte, con lápida
+
+- `dist/wound.js`: con el último corazón el héroe salta y cae fuera de la pantalla, y la luz se cierra en círculo.
+- `dist/tomb.js`: pantalla final de noche; la lápida cae de golpe, el tiempo se graba en la piedra (con el récord debajo) y sube el alma del héroe. Datos y botones salen a los 2,5 s; un toque lo salta. La escena se encoge si la pantalla va justa.
+- En la práctica de jefes la lápida pone lo que duró el combate.
+- Con movimiento reducido aparece todo ya grabado.
 
 ## V0.85 · Perder un corazón y tirada de reliquias
 

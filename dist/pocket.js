@@ -49,7 +49,7 @@ window.Pocket=(()=>{
  function mini(ctx,art,id,x,y,px,size){const k=id.slice(2);if(size*px<13&&tiny[k]){bitmap(ctx,'t:'+k,()=>tiny[k],x,y,px);return true}
   const e=art.frames.mini[size*px>=32?id+'+':id];if(!e)return false;ctx.imageSmoothingEnabled=false;const m=ctx.getTransform(),fx=m.b||m.c?0:m.e,fy=m.b||m.c?0:m.f;ctx.drawImage(art.mini,e.x,e.y,e.w,e.h,(Math.round(x*px-e.w/2+fx)-fx)/px,(Math.round(y*px-e.h/2+fy)-fy)/px,e.w/px,e.h/px);return true}
  // Letra de píxel: 8 o 16 puntos de alto con su propia letra, siempre a tamaño real y sin suavizado.
- const words=new Map(),scaleOf=size=>size<22?1:2;
+ const words=new Map(),scaleOf=size=>size<22?1:size===64?4:2;
  const plain=t=>String(t).replace(/−/g,'-').replace(/→/g,'>').replace(/≋/g,'~');
  function textWidth(t,size,px){return plain(t).length*8*scaleOf(size,px)/px}
  function text(ctx,t,x,y,size,col,align,px,edge){

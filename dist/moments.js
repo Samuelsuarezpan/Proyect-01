@@ -22,6 +22,7 @@ const Moments=(()=>{
   for(const b of bands){box(g,0,x+b-1,y+5,10,27);box(g,3,x+b,y+7,8,23);box(g,2,x+b+5,y+7,3,23);for(const k of [10,25])box(g,0,x+b+3,y+k,2,2)}
   box(g,0,x+25,y+1,14,16);box(g,3,x+27,y+3,10,12);box(g,2,x+34,y+3,3,12);box(g,0,x+31,y+6,3,3);box(g,0,x+32,y+9,1,4)}
  const draw={
+  tumba:g=>Tomb.draw(g),
   nivel(g,t,w,h){box(g,0,0,0,w,h);rays(g,w/2,h+6,w,t*.25,18,1);const s=Math.min(1,t/.25);
    for(let i=0;i<6;i++){const x=[8,20,33,w-34,w-21,w-9][i],y=h-((t*26+i*17)%(h+12));box(g,2,x-3,y+3,7,2);box(g,2,x-2,y+1,5,2);box(g,3,x-1,y-1,3,2)}
    box(g,3,w/2-w/2*s,0,w*s,2);box(g,3,w/2-w/2*s,h-2,w*s,2)},
@@ -45,9 +46,9 @@ const Moments=(()=>{
  function play(){const id=++run,from=performance.now(),all=[...panel.querySelectorAll('canvas.stage')];let shown=-1;
   const step=now=>{if(id!==run||!all.some(c=>c.isConnected))return;const n=Math.floor((now-from)/33);if(n!==shown){shown=n;const t=calmMotion?9:n/30;for(const c of all){const [i,id]=c.dataset.x.split(',').map(Number);draw[c.dataset.kind](c.getContext('2d'),t,c.width,c.height,i,id)}if(calmMotion&&sheet.complete)return}requestAnimationFrame(step)};step(from)}
  // `mode` cambia el aspecto de toda la pantalla mientras dura el momento.
- function open(mode){overlay.classList.remove('mNivel','mCofre','mReliquia');overlay.classList.add(mode);play()}
- function close(){run++;last=time;overlay.classList.remove('mNivel','mCofre','mReliquia')}
- function reset(){run++;last=-99;overlay.classList.remove('mNivel','mCofre','mReliquia')}
+ function open(mode){overlay.classList.remove('mNivel','mCofre','mReliquia','mMuerte','now');overlay.classList.add(mode);play()}
+ function close(){run++;last=time;overlay.classList.remove('mNivel','mCofre','mReliquia','mMuerte','now')}
+ function reset(){run++;last=-99;overlay.classList.remove('mNivel','mCofre','mReliquia','mMuerte','now')}
  // Respiro entre dos momentos; un cofre o una reliquia en camino pasan antes que el nivel.
  const free=()=>time-last>=GAP&&!Loot.pending&&!Relics.pending;
  return {spin(r,s){reel=r;stops=s},canvas,open,close,reset,free,sheet,GAP};
