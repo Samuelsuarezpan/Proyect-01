@@ -1,8 +1,14 @@
-# Pocket Siege — V0.88
+# Pocket Siege — V0.89
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.89 · Bestiario LCD a 54 puntos
+
+- 48 enemigos normales redibujados, cuatro tonos exactos y transparencia binaria sin rebaba clara. 24 fotogramas de movimiento, 6 de impacto y 10 de derrota por enemigo.
+- Atlas separado `dist/pocket-enemies54.webp` y metadatos `dist/pocket-enemies54.json`; `node tools/enemies54.cjs` regenera el atlas desde `arte/pocket-enemies54/`.
+- La presentación del LCD aumenta su densidad 1.5× sin alterar coordenadas, colisiones, tamaño visual, velocidad, héroes ni jefes. El atlas anterior sirve de reserva si no se carga el nuevo.
 
 ## V0.88 · Revisión de código y salida desde la pausa
 

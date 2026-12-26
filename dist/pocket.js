@@ -12,6 +12,7 @@ window.Pocket=(()=>{
   const t=rgb[toneOf(r,g,b)];v=a>=1?tones[toneOf(r,g,b)]:`rgba(${t},${a})`;if(memo.size>4000)memo.clear();memo.set(c,v);return v}
  // Un contexto "traducido": rellenos, trazos y degradados salen siempre en los cuatro tonos.
  function skin(g){
+  if(g===lowCtx)g=detailCtx;
   const p=CanvasRenderingContext2D.prototype;
   for(const k of ['fillStyle','strokeStyle']){const d=Object.getOwnPropertyDescriptor(p,k);Object.defineProperty(g,k,{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,on&&!raw?color(v):v)}})}
   for(const k of ['createLinearGradient','createRadialGradient'])g[k]=function(...a){const q=p[k].apply(this,a);if(!on||raw)return q;const add=q.addColorStop.bind(q);q.addColorStop=(o,c)=>add(o,color(c));return q};
@@ -28,15 +29,30 @@ window.Pocket=(()=>{
   if(o.fired&&gone<B)return at(7+gone/B*9);if(o.fireTimer<A)return at(3+(1-o.fireTimer/A)*4);return idle}
  // Todo se dibuja en un lienzo pequeño donde 1 píxel del dibujo = 1 píxel de la pantalla. Al terminar,
  // cada píxel pasa a su tono exacto: ni bordes difuminados ni medios píxeles.
- const low=document.createElement('canvas'),lowCtx=low.getContext('2d',{willReadFrequently:true}),P32=new Uint32Array(rgb.map(([r,g,b])=>(255<<24|b<<16|g<<8|r)>>>0));
- function present(out,rows){const w=low.width,h=Math.min(low.height,rows),img=lowCtx.getImageData(0,0,w,h),d=img.data,p=new Uint32Array(d.buffer);for(let i=0,k=0;i<p.length;i++,k+=4){const y=d[k]*54+d[k+1]*183+d[k+2]*19;p[i]=P32[y<15104?0:y<29440?1:y<45312?2:3]}out.putImageData(img,0,0)}
+ // Las coordenadas de todo el tablero siguen siendo las del LCD original. El búfer de
+ // presentación tiene 1.5x muestras por eje: los 54 puntos del nuevo enemigo no se reducen.
+ const DETAIL=1.5,low=document.createElement('canvas'),detail=document.createElement('canvas'),
+ detailCtx=detail.getContext('2d',{willReadFrequently:true}),P32=new Uint32Array(rgb.map(([r,g,b])=>(255<<24|b<<16|g<<8|r)>>>0));
+ let sx=DETAIL,sy=DETAIL;
+ const lowCtx=new Proxy(detailCtx,{
+  get(g,k){if(k==='canvas')return low;
+   if(k==='setTransform')return (...a)=>{if(a.length===1){const m=a[0];a=[m.a,m.b,m.c,m.d,m.e,m.f]}const [A=1,B=0,C=0,D=1,E=0,F=0]=a;g.setTransform(A*sx,B*sy,C*sx,D*sy,E*sx,F*sy)};
+   if(k==='resetTransform')return ()=>g.setTransform(sx,0,0,sy,0,0);
+   if(k==='getTransform')return ()=>{const m=g.getTransform();return new DOMMatrix([m.a/sx,m.b/sy,m.c/sx,m.d/sy,m.e/sx,m.f/sy])};
+   const v=Reflect.get(g,k,g);return typeof v==='function'?v.bind(g):v},
+  set(g,k,v){return Reflect.set(g,k,v,g)}
+ });
+ function present(out,rows){const w=detail.width,h=Math.min(detail.height,Math.round(rows*sy));if(!w||!h)return;
+  const img=detailCtx.getImageData(0,0,w,h),d=img.data,p=new Uint32Array(d.buffer);for(let i=0,k=0;i<p.length;i++,k+=4){const y=d[k]*54+d[k+1]*183+d[k+2]*19;p[i]=P32[y<15104?0:y<29440?1:y<45312?2:3]}
+  detailCtx.putImageData(img,0,0);detailCtx.save();detailCtx.setTransform(1,0,0,1,0,0);detailCtx.clearRect(0,h,w,detail.height-h);detailCtx.restore();out.clearRect(0,0,low.width,low.height)}
  function sprite(ctx,art,id,n,x,feet,px){
-  const I=art.cast.index,e=px>.72&&I[id+'+']||I[id];if(!e)return false;const f=e.f,i=(n*6<f.length?n:n%24)*6,w=f[i+2],h=f[i+3];
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(art.castSheet,f[i],f[i+1],w,h,(Math.round(x*px)+f[i+4])/px,(Math.round(feet*px)+f[i+5])/px,w/px,h/px);return true}
+  const high=art.enemies54?.index[id],I=art.cast.index,e=high||(px>.72&&I[id+'+'])||I[id];if(!e)return false;
+  const d=high?art.enemies54.scale:1,f=e.f,i=(n*6<f.length?n:n%24)*6,w=f[i+2],h=f[i+3];
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(high?art.enemies54Sheet:art.castSheet,f[i],f[i+1],w,h,(Math.round(x*px*d)+f[i+4])/(px*d),(Math.round(feet*px*d)+f[i+5])/(px*d),w/(px*d),h/(px*d));return true}
  // Altura de los pies: justo bajo la zona de golpe.
  const feet=(art,id,y,r)=>y+r+2;
  // Figuras vivas de los menús: cada <canvas data-fig> enseña su ciclo.
- function figures(root,t,calm){const art=window.cartoonArt;if(!art?.cast)return;for(const c of root.querySelectorAll('canvas[data-fig]')){const n=calm||c.dataset.still?0:Math.floor((t/(+c.dataset.beat||1))%1*24);if(c.dataset.n===String(n))continue;c.dataset.n=n;const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);sprite(g,art,c.dataset.fig,n,c.width/2,c.height-3,1);if(c.dataset.still){g.globalCompositeOperation='source-in';g.fillStyle=tones[2];g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over'}}}
+ function figures(root,t,calm){const art=window.cartoonArt;if(!art?.cast)return;for(const c of root.querySelectorAll('canvas[data-fig]')){const n=calm||c.dataset.still?0:Math.floor((t/(+c.dataset.beat||1))%1*24);if(c.dataset.n===String(n))continue;c.dataset.n=n;const g=c.getContext('2d');const d=art.enemies54?.index[c.dataset.fig]?DETAIL:1;if(!c.dataset.d){c.dataset.d=d;if(d>1){c.width=Math.round(c.width*d);c.height=Math.round(c.height*d)}}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,c.width/d,c.height/d);sprite(g,art,c.dataset.fig,n,c.width/(2*d),c.height/d-3,1);if(c.dataset.still){g.globalCompositeOperation='source-in';g.fillStyle=tones[2];g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over'}}}
  // Pinta un mapa de tonos ('0'-'3', '.' = hueco) centrado y alineado a la rejilla.
  const maps=new Map();
  function bitmap(ctx,key,rows,x,y,px){let c=maps.get(key);if(!c){rows=rows();c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const g=c.getContext('2d');rows.forEach((r,Y)=>[...r].forEach((t,X)=>{if(t!=='.'){g.fillStyle=tones[t];g.fillRect(X,Y,1,1)}}));if(maps.size>1200)maps.clear();maps.set(key,c)}
@@ -133,7 +149,7 @@ window.Pocket=(()=>{
   // Cada píxel del LCD ocupa un número entero de píxeles reales, así todos miden exactamente lo mismo.
   const lw=Math.floor(room*d/n),css=lw*n/d;
   const lh=Math.floor((T-top-6)*lw/css);M.g={G,T,d,side:(G-css)/2,top,css,u:css/W,lcd:css/lw};
-  canvas.width=low.width=lw;canvas.height=low.height=lh;game.style.setProperty('--lp',css/lw+'px');
+  canvas.width=low.width=lw;canvas.height=low.height=lh;detail.width=Math.round(lw*DETAIL);detail.height=Math.round(lh*DETAIL);sx=detail.width/lw;sy=detail.height/lh;detailCtx.imageSmoothingEnabled=false;detail.id='pocket-detail';detail.className='pocketPart';detail.setAttribute('aria-hidden','true');if(!detail.parentNode)game.append(detail);Object.assign(detail.style,{zIndex:'1',imageRendering:'pixelated',left:M.g.side+'px',top:top+'px',width:css+'px',height:lh*css/lw+'px'});game.style.setProperty('--lp',css/lw+'px');
   game.classList.toggle('short',lh<650);Object.assign(canvas.style,{left:M.g.side+'px',top:top+'px',width:css+'px',height:lh*css/lw+'px'});return M.g}
  const seedy=n=>{const v=Math.sin(n*91.7)*43758.5;return v-Math.floor(v)};
  function machine(game,overlay,floor,H,W,button){
