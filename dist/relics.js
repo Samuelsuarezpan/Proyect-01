@@ -19,7 +19,7 @@ const Relics=(()=>{
  function reset(){own=new Set();offer=[];lucky=false;wait=0;count={};reborn=false}
  function drop(kind,after=3.4){const free=list.filter(r=>!has(r.id));if(own.size>=SLOTS||!free.length){for(let i=0;i<3;i++)dropCrystal(rnd(60,360),rnd(DANGER+60,FLOOR-60),5);return}
   const bag=free.flatMap(r=>r.boss===kind&&kind?[r.id,r.id,r.id]:[r.id]);offer=[];while(offer.length<Math.min(2,free.length)){const id=bag[Math.floor(Math.random()*bag.length)];if(!offer.includes(id))offer.push(id)}
-  lucky=offer.length===2&&own.size<=SLOTS-2&&Math.random()<DOUBLE;wait=after}
+  lucky=offer.length===2&&own.size<=SLOTS-2&&(Paths.twice||Math.random()<DOUBLE);wait=after}
  const icons=()=>[...own].map(id=>{const r=list.find(r=>r.id===id);return '<span class="relic">'+tile(r.icon,'Reliquia '+r.name)+'</span>'}).join('');
 // Dos rodillos: se paran solos o al tocar. Lo que sale ya está sorteado; tocar solo adelanta la parada.
  function show(){if(state!=='play'||!offer.length)return false;dragging=false;dragId=null;state='relic';overlay.classList.remove('hidden');Chip.fx('relic');

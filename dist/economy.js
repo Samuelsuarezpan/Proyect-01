@@ -11,15 +11,15 @@ const Loot=(()=>{
  // Gema de experiencia. Con el suelo lleno, su valor se suma a la más cercana.
  function xpGem(x,y,value){if(y<DANGER-10||y>FLOOR+30)return;const own=gems.filter(g=>g.xp&&!g.gone&&!g.fly);
   if(own.length>=MAX){let best=own[0],d=1e9;for(const g of own){const q=Math.hypot(g.x-x,g.y-y);if(q<d){d=q;best=g}}best.value+=value;return}put(x,y,{xp:true,value})}
- function kill(e){const v=worth(e);if(e.type==='boss'){for(let i=-2;i<3;i++)xpGem(e.x+i*22,e.y+(i%2?14:0),3);for(const g of gems)if(!g.rare)g.fly=g.fly||1;wait=.9;return}
+ function kill(e){const v=worth(e);Events.kill(e);Book.kill(e);Goals.add('baja');if(e.type==='boss'){for(let i=-2;i<3;i++)xpGem(e.x+i*22,e.y+(i%2?14:0),3);for(const g of gems)if(!g.rare)g.fly=g.fly||1;wait=.9;return}
   if(!(e.reinforcement&&Math.random()<.25))xpGem(e.x,e.y,v);if(Math.random()<(v>1?.05:.015))put(e.x+rnd(-12,12),e.y-8,{value:1})}
  const reach=()=>(22+20*cannonLevels.gemMagnet)*(1+.25*Progress.level('iman'));
- function grab(g){if(g.fly||g.gone)return;if(g.xp){g.fly=1;if(cannonLevels.gemBlast&&++blast>=3){blast=0;burst(g)}}else{g.gone=true;if(g.rare){applyRare(g);Chip.fx('buy')}else{Fx.collect(g.x,g.y);gold(g.value);sound(1180,.014,.07)}}}
+ function grab(g){if(g.fly||g.gone)return;if(g.xp){g.fly=1;if(cannonLevels.gemBlast&&++blast>=3){blast=0;burst(g)}}else{g.gone=true;if(g.rare){applyRare(g);Chip.fx('buy')}else{Fx.collect(g.x,g.y);gold(g.value*Paths.gold);sound(1180,.014,.07)}}}
  // Gema ígnea: cada tercera gema estalla al levantarse; con Reacción en cadena, además suelta una bola.
  function burst(g){const rad=44+9*cannonLevels.gemBlast;rings.push({x:g.x,y:g.y,r:rad,t:.3,max:.3,c:'#ffba87'});for(const e of [...enemies])if(!e.dead&&Math.hypot(e.x-g.x,e.y-g.y)<rad)hurt(e,damage*(.35+.2*cannonLevels.gemBlast),null,null,true);if(evolved.has('reaction'))extra(g.x,g.y,rnd(-80,80),-240,.5)}
  function extra(x,y,vx,vy,k){if(balls.length+pinReleaseQueue.length<34)pinReleaseQueue.push(newBall(x,y,vx,vy,damage*k))}
  function gold(n){crystals+=n;crystalTotal+=n;collectionPulse=.25}
- function arrive(g){g.gone=true;picked++;taken++;collectionPulse=.25;xp+=g.value*(1+.06*Progress.level('saber'))*(activeBuild()?.name==='RECOLECTORA'?1.3:1);Relics.gem(1);
+ function arrive(g){g.gone=true;picked++;taken++;collectionPulse=.25;xp+=g.value*Paths.xp*(1+.06*Progress.level('saber'))*(activeBuild()?.name==='RECOLECTORA'?1.3:1);Relics.gem(1);Goals.add('gema');
   if(time-chimeAt>.05){chime=time-chimeAt<.5?Math.min(9,chime+1):0;chimeAt=time;sound(620*Math.pow(2,[0,2,4,7,9,12,14,16,19,21][chime]/12),.012,.06)}
   if(cannonLevels.collector&&++crystalCharge>=30){crystalCharge=0;crystalBuff=5;combo('¡COLECCIONISTA!')}
   if(cannonLevels.gemSplit&&++crystalBurst>=(cannonLevels.gemSplit===2?16:24)){crystalBurst=0;extra(gunX,TOP+12,rnd(-60,60),95,1)}}

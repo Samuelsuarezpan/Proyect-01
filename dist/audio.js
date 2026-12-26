@@ -20,7 +20,7 @@ const Chip=(()=>{
    lead:'D5-2 r-2 D5-2 F5-2 G#5-4 A5-4|D5-2 r-2 D5-2 F5-2 A5-4 D6-4|Eb5-2 r-2 Eb5-2 G5-2 Bb5-4 G5-4|A5-4 F5-4 D5-4 r-4|D5-2 r-2 D5-2 F5-2 G#5-4 A5-4|Bb5-4 F5-4 D5-4 F5-4|G5-4 Bb5-4 Eb6-4 Bb5-4|C#6-4 A5-4 E5-4 r-4|D6-6 Bb5-2 G5-4 D5-4|G5-2 A5-2 Bb5-4 D6-4 G5-4|A5-6 F5-2 D5-4 A4-4|D5-2 E5-2 F5-4 A5-4 D5-4|D6-4 Bb5-4 F5-4 Bb5-4|E5-4 G5-4 C6-4 E6-4|C#6-2 A5-2 E5-2 A5-2 C#6-2 E6-2 A5-4|C#5-4 E5-4 A5-4 r-4'}};
  // Avisos cortos: [nota, inicio y duración en ms]. Bajan la música un momento.
  const jingles={start:'D5 0 80|A5 80 80|D6 160 300',level:'G5 0 70|C6 70 70|E6 140 70|G6 210 260',relic:'D4 0 260|A4 260 260|D5 520 260|F#5 780 160|A5 940 160|D6 1100 160|F#6 1260 620',chest:'D4 280 60|D4 520 50|D#4 640 50|E4 760 50|F4 880 50|G5 1050 80|B5 1130 80|D6 1210 80|G6 1290 420',life2:'A5 0 80|D6 80 80|F#6 160 80|A6 240 520',record:'C5 0 110|E5 110 110|G5 220 110|C6 330 220|G5 550 110|C6 660 600',
-  over:'A4 0 200|G4 200 200|F4 400 200|E4 600 700',life:'E5 0 90|D#5 90 90|D5 180 90|C#5 270 260',boss:'D4 0 130|D#4 150 130|D4 300 130|G#4 450 420',win:'D5 0 90|F#5 90 90|A5 180 90|D6 270 180|A5 450 90|D6 540 480',ready:'A5 0 70|E6 70 200',buy:'B5 0 70|E6 70 220',pick:'E6 0 50|B6 50 120'};
+  over:'A4 0 200|G4 200 200|F4 400 200|E4 600 700',life:'E5 0 90|D#5 90 90|D5 180 90|C#5 270 260',boss:'D4 0 130|D#4 150 130|D4 300 130|G#4 450 420',win:'D5 0 90|F#5 90 90|A5 180 90|D6 270 180|A5 450 90|D6 540 480',ready:'A5 0 70|E6 70 200',buy:'B5 0 70|E6 70 220',pick:'E6 0 50|B6 50 120',door:'A3 0 180|E4 180 180|A4 360 180|C5 540 420'};
  const parsed={};for(const [k,s] of Object.entries(songs)){const lead={};let at=0;s.lead.split('|').forEach((bar,i)=>{at=i*16;for(const q of bar.split(' ')){const [n,l]=q.split('-');if(n!=='r')lead[at]=[midi(n),+l];at+=+l}});parsed[k]={...s,lead,chords:s.ch.split(' ').map(chord),bars:s.lead.split('|').length}}
  let ac=null,O,mode=0,song=null,step=0,next=0,duckTo=1,lastTone={},busy=[];
  try{mode=localStorage.getItem('toy-attack-muted')==='1'?2:localStorage.getItem('toy-attack-music')==='0'?1:0}catch{}
@@ -38,7 +38,7 @@ const Chip=(()=>{
   const d=s.drum[i];if(d==='k')voice(R,R.music,t,.09,150,.4,null,45);else if(d==='s')hiss(R,R.music,t,.1,.13,.8);else if(d==='h')hiss(R,R.music,t,.03,.05,2.6)}
  // Qué toca ahora: cada mundo tiene su tema y los jefes el suyo.
  function wanted(){if(state==='menu')return 'menu';if(state==='end'||state==='splash')return null;if(Bosses.intro>0||enemies.some(e=>e.type==='boss'&&!e.dead))return 'jefe';return ['bosque','cripta','volcan','cumbre'][roomIndex()]}
- const level=()=>mode?0:state==='pause'?.18:state==='upgrade'||state==='relic'?.28:.5;
+ const level=()=>mode?0:state==='pause'?.18:state==='upgrade'||state==='relic'||state==='path'?.28:.5;
  function tick(){if(!ac||ac.state!=='running')return;const t=ac.currentTime,w=mode?null:wanted();
   O.music.gain.setTargetAtTime(level()*duckTo,t,.05);
   if(w!==song){song=w;step=0;next=t+.12}

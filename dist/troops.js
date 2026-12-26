@@ -16,7 +16,7 @@ const Troops=(()=>{
  // que avanzan a pisotones; cumbre, filas que patinan juntas.
  const nature=[{hp:.78,v:1},{hp:.92,v:.88},{hp:1.2,v:.8},{hp:1.05,v:.96}],GRAVE=1.1;
  const hoppers=new Set(['bud','mini','splitter']),heavies=new Set(['tank','brute','breaker','commander','crystalline','carrier']),divers=new Set(['zigzag','jumper']),gliders=new Set(['snowman','shield','shell','deflector','protector','cryo','magnetic','artillery','generator']);
- const fit=e=>{const n=nature[roomIndex()];e.hp=e.max*=n.hp;e.speed*=n.v;return e};
+ const fit=e=>{const n=nature[roomIndex()];e.hp=e.max*=n.hp*Paths.hp;e.speed*=n.v;return e};
  // Paso propio: k multiplica la marcha (de media, casi 1) y lift levanta el dibujo.
  function step(e){const still=e.frozen>0;if(hoppers.has(e.type)){const u=(e.moveAge*1.15+e.phase/6.283)%1;return u<.55?[1.82,still?0:Math.sin(u/.55*Math.PI)*8]:[0,0]}
   if(heavies.has(e.type)){const u=(time*.95+(e.block||0)%3*.2)%1;return u<.5?[1.9,still?0:Math.sin(u*2*Math.PI)*4]:[.1,0]}

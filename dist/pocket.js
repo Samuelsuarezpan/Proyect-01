@@ -74,18 +74,20 @@ window.Pocket=(()=>{
  /* El castillo, en tres planos y a píxel real: la fachada del torreón al fondo, el adarve de losas donde pisa
     el héroe y, por delante de sus pies, las almenas con la cara de la muralla. F: fila donde pisa. */
  const WALK=17;let keep=null;
- function castle(ctx,w,a,F,t,calm){
-  if(!keep||keep.w!==w||keep.a!==a||keep.F!==F){keep=document.createElement('canvas');Object.assign(keep,{width:w,height:F+12-a,w,a,F});facade(keep.getContext('2d'),w,F-WALK-a,F+12-a)}
+ function castle(ctx,w,a,F,t,calm,s=0){
+  if(!keep||keep.w!==w||keep.a!==a||keep.F!==F||keep.s!==s){keep=document.createElement('canvas');Object.assign(keep,{width:w,height:F+12-a,w,a,F,s});facade(keep.getContext('2d'),w,F-WALK-a,F+12-a,s)}
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(keep,0,a);
   // Antorchas: dos llamas que alternan sin prisa.
   const y=a+Math.round((F-WALK-a)*.5),c=w>>1;for(const d of [-1,1]){const x=c+d*22,n=calm?0:Math.floor(t*5+(d>0?.5:0))%2;px(ctx,x-1,y+3,2,5,0);px(ctx,x-2,y,4,3,2);px(ctx,x-1,y-2,2,4,3);px(ctx,x-n,y-4,1,2,3)}
   ctx.restore()}
- function facade(g,w,h,H){
+ // s: cuánto ha crecido (progress.js): 1 estandartes, 2 torres interiores, 3 ventanas, 4 escudos en la muralla,
+ // 5 blasón sobre el portón, 6 piedra labrada, 7 coronas.
+ function facade(g,w,h,H,s){
   const c=w>>1,B=(x,y,a,b,t)=>px(g,Math.round(x),Math.round(y),a,b,t),rnd=seedy;
   B(0,0,w,H,0);
   // Lienzo de piedra con sillares sueltos: textura justa para que el héroe destaque.
   B(0,6,w,h-6,1);
-  for(let y=9,r=0;y<h-3;y+=6,r++)for(let x=c%14-14+(r%2?7:0);x<w;x+=14){const v=rnd(x*3+r*57);if(v>.72){B(x,y,11,1,2);B(x,y+4,12,1,0);B(x+11,y,1,5,0)}else if(v<.12)B(x+2,y+3,8,1,0)}
+  for(let y=9,r=0;y<h-3;y+=6,r++)for(let x=c%14-14+(r%2?7:0);x<w;x+=14){const v=rnd(x*3+r*57);if(v>(s>5?.3:.72)){B(x,y,11,1,2);B(x,y+4,12,1,0);B(x+11,y,1,5,0)}else if(v<.12)B(x+2,y+3,8,1,0)}
   const crown=(x0,x1,y,m)=>{B(x0,y+4,x1-x0,3,2);B(x0,y+4,x1-x0,1,3);B(x0,y+7,x1-x0,1,0);for(let x=x0;x<x1;x+=m){const q=Math.min(m-3,x1-x);B(x,y,q,5,2);B(x,y,q,1,3);B(x+q-1,y+1,1,4,1)}};
   crown(c%9-9,w+9,2,9);
   const slit=(x,y)=>{B(x-3,y-1,6,10,0);B(x-2,y-2,4,1,0);B(x-2,y,4,8,3);B(x-2,y-1,4,1,3);B(x-1,y-1,1,9,0);B(x-2,y+4,4,1,0);B(x-4,y+9,8,1,2)};
@@ -97,15 +99,18 @@ window.Pocket=(()=>{
   const gh=Math.min(h-9,26);for(let i=0;i<gh;i++){const q=i<6?[7,9,11,12,13,13][i]:14;B(c-q-2,h-gh+i-2,q*2+4,1,3)}for(let i=0;i<gh;i++){const q=i<6?[6,8,10,11,12,12][i]:13;B(c-q-1,h-gh+i-1,q*2+2,1,0)}
   for(let x=-9;x<=9;x+=6)B(c+x-1,h-gh+3,2,gh-3,1);for(let y=h-gh+6;y<h;y+=6)B(c-11,y,22,1,1);
   const end=c-14,mid=Math.round(c*.56),win=Math.round((mid+end)/2);
-  for(const d of [-1,1]){banner(c+d*(22+mid-12>>1),12,Math.min(17,h-14));slit(c+d*win,Math.max(11,Math.round(h*.42)));tower(c+d*mid,9);tower(c+d*end,13)}
+  const lit=(x,y)=>{B(x-3,y-3,7,10,0);B(x-2,y-2,5,8,3);B(x,y-2,1,8,1);B(x-2,y+1,5,1,1)},crest=(x,y)=>{B(x-6,y,13,9,0);B(x-5,y+9,11,2,0);B(x-3,y+11,7,1,0);B(x-5,y+1,11,7,3);B(x-4,y+8,9,1,3);B(x-2,y+9,5,1,3);B(x-1,y+1,3,9,0);B(x-5,y+4,11,2,0)},top=(x,y)=>{B(x-6,y-1,13,8,0);B(x-5,y+3,11,3,3);for(const q of [-5,-1,3])B(x+q,y,3,3,3);B(x-1,y+4,2,1,0)};
+  for(const d of [-1,1]){if(s>0)banner(c+d*(22+mid-12>>1),12,Math.min(17,h-14));else B(c+d*(22+mid-12>>1)-4,h-10,8,1,0);slit(c+d*win,Math.max(11,Math.round(h*.42)));if(s>1)tower(c+d*mid,9);tower(c+d*end,13);if(s>2){lit(c+d*(mid+13),Math.round(h*.5));lit(c+d*(end-18),Math.round(h*.5))}if(s>6){top(c+d*end,1);top(c+d*mid,1)}}
+  if(s>4)crest(c,Math.max(1,h-gh-7));
   // Adarve: sombra del torreón y losas grandes.
   B(0,h,w,H-h,3);B(0,h,w,1,0);B(0,h+1,w,2,1);B(0,h+3,w,1,2);
   for(let y=h+9,r=0;y<H;y+=6,r++){B(0,y,w,1,2);for(let x=c%22-22+(r%2?11:0);x<w;x+=22)B(x,y-5,1,5,2)}}
  // Almenas de delante y cara de la muralla: tapan la punta de los pies. En peligro parpadea.
- function rampart(ctx,w,F,b,alarm){ctx.save();ctx.setTransform(1,0,0,1,0,0);const c=w>>1,y=F-2,X=(c-7)%20;
+ function rampart(ctx,w,F,b,alarm,s=0){ctx.save();ctx.setTransform(1,0,0,1,0,0);const c=w>>1,y=F-2,X=(c-7)%20;
   px(ctx,0,y+6,w,b-y-6,0);px(ctx,0,y+7,w,2,3);px(ctx,0,y+9,w,1,2);
   for(let x=X-20;x<w;x+=20){px(ctx,x,y-1,14,10,0);px(ctx,x+1,y,12,3,3);px(ctx,x+1,y+3,12,6,2);px(ctx,x+12,y+3,1,6,1);px(ctx,x+1,y+3,12,1,1)}
   const h=5;for(let q=y+11,r=0;q<b-1;q+=h,r++)for(let x=c%16-16+(r%2?8:0);x<w;x+=16){const n=Math.min(h-1,b-q);px(ctx,x+1,q,15,n,alarm?2:1);px(ctx,x+1,q,15,1,alarm?3:2)}
+  if(s>3)for(let x=X-13,i=0;x<w;x+=20,i++){if(i%2)continue;px(ctx,x-4,y+7,9,8,0);px(ctx,x-3,y+15,7,1,0);px(ctx,x-3,y+8,7,6,3);px(ctx,x-2,y+14,5,1,3);px(ctx,x,y+8,1,7,1);px(ctx,x-3,y+10,7,1,1)}
   px(ctx,0,b,w,1,0);px(ctx,0,b+1,w,4,2);ctx.restore()}
  // Sombra ovalada en el suelo: da altura a todo lo que está de pie o vuela.
  const fly=new Set(['bee','eye','zigzag','jumper','skater','ghost','parasite','chameleon']);

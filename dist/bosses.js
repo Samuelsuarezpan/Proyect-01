@@ -8,8 +8,8 @@ const Bosses=(()=>{
  const solo={tar:SlimeKing,tree:OldTree,split:SpiderQueen,lich:LichKing,breaker:Minotaur,lava:LavaGiant,frost:IceDragon,yeti:SnowYeti},own=e=>solo[e.bossKind];
  const minions=e=>enemies.filter(a=>!a.dead&&a.owner===e);
  const isOpen=e=>own(e).open(e);
- function setup(e){Object.assign(e,{r:R,open:0,step:2.6,mode:'walk',low:1,gulp:0,back:0,rise:0,clink:0,grace:0,lives:time<ROOM_TIME?2:time<ROOM_TIME*4?3:4,armorSegments:0});own(e).setup(e);api.intro=INTRO;api.who=e;beats=0;dragging=false;dragId=null}
- let seen=[],beats=0;
+ function setup(e){Object.assign(e,{r:R,open:0,step:2.6,mode:'walk',low:1,gulp:0,back:0,rise:0,clink:0,grace:0,lives:(time<ROOM_TIME?2:time<ROOM_TIME*4?3:4)+(Practice.on?0:Paths.lives),armorSegments:0});own(e).setup(e);hurt0=Wound.count;api.intro=INTRO;api.who=e;beats=0;dragging=false;dragId=null}
+ let seen=[],beats=0,hurt0=0;
  // Cada mundo tiene sus dos jefes: no repite hasta haber visto ambos.
  function next(){const own=HOME[roomIndex()],left=own.filter(k=>!seen.includes(k)),pool=left.length?left:own,k=pool[Math.floor(Math.random()*pool.length)];if(!left.length)seen=seen.filter(q=>!own.includes(q));seen.push(k);return k}
  function rune(p){for(const e of enemies)if(e.type==='boss'&&!e.dead)own(e)?.rune?.(e,p)}
@@ -34,7 +34,7 @@ const Bosses=(()=>{
   if(!e.arrived){e.y=Math.max(stop,e.y-70*dt);e.stomp=(e.stomp||0)-dt;if(e.stomp<=0){e.stomp=.42;shake=.2;sound(62,.12,.22);for(const d of [-1,1])smoke(e.x+d*34,e.y+e.r,13)}if(e.y<=stop+.01){e.arrived=true;shake=.55;sound(48,.16,.6);rings.push({x:e.x,y:e.y,r:190,t:.6,max:.6,c:'#ffe08a'});for(const a of enemies)if(a!==e&&!a.dead&&!a.owner&&Math.hypot(a.x-e.x,a.y-e.y)<150)a.ky=(a.ky||0)+130;}return}
   own(e).motion(e,dt)}
  // Premio: cristales y, si falta, una vida.
- function reward(e){Chip.fx('win');if(Practice.on)return Practice.beat();Learn.win();if(Learn.relics)Relics.drop(e.bossKind);Progress.award(e.bossKind);for(let i=-2;i<3;i++)dropCrystal(clamp(e.x+i*26,30,390),e.y-10,3);if(life<MAX_LIFE){life++;addLabel(e.x,e.y-30,'+1','heart')}}
+ function reward(e){Chip.fx('win');if(Practice.on)return Practice.beat();Learn.win();if(Learn.relics)Relics.drop(e.bossKind);Goals.add('jefe');if(Wound.count===hurt0)Goals.add('limpio');Paths.open();Progress.award(e.bossKind);for(let i=-2;i<3;i++)dropCrystal(clamp(e.x+i*26,30,390),e.y-10,3);if(life<MAX_LIFE){life++;addLabel(e.x,e.y-30,'+1','heart')}}
  const INK='#102c20',ink=c=>Pocket.on?c:null;
  function under(){for(const e of enemies)if(e.type==='boss'&&!e.dead)own(e).under(e)}
  // Encima: guardia cerrada (anillo roto y escudo) o punto débil (flechas).

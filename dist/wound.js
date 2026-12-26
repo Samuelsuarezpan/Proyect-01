@@ -3,9 +3,9 @@
    Va con el reloj real, así también se ve en el último corazón, antes de la pantalla final. */
 const Wound=(()=>{
  const T=['#102c20','#35603b','#8bac50','#c7d98b'],LONG=1.25,END=2.6,R=34;
- let from=-9,marks=[],run=0,left=0,rows=null;
+ let from=-9,marks=[],run=0,left=0,rows=null,count=0;
  const age=()=>performance.now()/1000-from,last=()=>left<=0,long=()=>last()?END:LONG,on=()=>age()<long();
- function hit(x){
+ function hit(x){count++;
   from=performance.now()/1000;left=Math.max(0,life);marks.push({x:clamp(x,30,390),s:marks.length*7+3});shake=Math.max(shake,.6);flash=0;
   for(let i=0;i<12;i++)chip(clamp(x,20,400)+rnd(-26,26),DANGER+4,rnd(.3,2.8),rnd(90,210),4);
   sound(58,.22,.55);sound(41,.2,.8);if(!calmMotion){slowmo=Math.max(slowmo,.5);try{navigator.vibrate?.([70,50,140])}catch{}}
@@ -43,5 +43,5 @@ const Wound=(()=>{
   const g=15,yy=y0+R+16;px(3,cx-MAX_LIFE*g/2-5,yy-9,MAX_LIFE*g+10,19);px(0,cx-MAX_LIFE*g/2-4,yy-8,MAX_LIFE*g+8,17);for(let i=0;i<MAX_LIFE;i++)Pocket.bitmap(ctx,'t:'+(i<left?'heart':'empty'),()=>Pocket.tiny[i<left?'heart':'empty'],Math.round(cx+(i-(MAX_LIFE-1)/2)*g),yy,1)}
   ctx.restore();hero();ctx.save();ctx.setTransform(1,0,0,1,0,0);iris(t);
   ctx.restore()}
- return {hit,then,reset,draw,wall,jolt,on,fell,get marks(){return marks}};
+ return {hit,then,reset,draw,wall,jolt,on,fell,get count(){return count},get marks(){return marks}};
 })();

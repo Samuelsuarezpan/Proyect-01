@@ -1,8 +1,17 @@
-# Pocket Siege — V0.86
+# Pocket Siege — V0.87
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.87 · Sorpresas, puertas y motivos para volver
+
+- `dist/events.js`: ocho sorpresas al azar (duende, mercader, lluvia de oro, tormenta, cofre, hada, estampida y fiebre del oro). Nunca coinciden con un jefe, no repiten las dos últimas y ninguna quita corazones. Empiezan en la segunda partida; mientras dura una llegan menos tropas.
+- `dist/paths.js`: tras cada jefe, dos puertas (tranquila o peligrosa con más premio) cuyo efecto dura hasta el siguiente. Aparecen cuando ya se han abierto tres novedades.
+- `dist/goals.js`: tres misiones a la vez que pagan oro. `dist/book.js`: libro de monstruos por mundos; 60 bajas de una familia pagan 40 de oro. `dist/graves.js`: cementerio con las seis mejores partidas y quién acabó con ellas.
+- El botón «Jefes» desaparece: los jefes ya vencidos se repiten desde el libro (`dist/practice.js`).
+- El castillo crece en ocho aspectos (0 a 7) según lo comprado en el Taller (`Progress.castle`); se ve en la partida y en el Taller.
+- Resetear borra también misiones, libro y tumbas.
 
 ## V0.86 · La muerte, con lápida
 
