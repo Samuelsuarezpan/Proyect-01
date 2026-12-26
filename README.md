@@ -1,8 +1,14 @@
-# Pocket Siege — V0.96
+# Pocket Siege — V0.97
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.97 · Dos tipos de frase
+
+- Las frases de `story-texts.js` con `stop:true` paran la partida (estado `talk`) hasta tocar la pantalla; las demás siguen saliendo mientras se juega.
+- Se distinguen por la trama sobre la pantalla, el aviso «TOCA PARA SEGUIR» y el borde granate de la burbuja. El toque no mueve al héroe ni lanza el poder.
+- Una frase que para puede tener varias partes: `text:['una','otra']`. Como mucho una por partida (`pace.stops`).
 
 ## V0.96 · La Arquera
 
