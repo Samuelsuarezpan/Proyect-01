@@ -200,6 +200,7 @@ html.pocket .loadout{align-items:center}html.pocket .loadout .slots{display:flex
 <body><main id="game"><canvas id="canvas" aria-label="Tablero de defensa Plinko: arrastra horizontalmente para apuntar"></canvas><div id="overlay"><div class="panel" id="panel"></div></div></main>
 <script src="./cartoon-anim.js"></script>
 <script src="./pocket.js"></script>
+<script src="./siege-motion/manifest-data.js"></script><script src="./siege-motion/state-selector.js"></script><script src="./siege-motion/runtime.js"></script>
 <script src="./pocket-pegs.js"></script><script src="./wound.js"></script><script src="./tomb.js"></script><script src="./graves.js"></script><script src="./goals.js"></script><script src="./book.js"></script><script src="./paths.js"></script><script src="./events.js"></script><script src="./duel.js"></script><script src="./boss-slime.js"></script><script src="./boss-tree.js"></script><script src="./boss-spider.js"></script><script src="./boss-lich.js"></script><script src="./boss-bull.js"></script><script src="./boss-lava.js"></script><script src="./boss-dragon.js"></script><script src="./boss-yeti.js"></script><script src="./bosses.js"></script><script src="./practice.js"></script><script src="./board.js"></script><script src="./progress.js"></script><script src="./worlds.js"></script><script src="./relics.js"></script><script src="./troops.js"></script><script src="./coach.js"></script><script src="./moments.js"></script><script src="./learn.js"></script><script src="./divide.js"></script><script src="./economy.js"></script><script src="./effects.js"></script><script src="./world-bg.js"></script><script src="./audio.js"></script><script src="./splash.js"></script>
 <script>
 'use strict';
@@ -748,7 +749,7 @@ function strike(e,n,b){
 function figureOf(art,id,e,y,k){
  const [bx,by]=bumpOf(e),out=e.grave>0?Math.min(1,e.grave/Troops.GRAVE):0;
  if(out){ctx.save();ctx.beginPath();ctx.rect(e.x-60,y-130,120,130);ctx.clip()}
- Pocket.sprite(ctx,art,id,Pocket.frame(e,time,calmMotion),e.x+bx,y+by-Troops.lift(e)+out*50,k);
+ if(!window.SiegeMotion?.boss(ctx,id,e,e.x+bx,y+by-Troops.lift(e)+out*50,k,time,calmMotion))Pocket.sprite(ctx,art,id,Pocket.frame(e,time,calmMotion),e.x+bx,y+by-Troops.lift(e)+out*50,k);
  if(out){ctx.restore();ctx.fillStyle='#102c20';for(const [x,w,h] of [[-20,12,3],[-11,22,6],[8,13,4]])ctx.fillRect(Math.round((e.x+x)*k)/k,Math.round((y-h/2)*k)/k,Math.round(w*k)/k,Math.max(1,Math.round(h*k))/k)}
 }
 function bumpOf(e){const b=e.bump,q=b?(time-b.t)/BUMP:1;if(calmMotion||!(q>=0&&q<1))return [0,0];const k=b.k*(q<.22?Math.sin(q/.22*Math.PI/2):Math.pow(1-(q-.22)/.78,2));return [b.x*k,b.y*k]}
@@ -1301,7 +1302,7 @@ function drawCartoonHero(){
  const a=window.CartoonMotion.hero(time,shot,fireTimer,targetX-gunX,calmMotion),art=window.cartoonArt;
  if(cast)a.frame=cast.id==='rapid'?(shot>.06?2:1):cast.id==='impact'?(cast.n?2:1):1;
  if(power>=100&&state==='play'){ctx.globalAlpha=calmMotion?.5:.4+.2*Math.sin(time*7);Pocket.on?ellipse(gunX,HERO_Y-1,38,5,'#102c20'):ellipse(gunX,104,27,6,'#ffd95a');ctx.globalAlpha=1}
- if(art?.pocket){Pocket.shade(ctx,gunX,HERO_Y-3,30,canvas.width/W);const c=cast&&{k:cast.t/heroPowers[cast.id].time,hold:cast.id==='normal'&&cast.t<1.15},k=canvas.width/W;return Pocket.sprite(ctx,art,'h:'+starter,Pocket.heroFrame({t:time,rate:fireRate,fireTimer,fired:time>0&&balls.length+kills+shot>0,active:state==='play'&&cannonFreeze<=0,cast:c,calm:calmMotion}),gunX+Wound.jolt(),HERO_Y,k)}
+ if(art?.pocket){Pocket.shade(ctx,gunX,HERO_Y-3,30,canvas.width/W);const c=cast&&{k:cast.t/heroPowers[cast.id].time,hold:cast.id==='normal'&&cast.t<1.15},k=canvas.width/W;return window.SiegeMotion?.hero(ctx,starter,{t:time,rate:fireRate,fireTimer,fired:time>0&&balls.length+kills+shot>0,active:state==='play'&&cannonFreeze<=0,cast,calm:calmMotion},gunX+Wound.jolt(),HERO_Y,k)||Pocket.sprite(ctx,art,'h:'+starter,Pocket.heroFrame({t:time,rate:fireRate,fireTimer,fired:time>0&&balls.length+kills+shot>0,active:state==='play'&&cannonFreeze<=0,cast:c,calm:calmMotion}),gunX+Wound.jolt(),HERO_Y,k)}
  const rig=art?.rig,sheet=art?.heroes?.[starter];
  if(rig&&sheet){
   const c=cast&&{k:cast.t/heroPowers[cast.id].time,hold:cast.id==='normal'&&cast.t<1.15};
@@ -1324,7 +1325,7 @@ function drawChips(){const n=canvas.width/W;ctx.save();ctx.setTransform(1,0,0,1,
 function drawCartoonDeaths(){
  const art=window.cartoonArt;if(!art)return;
  cartoonDeaths=cartoonDeaths.filter(q=>time-q.born<q.ttl);
- for(const d of cartoonDeaths){if(art.pocket){Fx.death(d,art);continue}const k=Math.max(0,(time-d.born)/d.ttl),pose=window.CartoonMotion.death(k,calmMotion,d.boss);spriteDraw(art.image,art.index[d.key],d.x,d.y,enemySize(d.type,d.r,art.index[d.key]),pose)}
+ for(const d of cartoonDeaths){if(art.pocket){if(!window.SiegeMotion?.death(ctx,d,time,canvas.width/W,calmMotion))Fx.death(d,art);continue}const k=Math.max(0,(time-d.born)/d.ttl),pose=window.CartoonMotion.death(k,calmMotion,d.boss);spriteDraw(art.image,art.index[d.key],d.x,d.y,enemySize(d.type,d.r,art.index[d.key]),pose)}
 }
 // Castle wall under the hero: battlements, walkway and worn stones. Painted once per screen size.
 let wallArt=null;

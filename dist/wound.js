@@ -15,7 +15,7 @@ const Wound=(()=>{
  function reset(){run++;from=-9;marks=[];document.querySelector('#game')?.classList.remove('ouch','thud')}
  // Último corazón: el héroe da un salto y cae fuera de la pantalla.
  const fell=()=>last()&&state==='end'&&!calmMotion&&age()>.45&&age()<END+1;
- function hero(){const t=age()-.45,art=window.cartoonArt;if(!fell()||!art?.cast)return;const y=HERO_Y-t*330+t*t*640;if(y<FLOOR+90)Pocket.sprite(ctx,art,'h:'+starter,0,gunX+Math.sin(t*3)*8,y,canvas.width/W)}
+ function hero(){const t=age()-.45,art=window.cartoonArt;if(!fell()||!art?.cast)return;const y=HERO_Y-t*330+t*t*640;if(y<FLOOR+90&&!window.SiegeMotion?.heroFall(ctx,starter,gunX+Math.sin(t*3)*8,y,canvas.width/W,t/.8))Pocket.sprite(ctx,art,'h:'+starter,0,gunX+Math.sin(t*3)*8,y,canvas.width/W)}
  // La luz se cierra en círculo sobre el hueco que deja.
  function iris(t){if(!last()||calmMotion||state!=='end'||t<1.25)return;const n=canvas.width/W,k=t-1.25,w=canvas.width,h=canvas.height,cx=gunX*n,cy=(HERO_Y-18)*n,far=Math.hypot(w,h),r=k<.6?far+(30-far)*(1-(1-k/.6)**2):k<.95?30:Math.max(0,30*(1-(k-.95)/.2));for(let y=0;y<h;y++){const d=y-cy,x=Math.abs(d)<r?Math.sqrt(r*r-d*d):0;if(!x){px(0,0,y,w,1);continue}const a=Math.round(cx-x),b=Math.round(cx+x);if(a>0)px(0,0,y,a,1);if(b<w)px(0,b,y,w-b,1)}}
  const jolt=()=>{const t=age();return t<.4&&!calmMotion?Math.round(Math.sin(t*46)*5*(1-t/.4)):0};
@@ -45,3 +45,4 @@ const Wound=(()=>{
   ctx.restore()}
  return {hit,then,reset,draw,wall,jolt,on,fell,get count(){return count},get marks(){return marks}};
 })();
+

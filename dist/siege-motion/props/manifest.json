@@ -1,0 +1,72 @@
+{
+  "snowball": {
+    "file": "snowball.png",
+    "cell": 64,
+    "frames": 24,
+    "columns": 6,
+    "rows": 4
+  },
+  "iceBlock": {
+    "file": "iceBlock.png",
+    "cell": 96,
+    "frames": 24,
+    "columns": 6,
+    "rows": 4
+  },
+  "egg": {
+    "file": "egg.png",
+    "cell": 64,
+    "frames": 24,
+    "columns": 6,
+    "rows": 4
+  },
+  "web": {
+    "file": "web.png",
+    "cell": 64,
+    "frames": 24,
+    "columns": 6,
+    "rows": 4
+  },
+  "fruit": {
+    "file": "fruit.png",
+    "cell": 64,
+    "frames": 24,
+    "columns": 6,
+    "rows": 4
+  },
+  "fist": {
+    "file": "fist.png",
+    "cell": 64,
+    "frames": 24,
+    "columns": 6,
+    "rows": 4
+  },
+  "portal": {
+    "file": "portal.png",
+    "cell": 80,
+    "frames": 24,
+    "columns": 6,
+    "rows": 4
+  },
+  "candle": {
+    "file": "candle.png",
+    "cell": 64,
+    "frames": 24,
+    "columns": 6,
+    "rows": 4
+  },
+  "axe": {
+    "file": "axe.png",
+    "cell": 64,
+    "frames": 24,
+    "columns": 6,
+    "rows": 4
+  },
+  "shield": {
+    "file": "shield.png",
+    "cell": 64,
+    "frames": 24,
+    "columns": 6,
+    "rows": 4
+  }
+}
