@@ -1,8 +1,15 @@
-# Pocket Siege — V0.93
+# Pocket Siege — V0.94
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.94 · Oro por los poderes al máximo y más combos
+
+- Un poder al máximo sigue en el mazo: si le toca salir, su carta es oro (+25) con su icono y «MÁX» (`Loot.maxed`).
+- `dist/arcana.js`: Ráfaga (empuja a la tropa), Marca (recibe más daño), Almas (persiguen a otro enemigo) y Trébol (golpe crítico). Se desbloquean en dos pasos nuevos de `learn.js`.
+- 17 combos nuevos (24 en total) y 3 evoluciones: Tifón, Segador y Premio Gordo. Todos los poderes combinan con algo.
+- La segunda carta suele ofrecer un poder que combine con los que ya se llevan.
 
 ## V0.93 · No se pasa de mundo sin vencer al jefe
 

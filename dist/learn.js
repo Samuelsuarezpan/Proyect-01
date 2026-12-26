@@ -10,8 +10,10 @@ const Learn=(()=>{
   {icon:'electric',name:'3 cartas nuevas',text:'Rayo, Veneno y Esquirlas',cards:['electric','venom','shards']},
   {icon:'wall',name:'Campo: Placas',text:'Busca el hueco que se mueve',field:'placas'},
   {icon:'gemMagnet',name:'Objetos',text:'Imán y bomba por el suelo',items:['iman','bomba']},
+  {icon:'wind',name:'2 cartas nuevas',text:'Ráfaga y Trébol',cards:['wind','luck']},
   {icon:'wall',name:'Campo: Setos',text:'Tres calles cortas',field:'setos'},
   {icon:'wind',name:'Mundos vivos',text:'Cada mundo tiene su propia regla',rules:1},
+  {icon:'skull',name:'2 cartas nuevas',text:'Marca y Almas',cards:['target','skull']},
   {icon:'wall',name:'Campo: Ruinas',text:'Cuela bolas por las ventanas',field:'ruinas'},
   {icon:'gem',name:'5 cartas de gemas',text:'Recoger gemas también ataca',cards:['gemMagnet','miner','collector','gemBlast','gemSplit']},
   {icon:'wall',name:'Campo: Pasillos',text:'Tres calles enteras',field:'pasillos'},
@@ -25,8 +27,8 @@ const Learn=(()=>{
  // Primera vez que llega cada familia: qué hace.
  const traits={SLIMES:'avanzan a saltos',GOBLINS:'rápidos y en zigzag',LOBOS:'cargan en manada',ABEJAS:'vuelan de lado a lado',SETAS:'curan a los suyos',HUESOS:'salen de la tierra','MURCIÉLAGOS':'se lanzan en picado','ARAÑAS':'caminan de lado',MOMIAS:'se levantan una vez',OJOS:'esquivan las bolas',FANTASMAS:'se desvanecen',DIABLILLOS:'explotan al caer',ORCOS:'lentos y duros',SALAMANDRAS:'encienden piezas',TORTUGAS:'se esconden al golpe','GÓLEMS':'dejan cristales','PINGÜINOS':'patinan de lado','MUÑECOS':'crecen con el tiempo',CABALLEROS:'llevan escudo',MAGOS:'lanzan hechizos'};
  let points=0,met={},fresh=null,won=false,open=null,queue=[];
- try{const m=JSON.parse(localStorage.getItem(KEY)||'{}');points=Math.max(0,Math.floor(Number(m.points)||0));met=m.met||{}}catch{}
- const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({points,met}))}catch{}};
+ try{const m=JSON.parse(localStorage.getItem(KEY)||'{}');points=Math.max(0,Math.floor(Number(m.points)||0));if(!m.v)points+=(points>=8)+(points>=6);/* dos pasos nuevos intercalados en V0.94 */met=m.met||{}}catch{}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({points,met,v:2}))}catch{}};
  function build(){open={cards:new Set(base.cards),items:new Set(base.items),pieces:new Set(base.pieces),fields:[...base.fields],relics:false,rules:false};for(const s of path.slice(0,points)){for(const c of s.cards||[])open.cards.add(c);for(const c of s.items||[])open.items.add(c);for(const c of s.pieces||'')open.pieces.add(c);if(s.field)open.fields.push(s.field);if(s.relics)open.relics=true;if(s.rules)open.rules=true}}
  build();
  function step(){fresh=path[points]||null;if(!fresh)return;points++;build();save()}

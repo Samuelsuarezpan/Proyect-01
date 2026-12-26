@@ -2,7 +2,7 @@
    pone en su columna o si las toca una bola). Oro: solo para el Taller y para cambiar cartas. Seis poderes como
    mucho por partida; los jefes dejan un cofre con 1, 3 o 5 mejoras, y las evoluciones solo salen de ahí. */
 const Loot=(()=>{
- const SLOTS=6,MAX=70,TOUGH_XP=new Set(['tank','brute','shield','shell','jumper','regen','deflector','ghost','skater','breeder','pusher','fuser','fused','carrier','thief','shard','turtle','mummy','eye']);
+ const SLOTS=6,GOLD=25,MAX=70,TOUGH_XP=new Set(['tank','brute','shield','shell','jumper','regen','deflector','ghost','skater','breeder','pusher','fuser','fused','carrier','thief','shard','turtle','mummy','eye']);
  let evolved=new Set(),wait=0,picked=0,blast=0,chime=0,chimeAt=-9,taken=0,prize=null;
  const count={};
  function reset(){evolved=new Set();wait=picked=blast=chime=taken=0;chimeAt=-9;prize=null}
@@ -16,13 +16,13 @@ const Loot=(()=>{
  const reach=()=>(22+20*cannonLevels.gemMagnet)*(1+.25*Progress.level('iman'));
  function grab(g){if(g.fly||g.gone)return;if(g.xp){g.fly=1;if(cannonLevels.gemBlast&&++blast>=3){blast=0;burst(g)}}else{g.gone=true;if(g.rare){applyRare(g);Chip.fx('buy')}else{Fx.collect(g.x,g.y);gold(g.value*Paths.gold);sound(1180,.014,.07)}}}
  // Gema ígnea: cada tercera gema estalla al levantarse; con Reacción en cadena, además suelta una bola.
- function burst(g){const rad=44+9*cannonLevels.gemBlast;rings.push({x:g.x,y:g.y,r:rad,t:.3,max:.3,c:'#ffba87'});for(const e of [...enemies])if(!e.dead&&Math.hypot(e.x-g.x,e.y-g.y)<rad)hurt(e,damage*(.35+.2*cannonLevels.gemBlast),null,null,true);if(evolved.has('reaction'))extra(g.x,g.y,rnd(-80,80),-240,.5)}
+ function burst(g){const rad=44+9*cannonLevels.gemBlast;rings.push({x:g.x,y:g.y,r:rad,t:.3,max:.3,c:'#ffba87'});for(const e of [...enemies])if(!e.dead&&Math.hypot(e.x-g.x,e.y-g.y)<rad)hurt(e,damage*(.35+.2*cannonLevels.gemBlast)*(cannonLevels.collector?1.5:1),null,null,true);if(evolved.has('reaction'))extra(g.x,g.y,rnd(-80,80),-240,.5)}
  function extra(x,y,vx,vy,k){if(balls.length+pinReleaseQueue.length<34)pinReleaseQueue.push(newBall(x,y,vx,vy,damage*k))}
  function gold(n){crystals+=n;crystalTotal+=n;collectionPulse=.25}
- function arrive(g){g.gone=true;picked++;taken++;collectionPulse=.25;xp+=g.value*Paths.xp*(1+.06*Progress.level('saber'))*(activeBuild()?.name==='RECOLECTORA'?1.3:1);Relics.gem(1);Goals.add('gema');
+ function arrive(g){g.gone=true;picked++;taken++;collectionPulse=.25;xp+=g.value*Paths.xp*(1+.06*Progress.level('saber'))*(activeBuild()?.name==='RECOLECTORA'?1.3:1)*(cannonLevels.gemMagnet&&cannonLevels.miner?1.15:1);Relics.gem(1);Goals.add('gema');
   if(time-chimeAt>.05){chime=time-chimeAt<.5?Math.min(9,chime+1):0;chimeAt=time;sound(620*Math.pow(2,[0,2,4,7,9,12,14,16,19,21][chime]/12),.012,.06)}
   if(cannonLevels.collector&&++crystalCharge>=30){crystalCharge=0;crystalBuff=5;combo('¡COLECCIONISTA!')}
-  if(cannonLevels.gemSplit&&++crystalBurst>=(cannonLevels.gemSplit===2?16:24)){crystalBurst=0;extra(gunX,TOP+12,rnd(-60,60),95,1)}}
+  if(cannonLevels.gemSplit&&++crystalBurst>=(cannonLevels.gemSplit===2?16:24)){crystalBurst=0;for(let i=0;i<(cannonLevels.split?2:1);i++)extra(gunX,TOP+12,rnd(-60,60),95,1)}}
  function update(dt){const r=reach(),hy=DANGER-14;
   for(const g of gems){if(g.gone)continue;if(g.fly){g.v=Math.min(1250,(g.v||60)+1500*dt);const dx=gunX-g.x,dy=hy-g.y,d=Math.hypot(dx,dy);if(d<16||d<g.v*dt){arrive(g);continue}g.x+=dx/d*g.v*dt;g.y+=dy/d*g.v*dt}
    else if(g.age>.4&&Math.abs(g.x-gunX)<r)grab(g)}
@@ -36,8 +36,10 @@ const Loot=(()=>{
   else if(k==='reloj'){combo('¡TIEMPO!','clock');sound(1200,.03,.3);for(const e of enemies)if(!e.dead&&e.type!=='boss'&&e.y-e.r<FLOOR)e.frozen=Math.max(e.frozen,4)}}
  // Cartas
  const full=()=>ownedIds().length>=SLOTS,allowed=u=>cannonLevels[u.id]>0||!full();
- const fillers=[{id:'gold',icon:'coin',name:'ORO',text:'+15 monedas'},{id:'food',icon:'heal',name:'CORAZÓN',text:'+1 vida'}];
- function filler(id){if(id==='gold')gold(15);else if(life<MAX_LIFE)life++;else return gold(10),true;return true}
+ const fillers=[{id:'gold',icon:'coin',name:'ORO',text:'+25 monedas'},{id:'food',icon:'heal',name:'CORAZÓN',text:'+1 vida'}];
+ function filler(id){if(id==='gold')gold(GOLD);else if(life<MAX_LIFE)life++;else return gold(10),true;return true}
+ // De las cartas que se reparten, ¿alguna era de un poder ya al máximo? Devuelve cuál.
+ function maxed(draws,left){const done=cannonUpgrades.filter(u=>cannonLevels[u.id]>=u.max).map(u=>u.id);if(ballLevel>DAMAGE_MAX)done.push('damage');if(!done.length)return null;const miss=left/(left+done.length);return left<3||Math.random()>Math.pow(miss,Math.max(1,draws))?done[Math.floor(Math.random()*done.length)]:null}
  const slots=()=>'<span class="slots" aria-label="Poderes: '+ownedIds().length+' de '+SLOTS+'">'+Array.from({length:Math.max(0,SLOTS-ownedIds().length)},()=>'<i></i>').join('')+'</span>';
  const ready=()=>evolutionDefs.filter(e=>!evolved.has(e.id)&&cannonLevels[e.a]>=rankMax(e.a)&&cannonLevels[e.b]>=rankMax(e.b));
  // Cofre: primero las evoluciones que estén listas; lo demás sube poderes que ya llevas.
@@ -51,5 +53,5 @@ const Loot=(()=>{
   panel.innerHTML='<h2>¡Cofre!</h2>'+Moments.canvas('cofre',200,112)+'<div class="late"><div class="prizes">'+got.map((g,i)=>'<div class="ware card prize'+(g.evo?' evo':'')+'" style="animation-delay:'+(1.75+i*.25).toFixed(2)+'s">'+tile(g.icon)+'<span><b>'+nice(g.name)+'</b><small>'+g.text+'</small></span></div>').join('')+Learn.row()+'</div><div class="purse">'+tile('coin','Oro')+'<b>+'+coins+'</b></div><button class="go" id="go">Seguir</button></div>';Moments.open('mCofre');
   panel.querySelector('#go').onclick=close}
  function close(){if(state!=='chest')return false;Moments.close();state='play';overlay.classList.add('hidden');prize=null;return true}
- return {SLOTS,reset,kill,xpGem,update,touch,grab,gold,items,rareKind,use,allowed,full,fillers,filler,slots,ready,open,close,reach,get evolved(){return evolved},get taken(){return taken},get prize(){return prize},get pending(){return wait>0},set wait(v){wait=v}};
+ return {SLOTS,GOLD,maxed,reset,kill,xpGem,update,touch,grab,gold,items,rareKind,use,allowed,full,fillers,filler,slots,ready,open,close,reach,get evolved(){return evolved},get taken(){return taken},get prize(){return prize},get pending(){return wait>0},set wait(v){wait=v}};
 })();
