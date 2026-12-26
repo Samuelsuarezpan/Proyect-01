@@ -25,7 +25,7 @@ const Tomb=(()=>{
   // Grietas y musgo.
   for(const [a,b,l] of [[13,16,5],[16,18,3],[18,20,4]])box(g,1,x+a,top+b,l,2);for(let i=0;i<w-8;i+=7)box(g,1,x+4+i,top+h-5-(i*5%4),5,6)}
  function candle(g,x,y,t,on){box(g,2,x-3,y-12,6,12);box(g,3,x-3,y-12,2,12);box(g,1,x-1,y-15,1,3);if(on){const f=calmMotion?0:Math.floor(t*7+x)%3;disc(g,1,x,y-19,7);disc(g,2,x,y-19-(f>1?1:0),4);box(g,3,x-1,y-21-f,2,5+f)}}
- function draw(g){
+ function legacyDraw(g){
   const t=now(),cx=W/2,label=clock(secs),w=Math.max(142,label.length*32+16),h=104,rest=GROUND-h+5;box(g,0,0,0,W,H);
   // Noche: luna, puntos de luz y loma.
   disc(g,1,W-30,28,20);disc(g,2,W-30,28,15);disc(g,0,W-37,23,13);for(let i=0;i<13;i++)if(calmMotion||Math.sin(t*1.3+i*2)>-.75)box(g,i%3?1:2,8+i*53%(W-14),6+i*29%(H-84),1+(i%4<1),1+(i%4<1));
@@ -41,5 +41,22 @@ const Tomb=(()=>{
   for(let x=2;x<W;x+=9){const y=GROUND+(x*7%5);box(g,2,x,y-3,1,5);box(g,2,x+2,y-5,1,7);box(g,2,x+4,y-2,1,4)}
   const k=(t-HIT)/.6;if(k>=0&&k<1)for(let i=0;i<10;i++){const s=i%2?1:-1,r=Math.round((9-i*.5)*(1-k));if(r>0)disc(g,i%3?3:2,Math.round(cx+s*(w/2-6+k*(18+i*3))),Math.round(GROUND+1-i%4*5*k-k*8),r)}
   for(const s of [-1,1])candle(g,Math.round(cx+s*(w/2+16)),GROUND+5,t,t>HIT+.9+(s>0?.25:0))}
+ // Three original hero-specific gravestones, drawn in the native LCD palette.
+ const art=new Image();art.src='./pocket-tombs.webp';
+ const heroIndex={'h:normal':0,'h:rapid':1,'h:impact':2};
+ function draw(g){
+  if(!art.complete||!art.naturalWidth)return legacyDraw(g);
+  const t=now(),i=heroIndex[hero]??0,sy=H/206,cx=[127,121,119][i],dy=t<.3?-H:t<HIT?Math.round(-(1-((t-.3)/(HIT-.3))**2)*H):t<HIT+.09?2:0;
+  g.imageSmoothingEnabled=false;g.drawImage(art,i*W,0,W,206,0,0,W,H);
+  if(t>=HIT)soul(g,t-SOUL);
+  g.drawImage(art,i*W,206,W,206,0,dy,W,H);
+  if(t>=HIT){const a=clamp((t-CUT[0])/(CUT[1]-CUT[0]),0,1),label=clock(secs),v=clock(secs*(1-(1-a)**2));
+   Pocket.text(g,'D.E.P.',cx,Math.round(80*sy)+dy,8,T[0],'center',1);
+   if(a>0){const value=a<1?v:label;Pocket.text(g,value,cx,Math.round(111*sy)+dy,value.length<=5?32:8,T[0],'center',1);}
+   if(t>=CUT[1]){const rows=note==='¡Nuevo récord!'?['¡RÉCORD!']:note.length>11?['Récord',note.replace(/^Récord /,'')]:[note];rows.forEach((v,j)=>Pocket.text(g,v,cx,Math.round((130+j*11)*sy),8,T[0],'center',1));}
+   if(a>0&&a<1)for(let j=0;j<7;j++){const k=(t*3+j*.31)%1;box(g,j%2?3:2,cx+(j-3)*10+k*8*(j%2?1:-1),Math.round(111*sy)+8+k*k*23,2,2)}
+  }
+  const k=(t-HIT)/.6;if(k>=0&&k<1)for(let j=0;j<10;j++){const s=j%2?1:-1,r=Math.round((7-j*.4)*(1-k));if(r>0)disc(g,j%3?3:2,Math.round(W/2+s*(64+k*(18+j*3))),Math.round(H-20-j%4*5*k-k*8),r)}
+ }
  return {html,open,draw,now,SHOW};
 })();
