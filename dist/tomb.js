@@ -53,7 +53,7 @@ const Tomb=(()=>{
   if(t>=HIT){const a=clamp((t-CUT[0])/(CUT[1]-CUT[0]),0,1),label=clock(secs),v=clock(secs*(1-(1-a)**2));
    Pocket.text(g,'D.E.P.',cx,Math.round(80*sy)+dy,8,T[0],'center',1);
    if(a>0){const value=a<1?v:label;Pocket.text(g,value,cx,Math.round(111*sy)+dy,value.length<=5?32:8,T[0],'center',1);}
-   if(t>=CUT[1]){const rows=note==='¡Nuevo récord!'?['¡RÉCORD!']:note.length>11?['Récord',note.replace(/^Récord /,'')]:[note];rows.forEach((v,j)=>Pocket.text(g,v,cx,Math.round((130+j*11)*sy),8,T[0],'center',1));}
+   if(t>=CUT[1]){const rows=note==='¡Nuevo récord!'?['¡RÉCORD!']:note.length>7?['Récord',note.replace(/^Récord /,'')]:[note];rows.forEach((v,j)=>Pocket.text(g,v,cx,Math.round((130-(rows.length-1)*3+j*9)*sy),8,T[0],'center',1));}
    if(a>0&&a<1)for(let j=0;j<7;j++){const k=(t*3+j*.31)%1;box(g,j%2?3:2,cx+(j-3)*10+k*8*(j%2?1:-1),Math.round(111*sy)+8+k*k*23,2,2)}
   }
   const k=(t-HIT)/.6;if(k>=0&&k<1)for(let j=0;j<10;j++){const s=j%2?1:-1,r=Math.round((7-j*.4)*(1-k));if(r>0)disc(g,j%3?3:2,Math.round(W/2+s*(64+k*(18+j*3))),Math.round(H-20-j%4*5*k-k*8),r)}

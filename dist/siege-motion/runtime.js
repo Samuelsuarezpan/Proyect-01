@@ -12,7 +12,7 @@
  else if(e.hit>.02&&state.name==='idle')state={name:'hit',progress:Math.max(0,1-e.hit/.28)};
  return draw(ctx,id,state,x,feet,px,e.half?.62:1,calm)||draw(ctx,id,{name:'idle',progress:(t%1+1)%1},x,feet,px,e.half?.62:1,calm)}
  function hero(ctx,id,o,x,feet,px){try{let count=Wound.count;if(count!==lastWound){lastWound=count;woundAt=performance.now()/1000}let t=performance.now()/1000-woundAt;if(Wound.on()&&t>=0&&t<.35)o={...o,hurt:t/.35}}catch(_){}return draw(ctx,id,sel.hero(id,o),x,feet,px,1,o.calm)||draw(ctx,id,{name:'idle',progress:0},x,feet,px)}
- function death(ctx,d,t,px,calm){if(!d.boss)return false;let id=d.key.startsWith('b:')?d.key.slice(2):null;if(!id)return false;let p=Math.max(0,Math.min(1,(t-d.born)/d.ttl));return draw(ctx,id,{name:'defeat',progress:p},d.x,d.y+d.r+2,px,1,calm)}
+ function death(ctx,d,t,px,calm){if(!d.boss||calm)return false;const id=d.key.replace(/^(e:boss-|b:)/,'');let p=Math.max(0,Math.min(1,(t-d.born)/d.ttl));return draw(ctx,id,{name:'defeat',progress:p},d.x,d.y+d.r+2,px,1,calm)}
  function heroFall(ctx,id,x,y,px,p){return draw(ctx,id,{name:'defeat',progress:Math.max(0,Math.min(1,p))},x,y,px)}
  window.SiegeMotion={boss,hero,death,heroFall};
 })();

@@ -1,8 +1,15 @@
-# Pocket Siege — V0.89
+# Pocket Siege — V0.90
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.90 · Repaso de las láminas de héroes y jefes
+
+- `python3 tools/siege-fix.py` repasa `dist/siege-motion/atlases` (repetible): cierra los bordes cortados del Yeti y del Coloso sin puños, quita los destellos en los que el jefe desaparecía y cambia los fundidos a puntos por figuras que se hunden o salen del suelo.
+- La derrota de los jefes se ve en partida: el adaptador la buscaba con otro nombre. Las explosiones siguen encima.
+- El récord va en dos líneas en la lápida: en las del Pícaro y el Guerrero tocaba el borde de la piedra.
+- Pendiente: la presentación de cada jefe, el libro, las tumbas y el retrato del Pícaro usan todavía el diseño anterior.
 
 ## V0.89 · Bestiario LCD a 54 puntos
 
