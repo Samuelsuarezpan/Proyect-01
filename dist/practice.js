@@ -16,5 +16,5 @@ const Practice=(()=>{
  function over(win){state='end';ended=true;const kind=on;Moments.reset();overlay.classList.remove('hidden','menuPanel');if(!win)Chip.fx('over');
   panel.innerHTML='<h2>'+(win?'¡Vencido!':'Has caído')+'</h2><div class="foe">'+figure('b:'+kind)+'</div><button class="go" id="go">'+tile('redo')+'Otra vez</button><button class="secondary guideBtn" id="others">'+tile('skull')+'Otro jefe</button><button class="secondary" id="boardAgain">Volver al menú</button>';
   panel.querySelector('#go').onclick=()=>fight(kind);panel.querySelector('#others').onclick=menu;panel.querySelector('#boardAgain').onclick=showBoards}
- return {begin,fight,menu,update,over,list,beat(){won=1.6},again(){fight(on)},get on(){return on}};
+ return {begin,fight,menu,update,over,list,beat(){Relics.drop(on,1.6);won=2.4},again(){fight(on)},get on(){return on}};
 })();

@@ -5,7 +5,7 @@ const Duel=(()=>{
  // 0 en el primer mundo (se aprende) y 1 a partir del sexto.
  const hard=()=>clamp(Math.floor(time/ROOM_TIME)/5,0,1),act=e=>4-clamp(e.lives,1,3);
  // Un corazón menos. Después hay un respiro para que dos avisos seguidos no cuenten doble.
- function pain(){if(safe>0)return;safe=2.4;life-=1;Relics.phoenix();flash=.3;breach=.55;Chip.fx('life');addLabel(gunX,DANGER+26,'-1','heart');if(life<=0)return finish(false);power=Math.min(100,power+25)}
+ function pain(){if(safe>0)return;safe=2.4;life-=1;Relics.phoenix();breach=.55;Wound.hit(gunX);Chip.fx('life');addLabel(gunX,DANGER+26,'-1','heart');if(life<=0)return finish(false);if(life===1){announce='¡ÚLTIMA VIDA!';hordeAlert=2.1}power=Math.min(100,power+25)}
  function climbed(b){if(b.y-b.r>=DANGER)return false;b.rise=0;b.y=bossStopY();pain();shake=.5;return true}
  // Franja en el borde de la muralla: despacio mientras apunta, deprisa cuando ya va a caer.
  function stripe(x0,w,lock,posts=true){const on=calmMotion||Math.floor(time*(lock?14:6))%2===0;

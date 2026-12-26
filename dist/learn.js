@@ -5,7 +5,7 @@ const Learn=(()=>{
  const KEY='toy-attack-learn-v1';
  const path=[
   {icon:'wall',name:'Campo: Muro',text:'El tiro no cruza: cambia de lado',field:'muro'},
-  {icon:'amulet',name:'Reliquias',text:'Cada jefe te deja elegir una',relics:1},
+  {icon:'amulet',name:'Reliquias',text:'Cada jefe te da una tirada',relics:1},
   {icon:'wall',name:'Campo: Rampas',text:'Las bolas ruedan cuesta abajo',field:'rampas'},
   {icon:'electric',name:'3 cartas nuevas',text:'Rayo, Veneno y Esquirlas',cards:['electric','venom','shards']},
   {icon:'wall',name:'Campo: Placas',text:'Busca el hueco que se mueve',field:'placas'},

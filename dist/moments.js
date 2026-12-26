@@ -1,11 +1,11 @@
 /* Los tres momentos de premio, cada uno con su puesta en escena:
    nivel    → franja de rayos y cartas; claro y rápido.
    cofre    → un cofre que cae, tiembla y se abre soltando monedas; no se elige nada.
-   reliquia → la pantalla se apaga y aparecen dos altares; se elige una para el resto de la partida.
+   reliquia → la pantalla se apaga y giran dos rodillos; se elige una de las dos para el resto de la partida.
    Todo se pinta en lienzos pequeños donde 1 punto = 1 píxel de la consola. */
 const Moments=(()=>{
  const T=['#102c20','#35603b','#8bac50','#c7d98b'],GAP=3.5,sheet=new Image();sheet.src='./relics.webp';
- let run=0,last=-99;
+ let run=0,last=-99,reel=[],stops=[];
  const canvas=(kind,w,h,data='')=>'<canvas class="stage" data-kind="'+kind+'" width="'+w+'" height="'+h+'" style="--w:'+w+';--h:'+h+'" data-x="'+data+'" aria-hidden="true"></canvas>';
  const box=(g,t,x,y,w,h)=>{g.fillStyle=T[t];g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
  // Rayos que giran despacio, recortados en círculo.
@@ -33,13 +33,14 @@ const Moments=(()=>{
     for(let i=0;i<14;i++){const a=(i%7-3)*21+(i>6?9:-5),v=150+i*37%70,k=q-i*.03,yy=y-8-v*k+215*k*k;if(k>0&&yy<h-3)coin(g,cx+a*k*1.35,yy,Math.floor(k*14+i))}
     for(let i=0;i<5;i++){const k=(t*1.1+i*.37)%1;if(k<.45)glint(g,cx+[-58,-38,3,40,60][i],[20,8,5,10,24][i],k<.15||k>.3?1:3,0)}
     if(q<.08)box(g,3,0,0,w,h)}},
-  // Un altar: el fondo arde detrás de la reliquia, que flota.
-  altar(g,t,w,h,i,id){const at=.9+i*.35,q=t-at,cx=w/2;box(g,0,0,0,w,h);
-   if(q<0){for(let j=0;j<10;j++){const k=((t*1.1+j*.1)%1),a=j*2.4+i,r=60*(1-k);box(g,k>.6?3:2,cx+Math.cos(a)*r,48+Math.sin(a)*r,k>.7?2:1,k>.7?2:1)}const s=Math.min(5,t*6);glint(g,cx,48,s|0)}
-   else{rays(g,cx,46,Math.min(70,q*300),t*.18*(i?-1:1),12,1);const f=calmMotion?0:Math.round(Math.sin(t*2.4+i*1.5)*2);
-    if(sheet.complete&&sheet.naturalWidth)g.drawImage(sheet,id*72,0,72,72,cx-36,10+f,72,72);
-    for(let j=0;j<6;j++){const k=(t*.7+j*.29)%1;if(k<.4)glint(g,[8,w-9,16,w-15,6,w-7][j],[16,28,70,76,48,58][j],k<.12||k>.28?1:2)}
-    if(q<.1)box(g,3,0,0,w,h)}
+  // Un altar: el rodillo gira, frena y se para en la reliquia; entonces el fondo arde y ella flota.
+  altar(g,t,w,h,i,id){const q=t-(stops[i]??0),cx=w/2,ready=sheet.complete&&sheet.naturalWidth;box(g,0,0,0,w,h);
+   if(q<0){const r=-q,V=7,SLOW=1.1,d=r<SLOW?V*r*r/(2*SLOW):V*(r-SLOW/2),n=reel.length||1,at=reel.indexOf(id),gap=84;
+    if(ready){g.save();g.beginPath();g.rect(0,4,w,h-18);g.clip();const k=Math.floor(d),f=d-k;for(const m of [-1,0,1,2]){const x=reel[(((at-k-m)%n)+n)%n];g.drawImage(sheet,x*72,0,72,72,cx-36,Math.round(10+(f-m)*gap),72,72)}g.restore()}
+    for(const s of [0,1]){const x=s?w-9:2;for(let j=0;j<4;j++)box(g,3,s?x+3-j:x+j,46-3+j,1,7-j*2)}}
+   else{rays(g,cx,46,Math.min(70,q*300),t*.18*(i?-1:1),12,1);const f=calmMotion?0:Math.round(q<.3?Math.sin(q/.3*3.14)*5:Math.sin(q*2.4)*2);
+    if(ready)g.drawImage(sheet,id*72,0,72,72,cx-36,10+f,72,72);
+    for(let j=0;j<6;j++){const k=(t*.7+j*.29)%1;if(k<.4)glint(g,[8,w-9,16,w-15,6,w-7][j],[16,28,70,76,48,58][j],k<.12||k>.28?1:2)}}
    box(g,2,cx-22,h-13,44,3);box(g,3,cx-22,h-13,44,1);box(g,1,cx-17,h-10,34,5);box(g,2,cx-26,h-5,52,5);box(g,3,cx-26,h-5,52,1)}};
  function play(){const id=++run,from=performance.now(),all=[...panel.querySelectorAll('canvas.stage')];let shown=-1;
   const step=now=>{if(id!==run||!all.some(c=>c.isConnected))return;const n=Math.floor((now-from)/33);if(n!==shown){shown=n;const t=calmMotion?9:n/30;for(const c of all){const [i,id]=c.dataset.x.split(',').map(Number);draw[c.dataset.kind](c.getContext('2d'),t,c.width,c.height,i,id)}if(calmMotion&&sheet.complete)return}requestAnimationFrame(step)};step(from)}
@@ -49,5 +50,5 @@ const Moments=(()=>{
  function reset(){run++;last=-99;overlay.classList.remove('mNivel','mCofre','mReliquia')}
  // Respiro entre dos momentos; un cofre o una reliquia en camino pasan antes que el nivel.
  const free=()=>time-last>=GAP&&!Loot.pending&&!Relics.pending;
- return {canvas,open,close,reset,free,sheet,GAP};
+ return {spin(r,s){reel=r;stops=s},canvas,open,close,reset,free,sheet,GAP};
 })();

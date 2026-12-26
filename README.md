@@ -1,8 +1,15 @@
-# Pocket Siege — V0.84
+# Pocket Siege — V0.85
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.85 · Perder un corazón y tirada de reliquias
+
+- `dist/wound.js`: al perder un corazón se parte uno grande en pantalla, la consola se sacude con el borde en rojo, hay medio segundo a cámara lenta, vibra (donde el navegador lo permite) y la muralla queda rota en ese punto hasta recuperar la vida. En el último, la pantalla final espera a que se vea.
+- `dist/relics.js`: tras cada jefe giran dos rodillos que se paran al tocar (o solos); se elige una de las dos. Sale cualquiera; la del jefe vencido tiene el triple de papeletas pero ya no es segura. Una de cada seis tiradas da las dos.
+- En la práctica de jefes también hay tirada al vencer; no se guarda.
+- Con movimiento reducido no hay sacudida, cámara lenta, vibración ni giro.
 
 ## V0.84 · Los ocho jefes tienen duelo propio
 
