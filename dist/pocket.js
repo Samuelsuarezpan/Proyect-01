@@ -76,15 +76,21 @@ window.Pocket=(()=>{
   const W=c.width-2,L=align==='left'?0:align==='right'?W:W/2;ctx.imageSmoothingEnabled=false;ctx.drawImage(c,(Math.round(x*px-L)-1)/px,Math.round(y*px-7.5*m)/px,c.width/px,c.height/px)}
 /* Cámara de aventura portátil: la sala se ve desde arriba y algo inclinada. El suelo son baldosas, los muros
     enseñan la parte de arriba y su cara sur, y al cambiar de mundo la cámara pasa de una sala a la siguiente. */
+ let big=null; // El suelo ya ampliado a la densidad de la pantalla: así se desplaza entero, sin deformar sus píxeles.
+ function floorSheet(art){if(big?.src===art.floors)return big;const c=document.createElement('canvas'),i=art.floors;c.width=i.width*DETAIL;c.height=i.height*DETAIL;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(i,0,0,c.width,c.height);return big={src:i,c}}
+ // o.scroll: lo andado; o.k: paso de sala de 0 a 1; o.n: salas pasadas; o.slide: lo que se anda durante el paso.
  function ground(ctx,o,art){
-  const f=art.frames.floors,px=o.px,w=ctx.canvas.width,y0=Math.round(o.y*px),h=Math.round(o.h*px),E=Math.round(o.edge*px),off=Math.round(o.scroll*px+o.pan*h),mod=(a,b)=>(a%b+b)%b;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
-  const room=(i,a,b)=>{if(b<=a)return;ctx.save();ctx.beginPath();ctx.rect(0,a,w,b-a);ctx.clip();const X=(w-f.cell)>>1;
-   for(let y=y0-mod(off,f.height);y<y0+h;y+=f.height)ctx.drawImage(art.floors,i*f.cell,0,f.cell,f.height,X,y,f.cell,f.height);
-   for(let y=y0-mod(off,f.wallH);y<y0+h;y+=f.wallH){ctx.drawImage(art.floors,i*f.cell,f.height,f.wall,f.wallH,E-f.wall,y,f.wall,f.wallH);ctx.drawImage(art.floors,i*f.cell+f.wall,f.height,f.wall,f.wallH,w-E,y,f.wall,f.wallH)}
-   ctx.fillStyle=tones[2];ctx.fillRect(E,a,2,b-a);ctx.restore()};
-  const cut=o.k<1?y0+Math.round(h*(1-o.k*o.k*(3-2*o.k))):y0;if(o.k<1)room(o.prev,y0,cut);room(o.i,cut,y0+h);
+  const F=art.frames.floors,D=DETAIL,cell=F.cell*D,tall=F.height*D,wall=F.wall*D,wallH=F.wallH*D,sheet=floorSheet(art).c,px=o.px*sy,w=detail.width,y0=Math.round(o.y*px),h=Math.round(o.h*px),E=Math.round(o.edge*o.px*sx),mod=(a,b)=>(a%b+b)%b,u=n=>Math.round(n*D);
+  // Durante el paso, la escalera y las dos salas avanzan lo mismo; empieza y acaba al ritmo de la marcha.
+  const run=h-o.slide*px,ease=o.k*o.k*(3-2*o.k),from=Math.round((o.scroll-o.slide*o.k)*px+(o.n-1)*run),off=o.k<1?Math.round(o.scroll*px+(o.n-1+ease)*run):Math.round(o.scroll*px+o.n*run);
+  ctx.save();ctx.setTransform(1/sx,0,0,1/sy,0,0);ctx.imageSmoothingEnabled=false;
+  const room=(i,a,b)=>{if(b<=a)return;ctx.save();ctx.beginPath();ctx.rect(0,a,w,b-a);ctx.clip();const X=(w-cell)>>1;
+   for(let y=y0-mod(off,tall);y<y0+h;y+=tall)ctx.drawImage(sheet,i*cell,0,cell,tall,X,y,cell,tall);
+   for(let y=y0-mod(off,wallH);y<y0+h;y+=wallH){ctx.drawImage(sheet,i*cell,tall,wall,wallH,E-wall,y,wall,wallH);ctx.drawImage(sheet,i*cell+wall,tall,wall,wallH,w-E,y,wall,wallH)}
+   ctx.fillStyle=tones[2];ctx.fillRect(E,a,u(2),b-a);ctx.restore()};
+  const cut=o.k<1?Math.max(y0,Math.min(y0+h,y0+h-(off-from))):y0;if(o.k<1)room(o.prev,y0,cut);room(o.i,cut,y0+h);
   // Escalera entre salas.
-  if(o.k<1)for(let i=0;i<4;i++){ctx.fillStyle=tones[0];ctx.fillRect(0,cut-8+i*4,w,4);ctx.fillStyle=tones[i<2?2:1];ctx.fillRect(E,cut-7+i*4,w-E*2,3)}
+  if(o.k<1)for(let i=0;i<4;i++){ctx.fillStyle=tones[0];ctx.fillRect(0,cut+u(i*4-8),w,u(4));ctx.fillStyle=tones[i<2?2:1];ctx.fillRect(E,cut+u(i*4-8)+u(1),w-E*2,u(3))}
   ctx.restore();return true}
  const px=(ctx,x,y,w,h,t)=>{ctx.fillStyle=tones[t];ctx.fillRect(x,y,w,h)};
  /* El castillo, en tres planos y a píxel real: la fachada del torreón al fondo, el adarve de losas donde pisa

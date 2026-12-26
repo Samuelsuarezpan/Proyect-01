@@ -1370,7 +1370,7 @@ function sightDot(x,y,a){ctx.globalAlpha=Pocket.on?1:a*(1-(y-DANGER)/370);circle
 function drawCartoonWorld(){
  const i=roomIndex(),prev=(i+3)%4,k=time<ROOM_TIME?1:Math.min(1,(time%ROOM_TIME)/2.5),h=FLOOR-DANGER+1;
  // The ground travels with the march; the pinball board stays fixed above it.
- const p=pocketArt(),n=Math.floor(time/ROOM_TIME);if(p)return Pocket.ground(ctx,{y:DANGER,h,i,prev,k,edge:LEFT,pan:n?n-1+k*k*(3-2*k):0,scroll:time*marchSpeed(),px:canvas.width/W},p);
+ const p=pocketArt(),n=Math.floor(time/ROOM_TIME);if(p)return Pocket.ground(ctx,{y:DANGER,h,i,prev,k,edge:LEFT,n,slide:2.5*marchSpeed(),scroll:time*marchSpeed(),px:canvas.width/W},p);
  return !!window.WorldBG?.draw(ctx,{x:9,y:DANGER,w:402,h,i,prev,k,scroll:time*marchSpeed(),calm:calmMotion,dpr:canvas.width/W})
 }
 function ballColor(b){return b.explosive?'#ff8a5c':b.frost?'#8fe6ff':b.venom?'#a9ec5c':b.split||b.child?'#d79cff':b.electric?'#ffe44f':'#ffe07a'}

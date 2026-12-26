@@ -9,6 +9,8 @@ La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se 
 - El escudo, las flechas de punto débil, el anillo y la vela del Lich suben según el alto de cada jefe (`TALL` en `bosses.js`).
 - Coloso: el puño que cae se ve en el suelo (antes solo quedaba el brazo suelto) y los brazos salen de los hombros.
 - El cofre ya no desaparece un instante al abrirse.
+- Suelo: se amplía una sola vez y se desplaza entero (`floorSheet` en `pocket.js`); antes sus píxeles se deformaban en cada paso. En el cambio de mundo, la escalera y las dos salas avanzan a la vez.
+- Cripta: al entrar y salir, la luz se cierra o se abre alrededor del héroe; el velo a medias borraba el dibujo del suelo.
 
 ## V0.90 · Repaso de las láminas de héroes y jefes
 
