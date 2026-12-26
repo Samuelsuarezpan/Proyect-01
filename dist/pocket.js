@@ -202,6 +202,8 @@ window.Pocket=(()=>{
   box(x0-3,cy-8,x1-x0+6,16,8,'#a2977b');box(x0-3,cy-6.5,x1-x0+6,16,8,'#fff8e4');box(x0-2,cy-7,x1-x0+4,14,7,grad(0,cy-7,0,cy+7,[0,'#0d1614'],[1,'#2c3b36']));
   for(let i=0;i<=10;i++){const x=x0+30*u+(x1-x0-60*u)*i/10,l=i%5?4:7;g.fillStyle='#8a7f63';g.fillRect(x-.6,cy+kh()/2+4,1.2,l);g.fillStyle='#ffffff90';g.fillRect(x+.6,cy+kh()/2+4,.8,l)}
   g.textAlign='left';const ly=T-Math.max(13,h*.13);engraved('POCKET SIEGE',x0+1,ly,'italic 900 '+Math.min(17,G*.041)+'px "Arial Black",Arial,system-ui,sans-serif','#35407c');
+  // Marca del fabricante, pequeña, entre el logo y el altavoz.
+  {const m=typeof StoryTexts==='object'&&StoryTexts.console,w=g.measureText('POCKET SIEGE').width,s=Math.max(5.5,Math.min(9,G*.0165)),x=x0+w+12*u+4;if(m){g.font='700 '+s+'px system-ui,sans-serif';if(x+g.measureText(m.maker).width<x1-50*u){engraved(m.maker,x,ly-s*.6,g.font,'#6f6550');engraved(m.model,x,ly+s*.6,g.font,'#6f6550')}}}
   g.save();g.beginPath();g.arc(X,Y,r+15*u,0,7);g.fillStyle='#fff8e6';g.fill();g.beginPath();g.arc(X,Y-1.2,r+15*u,0,7);g.fillStyle=grad(0,Y-r,0,Y+r,[0,'#b3a88c'],[1,'#d6ccb2']);g.fill();g.beginPath();g.arc(X,Y,r+3*u,0,7);g.fillStyle='#4a4234';g.fill();g.restore();
   g.save();for(let i=0;i<5;i++){const x=x1-42*u+i*9*u-4,y=T-h*.16;g.translate(x,y);g.rotate(-.5);box(-2.2,-h*.085,4.4,h*.17,2.2,'#fff8e6');box(-2.2,-h*.085-1,4.4,h*.17,2.2,'#4b4434');g.rotate(.5);g.translate(-x,-y)}g.restore();
   M.last='';}

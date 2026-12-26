@@ -1,8 +1,18 @@
-# Pocket Siege — V0.94
+# Pocket Siege — V0.95
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.95 · La historia, primera parte
+
+Quien juega comenta la partida desde fuera de la pantalla, en una burbuja sobre los mandos de la carcasa. No cambia ninguna mecánica.
+
+- `dist/story-texts.js`: nombres, ritmo, requisitos de cada fase y todas las frases. Es lo único que hay que tocar para cambiar, añadir o traducir textos; la cabecera explica cada campo y la lista de eventos.
+- `dist/narrative.js`: observa el estado del juego cada 0,2 s, lo traduce a eventos, guarda las frases en cola y las enseña en un momento tranquilo (sin jefe, elección ni aviso en pantalla).
+- Ritmo: cada frase una sola vez, 30 s entre frases y 3 por partida como mucho. Se guarda en `toy-attack-story-v1`; «Resetear» lo borra y «Diálogos» (en la pausa) lo apaga.
+- Abiertas las fases 1 y 2 (`lastPhase`). La 3 y la 4 ya tienen frases, cerradas. La 5 (cuarta lápida y respuesta dentro de la pantalla) está por hacer.
+- La carcasa lleva grabado «ECHO SYSTEMS · MODEL PS-88».
 
 ## V0.94 · Oro por los poderes al máximo y más combos
 
