@@ -1,6 +1,6 @@
 /* Approved four-tone Pocket Siege item artwork.
  * Usage: node tools/icons.cjs
- * Rebuild the 63 icons at 18/36px and the 11 relics at 72px from the
+ * Rebuild the 69 icons at 18/36px and the 11 relics at 72px from the
  * native-pixel source, preserving hero portraits, atlas indices and unused cells.
  */
 const sharp=require('sharp'),fs=require('fs'),path=require('path');
@@ -19,7 +19,7 @@ const raw=f=>sharp(f).ensureAlpha().raw().toBuffer({resolveWithObject:true});
   for(let y=0;y<e.h;y++){const start=((e.y+y)*SW+e.x)*4;art.data.copy(out,((e.y+y)*W+e.x)*4,start,start+e.w*4)}
   count++;
  }
- if(count!==126)throw Error('Expected 126 icon cells; got '+count);
+ if(count!==138)throw Error('Expected 138 icon cells; got '+count);
  const relics=art.data.subarray(324*SW*4);
  for(const buf of [out,relics])for(let i=0;i<buf.length;i+=4){if(buf[i+3]!==0&&buf[i+3]!==255)throw Error('Partial alpha');if(buf[i+3]&&!palette.has([...buf.subarray(i,i+3)].join(',')))throw Error('Palette mismatch')}
  // Encode into memory first, so sharp never reads and writes the same file.
@@ -29,5 +29,5 @@ const raw=f=>sharp(f).ensureAlpha().raw().toBuffer({resolveWithObject:true});
  ]);
  fs.writeFileSync(path.join(D,'pocket-icons.webp'),icons);
  fs.writeFileSync(path.join(D,'relics.webp'),large);
- console.log('Rebuilt 63 icons (126 cells) and 11 relics; portraits unchanged.');
+ console.log('Rebuilt 69 icons (138 cells) and 11 relics; portraits unchanged.');
 })().catch(e=>{console.error(e);process.exit(1)});

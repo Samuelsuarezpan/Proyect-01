@@ -215,7 +215,7 @@ html.pocket .heroCard .who{color:inherit;opacity:.85}
 <script src="./cartoon-anim.js"></script>
 <script src="./pocket.js"></script>
 <script src="./siege-motion/manifest-data.js"></script><script src="./siege-motion/state-selector.js"></script><script src="./siege-motion/packed-data.js"></script><script src="./siege-motion/runtime.js"></script>
-<script src="./pix.js"></script><script src="./story-texts.js"></script><script src="./pocket-pegs.js"></script><script src="./arcana.js"></script><script src="./wound.js"></script><script src="./tomb.js"></script><script src="./graves.js"></script><script src="./goals.js"></script><script src="./book.js"></script><script src="./events.js"></script><script src="./duel.js"></script><script src="./boss-slime.js"></script><script src="./boss-tree.js"></script><script src="./boss-spider.js"></script><script src="./boss-lich.js"></script><script src="./boss-bull.js"></script><script src="./boss-lava.js"></script><script src="./boss-dragon.js"></script><script src="./boss-yeti.js"></script><script src="./boss-forgotten.js"></script><script src="./bosses.js"></script><script src="./practice.js"></script><script src="./board.js"></script><script src="./progress.js"></script><script src="./oliver.js"></script><script src="./saga.js"></script><script src="./scenes-art.js"></script><script src="./scenes.js"></script><script src="./worlds.js"></script><script src="./relics.js"></script><script src="./troops.js"></script><script src="./coach.js"></script><script src="./moments.js"></script><script src="./learn.js"></script><script src="./divide.js"></script><script src="./economy.js"></script><script src="./effects.js"></script><script src="./world-bg.js"></script><script src="./audio.js"></script><script src="./splash.js"></script>
+<script src="./pix.js"></script><script src="./story-texts.js"></script><script src="./pocket-pegs.js"></script><script src="./arcana.js"></script><script src="./arsenal.js"></script><script src="./wound.js"></script><script src="./tomb.js"></script><script src="./graves.js"></script><script src="./goals.js"></script><script src="./book.js"></script><script src="./events.js"></script><script src="./duel.js"></script><script src="./boss-slime.js"></script><script src="./boss-tree.js"></script><script src="./boss-spider.js"></script><script src="./boss-lich.js"></script><script src="./boss-bull.js"></script><script src="./boss-lava.js"></script><script src="./boss-dragon.js"></script><script src="./boss-yeti.js"></script><script src="./boss-forgotten.js"></script><script src="./bosses.js"></script><script src="./practice.js"></script><script src="./board.js"></script><script src="./progress.js"></script><script src="./oliver.js"></script><script src="./saga.js"></script><script src="./scenes-art.js"></script><script src="./scenes.js"></script><script src="./worlds.js"></script><script src="./relics.js"></script><script src="./troops.js"></script><script src="./coach.js"></script><script src="./moments.js"></script><script src="./learn.js"></script><script src="./divide.js"></script><script src="./economy.js"></script><script src="./effects.js"></script><script src="./world-bg.js"></script><script src="./audio.js"></script><script src="./splash.js"></script>
 <script>
 'use strict';
 const canvas=document.querySelector('canvas'), mainCtx=canvas.getContext('2d'), game=document.querySelector('#game'), overlay=document.querySelector('#overlay'), panel=document.querySelector('#panel');
@@ -304,7 +304,7 @@ function grantBall(){
  upgradePulse=.65;particle(gunX,TOP+3,'#ffe58f',15);sound(850,.04,.16)
 }
 const CANNON_BASE_RATE=1.15/1.2*1.3;
-const blankLevels=()=>({speed:0,caliber:0,spread:0,wave:0,impact:0,explosive:0,electric:0,frost:0,split:0,heavy:0,light:0,sniper:0,venom:0,metal:0,rebound:0,shards:0,echo:0,gemMagnet:0,miner:0,collector:0,gemBlast:0,gemSplit:0,wind:0,target:0,skull:0,luck:0});let cannonLevels=blankLevels();
+const blankLevels=()=>({speed:0,caliber:0,spread:0,wave:0,impact:0,explosive:0,electric:0,frost:0,split:0,heavy:0,light:0,sniper:0,venom:0,metal:0,rebound:0,shards:0,echo:0,gemMagnet:0,miner:0,collector:0,gemBlast:0,gemSplit:0,wind:0,target:0,skull:0,luck:0,bolt:0,trap:0,gate:0,rage:0,seek:0,bell:0});let cannonLevels=blankLevels();
 const cannonUpgrades=[
  {id:'speed',name:'CELERIDAD',max:5,base:24,scale:1.55,color:'#b7dbf7',detail:'Dispara un 12% más rápido'},
  {id:'caliber',name:'ORBE MAYOR',max:3,base:32,scale:1.6,color:'#ccebb0',detail:'+1,35 de radio · más difícil pasar por huecos'},
@@ -331,13 +331,19 @@ const cannonUpgrades=[
  {id:'wind',name:'RÁFAGA',max:2,color:'#d9f2ff',detail:'El primer golpe de cada bola empuja hacia atrás a la tropa cercana'},
  {id:'target',name:'MARCA',max:3,color:'#ffd0a4',detail:'El enemigo golpeado recibe más daño durante unos segundos'},
  {id:'skull',name:'ALMAS',max:3,color:'#d9d2ff',detail:'Cada baja suelta un alma que persigue a otro enemigo'},
- {id:'luck',name:'TRÉBOL',max:3,color:'#b9f1c0',detail:'8% por nivel de golpe crítico: más del doble de daño'}
+ {id:'luck',name:'TRÉBOL',max:3,color:'#b9f1c0',detail:'8% por nivel de golpe crítico: más del doble de daño'},
+ {id:'bolt',name:'BALLESTA',max:3,color:'#f9dcad',detail:'Dispara sola al enemigo más cercano a la muralla'},
+ {id:'trap',name:'ABROJOS',max:3,color:'#c4d2df',detail:'Cada bola que cae al suelo deja una trampa'},
+ {id:'gate',name:'RASTRILLO',max:3,color:'#c4d2df',detail:'Frena al primero que llega a la muralla; se recarga en 55, 40 o 25 s'},
+ {id:'rage',name:'FURIA',max:3,color:'#ffb5a2',detail:'+1% de daño por nivel y baja seguida, hasta 10 bajas'},
+ {id:'seek',name:'BRÚJULA',max:2,color:'#b7dbf7',detail:'Tras cada golpe la bola busca a otro enemigo y pega un 5% más por nivel'},
+ {id:'bell',name:'CAMPANA',max:3,color:'#f4d786',detail:'Cada 60, 45 o 30 golpes aturde a toda la tropa'}
 ];
 const builds=[
- {name:'EXPLOSIVA',ids:['explosive','venom','electric','gemBlast'],core:'explosive',perk:'Explosiones +12 de alcance'},
- {name:'CONTROL',ids:['frost','impact','metal','wind','target'],core:'frost',perk:'Congelación +0,45 s'},
- {name:'MULTIPLICADORA',ids:['split','spread','shards','gemSplit','skull'],core:'split',perk:'Una copia adicional permitida por disparo'},
- {name:'REBOTADORA',ids:['rebound','echo','light','luck'],core:'rebound',perk:'Más daño con cadenas de 4 rebotes'},
+ {name:'EXPLOSIVA',ids:['explosive','venom','electric','gemBlast','trap'],core:'explosive',perk:'Explosiones +12 de alcance'},
+ {name:'CONTROL',ids:['frost','impact','metal','wind','target','bell','gate'],core:'frost',perk:'Congelación +0,45 s'},
+ {name:'MULTIPLICADORA',ids:['split','spread','shards','gemSplit','skull','bolt'],core:'split',perk:'Una copia adicional permitida por disparo'},
+ {name:'REBOTADORA',ids:['rebound','echo','light','luck','seek','rage'],core:'rebound',perk:'Más daño con cadenas de 4 rebotes'},
  {name:'RECOLECTORA',ids:['gemMagnet','miner','collector'],core:'gemMagnet',perk:'30% más experiencia de cristales'}
 ];
 function familyOf(id){return builds.find(f=>f.ids.includes(id))}
@@ -373,7 +379,23 @@ const synergyDefs=[
  {a:'speed',b:'spread',name:'METRALLA',detail:'Los orbes de más pierden menos daño.'},
  {a:'collector',b:'gemBlast',name:'TESORO ARDIENTE',detail:'Las gemas estallan un 50% más fuerte.'},
  {a:'gemMagnet',b:'miner',name:'FILÓN',detail:'Las gemas dan un 15% más de experiencia.'},
- {a:'gemSplit',b:'split',name:'ESPEJO',detail:'Las bolas de gemas salen en pareja.'}
+ {a:'gemSplit',b:'split',name:'ESPEJO',detail:'Las bolas de gemas salen en pareja.'},
+ {a:'bolt',b:'speed',name:'REPETICIÓN',detail:'La ballesta dispara un 33% más rápido.'},
+ {a:'bolt',b:'venom',name:'PUNTA NEGRA',detail:'Los virotes envenenan.'},
+ {a:'bolt',b:'target',name:'BLANCO FIJO',detail:'Los virotes marcan y buscan a los marcados.'},
+ {a:'trap',b:'explosive',name:'MINAS',detail:'Los abrojos estallan al pisarlos.'},
+ {a:'trap',b:'frost',name:'CEPO HELADO',detail:'Los abrojos hielan.'},
+ {a:'trap',b:'venom',name:'ORTIGAS',detail:'Los abrojos envenenan.'},
+ {a:'gate',b:'heavy',name:'PORTAZO',detail:'El rastrillo hace el doble de daño.'},
+ {a:'gate',b:'frost',name:'FOSO HELADO',detail:'El rastrillo hiela a los que frena.'},
+ {a:'gate',b:'bell',name:'ALARMA',detail:'Al caer el rastrillo suena la campana.'},
+ {a:'rage',b:'impact',name:'SED DE LUCHA',detail:'La racha llega a 14 bajas.'},
+ {a:'rage',b:'frost',name:'SANGRE FRÍA',detail:'La racha aguanta 4,5 s.'},
+ {a:'seek',b:'split',name:'JAURÍA',detail:'Las copias también buscan.'},
+ {a:'seek',b:'rebound',name:'CARAMBOLA',detail:'Tras rebotar, buscan con más fuerza.'},
+ {a:'seek',b:'target',name:'RASTREO',detail:'Las bolas buscan a los marcados.'},
+ {a:'bell',b:'echo',name:'REPIQUE',detail:'La campana también daña.'},
+ {a:'bell',b:'electric',name:'CAMPANARIO',detail:'Con la campana caen cuatro rayos.'}
 ];
 const evolutionDefs=[
  {id:'storm',a:'split',b:'electric',name:'TORMENTA',detail:'Las copias hacen dos descargas y rayos más potentes.'},
@@ -383,7 +405,13 @@ const evolutionDefs=[
  {id:'supernova',a:'explosive',b:'rebound',name:'SUPERNOVA',detail:'Explosiones potenciadas por las cadenas de rebotes.'},
  {id:'typhoon',a:'wind',b:'explosive',name:'TIFÓN',detail:'La ráfaga alcanza casi el doble.'},
  {id:'reaper',a:'target',b:'skull',name:'SEGADOR',detail:'Otra alma más por baja.'},
- {id:'jackpot',a:'luck',b:'rebound',name:'PREMIO GORDO',detail:'Los críticos hacen casi el cuádruple.'}
+ {id:'jackpot',a:'luck',b:'rebound',name:'PREMIO GORDO',detail:'Los críticos hacen casi el cuádruple.'},
+ {id:'volley',a:'bolt',b:'speed',name:'SALVA',detail:'La ballesta dispara a tres enemigos a la vez.'},
+ {id:'minefield',a:'trap',b:'explosive',name:'CAMPO MINADO',detail:'Cada abrojo estalla tres veces.'},
+ {id:'bastion',a:'gate',b:'bell',name:'BASTIÓN',detail:'El rastrillo guarda dos usos.'},
+ {id:'berserk',a:'rage',b:'impact',name:'BERSERKER',detail:'Con la racha llena, un 35% más de daño.'},
+ {id:'hunter',a:'seek',b:'target',name:'CACERÍA',detail:'Las bolas buscan desde mucho más lejos.'},
+ {id:'toll',a:'bell',b:'echo',name:'TAÑIDO',detail:'La campana aturde casi el doble.'}
 ];
 function rankMax(id){return cannonUpgrades.find(u=>u.id===id)?.max||1}
 // Solo cuentan las que ya salieron de un cofre.
@@ -417,7 +445,7 @@ const iconPaths={
  play:'<path d="M6 3l15 9-15 9z"/>',cannon:'<path d="M1.5 19c6 3 15 3 21 0M5.5 18C8 13 8 5 15 2c-1 5 3 10 4 16"/>',trophy:'<path d="M7 3h10v7a5 5 0 0 1-10 0zM7 5H3c0 4 2 6 4 6M17 5h4c0 4-2 6-4 6M12 15v5M7.5 21h9"/>',soundOn:'<path d="M3 9v6h4l6 5V4L7 9zM16.5 8.5c2 2 2 5 0 7M19.5 5.5c4 4 4 9 0 13"/>',soundOff:'<path d="M3 9v6h4l6 5V4L7 9zM17 9l5 6M22 9l-5 6"/>',
  swipe:'<path d="M7 7l-5 5 5 5M17 7l5 5-5 5M2.5 12h19"/>',redo:'<path d="M20 12a8 8 0 1 1-2.5-6M21 2v6h-6"/>',home:'<path d="M3 11l9-8 9 8v10H3zM10 21v-6h4v6"/>',clock:'<circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 3"/>'
 };
-const iconColors={damage:'#ff9f1c',speed:'#2f9bff',caliber:'#35c46a',spread:'#ff5fa8',wave:'#9b6bff',impact:'#2bb3d9',explosive:'#ff5a36',electric:'#f5b800',frost:'#35b8f5',split:'#a55bff',venom:'#6cc21f',metal:'#7f93ad',rebound:'#d653e0',shards:'#ff8427',echo:'#18b8b0',heavy:'#64748f',light:'#2dc997',sniper:'#e84855',gemMagnet:'#ef476f',miner:'#12a594',collector:'#d99a12',wind:'#9fd8f0',luck:'#35c46a',gemBlast:'#ff6b57',gemSplit:'#b15cf0',heal:'#35c46a',gem:'#14c2a8',skull:'#6b5bd2',flag:'#ff8427',target:'#ff8427',play:'#35c46a',cannon:'#e84855',trophy:'#f5a300',soundOn:'#2f9bff',soundOff:'#7f8bad',swipe:'#a55bff',redo:'#2f9bff',home:'#35c46a',clock:'#2f9bff'};
+const iconColors={damage:'#ff9f1c',speed:'#2f9bff',caliber:'#35c46a',spread:'#ff5fa8',wave:'#9b6bff',impact:'#2bb3d9',explosive:'#ff5a36',electric:'#f5b800',frost:'#35b8f5',split:'#a55bff',venom:'#6cc21f',metal:'#7f93ad',rebound:'#d653e0',shards:'#ff8427',echo:'#18b8b0',heavy:'#64748f',light:'#2dc997',sniper:'#e84855',gemMagnet:'#ef476f',miner:'#12a594',collector:'#d99a12',wind:'#9fd8f0',luck:'#35c46a',bolt:'#d99a12',trap:'#7f93ad',gate:'#64748f',rage:'#e84855',seek:'#2f9bff',bell:'#f5b800',gemBlast:'#ff6b57',gemSplit:'#b15cf0',heal:'#35c46a',gem:'#14c2a8',skull:'#6b5bd2',flag:'#ff8427',target:'#ff8427',play:'#35c46a',cannon:'#e84855',trophy:'#f5a300',soundOn:'#2f9bff',soundOff:'#7f8bad',swipe:'#a55bff',redo:'#2f9bff',home:'#35c46a',clock:'#2f9bff'};
 const iconCache={};
 const FONTS=[FONT,'"Toy Pixel 8",monospace'];
 // Un solo aspecto: la consola verde. Si su arte no llega, se dibujan figuras de reserva en los mismos tonos.
@@ -446,7 +474,7 @@ function drawIcon(id,x,y,size){
  const pa=pocketArt();if(pa&&Pocket.mini(ctx,pa,'i:'+id,x,y,canvas.width/W,size))return;
  ctx.drawImage(iconBitmap(id),x-size/2,y-size/2,size,size)}
 // At most a handful of words per card; the icon carries the meaning.
-const shortText={speed:'+12% cadencia',caliber:'Orbes más grandes',spread:'+1 orbe · −28% daño',wave:'Onda en todo el tablero',impact:'+10% daño directo',explosive:'Explota en área',electric:'Rayos que saltan',frost:'Ralentiza',split:'Se divide al chocar',venom:'Veneno 3 s',metal:'Ignora parte del escudo',rebound:'Más daño por rebote',shards:'Fragmentos al eliminar',echo:'Onda cada 4 rebotes',heavy:'+50% daño · rebota menos',light:'Rebota más · −20% daño',sniper:'+80% daño · −35% cadencia',gemMagnet:'Recoge desde más lejos',miner:'+1 oro por cristal',collector:'30 gemas: más daño',gemBlast:'Gemas que explotan',gemSplit:'Gemas: orbe extra',wind:'Empuja a la tropa atrás',target:'Marcados: +10% de daño',skull:'Las bajas sueltan almas',luck:'8% de golpe crítico'};
+const shortText={speed:'+12% cadencia',caliber:'Orbes más grandes',spread:'+1 orbe · −28% daño',wave:'Onda en todo el tablero',impact:'+10% daño directo',explosive:'Explota en área',electric:'Rayos que saltan',frost:'Ralentiza',split:'Se divide al chocar',venom:'Veneno 3 s',metal:'Ignora parte del escudo',rebound:'Más daño por rebote',shards:'Fragmentos al eliminar',echo:'Onda cada 4 rebotes',heavy:'+50% daño · rebota menos',light:'Rebota más · −20% daño',sniper:'+80% daño · −35% cadencia',gemMagnet:'Recoge desde más lejos',miner:'+1 oro por cristal',collector:'30 gemas: más daño',gemBlast:'Gemas que explotan',gemSplit:'Gemas: orbe extra',wind:'Empuja a la tropa atrás',target:'Marcados: +10% de daño',skull:'Las bajas sueltan almas',luck:'8% de golpe crítico',bolt:'Dispara sola',trap:'Bolas perdidas: trampas',gate:'Protege la muralla',rage:'Bajas seguidas: más daño',seek:'Las bolas buscan al siguiente',bell:'Aturde a todos'};
 function ownedIds(){return cannonUpgrades.filter(u=>cannonLevels[u.id]>0).map(u=>u.id)}
 function loadout(){
  const name=id=>cannonUpgrades.find(u=>u.id===id).name,one=(id,n,l)=>'<span>'+tile(id,l+' '+n)+'<b>'+n+'</b></span>';
@@ -714,7 +742,7 @@ function biomeEnemy(){
  if(time>23&&Math.random()<Math.min(.34,.10+time*.0016)){let elite=elitePools[0].slice(0,time<45?4:8);return elite[Math.floor(Math.random()*elite.length)]}
  return pool[Math.floor(Math.random()*pool.length)]
 }
-function start(){if(Saga.gate(start))return;Saga.begin();if(starter==='oliver')for(const k of ['normal','rapid','impact'])window.SiegeMotion?.warm(k);window.SiegeMotion?.warm(starter);Practice.begin();Wound.reset();Learn.begin();Moments.reset();Coach.begin();Progress.begin();Relics.reset();Worlds.reset();Events.reset();Goals.begin();Bosses.intro=0;resetPower();bossRoom=lockSaid=-1;held=0;cartoonDeaths=[];chips=[];thudAt=0;Fx.reset();Loot.reset();Arcana.reset();goldFrom=null;beginAudio();rushes=[];doors=[];doorTimer=0;comboSeen={};nums=[];pushTime=slowmo=hordeFrom=crystalTotal=rerolls=bestChain=roomSeen=0;banked=false;roots=[];state='play';boardIndex=0;overlay.classList.add('hidden');balls=[];enemies=[];fx=[];labels=[];gems=[];rings=[];arcs=[];comboFlash=0;comboText='';collectionPulse=0;crystals=crystalCharge=crystalBurst=crystalBuff=0;pinReleaseQueue=[];targetProgress=0;bossShots=[];bossIndex=0;cannonFreeze=cannonSlow=cannonJam=statusGrace=0;time=0;waveTime=0;spawnTimer=.45;reinforcementTimer=0;fireTimer=0;life=MAX_LIFE;score=kills=xp=0;need=xpNeed(0);wave=1;damage=damageBase();ballLevel=1;upgradePulse=0;fireRate=shotBase();nextHorde=rnd(105,118);hordeRemain=0;hordeSpawn=0;hordeCount=0;hordeAlert=0;formation='';formationBatch=0;danger=alarmTimer=doubleShots=0;explosions=[];announce='';multi=1;blast=heavy=heal=lastBoss=shot=shake=flash=breach=special=usedSpecial=0;ended=false;gunX=targetX=103;Divide.reset();cannonLevels=blankLevels();upgradeCount=0;cannonOffer=[];biomeFlash=0;initPegs();marchRow=0;blockId=0;formationOffset=0;breachGrace=0;plannedBlock=null;Troops.reset();Bosses.reset();spawnTimer=Troops.send(Troops.squads[0],false,false);plannedBlock=planNextBlock(spawnTimer);Progress.ready();Chip.fx('start')}
+function start(){if(Saga.gate(start))return;Saga.begin();if(starter==='oliver')for(const k of ['normal','rapid','impact'])window.SiegeMotion?.warm(k);window.SiegeMotion?.warm(starter);Practice.begin();Wound.reset();Learn.begin();Moments.reset();Coach.begin();Progress.begin();Relics.reset();Worlds.reset();Events.reset();Goals.begin();Bosses.intro=0;resetPower();bossRoom=lockSaid=-1;held=0;cartoonDeaths=[];chips=[];thudAt=0;Fx.reset();Loot.reset();Arcana.reset();Arsenal.reset();goldFrom=null;beginAudio();rushes=[];doors=[];doorTimer=0;comboSeen={};nums=[];pushTime=slowmo=hordeFrom=crystalTotal=rerolls=bestChain=roomSeen=0;banked=false;roots=[];state='play';boardIndex=0;overlay.classList.add('hidden');balls=[];enemies=[];fx=[];labels=[];gems=[];rings=[];arcs=[];comboFlash=0;comboText='';collectionPulse=0;crystals=crystalCharge=crystalBurst=crystalBuff=0;pinReleaseQueue=[];targetProgress=0;bossShots=[];bossIndex=0;cannonFreeze=cannonSlow=cannonJam=statusGrace=0;time=0;waveTime=0;spawnTimer=.45;reinforcementTimer=0;fireTimer=0;life=MAX_LIFE;score=kills=xp=0;need=xpNeed(0);wave=1;damage=damageBase();ballLevel=1;upgradePulse=0;fireRate=shotBase();nextHorde=rnd(105,118);hordeRemain=0;hordeSpawn=0;hordeCount=0;hordeAlert=0;formation='';formationBatch=0;danger=alarmTimer=doubleShots=0;explosions=[];announce='';multi=1;blast=heavy=heal=lastBoss=shot=shake=flash=breach=special=usedSpecial=0;ended=false;gunX=targetX=103;Divide.reset();cannonLevels=blankLevels();upgradeCount=0;cannonOffer=[];biomeFlash=0;initPegs();marchRow=0;blockId=0;formationOffset=0;breachGrace=0;plannedBlock=null;Troops.reset();Bosses.reset();spawnTimer=Troops.send(Troops.squads[0],false,false);plannedBlock=planNextBlock(spawnTimer);Progress.ready();Chip.fx('start')}
 function spawn(type,y=FLOOR+23,x=null){
  const types={artillery:[15,5.4,16],crab:[14,4.8,20],sweeper:[12,4.5,25],bud:[13,4.3,23],runner:[10,3.8,34],tank:[18,7,14],zigzag:[12,4.6,29],splitter:[16,6.6,19],mini:[9,2,37],boss:[31,45,17],shield:[16,6.1,19],healer:[14,4.7,21],saboteur:[13,4.4,24],magnetic:[15,5.1,21],protector:[18,7.2,17],explosive:[14,3.8,25],cog:[14,4.6,22],cryo:[14,4.6,24],ember:[13,4.2,25],jumper:[13,4.4,22],regen:[15,5.4,18],deflector:[15,5.2,18],shell:[18,6.1,14],ghost:[13,4.0,23],skater:[12,4.6,24],breeder:[17,6.7,15],brute:[22,8.5,12],pusher:[15,5.4,19],fuser:[11,3.8,24],fused:[23,10,16],carrier:[18,7.2,22],thief:[12,4.9,27],shard:[15,8,22],builder:[14,6,19],breaker:[17,7,18],linked:[13,5.2,20],generator:[15,5.8,17],commander:[14,5.3,18],crystalline:[15,5.7,18],chameleon:[14,5.5,20],parasite:[12,4.7,21],...Troops.types};
  const [baseR,baseHp,speed]=types[type]||types.bud;const r=Math.round(baseR*1.25);
@@ -767,8 +795,8 @@ function ballImpact(e,b){
  let temporary=null;if(b.tempHits>0&&b.tempElement){let key=b.tempElement;temporary={key,old:b[key]||0,oldLevel:b.electricLevel};b[key]=Math.max(1,b[key]||0);if(key==='electric')b.electricLevel=Math.max(1,b.electricLevel||0);b.tempHits--}
  if(b.frost)e.frozen=Math.max(e.frozen,1.05+b.frost*.40+(b.build==='CONTROL'?.45:0));
  poisonEnemy(e,b);
- hurt(e,b.power*bounceMultiplier(b)*(1+.10*(b.impact||0))*(b.impact&&cannonLevels.caliber?1.15:1)*Arcana.crit(e,b)*(crystalBuff>0?1+.13*cannonLevels.collector:1)*(e.phaseOut>0?.5:1),b);
- Arcana.impact(e,b);
+ hurt(e,b.power*bounceMultiplier(b)*(1+.10*(b.impact||0))*(b.impact&&cannonLevels.caliber?1.15:1)*Arcana.crit(e,b)*Arsenal.mult(b)*(crystalBuff>0?1+.13*cannonLevels.collector:1)*(e.phaseOut>0?.5:1),b);
+ Arcana.impact(e,b);Arsenal.impact(e,b);
  if(b.explosive){const storm=Arcana.pair('wind','explosive');
   let ice=!!b.frost,rad=42+b.explosive*11+(b.build==='EXPLOSIVA'?12:0)+(ice?17:0)+(b.evo?.pandemic?18:0)+(b.evo?.supernova?15:0)+(storm?14:0),toxic=!!b.venom;
   rings.push({x:e.x,y:e.y,r:rad,t:.36,max:.36,c:ice?'#b3edff':toxic?'#b8e889':'#ffba87'});
@@ -828,7 +856,7 @@ function hurt(e,n,b,credit=b,periodic=false){if(e.dead||e.grave>0)return;n*=Worl
  if(b&&e.linkMate&&!e.linkMate.dead){let shared=n*.30;n-=shared;hurt(e.linkMate,shared,null,credit);arcs.push({x:e.x,y:e.y,x2:e.linkMate.x,y2:e.linkMate.y,t:.25})}
  e.hp-=n;if(Arcana.doom(e))e.hp=0;e.hit=.28;damageNumber(e,n);let mass=e.type==='boss'?1:e.type==='brute'?2.8:e.type==='tank'?1.5:e.type==='splitter'?1.25:1;let impulse=(e.type==='boss'||periodic?0:b?Math.max(78,Math.abs(b.vy)*.29):100)*Worlds.shove;let impactForce=e.type==='boss'?1:clamp(n/e.max*2.4,.15,1);e.ky=Math.min(e.type==='boss'?0:125*Worlds.shove,(e.ky||0)+impulse*impactForce*(1+(b?b.heavy||0:0)*.44+(b&&b.heavy&&b.power>damage*1.35?.32:0))/mass);if(e.type==='boss'){if(Bosses.isOpen(e))shake=.15;Bosses.struck(e,n);}e.kx=clamp((e.kx||0)+(b?(e.x-b.x)*3.1:0)/mass,-75,75);if(b){for(const near of enemies){if(near===e||near.dead||near.type==='boss')continue;let d=Math.hypot(near.x-e.x,near.y-e.y);if(d<43){near.ky=Math.max(near.ky||0,40*(1-d/62)*impactForce);near.kx=clamp((near.kx||0)+(near.x-e.x)*.8,-48,48)}}}if(!periodic&&e.y-e.r<FLOOR)strike(e,n,b);if(e.type==='boss'){if(b&&!Pocket.on)particle(b.x,b.y,'#fff2b0',4)}else{if(e.hp>0){if(!Pocket.on)particle(e.x,e.y,'#fff2b0',9);sound(320,.012,.06)}if(!Pocket.on)particle(e.x,e.y,'#f9d38c',4)}if(e.hp<=0&&(Troops.rise(e)||e.type==='boss'&&Bosses.revive(e)))return;if(e.hp<=0){rememberCartoonDeath(e);e.dead=true;const tint=(enemyColors[e.type]||enemyColors.bud)[0];if(!Pocket.on)particle(e.x,e.y,tint,e.type==='boss'?46:9);if(!Pocket.on)smoke(e.x,e.y,e.r);rings.push({x:e.x,y:e.y,r:e.r*(e.type==='boss'?5:2),t:.28,max:.28,c:tint,soft:Pocket.on&&e.type!=='boss'});if(e.type==='boss')slowmo=.7;dropCrystal(e.x,e.y,e.type==='boss'?8:e.type==='carrier'?5:e.type==='crystalline'?3:e.r>=20?2:1);
  if(e.type==='crystalline'&&e.y>DANGER+20&&e.y<FLOOR-10){const x=PEG_TRACKS.reduce((a,b)=>Math.abs(a-e.x)<Math.abs(b-e.x)?a:b);if(!pegs.some(p=>!p.broken&&Math.hypot(p.x-x,p.y-e.y)<28)&&!enemies.some(a=>!a.dead&&Math.hypot(a.x-x,a.y-e.y)<a.r+13))addMovingPeg(x,e.y,0,'crystal')}
- Loot.kill(e);if(credit&&!e.reinforcement){credit.kills=(credit.kills||0)+1;if(credit.kills%3===0){Loot.xpGem(e.x+14,e.y,2);combo('¡COMBO DE '+credit.kills+' BAJAS!')}}if(e.type==='carrier')releaseCargo(e);if(e.type==='boss'){Bosses.reward(e);roots=roots.filter(r=>r.owner!==e);if(e.bossKind==='split')for(let i=-1;i<=1;i++){let a=spawn('shard',Math.min(FLOOR-16,e.y+22),e.x+i*45);a.hp=a.max=Math.max(a.max,e.max*.13)}}collectionPulse=.25;if(!e.reinforcement&&kills>5&&Math.random()<.022)dropRare(e);kills++;Relics.kill(e);Arcana.kill(e);Troops.die(e);chargePower(e);if(e.type==='explosive')explosions.push({x:e.x,y:e.y});score+=e.type==='boss'?250:e.type==='tank'?35:e.type==='runner'?20:10;if(e.type==='splitter'){spawn('mini',e.y,e.x-11).reinforcement=e.reinforcement;spawn('mini',e.y,e.x+11).reinforcement=e.reinforcement;}if(b&&cannonLevels.wave>0)special=clamp(special+(e.type==='boss'?35:5)*(1+.4*(cannonLevels.wave-1)),0,100);if(!Pocket.on)particle(e.x,e.y,e.type==='runner'?'#ffaf72':e.type==='tank'?'#ae9cea':'#8de1a6',13);sound(220,.025,.08)}}
+ Loot.kill(e);if(credit&&!e.reinforcement){credit.kills=(credit.kills||0)+1;if(credit.kills%3===0){Loot.xpGem(e.x+14,e.y,2);combo('¡COMBO DE '+credit.kills+' BAJAS!')}}if(e.type==='carrier')releaseCargo(e);if(e.type==='boss'){Bosses.reward(e);roots=roots.filter(r=>r.owner!==e);if(e.bossKind==='split')for(let i=-1;i<=1;i++){let a=spawn('shard',Math.min(FLOOR-16,e.y+22),e.x+i*45);a.hp=a.max=Math.max(a.max,e.max*.13)}}collectionPulse=.25;if(!e.reinforcement&&kills>5&&Math.random()<.022)dropRare(e);kills++;Relics.kill(e);Arcana.kill(e);Arsenal.kill();Troops.die(e);chargePower(e);if(e.type==='explosive')explosions.push({x:e.x,y:e.y});score+=e.type==='boss'?250:e.type==='tank'?35:e.type==='runner'?20:10;if(e.type==='splitter'){spawn('mini',e.y,e.x-11).reinforcement=e.reinforcement;spawn('mini',e.y,e.x+11).reinforcement=e.reinforcement;}if(b&&cannonLevels.wave>0)special=clamp(special+(e.type==='boss'?35:5)*(1+.4*(cannonLevels.wave-1)),0,100);if(!Pocket.on)particle(e.x,e.y,e.type==='runner'?'#ffaf72':e.type==='tank'?'#ae9cea':'#8de1a6',13);sound(220,.025,.08)}}
 // Un jefe por mundo, siempre de los suyos.
 function callBoss(){
  if(Practice.on||Saga.waiting&&starter==='oliver'&&Saga.count('oliver')>=8&&!Saga.done.won)return;
@@ -1125,7 +1153,7 @@ function update(dt){
  upgradePulse=Math.max(0,upgradePulse-dt);collectionPulse=Math.max(0,collectionPulse-dt);comboFlash=Math.max(0,comboFlash-dt);Learn.tick();for(let a of arcs)a.t-=dt;arcs=arcs.filter(a=>a.t>0);for(let g of gems)g.age+=dt;for(let r of rings)r.t-=dt;rings=rings.filter(r=>r.t>0);
  if(pushTime>0){const d=PUSH_SPEED*Math.min(dt,pushTime);pushTime=Math.max(0,pushTime-dt);for(const e of enemies)if(!e.dead&&e.type!=='boss')e.y+=d;for(const p of pegs)if(!p.slot)p.y+=d}
  Board.update(dt);updateRushes(dt);updateDoors(dt);updatePower(dt);
- Divide.update(dt);Worlds.update(dt);Relics.update(dt);Loot.update(dt);Arcana.update(dt);Coach.update(dt);Events.update(dt);Goals.update(dt);for(const c of chips){c.t+=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=1-2.5*dt;c.vy+=260*dt}chips=chips.filter(c=>c.t<c.ttl);Saga.update(dt);callBoss();Practice.update(dt);if(roomIndex()!==roomSeen){roomSeen=roomIndex();Worlds.enter();Troops.enter()}
+ Divide.update(dt);Worlds.update(dt);Relics.update(dt);Loot.update(dt);Arcana.update(dt);Arsenal.update(dt);Coach.update(dt);Events.update(dt);Goals.update(dt);for(const c of chips){c.t+=dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=1-2.5*dt;c.vy+=260*dt}chips=chips.filter(c=>c.t<c.ttl);Saga.update(dt);callBoss();Practice.update(dt);if(roomIndex()!==roomSeen){roomSeen=roomIndex();Worlds.enter();Troops.enter()}
  for(let q of nums){q.l-=dt;q.y-=dt*26}nums=nums.filter(q=>q.l>0);
  Duel.pace();
  for(let e of enemies){if(e.dead)continue;e.hit=Math.max(0,e.hit-dt);e.frozen=Math.max(0,e.frozen-dt);if(e.y-e.r<FLOOR)specialEnemy(dt,e);if(e.dead)continue;
@@ -1134,7 +1162,7 @@ function update(dt){
  if(e.owner){Bosses.minion(e,dt);e.ky=e.kx=0;continue}
  if(e.grave>0){e.grave-=dt;e.ky=e.kx=0;continue}
  e.y=Math.min(FLOOR+480,e.y+((e.ky||0)-enemyMarchSpeed(e)*Duel.march)*dt);
- e.ky*=Math.exp(-dt*5.7);e.kx=0;lateralMotion(e,dt);if(e.y-e.r<DANGER){e.dead=true;if(breachGrace<=0){life-=1;Relics.phoenix();breachGrace=1.2;Graves.blame(enemyKey(e));if(life>0)lastStand();Wound.hit(e.x)}breach=.55;shake=Math.max(shake,.22);particle(e.x,DANGER,'#ff785f',20);sound(110,.065,.19);if(life<=0){finish(false);return}}}
+ e.ky*=Math.exp(-dt*5.7);e.kx=0;lateralMotion(e,dt);if(e.y-e.r<DANGER&&!Arsenal.gate(e)){e.dead=true;if(breachGrace<=0){life-=1;Relics.phoenix();breachGrace=1.2;Graves.blame(enemyKey(e));if(life>0)lastStand();Wound.hit(e.x)}breach=.55;shake=Math.max(shake,.22);particle(e.x,DANGER,'#ff785f',20);sound(110,.065,.19);if(life<=0){finish(false);return}}}
  updateBossShots(dt);
  let closest=FLOOR;for(let e of enemies)if(!e.dead&&e.type!=='boss')closest=Math.min(closest,e.y-e.r);
  danger=clamp((WARNING_Y-closest)/(WARNING_Y-DANGER),0,1);alarmTimer-=dt;if(danger>0&&alarmTimer<=0){sound(190+danger*220,.021+danger*.015,.11);alarmTimer=1.35-danger*.75}
@@ -1143,7 +1171,7 @@ function update(dt){
  for(let b of balls){if(b.captured)continue;b.life+=dt;
  for(let p of pegs){if(p.broken||p.kind!=='magnet'||p.disabled>0||p.y>FLOOR)continue;let dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy);if(d>p.r+b.r+2&&d<70){b.vx=clamp(b.vx+dx/d*220*(1-d/80)*dt,-340,340);b.vy+=dy/d*180*(1-d/80)*dt}}
  for(let e of enemies){if(e.type!=='magnetic'||e.dead||e.frozen>0)continue;let dx=e.x-b.x,dy=e.y-b.y,d=Math.hypot(dx,dy);if(d<102&&d>10){b.vx=clamp(b.vx+dx/d*440*(1-d/125)*dt,-340,340);b.vy+=dy/d*160*dt}}
- const prevX=b.x,prevY=b.y;b.vx=clamp(b.vx+Worlds.wind*dt,-390,390);b.vy=Math.min(b.vy+dt*620,475);b.x+=b.vx*dt;b.y+=b.vy*dt;solidEnemyHit(b,prevX,prevY);b.hit=Math.max(0,b.hit-dt);if(b.x<LEFT+b.r){b.x=LEFT+b.r;b.vx=Math.abs(b.vx)*Worlds.wall;Relics.wall(b)}if(b.x>RIGHT-b.r){b.x=RIGHT-b.r;b.vx=-Math.abs(b.vx)*Worlds.wall;Relics.wall(b)}Divide.ball(b);Events.ball(b);Relics.floor(b);
+ Arsenal.steer(b,dt);const prevX=b.x,prevY=b.y;b.vx=clamp(b.vx+Worlds.wind*dt,-390,390);b.vy=Math.min(b.vy+dt*620,475);b.x+=b.vx*dt;b.y+=b.vy*dt;solidEnemyHit(b,prevX,prevY);b.hit=Math.max(0,b.hit-dt);if(b.x<LEFT+b.r){b.x=LEFT+b.r;b.vx=Math.abs(b.vx)*Worlds.wall;Relics.wall(b)}if(b.x>RIGHT-b.r){b.x=RIGHT-b.r;b.vx=-Math.abs(b.vx)*Worlds.wall;Relics.wall(b)}Divide.ball(b);Events.ball(b);Relics.floor(b);
  if(b.y<TOP+b.r&&b.vy<0){b.y=TOP+b.r;b.vy=Math.abs(b.vy)*.8;b.vx=clamp(b.vx+rnd(-30,30),-260,260)}
  collectGems(b);
  if(!enemies.some(e=>!e.dead&&!e.phased&&b.through!==e&&Math.hypot(b.x-e.x,b.y-e.y)<b.r+e.r))for(let p of pegs)if(p.fixed&&p.y-p.r<FLOOR+4&&p.y+p.r>DANGER)hitFixedPeg(b,p);
@@ -1152,7 +1180,7 @@ function update(dt){
  // Pegs, walls and crowded enemy rows can push a ball into an adjacent body.
  for(let collisionPass=0;collisionPass<5;collisionPass++){if(!solidEnemyHit(b,b.x,b.y))break}Divide.ball(b);
  if(Math.floor(b.life*60)%3===0){b.trail.push([b.x,b.y]);if(b.trail.length>5)b.trail.shift()}}
- processExplosions();roots=roots.filter(r=>r.hp>0&&!r.owner.dead);gems=gems.filter(g=>!g.gone&&(!g.rare||g.age<22));balls=balls.filter(b=>!b.captured&&b.y<FLOOR+55&&b.life<maxBallLife(b));for(let b of pinReleaseQueue){if(balls.length>=42)break;b.captured=false;balls.push(b)}pinReleaseQueue=[];enemies=enemies.filter(e=>!e.dead);pegs=pegs.filter(p=>p.fixed&&!p.broken&&p.y+p.r>DANGER);for(let p of pegs){if(p.host){p.x=p.host.x;p.y=p.host.y}}reinforce(dt);
+ processExplosions();roots=roots.filter(r=>r.hp>0&&!r.owner.dead);gems=gems.filter(g=>!g.gone&&(!g.rare||g.age<22));for(const b of balls)if(!b.captured&&b.y>=FLOOR+55)Arsenal.fallen(b);balls=balls.filter(b=>!b.captured&&b.y<FLOOR+55&&b.life<maxBallLife(b));for(let b of pinReleaseQueue){if(balls.length>=42)break;b.captured=false;balls.push(b)}pinReleaseQueue=[];enemies=enemies.filter(e=>!e.dead);pegs=pegs.filter(p=>p.fixed&&!p.broken&&p.y+p.r>DANGER);for(let p of pegs){if(p.host){p.x=p.host.x;p.y=p.host.y}}reinforce(dt);
  for(let f of fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=dt*180;f.l-=dt}fx=fx.filter(f=>f.l>0);for(let l of labels){l.y-=dt*37;l.l-=dt}labels=labels.filter(l=>l.l>0);
  // Endless survival: only the loss of all lives ends the run.
 }
@@ -1506,7 +1534,7 @@ function draw(){
  if(Pocket.on)Fx.under();drawCartoonDeaths();
  Bosses.under();
  for(let e of Pocket.on?[...enemies].sort((a,b)=>a.y-b.y):enemies){if(e.dead)continue;if(use3D||(useSprites&&spriteEnemy(e)))draw3DEnemyHUD(e);else enemyArt(e);Bosses.over(e);if(e.hit>.12&&!Pocket.on){ctx.globalAlpha=Math.min(.65,e.hit*2);circle(e.x,e.y,e.r*.93,null,'#fff2bf',2);ctx.globalAlpha=1}if(e.poisonTime>0&&Pocket.on)Fx.venom(e);else if(e.poisonTime>0)circle(e.x,e.y,e.r+3,null,'#a9e677',2)}
- Worlds.dark();if(Pocket.on){Arcana.draw();Fx.ambient()}Events.draw();
+ Worlds.dark();if(Pocket.on){Arcana.draw();Arsenal.draw();Fx.ambient()}Events.draw();
  for(let e of enemies){if((e.type==='boss'||e.type==='artillery')&&e.bossWind>0&&!e.dead){let spec=e.type==='artillery'?{color:'#ffc57e'}:bossSpecs[e.bossKind]||bossSpecs.frost;ctx.setLineDash([7,7]);ctx.strokeStyle=spec.color;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(e.x,e.y-e.r*.65);ctx.lineTo(e.bossLockedX,DANGER);ctx.stroke();ctx.setLineDash([]);circle(e.bossLockedX,DANGER+14,21,null,spec.color,3);if(e.type==='boss');else if(Pocket.on){circle(e.x,e.y-e.r*.65,e.r*.62+4*Math.sin(time*16),null,'#c7d98b',4);circle(e.x,e.y-e.r*.65,e.r*.62+4*Math.sin(time*16),null,ink,1.8)}else circle(e.x,e.y-e.r*.65,10+5*Math.sin(time*16),spec.color,ink,1.5)}}
  for(let q of bossShots){ctx.strokeStyle=q.color;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(q.x-q.vx*.12,q.y-q.vy*.12);ctx.lineTo(q.x,q.y);ctx.stroke();circle(q.x,q.y,10,q.color,ink,2);circle(q.x-2,q.y-2,4,'#fff6de')}
  if(Pocket.on)for(const b of balls)Pocket.shade(ctx,b.x+2,b.y+b.r+6,b.r*.8,canvas.width/W);

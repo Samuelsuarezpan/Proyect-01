@@ -1,8 +1,15 @@
-# Pocket Siege — V1.10
+# Pocket Siege — V1.11
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.11 · Seis poderes nuevos
+
+- `dist/arsenal.js`: Ballesta (dispara sola), Abrojos (la bola perdida deja una trampa), Rastrillo (frena al primero que llega a la muralla y se recarga), Furia (las bajas seguidas dan daño), Brújula (las bolas buscan) y Campana (cada muchos golpes aturde a la tropa).
+- 16 combos nuevos (40 en total) y 6 evoluciones: Salva, Campo Minado, Bastión, Berserker, Cacería y Tañido.
+- Se abren en dos pasos nuevos de `learn.js` (de tres cartas cada uno). Quien ya había pasado ese punto los tiene abiertos al entrar.
+- Seis iconos nuevos a 18 y 36 píxeles en `pocket-icons.webp` y en su fuente `icon-art.png`.
 
 ## V1.10 · Fortaleza en la partida
 
