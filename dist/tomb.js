@@ -10,7 +10,7 @@ const Tomb=(()=>{
  function html(s,o={}){secs=Math.floor(s);note=o.note||'';record=!!o.record;hero='h:'+starter;H=document.querySelector('#game').clientHeight>640?206:158;GROUND=H-24;return '<div class="tomb" role="img" aria-label="Has aguantado '+clock(secs)+'. '+note+'">'+Moments.canvas('tumba',W,H)+'</div><div class="bigTime" hidden>'+clock(secs)+'</div>'}
  // `still`: ya grabada, al volver del taller.
  function open(still){
-  Fort.leave();born=performance.now()-(still?9000:0);const c=panel.querySelector('.tomb canvas');if(H>158&&panel.scrollHeight>panel.clientHeight+1){H=158;GROUND=H-24;c.height=H;c.style.setProperty('--h',H)}Moments.open('mMuerte');const el=panel.querySelector('.tomb'),live=()=>state==='end'&&el.isConnected&&overlay.classList.contains('mMuerte');overlay.classList.toggle('now',!!still||calmMotion);if(still)return;
+  Fort.resume('final');const body=panel.querySelector('.fBody');born=performance.now()-(still?9000:0);const c=panel.querySelector('.tomb canvas');if(H>158&&body.scrollHeight>body.clientHeight+1){H=158;GROUND=H-24;c.height=H;c.style.setProperty('--h',H)}Moments.open('mMuerte');const el=panel.querySelector('.tomb'),live=()=>state==='end'&&el.isConnected&&overlay.classList.contains('mMuerte');overlay.classList.toggle('now',!!still||calmMotion);if(still)return;
   Chip.fx('over');if(calmMotion)return;const at=(s,f)=>setTimeout(()=>{if(live()&&!overlay.classList.contains('now'))f()},s*1000);
   at(HIT,()=>{sound(44,.24,.6);sound(70,.16,.3);const g=document.querySelector('#game');g.classList.remove('thud');void g.offsetWidth;g.classList.add('thud')});
   for(let i=0;i<7;i++)at(CUT[0]+i*.14,()=>sound(1500+i%2*300,.03,.04));at(CUT[1],()=>{sound(90,.12,.3);if(record)Chip.fx('record')});

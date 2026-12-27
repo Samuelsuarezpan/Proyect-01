@@ -35,7 +35,7 @@ const Learn=(()=>{
  function begin(){fresh=null;won=false;queue=[]}
  function win(){won=true;step()}
  function lose(){if(!won&&time>25){won=true;step()}else fresh=null}
- const row=()=>fresh?'<div class="ware card prize fresh">'+tile(fresh.icon)+'<span><b>¡Nuevo! '+fresh.name+'</b><small>'+fresh.text+'</small></span></div>':'';
+ const row=()=>fresh?'<div class="fNote fPrize fresh">'+Fort.icon(fresh.icon)+'<span><b>¡Nuevo! '+fresh.name+'</b><small>'+fresh.text+'</small></span></div>':'';
  // Tropas: dos familias por mundo al principio; cabecillas y apoyos llegan después.
  const squads=()=>2+Math.floor(points/3);
  // El aviso espera a que no haya otro rótulo, jefe ni primeros consejos.

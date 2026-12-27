@@ -52,6 +52,17 @@ const Fort=(()=>{
   panel.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{if(b.getAttribute('aria-current')){body.scrollTo({top:0,behavior:calmMotion?'auto':'smooth'});return}tick_();go[b.dataset.nav]()});
   if(focus)panel.querySelector(focus)?.focus({preventScroll:true});
   if(!raf)raf=requestAnimationFrame(loop);return body}
+ /* Momento de partida (nivel, cofre, reliquia, final): mismo marco, sin navegación. `top` es su escena y `foot`, los botones,
+    siempre a la vista bajo el pulgar. No llama a Moments.reset: el respiro entre dos momentos sigue contando. */
+ function stage(id,o){overlay.classList.remove('menuPanel','home');
+  panel.innerHTML='<div class="fort fPlay f-'+id+'">'+(o.title?'<div class="fHead">'+art('almenas',40)+'<h2>'+o.title+'</h2></div>':'')+(o.top||'')+'<div class="fWrap"><div class="fBody">'+o.html+'</div><div class="fMore">'+bit('down')+'</div></div>'+(o.foot?'<footer class="fActs">'+o.foot+'</footer>':'')+'</div>';
+  resume(id)}
+ // Vuelve a poner en marcha lo que haya en el panel (al enseñarlo o al volver del Taller).
+ function resume(id){now=id;overlay.classList.add('fortOn');const b=panel.querySelector('.fBody');fit();b.onscroll=more;more();if(!raf)raf=requestAnimationFrame(loop)}
+ // Si no cabe, sobran los combos: sus iconos ya salen al lado.
+ function trim(){const b=panel.querySelector('.fBody');for(const y of [...panel.querySelectorAll('.loadout .syn')].reverse()){if(b.scrollHeight<=b.clientHeight+1)break;y.remove()}more()}
+ // Puntos de ancho de la pantalla.
+ const width=()=>Math.max(1,Math.floor(panel.clientWidth/(parseFloat(getComputedStyle(game).getPropertyValue('--lp'))||1)+.05));
  const keyOf=e=>e.id?'#'+e.id:Object.entries(e.dataset).slice(0,1).map(([k,v])=>'[data-'+k+'="'+v+'"]')[0];
  const tick_=()=>{beginAudio();sound(740,.03,.04)};
  function more(){const b=panel.querySelector('.fBody');if(b)b.parentNode.classList.toggle('more',b.scrollTop+b.clientHeight<b.scrollHeight-6)}
@@ -80,6 +91,7 @@ const Fort=(()=>{
  const tower=(g,x,y,w,h,t)=>{B(g,0,x-1,y,w+2,h);B(g,2,x,y,w,h);for(let q=y+16,r=0;q<y+h;q+=8,r++)for(let u=x+(r%2?3:9);u<x+w-9;u+=14)if(rnd(u+q*5)>.35)B(g,1,u,q,8,1);B(g,3,x,y,2,h);B(g,1,x+w-6,y,6,h);merlons(g,x-4,y-4,w+8);
   B(g,1,x+2,y+8,w-4,2);const c=x+(w>>1);B(g,0,c-4,y+20,8,15);B(g,0,c-3,y+18,6,2);const lit=calmMotion||Math.sin(t*2+x)>-.85;B(g,lit?3:2,c-2,y+21,4,12);B(g,0,c-2,y+26,4,1)};
  const gate=(g,c,b,r,h)=>{for(let i=0;i<h;i++){const k=i<r?Math.sqrt(r*r-(r-i)**2):r,q=Math.round(k);B(g,3,c-q-4,b-h+i-3,q*2+8,1);B(g,0,c-q-1,b-h+i,q*2+2,1)}for(let x=-r+4;x<r;x+=7)for(let i=4;i<h;i++){const k=i<r?Math.sqrt(r*r-(r-i)**2):r;if(Math.abs(x)<k-1)B(g,2,c+x,b-h+i,2,1)}for(let y=b-h+9;y<b;y+=8){const i=y-b+h,k=Math.round(i<r?Math.sqrt(r*r-(r-i)**2):r)-2;B(g,1,c-k,y,k*2,2)}};
+ const torch=(g,x,y,t)=>{const n=calmMotion?0:Math.floor(t*5+x)%2;B(g,0,x-3,y+3,6,9);B(g,2,x-2,y+4,4,2);B(g,2,x-1,y+6,2,5);B(g,0,x-4,y-7,8,11);B(g,3,x-2,y-3,4,6);B(g,3,x-1,y-5,2,3);B(g,2,x-n,y-6,1,2)};
  const logo=new Image();logo.src='./pocket-logo.webp';
  const ivy=(g,x,y,n,k)=>{for(let i=0;i<n;i++){const a=x+Math.round((rnd(i+k)-.5)*9),b=y+i*3;B(g,0,a-1,b-1,6,5);B(g,i%3?1:2,a,b,4,3);B(g,i%3?2:3,a,b,2,1)}};
  const still=new Set(['almenas','ruinas','tumba']);
@@ -95,10 +107,14 @@ const Fort=(()=>{
    for(const s of [0,1]){const x=s?w-tw-5:5,y=ly+58;flag(g,x+(tw>>1),y-29,t+s,s?-1:1);tower(g,x,y,tw,h-y,t+s*2);if(h-y>150){const z=x+(tw>>1);B(g,0,z-4,y+82,8,15);B(g,0,z-3,y+80,6,2);B(g,3,z-2,y+83,4,12);B(g,0,z-2,y+88,4,1)}}
    // El portón crece con el sitio que haya.
    if(deep>40){const gh=Math.min(92,deep-18),r=Math.min(32,gh-8);gate(g,c,h,r,gh);const hang=clamp(deep-50,14,46);if(deep>52)for(const s of [-1,1]){const x=c+s*Math.max(52,r+24),y=wy+17;B(g,0,x-10,y-3,20,3);B(g,2,x-10,y-3,20,1);B(g,0,x-9,y,18,hang+10);B(g,3,x-8,y,16,hang);for(let i=0;i<8;i++)B(g,3,x-8+i,y+hang+i,16-i*2,1);B(g,1,x-1,y+5,3,hang-5);B(g,1,x-5,y+10,11,3);if(hang>30){B(g,1,x-8,y+2,16,1);B(g,1,x-6,y+hang-4,12,1)}}
-    for(const s of [-1,1]){const x=c+s*(r+9),y=h-Math.min(gh-8,46),n=calmMotion?0:Math.floor(t*5+s)%2;B(g,0,x-3,y+3,6,9);B(g,2,x-2,y+4,4,2);B(g,2,x-1,y+6,2,5);B(g,0,x-4,y-7,8,11);B(g,3,x-2,y-3,4,6);B(g,3,x-1,y-5,2,3);B(g,2,x-n,y-6,1,2)}}
+    for(const s of [-1,1])torch(g,c+s*(r+9),h-Math.min(gh-8,46),t)}
    if(!logo.complete||!logo.naturalWidth)return false;g.imageSmoothingEnabled=false;
    // Borde oscuro de dos puntos para despegar el logotipo de la piedra.
    g.drawImage(halo(),c-L/2-3,ly-3);g.drawImage(logo,c-L/2,ly)},
+  // Reliquia: una cripta con dos columnas y la luz que cae desde arriba.
+  santuario(g,w,h,t){B(g,0,0,0,w,h);const c=w>>1;for(let y=0;y<h-9;y++){const k=46+Math.round(y*.75);B(g,1,c-k,y,k*2,1)}for(let i=0;i<9;i++){const y=calmMotion?i*9:(i*17+t*5)%(h-12);B(g,2,c+(rnd(i)-.5)*(80+y),y,1,1)}
+   wall(g,0,0,w,8);B(g,0,0,8,w,2);for(const s of [0,1]){const x=s?w-29:1;stone(g,x,8,28,7,1);stone(g,s?x+9:x,15,19,6,1);torch(g,s?w-24:23,h-23,t)}
+   wall(g,0,h-9,w,9);B(g,3,0,h-10,w,1)},
   // Taller: el mismo castillo de la partida, que crece con lo comprado.
   castillo(g,w,h,t){B(g,0,0,0,w,h);Pocket.castle(g,w,0,h+9,t,calmMotion,Progress.castle);merlons(g,0,h-12,w)},
   // Lápida de una partida. La mejor usa la lápida pintada de su héroe.
@@ -136,9 +152,9 @@ const Fort=(()=>{
 @ .fort button{margin:0;min-height:0;width:auto;color:#c7d98b;font-size:8p;line-height:11p;text-align:left;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 @ .fort b{font-family:"Toy Pixel 16";font-size:16p;line-height:18p}@ .fort small{font-size:8p;line-height:11p;color:#8bac50}
 /* Marco de piedra: línea de 2 píxeles con las esquinas cortadas. */
-@ .fRow,@ .fCard,@ .fCell,@ .fPick,@ .fBtn,@ .fNote{border:0;margin:2p;color:#c7d98b;background:linear-gradient(var(--line),var(--line)) 0 0/2p 2p no-repeat,linear-gradient(var(--line),var(--line)) 100% 0/2p 2p no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/2p 2p no-repeat,linear-gradient(var(--line),var(--line)) 100% 100%/2p 2p no-repeat,var(--fill,#102c20);box-shadow:0 -2p 0 var(--line),0 2p 0 var(--line),-2p 0 0 var(--line),2p 0 0 var(--line);transition:transform .09s ease-out}
+@ .fRow,@ .fCard,@ .fCell,@ .fPick,@ .fBtn,@ .fNote,@ .fort .fBox{border:0;margin:2p;color:#c7d98b;background:linear-gradient(var(--line),var(--line)) 0 0/2p 2p no-repeat,linear-gradient(var(--line),var(--line)) 100% 0/2p 2p no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/2p 2p no-repeat,linear-gradient(var(--line),var(--line)) 100% 100%/2p 2p no-repeat,var(--fill,#102c20);box-shadow:0 -2p 0 var(--line),0 2p 0 var(--line),-2p 0 0 var(--line),2p 0 0 var(--line);transition:transform .09s ease-out}
 @ .fort button.fRow,@ .fort button.fCard,@ .fort button.fCell,@ .fort button.fBtn{margin:2p}
-@ .fort button.fRow:active,@ .fort button.fCard:active,@ .fort button.fCell:not(:disabled):active,@ .fort button.fBtn:active{--fill:#35603b;--line:#c7d98b;transform:translateY(2p);box-shadow:0 -2p 0 var(--line),0 2p 0 var(--line),-2p 0 0 var(--line),2p 0 0 var(--line)}
+@ .fort button.fBox:active,@ .fort button.fRow:active,@ .fort button.fCard:active,@ .fort button.fCell:not(:disabled):active,@ .fort button.fBtn:active{--fill:#35603b;--line:#c7d98b;transform:translateY(2p);box-shadow:0 -2p 0 var(--line),0 2p 0 var(--line),-2p 0 0 var(--line),2p 0 0 var(--line)}
 @ .fort button.fRow:disabled,@ .fort button.fBtn:disabled{background:linear-gradient(var(--line),var(--line)) 0 0/2p 2p no-repeat,linear-gradient(var(--line),var(--line)) 100% 0/2p 2p no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/2p 2p no-repeat,linear-gradient(var(--line),var(--line)) 100% 100%/2p 2p no-repeat,var(--fill,#102c20);box-shadow:0 -2p 0 var(--line),0 2p 0 var(--line),-2p 0 0 var(--line),2p 0 0 var(--line)}@ .fort [hidden]{display:none!important}
 @ .fort button:focus-visible{outline:2p solid #c7d98b;outline-offset:3p}
 /* Acción principal: la única pieza clara y grande de cada pantalla. */
@@ -162,7 +178,7 @@ const Fort=(()=>{
 @ .fort .fNav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1p;padding:0;border:0;background:#35603b;box-shadow:inset 0 -2p 0 #102c20,inset 0 1p 0 #8bac50;width:auto;text-align:center}
 @ .fort .fNav button:active{background:#8bac50;color:#102c20}@ .fort .fNav button[aria-current]{background:#c7d98b;color:#102c20;box-shadow:inset 0 -3p 0 #8bac50}
 @ .fort .fNav .fi{transition:transform .12s ease-out}@ .fort .fNav button:active .fi{transform:translateY(-2p)}@ .fort .fNav button[aria-current] .fi{animation:fHop .32s ease-out}@keyframes fHop{40%{transform:translateY(-5p)}75%{transform:translateY(1p)}}
-@ .fort .fNav u{position:absolute;right:4p;top:3p;width:11p;height:11p;background:#c7d98b;color:#102c20;text-decoration:none;text-align:center;line-height:11p;animation:fNew 1.4s steps(1) infinite}@keyframes fNew{70%{transform:translateY(-1p)}}
+@ .fort .fNav u{position:absolute;right:4p;top:3p}@ .fort .fNav u,@ .fort .fBang{width:11p;height:11p;background:#c7d98b;color:#102c20;text-decoration:none;text-align:center;line-height:11p;animation:fNew 1.4s steps(1) infinite}@keyframes fNew{70%{transform:translateY(-1p)}}
 /* Entrada de cada pantalla: el contenido llega desde el lado hacia el que se va. */
 .fWrap.fromR .fBody{animation:fR .2s cubic-bezier(.2,.8,.3,1)}.fWrap.fromL .fBody{animation:fL .2s cubic-bezier(.2,.8,.3,1)}@keyframes fR{from{transform:translateX(56p)}}@keyframes fL{from{transform:translateX(-56p)}}
 /* Filas, tarjetas y casillas. */
@@ -203,13 +219,29 @@ const Fort=(()=>{
 @ .feat{display:grid;grid-template-columns:36p minmax(0,1fr) auto;gap:6p;align-items:center;padding:3p 8p 3p 4p;min-height:44p;text-align:left}@ .fort .fCell.feat{display:grid;text-align:left}@ .fort .feat b{font-family:"Toy Pixel 8";font-size:8p;line-height:11p;display:block}@ .fort .feat.off{--fill:#102c20;color:#c7d98b}@ .feat em{display:flex;align-items:center;gap:3p}
 /* Tumbas, pausa y guía */
 .f-graves .fArt.first{margin:-6p -6p 0;display:block}.fArt.slab{width:100%}
-.f-pause .fBody{padding-top:3p;padding-bottom:3p}@ .f-pause .loadout{margin:0}@ .fort .loadout b{font-family:"Toy Pixel 8";font-size:8p;line-height:9p}@ .f-pause .loadout .syn{background:#35603b;color:#c7d98b;box-shadow:none}@ .f-pause .loadout .relic.slot{border-color:#8bac50}
+.f-pause .fBody{padding-top:3p;padding-bottom:3p}@ .fort .loadout{margin:0;gap:5p}@ .fort .loadout b{font-family:"Toy Pixel 8";font-size:8p;line-height:9p}@ .fort .loadout .syn{padding:3p;background:#35603b;color:#c7d98b;box-shadow:none}@ .fort .loadout .relic.slot{border-color:#8bac50}
 @ .f-guide .scene{border-color:#8bac50}@ .f-guide .lesson{color:#c7d98b;text-align:center;margin:8p 6p;line-height:13p}@ .f-guide .bit{color:#c7d98b}@ .f-guide .bit b{font-family:"Toy Pixel 8";font-size:8p;line-height:12p}@ .f-guide .bit canvas{background:#c7d98b}@ .f-guide .dots i{background:#35603b}@ .f-guide .dots i.on{background:#c7d98b}@ .f-guide .bits{gap:4p}
+/* Momentos de partida: escena arriba, contenido en medio y botones fijos abajo. */
+.fActs{flex:none;padding:2p 4p 5p;display:flex;flex-direction:column;gap:3p;background:linear-gradient(#35603b,#35603b) 0 0/100% 1p no-repeat,#102c20}.fPlay .fBody{justify-content:safe center;padding-bottom:6p}
+@ .fPlay .stage{margin:0 auto}@ .fPlay .fActs .fGo>.fb{animation:fNudge 1.1s steps(2) infinite}
+@keyframes fRise{from{transform:translateY(-14p);opacity:0}45%{opacity:1}}
+.f-nivel .fBody{gap:5p}@ .lvl{position:relative;flex:none}@ .fort .lvl h2{position:absolute;inset:16p 0 auto;margin:0;display:flex;align-items:baseline;justify-content:center;gap:8p;color:#c7d98b;font-family:"Toy Pixel 32";font-size:32p;line-height:34p;white-space:nowrap;animation:lvlPop .4s steps(6) backwards}@ .lvl em{font-family:"Toy Pixel 16";font-size:16p}
+@ .fort .lvl small{position:absolute;inset:auto 0 17p;display:flex;align-items:center;justify-content:center;gap:3p;color:#c7d98b;height:18p}
+@ .fort button.fUp{display:grid;grid-template-columns:36p minmax(0,1fr);gap:8p;align-items:center;flex:0 1 104p;min-height:56p;padding:2p 8p 2p 6p;animation:fRise .26s ease-out backwards}@ .fUp:nth-child(2){animation-delay:.06s}@ .fUp:nth-child(3){animation-delay:.12s}@ .fUp:nth-child(4){animation-delay:.18s}
+@ .fUp b,@ .fUp small{display:block}@ .fort .fUp small{color:#c7d98b}@ .fUp .low{display:flex;align-items:center;justify-content:space-between;min-height:11p;margin-top:2p}@ .fUp .link{margin-left:auto;display:flex;align-items:center;gap:2p;height:18p;margin-top:-6p;padding-right:3p;background:#35603b}@ .fort .fUp:active .link{background:#8bac50}
+@ .fort .fBtn[disabled]{color:#8bac50}@ .fPlay .fActs .fGrid .fBtn{gap:3p;padding:0;height:calc(var(--lp)*var(--tap,40))}
+@ .fPrize{animation:fRise .22s ease-out backwards}@ .fort .fPrize.fNote{grid-template-columns:18p minmax(0,1fr) auto;gap:7p;min-height:24p;padding:2p 7p 2p 4p;--line:#8bac50}@ .fort .fPrize small{text-align:right}@ .fort .fPrize.evo{--fill:#c7d98b;--line:#c7d98b;color:#102c20}@ .fort .fPrize.evo small{color:#102c20}@ .fort .fPrize.fresh{grid-template-columns:36p minmax(0,1fr);--line:#c7d98b;--fill:#35603b}@ .fort .fPrize.fresh small{text-align:left;color:#c7d98b}
+.f-cofre .fBody{justify-content:flex-start;padding-top:10p}.f-cofre .fActs{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6p;padding-left:8p}
+@ .f-reliquia .fArt h2,@ .f-reliquia .hall h2{position:absolute;inset:24p 0 auto;margin:0;text-align:center;white-space:nowrap;color:#c7d98b;font-family:"Toy Pixel 32";font-size:32p;line-height:36p;text-shadow:0 2p 0 #102c20,2p 0 0 #102c20,-2p 0 0 #102c20,0 -2p 0 #102c20;animation:lvlPop .5s steps(8) backwards}.hall{position:relative;flex:none}@ .fort .hall p{position:absolute;inset:62p 0 auto;margin:0;text-align:center;color:#c7d98b;font-size:8p;line-height:12p}
+@ .altars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5p}@ .fort button.altar{display:block;padding:4p 0 6p;overflow:hidden;text-align:center;animation:late .01s .5s backwards}@ .altar b,@ .altar small{display:block}@ .altar b{margin:5p 0 3p}@ .fort .altar small{color:#c7d98b;min-height:33p;padding:0 4p}
+@ .altar:not(.set) b,@ .altar:not(.set) small{visibility:hidden}@ .fort .altar.set{--line:#c7d98b}@ .altars.wait,@ .altars.done{pointer-events:none}@ .altars.done .altar:not(.won){visibility:hidden}@ .fort .altars .altar.won{--line:#c7d98b;--fill:#35603b;animation:wonHop .42s steps(6) 2}@ .fort .altars.both .altar.won{animation:wonHop .5s steps(6) 3}@ .fort .altars.both .altar.won:nth-child(2){animation-delay:.25s}@keyframes wonHop{40%{transform:translateY(-6p)}}
+@keyframes lvlPop{0%{transform:translateY(30p);opacity:0}60%{transform:translateY(-6p);opacity:1}100%{transform:none}}
+.f-final .fBody{gap:6p;padding-top:0}@ .tomb{display:flex;justify-content:center;overflow:hidden}@ .f-final .fBody>*:not(.tomb):not(.bigTime),@ .f-final .fActs{animation:late .01s 2.5s backwards}@ .now .f-final .fBody>*,@ .now .f-final .fActs{animation:none!important}@ .fort .f-final .fStat.fCell,@ .f-final .fStat{gap:4p}@ .foe{display:flex;justify-content:center}
 /* Pregunta */
 .fAsk{position:absolute;inset:0;z-index:5;display:flex;align-items:center;padding:12p;background:repeating-conic-gradient(#102c20 0 25%,#102c20b0 0 50%) 0 0/2p 2p}.fAsk>div{width:100%;display:flex;flex-direction:column;gap:6p;padding:10p 8p;background:#102c20;box-shadow:0 0 0 2p #c7d98b,0 0 0 4p #102c20,0 0 0 5p #8bac50;animation:fPop .18s ease-out}@keyframes fPop{from{transform:translateY(14p)}}
 @ .fAsk .fi{margin:0 auto}@ .fort .fAsk h3{margin:0;text-align:center;color:#c7d98b;font-family:"Toy Pixel 16";font-size:16p;line-height:20p}@ .fort .fAsk p{margin:0 0 4p;color:#c7d98b;font-size:8p;line-height:12p;text-align:center}
 @media(prefers-reduced-motion:reduce){.fort *,.fort{animation:none!important;transition:none!important}}
 `.replace(/@ /g,'html.pocket ').replace(/(-?\d*\.?\d+)p\b/g,'calc(var(--lp)*$1)');
  const st=document.createElement('style');st.id='fort-css';st.textContent=css;document.head.append(st);
- return {leave,open,icon,bit,pips,bar,art,row,face,archive,settings,ask,options,bindOptions,tick:tick_,stone,B,ivy,fit,get now(){return now},get ready(){return !!window.cartoonArt?.frames?.mini}};
+ return {leave,open,stage,resume,trim,width,merlons,tower,flag,wall,torch,icon,bit,pips,bar,art,row,face,archive,settings,ask,options,bindOptions,tick:tick_,stone,B,ivy,fit,get now(){return now},get ready(){return !!window.cartoonArt?.frames?.mini}};
 })();

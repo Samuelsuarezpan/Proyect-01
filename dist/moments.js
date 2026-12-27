@@ -23,12 +23,13 @@ const Moments=(()=>{
   box(g,0,x+25,y+1,14,16);box(g,3,x+27,y+3,10,12);box(g,2,x+34,y+3,3,12);box(g,0,x+31,y+6,3,3);box(g,0,x+32,y+9,1,4)}
  const draw={
   tumba:g=>Tomb.draw(g),
-  nivel(g,t,w,h){box(g,0,0,0,w,h);rays(g,w/2,h+6,w,t*.25,18,1);const s=Math.min(1,t/.25);
-   for(let i=0;i<6;i++){const x=[8,20,33,w-34,w-21,w-9][i],y=h-((t*26+i*17)%(h+12));box(g,2,x-3,y+3,7,2);box(g,2,x-2,y+1,5,2);box(g,3,x-1,y-1,3,2)}
-   box(g,3,w/2-w/2*s,0,w*s,2);box(g,3,w/2-w/2*s,h-2,w*s,2)},
-  cofre(g,t,w,h){const open=1.05,cx=w/2,y=h-34,q=t-open;g.clearRect(0,0,w,h);
-   if(q>0)rays(g,cx,y,Math.min(96,q*340),t*.3,14,2);
-   box(g,1,cx-36,y+31,72,2);
+  // La muralla del jugador con los rayos detrás: sube al empezar.
+  nivel(g,t,w,h){box(g,0,0,0,w,h);rays(g,w/2,h+6,w,t*.25,18,1);const s=Math.round((1-Math.min(1,t/.25))*26);
+   for(let i=0;i<6;i++){const x=[46,58,70,w-71,w-59,w-47][i],y=h-((t*26+i*17)%(h+12));box(g,2,x-3,y+3,7,2);box(g,2,x-2,y+1,5,2);box(g,3,x-1,y-1,3,2)}
+   for(const x of [6,w-32]){Fort.flag(g,x+13,s+2,t,x>99?-1:1);Fort.tower(g,x,30+s,26,h,t)}Fort.merlons(g,0,h-12+s,w)},
+  cofre(g,t,w,h){const open=1.05,cx=w>>1,y=h-41,q=t-open;box(g,0,0,0,w,h);
+   if(q>0)rays(g,cx,y,Math.min(w,q*420),t*.3,14,1);
+   Fort.wall(g,0,h-9,w,9);box(g,3,0,h-10,w,1);for(const x of [22,w-22])Fort.torch(g,x,h-52,t);
    if(q<0){const fall=t<.28?-(h-20)*(1-(t/.28)**2):t<.4?-5*Math.sin((t-.28)/.12*3.14):0,shake=t>.5?Math.round(Math.sin(t*58)*(1+(t-.5)*3)):0;chest(g,cx-32+shake,y+fall,0);if(t>.62)box(g,3,cx-30+shake,y+4,60,Math.min(3,(t-.62)*9))}
    else{const up=calmMotion?1:q<.12?q/.12*1.25:q<.24?1.25-.25*(q-.12)/.12:1;chest(g,cx-32,y,up);
     for(let i=0;i<14;i++){const a=(i%7-3)*21+(i>6?9:-5),v=150+i*37%70,k=q-i*.03,yy=y-8-v*k+215*k*k;if(k>0&&yy<h-3)coin(g,cx+a*k*1.35,yy,Math.floor(k*14+i))}

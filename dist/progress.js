@@ -52,7 +52,7 @@ const Progress=(()=>{
   Fort.open('trophies',{title:'TROFEOS',back,extra:'<span class="fGold">'+Fort.icon('trophy',{small:true})+'<b>'+Progress.won+'/'+Progress.total+'</b></span>',html:'<div class="fGrid two">'+trophies.filter(t=>'toy' in t).map(t=>'<div class="fCell'+(done[t.id]?'':' off')+'">'+figure('b:'+t.id,{still:!done[t.id],tone:0,trim:8,flat:1})+mark(done[t.id])+(done[t.id]?'<span>'+t.name+'</span>':pay(t,0))+'</div>').join('')+'</div><h3>Desafíos</h3>'+
    unlocks.map(u=>{const ok=!!Saga.done[u.id==='impact'?'arthur':'eleanor'],n=Math.min(Saga.count(),Saga.NEED[u.id]);return feat('skull',u.name,n+'/'+Saga.NEED[u.id]+' jefes',ok,n/Saga.NEED[u.id])}).join('')+trophies.filter(t=>t.icon).map(t=>feat(t.icon,t.name,(t.count?Math.min(plenos,t.count)+'/'+t.count+' ':'')+t.text,done[t.id],t.count?plenos/t.count:undefined,pay(t))).join('')})}
  const affordable=()=>shown().some(can);
- const button=()=>'<button class="secondary shopBtn" id="shopBtn">'+tile('metal')+'Taller '+tile('coin')+bank+(affordable()?'<span class="new">!</span>':'')+'</button>';
+ const button=()=>'<button class="fBtn wide" id="shopBtn">'+Fort.icon('metal',{small:true})+'Taller'+(affordable()?'<u class="fBang" aria-label="Puedes mejorar algo">!</u>':'')+'</button>';
  let freeRerolls=0;
  return {items,trophies,gift,has:id=>!!done[id],get castle(){return castle()},steps,begin,ready,deposit,buy,refund,wipe,spent,shop,hall,affordable,button,award,price,level,
   damage:()=>1+.1*level('fuerza'),rate:()=>1/(1+.06*level('ritmo')),charge:()=>1+.12*level('poder'),boss:()=>1+.15*level('cazador'),

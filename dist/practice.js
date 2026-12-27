@@ -13,7 +13,7 @@ const Practice=(()=>{
  function menu(){const q=list.find(q=>q[0]===on);Book.show(q?q[2]:0)}
  function update(dt){if(won>0&&(won-=dt)<=0)over(true)}
  function over(win){state='end';ended=true;const kind=on;Moments.reset();overlay.classList.remove('hidden','menuPanel');
-  panel.innerHTML=(win?'<h2>¡Vencido!</h2><div class="foe">'+figure('b:'+kind)+'</div>':Tomb.html(time-born,{note:list.find(q=>q[0]===kind)[1]}))+'<button class="go" id="go">'+tile('redo')+'Otra vez</button><button class="secondary guideBtn" id="others">'+tile('skull')+'Otro jefe</button><button class="secondary" id="boardAgain">Volver al menú</button>';
+  Fort.stage(win?'vencido':'final',{title:win?'¡VENCIDO!':'',html:(win?'<div class="foe">'+figure('b:'+kind)+'</div>':Tomb.html(time-born,{note:list.find(q=>q[0]===kind)[1]})),foot:'<button class="fGo" id="go">Otra vez</button><div class="fGrid two">'+'<button class="fBtn wide" id="others">'+Fort.icon('skull',{small:true})+'Otro jefe</button>'+'<button class="fBtn wide" id="boardAgain">Ir al menú</button></div>'});
   panel.querySelector('#go').onclick=()=>fight(kind);panel.querySelector('#others').onclick=menu;panel.querySelector('#boardAgain').onclick=showBoards;if(!win)Tomb.open()}
  return {get queued(){return next},begin,fight,menu,update,over,list,beat(){Relics.drop(on,1.6);won=2.4},again(){fight(on)},get on(){return on}};
 })();
