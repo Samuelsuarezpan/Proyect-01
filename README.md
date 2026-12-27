@@ -1,8 +1,14 @@
-# Pocket Siege — V1.21
+# Pocket Siege — V1.22
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.22 · Arte definitivo de la familia
+
+- Integra la rama `art/final-family-models`: portada, cinco láminas de la historia y El Olvido, retratos, y figuras y animaciones nuevas de Thomas, Eleanor y Oliver. Arthur conserva las suyas de la V1.18.
+- Corregido en `tools/family-final.cjs`: el recorte de los retratos borraba la barba de Arthur y la ropa de Thomas y Eleanor.
+- Corregido en `splash.js`: la portada se encogía y quedaba cortada a los lados. Ahora va a tamaño real y llena la pantalla.
 
 ## V1.21 · La Arquera vuelve al Plinko
 

@@ -1,0 +1,15 @@
+# Pocket Siege — modelos definitivos de la familia
+Base: V1.18, main 45f7a1e99322c5651898233631b46d4268453635.
+
+- Arthur = normal (mago). Thomas = impact (guerrero). Eleanor = rapid (arquera). Oliver = oliver.
+- Los cuatro archivos *-model son las hojas aprobadas por Samuel. Son la referencia canónica, no sustituir por versiones anteriores.
+- *-poses son las nueve poses generadas por héroe: reposo, anticipación, disparo, recuperación, carga, poder, daño, derrota, parpadeo. Las animaciones usan estas poses y desplazamientos enteros dentro de los clips existentes.
+- story-panels: llegada, familia, alba, despedida, en ese orden. entra, olvido y splash son ilustraciones individuales.
+- La integración utiliza los mismos identificadores, dimensiones de celda, anclajes, estados de animación, rutas de escena y reglas de desbloqueo.
+- Regenerar: `node tools/family-final.cjs` (requiere sharp) y `python3 tools/siege-pack.py`. Verificar: `python3 tools/siege-pack.py --check`.
+- El splash usa una ilustración unificada en vez de las capas antiguas de héroes y dragón; conserva logo, indicación de inicio, partículas y aparición de Oliver después del desenlace.
+- Pendiente de revisión artística y prueba en navegador móvil: continuidad de poses, legibilidad de retratos, encuadres de escenas/splash. No se modifican las reglas ni diálogos del juego.
+
+## Arthur: animación original
+
+Por decisión de Samuel, Arthur mantiene los sprites y las animaciones de V1.18 (incluidos los menús). Sus retratos e ilustraciones narrativas conservan las hojas de modelo aprobadas. Las propuestas de animación de Arthur quedan descartadas; el regenerador no sobrescribe sus sprites. Las animaciones nuevas de Thomas, Eleanor y Oliver se conservan.

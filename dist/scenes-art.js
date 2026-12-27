@@ -57,7 +57,7 @@ const SceneArt=(()=>{
    B(g,0,0,base-1,w,2);B(g,1,0,base+1,w,13);for(let x=0;x<w;x+=18){B(g,2,x,base+1,16,3);B(g,0,x+16,base+1,2,13)}B(g,0,0,base+14,w,2);
    const dark=t<.55&&!calmMotion,flat=dark?(Math.floor(t*14)%2?0:3):undefined;
    if(id==='oliver'){const c=Oliver.cut('grande',flat);g.drawImage(c,cx-(c.width>>1),base-c.height)}
-   else{const f=starters.find(s=>s.id===id).face,m=window.cartoonArt?.mini,X=cx-56,Y=base-120;B(g,0,X-6,Y-6,124,124);B(g,3,X-4,Y-4,120,120);B(g,0,X-2,Y-2,116,116);if(m&&flat===undefined)g.drawImage(m,f*112,324,112,112,X,Y,112,112);else B(g,flat??1,X,Y,112,112)}
+   else{const c=document.createElement('canvas');c.width=c.height=72;const q=c.getContext('2d');const m=window.cartoonArt;if(m){Pocket.sprite(q,m,'h:'+id,0,36,70,1);if(flat!==undefined){q.globalCompositeOperation='source-in';q.fillStyle=T[flat];q.fillRect(0,0,72,72)}g.imageSmoothingEnabled=false;g.drawImage(c,cx-82,base-164,164,164)}}
    plate(g,cx,base+22,[Narrative.say('{'+({impact:'padre',rapid:'madre',oliver:'nene'})[id]+'}').toUpperCase()],Math.min(w-40,190),32);if(gate)g.drawImage(gate,0,h-gate.height)},
   fin(g,w,h,t){B(g,0,0,0,w,h);const i=art.logo??=Object.assign(new Image(),{src:'./pocket-logo.webp'}),show=(d,f)=>{if(calmMotion||t>d)f()};show(.6,()=>{if(i.complete&&i.naturalWidth)g.drawImage(i,Math.round((w-i.naturalWidth)/2),Math.round(h*.46-i.naturalHeight/2))});show(1.9,()=>{Scene.lines(StoryTexts.console.motto,Math.floor((w-20)/8)).forEach((s,k)=>txt(g,s,w/2,h*.76+k*13,8,3));txt(g,'ECHO SYSTEMS - 1988',w/2,h*.87,8,2)})}};
  // Los rayos se pintan con bordes suaves: aquí vuelven a los cuatro tonos.

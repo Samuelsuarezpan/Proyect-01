@@ -30,7 +30,7 @@ const Fort=(()=>{
  const bar=k=>'<span class="fMeter"><i style="width:'+Math.round(clamp(k,0,1)*100)+'%"></i></span>';
  const art=(kind,h,arg='',cls='')=>'<div class="fArt '+cls+'" style="--h:'+h+'"><canvas data-fort="'+kind+'" data-arg="'+arg+'" aria-hidden="true"></canvas></div>';
  const row=(o)=>'<button class="fRow '+(o.cls||'')+'" id="'+o.id+'">'+(o.icon?icon(o.icon):'')+'<b>'+o.text+'</b>'+(o.note?'<small>'+o.note+'</small>':'')+bit('right',2)+'</button>';
- const face=(id,rows,o={})=>{const x=starters.find(s=>s.id===id);return '<i class="fFace" style="--fh:'+rows+';--fc:'+Math.round((112-rows)*.4)+';'+(id==='oliver'?'background:url('+kid(rows,o.dark)+') 0 0/100% 100% no-repeat':'--i:'+x.face+';--o:'+(o.off?1:0))+'"></i>'};
+ const face=(id,rows,o={})=>{const x=starters.find(s=>s.id===id);return '<i class="fFace" style="--fh:'+rows+';--fc:'+Math.round((112-rows)*(id==='normal'?.72:id==='impact'?.55:.4))+';'+(id==='oliver'?'background:url('+kid(rows,o.dark)+') 0 0/100% 100% no-repeat':'--i:'+x.face+';--o:'+(o.off?1:0))+'"></i>'};
  // Oliver sobre los mismos rayos que los demás retratos.
  const kids={};function kid(h,dark){const k=h+!!dark;if(kids[k])return kids[k];const c=document.createElement('canvas');c.width=112;c.height=h;const g=c.getContext('2d');for(let y=0;y<h;y++)for(let x=0;x<112;x++){g.fillStyle=T[((Math.atan2(y-h*.55,x-56)/6.2832*9+9)%1)<.5?1:0];g.fillRect(x,y,1,1)}g.drawImage(Oliver.cut('retrato',dark?0:undefined),0,h<74?-Math.round((74-h)*.7):h-74);const u=c.toDataURL();if(Oliver.loaded())kids[k]=u;return u}
  // Cabecera: oro y Ajustes en las pantallas principales; Volver en las demás.
