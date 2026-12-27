@@ -12,6 +12,7 @@ La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se 
   - Arquera: flecha recta que pasa sobre los muros; más daño de lejos y al repetir objetivo, un solo golpe por tiro.
   - Oliver: tiro flojo; sus padres disparan cruzado hacia él y un enemigo tocado por ambos recibe más daño. Pegado a un lado pierde a uno.
   - Para dejarlas fijas o quitarlas, ver la cabecera de `style.js`.
+  - En el enlace público el botón va oculto: `TRY_BALLS=false` en `index.html`.
 - **Martillazo** (`slam.js`, en todas las partidas): martillo gigante, grietas y ola de roca que levanta a los enemigos y les quita vida al pasar. Mismo daño y aturdimiento que antes.
 
 ## V1.17 · Orden de inicio
