@@ -20,6 +20,8 @@ const Relics=(()=>{
  function drop(kind,after=3.4){const free=list.filter(r=>!has(r.id));if(own.size>=SLOTS||!free.length){for(let i=0;i<3;i++)dropCrystal(rnd(60,360),rnd(DANGER+60,FLOOR-60),5);return}
   const bag=free.flatMap(r=>r.boss===kind&&kind?[r.id,r.id,r.id]:[r.id]);offer=[];while(offer.length<Math.min(2,free.length)){const id=bag[Math.floor(Math.random()*bag.length)];if(!offer.includes(id))offer.push(id)}
   lucky=offer.length===2&&own.size<=SLOTS-2&&Math.random()<DOUBLE;wait=after}
+ // Las que se llevarían de los mundos ya pasados (depart.js).
+ function give(n){while(n-->0&&own.size<SLOTS){const free=list.filter(r=>!has(r.id));own.add(free[Math.floor(Math.random()*free.length)].id)}}
  const icons=()=>[...own].map(id=>{const r=list.find(r=>r.id===id);return '<span class="relic">'+tile(r.icon,'Reliquia '+r.name)+'</span>'}).join('');
 // Dos rodillos: se paran solos o al tocar. Lo que sale ya está sorteado; tocar solo adelanta la parada.
  function show(){if(state!=='play'||!offer.length)return false;dragging=false;dragId=null;state='relic';Narrative.emit('relic:see');overlay.classList.remove('hidden');Chip.fx('relic');
@@ -38,7 +40,7 @@ const Relics=(()=>{
  function pick(id){if(state!=='relic'||!offer.includes(id))return false;Moments.close();const both=lucky;for(const q of both?offer:[id])own.add(q);offer=[];lucky=false;state='play';overlay.classList.add('hidden');const r=list.find(r=>r.id===id);combo(both?'¡PREMIO DOBLE!':r.name.toUpperCase(),r.icon);particle(gunX,TOP-8,'#ffe08a',30);flash=.18;for(const [q,t] of [[60,.5],[130,.8],[230,1.1]])rings.push({x:gunX,y:DANGER-14,r:q,t,max:t,c:'#ffe08a'});return true}
  function update(dt){if(wait>0&&(wait-=dt)<=0)show();if(has('reloj')&&every('reloj',18,dt)){for(const e of enemies)if(!e.dead&&e.type!=='boss'&&e.y-e.r<FLOOR)e.frozen=Math.max(e.frozen,3);rings.push({x:210,y:(DANGER+FLOOR)/2,r:260,t:.5,max:.5,c:'#b3edff'});sound(1200,.03,.3)}}
  const spare=(x,y,vx,vy,k)=>{if(balls.length+pinReleaseQueue.length<34)pinReleaseQueue.push(newBall(x,y,vx,vy,damage*k))};
- return {list,reset,drop,show,pick,update,has,icons,get offer(){return offer},get lucky(){return lucky},set lucky(v){lucky=v},get size(){return own.size},get pending(){return wait>0||offer.length>0},
+ return {list,reset,give,drop,show,pick,update,has,icons,get offer(){return offer},get lucky(){return lucky},set lucky(v){lucky=v},get size(){return own.size},get pending(){return wait>0||offer.length>0},
   shoot(b){if(has('cuerno'))b.pierce=1;if(has('fuego')&&every('fuego',5)){b.explosive=Math.max(2,b.explosive||0);b.power*=1.5;b.r*=1.2}},
   floor(b){if(has('suelo')&&!b.floored&&b.vy>0&&b.y>FLOOR-b.r){b.floored=true;b.y=FLOOR-b.r;b.vy=-440;b.vx+=rnd(-50,50);particle(b.x,FLOOR-3,'#b7e778',4)}},
   wall(b){if(has('muros')&&(b.walled||0)<4){b.walled=(b.walled||0)+1;b.power*=1.2;particle(b.x,b.y,'#ffe08a',3)}},

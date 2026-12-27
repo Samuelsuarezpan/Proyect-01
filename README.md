@@ -1,8 +1,14 @@
-# Pocket Siege — V1.14
+# Pocket Siege — V1.15
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.15 · Empezar en el último mundo
+
+- Con Eleanor y Oliver, mientras les falte algún jefe, se puede empezar en el último mundo alcanzado o en uno anterior (`depart.js`). La pantalla dice qué jefes faltan en cada uno. Las partidas guardadas lo deducen de los jefes ya vencidos.
+- Enemigos y jefes son los de siempre. A cambio se sale con las cartas y reliquias que se suelen llevar a esas alturas, y las tres últimas cartas se eligen.
+- El reloj, el récord, las tumbas, los trofeos de tiempo y el diario cuentan solo lo jugado.
 
 ## V1.14 · Cada jefe, su campo y su música
 

@@ -28,7 +28,7 @@ const Progress=(()=>{
  const steps=[1,4,8,13,19,26,34],castle=()=>{const n=items.reduce((a,i)=>a+level(i.id),0);return steps.filter(s=>n>=s).length};
  function award(id){if(done[id]||Practice.on)return;const t=trophies.find(t=>t.id===id);if(!t)return;done[id]=true;Narrative.emit('trophy:get');bank+=t.pay;fresh.push(t);save();if(state==='play'){combo('¡TROFEO: '+t.name.toUpperCase()+'!','trophy');Chip.fx('buy')}}
  // Guarda lo recogido desde la última vez: también al salir de la app a mitad de partida.
- function deposit(){if(Practice.on)return;const total=earned();if(total>saved){bank+=total-saved;saved=total}for(const t of trophies)if(t.time&&time>=t.time)award(t.id);save()}
+ function deposit(){if(Practice.on)return;const total=earned();if(total>saved){bank+=total-saved;saved=total}for(const t of trophies)if(t.time&&Depart.played>=t.time)award(t.id);save()}
  const earned=()=>Math.round(crystalTotal*(1+.1*level('fortuna')));
  function begin(){overlay.classList.remove('menuPanel');saved=0;fresh=[];MAX_LIFE=2+level('muralla');freeRerolls=level('cambio')}
  // Tras preparar la partida: carga inicial del poder y mejoras de salida.

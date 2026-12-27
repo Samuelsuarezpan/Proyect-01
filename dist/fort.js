@@ -150,6 +150,7 @@ const Fort=(()=>{
 @ .fi{display:block;flex:none;width:36p;height:36p;background-size:100% 100%;image-rendering:pixelated}@ .fi.sm{width:18p;height:18p}
 @ .fb{display:block;flex:none;width:calc(var(--lp)*var(--w));height:calc(var(--lp)*var(--h));background-size:100% 100%;image-rendering:pixelated}
 @ .fort button{margin:0;min-height:0;width:auto;color:#c7d98b;font-size:8p;line-height:11p;text-align:left;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@ .fort button.dWorld{display:flex;align-items:center;gap:6p;min-height:48p;padding:4p 8p}@ .fort .dWorld>span{flex:1;display:block;min-width:0}@ .fort .dWorld>span b,@ .fort .dWorld>span small{display:block;grid-area:auto}@ .fort .dWorld .fi{position:static;flex:none;margin:0}@ .fort button.dWorld.on{--line:#c7d98b;--fill:#35603b;min-height:60p}@ .fort .dWorld.on small{color:#c7d98b}
 @ .dTop{text-align:center;padding:4p}@ .dTop small{display:block}@ .dTop b{display:block;font-size:32p;line-height:34p}
 @ .dRow{display:flex;align-items:center;justify-content:space-between;gap:6p;margin:3p 4p}@ .dRow small{min-width:26p;color:#c7d98b}@ .dRow .fMeter{flex:1}@ .dText{width:100%;height:90p;box-sizing:border-box;background:#35603b;color:#c7d98b;border:0;font:400 8p/11p "Toy Pixel 8",monospace;user-select:text;-webkit-user-select:text}
 @ .fort b{font-family:"Toy Pixel 16";font-size:16p;line-height:18p}@ .fort small{font-size:8p;line-height:11p;color:#8bac50}

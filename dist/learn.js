@@ -34,7 +34,7 @@ const Learn=(()=>{
  function step(){fresh=path[points]||null;if(!fresh)return;points++;build();save()}
  function begin(){fresh=null;won=false;queue=[]}
  function win(){won=true;step()}
- function lose(){if(!won&&time>25){won=true;step()}else fresh=null}
+ function lose(){if(!won&&Depart.played>25){won=true;step()}else fresh=null}
  const row=()=>fresh?'<div class="fNote fPrize fresh">'+Fort.icon(fresh.icon)+'<span><b>¡Nuevo! '+fresh.name+'</b><small>'+fresh.text+'</small></span></div>':'';
  // Tropas: dos familias por mundo al principio; cabecillas y apoyos llegan después.
  const squads=()=>2+Math.floor(points/3);
