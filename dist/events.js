@@ -14,7 +14,7 @@ const Events=(()=>{
  const coin=(x,y,o)=>gems.push({x:clamp(x,LEFT+10,RIGHT-10),y:clamp(y,DANGER+15,FLOOR-14),age:0,phase:rnd(0,6.28),gone:false,value:1,...o});
  const say=(s,icon)=>{delete comboSeen[s];combo(s,icon);comboFlash=2.4};
  function done(id,s,icon){count++;Narrative.emit(struck?'event:fail':'event:done',id);addPower(20);if(s)say(s,icon);Goals.add('sorpresa');Goals.add(id);end()}
- function end(){on=null;cast=cast.filter(a=>a.leave);bolts=[];deal=null;wait=rnd(14,30)*Paths.calm}
+ function end(){on=null;cast=cast.filter(a=>a.leave);bolts=[];deal=null;wait=rnd(14,30)}
  // Un sitio del campo que no pise ningún muro.
  function spot(){for(let i=0;i<40;i++){const x=rnd(50,370),y=DANGER+rnd(.3,.7)*(FLOOR-DANGER);if(Divide.list.every(q=>{const ax=q.x2-q.x,ay=q.y2-q.y,k=clamp(((x-q.x)*ax+(y-q.y)*ay)/(ax*ax+ay*ay||1),0,1);return Math.hypot(x-q.x-ax*k,y-q.y-ay*k)>q.r+30}))return [x,y]}return [gunX<210?300:120,DANGER+200]}
  const goods=()=>[life<MAX_LIFE&&{icon:'heal',cost:25,give(){life=Math.min(MAX_LIFE,life+1)}},{icon:'spread',cost:12,give(){doubleShots=Math.min(20,doubleShots+12)}},{icon:'staff',cost:15,give(){addPower(70)}},{icon:'gem',cost:20,give(){xp+=need*.6}}].filter(g=>g&&g.cost<=crystals);
@@ -33,7 +33,7 @@ const Events=(()=>{
   for(const g of gems)if(g.fall&&!g.fly&&!g.gone){g.y+=g.fall*dt;if(g.y>FLOOR-8)g.gone=true}
   for(const a of cast){a.hit=Math.max(0,a.hit-dt);if(a.leave){a.x+=a.leave*150*dt}}
   cast=cast.filter(a=>!a.gone&&!(a.leave&&(a.x<-40||a.x>460)));
-  if(!on){if(Practice.on||Saga.ending||Learn.points<1)return;wait-=dt;const into=roomTime()%ROOM_TIME;if(wait<=0&&!boss()&&!(bossRoom!==stage()&&into>BOSS_AT-16)&&into<ROOM_TIME-8&&into>5&&hordeAlert<=0&&comboFlash<=0&&!Relics.pending&&!Paths.pending&&!Loot.pending)begin();return}
+  if(!on){if(Practice.on||Saga.ending||Learn.points<1)return;wait-=dt;const into=roomTime()%ROOM_TIME;if(wait<=0&&!boss()&&!(bossRoom!==stage()&&into>BOSS_AT-16)&&into<ROOM_TIME-8&&into>5&&hordeAlert<=0&&comboFlash<=0&&!Relics.pending&&!Loot.pending)begin();return}
   if(boss()){for(const a of cast)a.leave=a.x<210?-1:1;return end()}
   t+=dt;const a=cast.find(q=>!q.leave);
   if(on==='duende'&&a){a.x+=a.d*105*dt;a.y=DANGER+(FLOOR-DANGER)*(.52+.2*Math.sin(t*1.3));a.turn-=dt;if(a.x>385&&a.d>0||a.x<35&&a.d<0||a.turn<=0&&a.x>70&&a.x<350){a.d*=-1;a.turn=rnd(.9,2.1)}if(t>17){Narrative.emit('event:fail',on);a.leave=a.d;say('¡Se escapó!','coin');end()}}

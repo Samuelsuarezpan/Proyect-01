@@ -48,7 +48,7 @@ const Saga=(()=>{
  // --- El jefe secreto ---
  // Tras el octavo jefe de Oliver sale enseguida; en los reintentos, en el sitio del primer jefe.
  function begin(){wait=starter==='oliver'&&count('oliver')>=8&&!done.won?BOSS_AT:-1;won=0;Kin.reset()}
- const busy=()=>enemies.some(e=>e.type==='boss'&&!e.dead)||Relics.pending||Loot.pending||Paths.pending||Wound.on();
+ const busy=()=>enemies.some(e=>e.type==='boss'&&!e.dead)||Relics.pending||Loot.pending||Wound.on();
  function update(dt){Kin.update(dt);if(Practice.on)return;
   if(won>0){spawnTimer=doorTimer=9;Loot.wait=0;for(const e of enemies)if(e.type!=='boss'&&!e.dead){e.dead=true;particle(e.x,e.y,'#d8f0a0',6)}won-=dt;if(won<=0){leave();Scene.fade(()=>{if(!gate(showBoards))showBoards()})}return}
   // El recuerdo sale solo, ya sin jefe, premios ni avisos.

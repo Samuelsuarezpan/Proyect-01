@@ -8,7 +8,7 @@ const Bosses=(()=>{
  const solo={tar:SlimeKing,tree:OldTree,split:SpiderQueen,lich:LichKing,breaker:Minotaur,lava:LavaGiant,frost:IceDragon,yeti:SnowYeti,forgotten:Forgotten},own=e=>solo[e.bossKind];
  const minions=e=>enemies.filter(a=>!a.dead&&a.owner===e);
  const isOpen=e=>own(e).open(e);
- function setup(e){Object.assign(e,{r:R,open:0,step:2.6,mode:'walk',low:1,gulp:0,back:0,rise:0,clink:0,grace:0,lives:3,armorSegments:0});own(e).setup(e);if(!Practice.on)e.lives+=Paths.lives;hurt0=Wound.count;api.intro=INTRO;api.who=e;beats=0;dragging=false;dragId=null}
+ function setup(e){Object.assign(e,{r:R,open:0,step:2.6,mode:'walk',low:1,gulp:0,back:0,rise:0,clink:0,grace:0,lives:3,armorSegments:0});own(e).setup(e);hurt0=Wound.count;api.intro=INTRO;api.who=e;beats=0;dragging=false;dragId=null}
  let seen=[],beats=0,hurt0=0;
  // Cada mundo tiene sus dos jefes: no repite hasta haber visto ambos.
  function next(){const own=HOME[roomIndex()],left=own.filter(k=>!seen.includes(k)),need=(left.length?left:own).filter(Saga.wanted),pool=need.length?need:left.length?left:own,k=pool[Math.floor(Math.random()*pool.length)];if(!left.length)seen=seen.filter(q=>!own.includes(q));seen.push(k);return k}
@@ -41,7 +41,7 @@ const Bosses=(()=>{
   if(!e.hint&&clue[e.bossKind]?.(e)){e.hint=1;Narrative.emit('boss:weakness',e.bossKind)}
   const o=isOpen(e);if(o&&!e.wasOpen&&e.hint)Narrative.emit('boss:open');e.wasOpen=o}
  // Premio: cristales y, si falta, una vida.
- function reward(e){Chip.fx('win');if(Practice.on)return Practice.beat();if(e.bossKind==='forgotten')return Saga.win();Saga.record(e.bossKind);Narrative.emit('boss:beat',e.bossKind);Learn.win();if(Learn.relics)Relics.drop(e.bossKind);Goals.add('jefe');if(Wound.count===hurt0)Goals.add('limpio');Paths.open();Progress.award(e.bossKind);for(let i=-2;i<3;i++)dropCrystal(clamp(e.x+i*26,30,390),e.y-10,3);if(life<MAX_LIFE){life++;addLabel(e.x,e.y-30,'+1','heart')}}
+ function reward(e){Chip.fx('win');if(Practice.on)return Practice.beat();if(e.bossKind==='forgotten')return Saga.win();Saga.record(e.bossKind);Narrative.emit('boss:beat',e.bossKind);Learn.win();if(Learn.relics)Relics.drop(e.bossKind);Goals.add('jefe');if(Wound.count===hurt0)Goals.add('limpio');Progress.award(e.bossKind);for(let i=-2;i<3;i++)dropCrystal(clamp(e.x+i*26,30,390),e.y-10,3);if(life<MAX_LIFE){life++;addLabel(e.x,e.y-30,'+1','heart')}}
  const INK='#102c20',ink=c=>Pocket.on?c:null;
  function under(){for(const e of enemies)if(e.type==='boss'&&!e.dead)own(e).under(e)}
  // Los jefes altos llevan sus marcas más arriba, para no taparles la cara. Alto de la lámina, en sus píxeles.

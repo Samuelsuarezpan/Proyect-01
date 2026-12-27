@@ -17,8 +17,7 @@ const Goals=(()=>{
   {id:'duende',on:'duende',n:1,pay:90,icon:'coin',text:'Atrapa al duende del oro',at:1},
   {id:'cofre',on:'cofre',n:1,pay:80,icon:'lock',text:'Rompe un cofre del campo',at:1},
   {id:'hada',on:'hada',n:1,pay:70,icon:'heal',text:'Dale a un hada',at:1},
-  {id:'compra',on:'mercader',n:1,pay:60,icon:'coin',text:'Compra algo al mercader',at:1},
-  {id:'puertas',on:'puerta',n:2,pay:140,icon:'skull',text:'Elige 2 veces la puerta peligrosa',at:3}];
+  {id:'compra',on:'mercader',n:1,pay:60,icon:'coin',text:'Compra algo al mercader',at:1}];
  let now=[],past=[],won=[],sec=0;
  const def=q=>list.find(d=>d.id===q.id);
  try{const m=JSON.parse(localStorage.getItem(KEY)||'{}');now=(m.now||[]).filter((q,i,a)=>def(q)&&a.findIndex(o=>o.id===q.id)===i).slice(0,3).map(q=>({id:q.id,n:Math.max(0,Number(q.n)||0),ok:!!q.ok}));past=(m.past||[]).filter(id=>list.some(d=>d.id===id))}catch{}

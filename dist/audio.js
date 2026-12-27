@@ -41,7 +41,7 @@ const Chip=(()=>{
   const d=s.drum[i];if(d==='k')voice(R,R.music,t,.09,150,.4,null,45);else if(d==='s')hiss(R,R.music,t,.1,.13,.8);else if(d==='h')hiss(R,R.music,t,.03,.05,2.6)}
  // Qué toca ahora: cada mundo tiene su tema y los jefes el suyo.
  function wanted(){if(state==='scene'&&!Scene.within)return Scene.song;if(state==='menu')return 'menu';if(state==='end'||state==='splash')return null;if(Bosses.intro>0||enemies.some(e=>e.type==='boss'&&!e.dead))return 'jefe';return ['bosque','cripta','volcan','cumbre'][roomIndex()]}
- const level=()=>mode?0:state==='pause'?.18:state==='upgrade'||state==='relic'||state==='path'?.28:.5;
+ const level=()=>mode?0:state==='pause'?.18:state==='upgrade'||state==='relic'?.28:.5;
  function tick(){if(!ac||ac.state!=='running')return;const t=ac.currentTime,w=mode?null:wanted();
   O.music.gain.setTargetAtTime(level()*Math.min(duckTo,low?.3:1),t,low||t<ease?.3:.05);
   if(w!==song){song=w;step=0;next=t+.12}

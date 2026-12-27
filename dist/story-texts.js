@@ -16,7 +16,7 @@
     text   lo que dice (hasta unas 62 letras). Si para el juego, puede ser una lista: ['una','otra'] y se pasa tocando
     who    quién habla, en los cuadros de dentro: nene, abuelo, padre o madre
     kind   'out' burbuja sobre la carcasa (sin poner nada) · 'in' cuadro dentro de la pantalla
-    where  dónde vale: play, menu, end, splash, upgrade, relic, chest, path
+    where  dónde vale: play, menu, end, splash, upgrade, relic, chest
     stop   true = para el juego hasta que se toca la pantalla
     pri    prioridad dentro de su tipo, de 1 a 9; sin poner nada, 5
     after  frases que tienen que haberse visto antes
@@ -35,7 +35,7 @@
     lull (rato tranquilo) · run:start · run:again · run:lost · record:break · coach:show:<paso> · coach:complete:<paso> · shot · bounce:<1|3> · combo · danger · horde · door
     peg:see:<pieza> (la primera vez que sale) · peg:<pieza> · rune:lit · rune:all · gem:get · gold:get
     enemy:new:<FAMILIA> · enemy:act:<tipo> · enemy:big · world:enter:<0-3> · heart:lost · heart:gain · power:ready · power:cast:<héroe>
-    level:up:<first|more> · upgrade:pick:<new|more|gold> · chest:open · power:evolve · relic:see · relic:get:<reliquia> · relic:both · path:see · path:pick:<safe|hard>
+    level:up:<first|more> · upgrade:pick:<new|more|gold> · chest:open · power:evolve · relic:see · relic:get:<reliquia> · relic:both
     event:start|done|fail:<sorpresa> · mission:complete · trophy:get
     boss:new:<jefe> (nunca vencido) · boss:enter:<jefe> · boss:weakness:<jefe> · boss:open · boss:turn · boss:beat:<jefe> */
 const StoryTexts={
@@ -57,9 +57,10 @@ const StoryTexts={
  // stops: cuántas revelaciones pueden parar una partida (por fase) · first: silencio al empezar · breath: pausa tras cualquier frase
  // menu: espera entre comentarios de menú · mood: cuánto se espacian las reacciones en cada fase (más alto = más silencio)
  // lulls: frases de rato tranquilo por partida con Oliver (en las demás fases salen al acabar la partida) · lull: segundos de silencio que hacen falta antes de uno
+ // stay: segundos de más que se queda cada burbuja mientras se juega
  // runs: frases como mucho mientras se juega, en total y por tipo: al aprender, normal y con Oliver · silence: segundos callado entre dos
  // chatty: en las primeras `runs` partidas habla más · novice: hasta qué partida se explican las cosas básicas
- pace:{stops:{1:2,2:2,3:2,4:3,5:3},first:3,breath:1.6,menu:[5,8],mood:{1:1,2:1.1,3:1.6,4:3,5:1.3,6:2},lulls:3,lull:30,silence:30,
+ pace:{stay:1.3,stops:{1:2,2:2,3:2,4:3,5:3},first:3,breath:1.6,menu:[5,8],mood:{1:1,2:1.1,3:1.6,4:3,5:1.3,6:2},lulls:3,lull:30,silence:30,
   runs:{first:{all:5,tutorial:3,memory:1,reaction:2,boss:1},normal:{all:3,tutorial:1,memory:1,reaction:1,boss:1},inside:{all:5,memory:3,reaction:1,boss:1}},chatty:{runs:3,k:.65},novice:5,queue:8},
  /* DOS MUNDOS. El real solo existe en las burbujas de Oliver, fuera de la pantalla. Dentro del LCD todo es fantasía medieval:
     ni coches, ni fotos, ni habitaciones, ni consolas, ni imágenes del accidente. Oliver nota parecidos; nunca los explica.
@@ -289,7 +290,6 @@ const StoryTexts={
   ['r-evo','power:evolve','¡No sabía que podía hacer eso!',{group:'loot',calm:4,where:['chest'],pri:9}],
   ['r-cofre','chest:open','¡Algo bueno, por favor!',{group:'loot',calm:4,where:['chest'],pri:6}],['r-cofre2','chest:open','¡Me encanta cómo suena!',{group:'loot',calm:4,where:['chest'],pri:6}],
   ['r-altar','relic:see','¡Que salga algo chulo!',{group:'loot',calm:4,where:['relic'],pri:6}],['r-quedar','relic:get','Me la voy a quedar.',{group:'loot',calm:4,pri:6}],['r-dos','relic:both','¡Dos! ¡Qué suerte!',{group:'loot',calm:4,where:['relic','play'],pri:9}],
-  ['r-puertas','path:see','¿Por cuál vamos?',{where:['path'],pri:6}],['r-segura','path:pick:safe','Mejor voy por aquí.',{where:['path','play']}],['r-miedo','path:pick:hard','No tengo miedo… Bueno, un poquito.',{where:['path','play'],pri:7}],
   ['r-mision','mission:complete','¡Una menos!',{group:'loot',calm:4,pri:6,wait:4}],
   ['r-trofeo','trophy:get','¡Me han dado un premio!',{group:'loot',calm:4,pri:6,wait:8,where:['play','menu','end','chest']}],
   ['r-brilla','power:ready','¡Ya brilla otra vez!',{group:'power',calm:70,after:['t-poder'],wait:2}]]);
@@ -311,7 +311,7 @@ const StoryTexts={
   ['a1-enorme','boss:enter','¡Es enorme!',{pri:5}],['b-otra','boss:enter','¡Otra vez tú!',{pri:5}],['b-listo','boss:enter','Este ya me lo sé.',{pri:5}],
   ['b-ahora','boss:open','¡Ahora, ahora!',{calm:35,pri:5}],['b-dale','boss:open','¡Dale fuerte!',{calm:35,pri:5}],
   ['b-segunda','boss:turn','¡Pero si ya le había ganado!',{calm:10}],['b-queda','boss:turn','¿Todavía le queda más?',{calm:10}]]);
- pack({cat:'reaction',group:'beat',calm:0,cool:0,rest:0,max:4,duel:true,free:true,wait:8,rank:3.5,pri:9,where:['play','relic','chest','upgrade','path']},[
+ pack({cat:'reaction',group:'beat',calm:0,cool:0,rest:0,max:4,duel:true,free:true,wait:8,rank:3.5,pri:9,where:['play','relic','chest','upgrade']},[
   ['b-tar3','boss:beat:tar','¡Le he convertido en puré!'],['b-tree3','boss:beat:tree','Adiós, señor árbol.'],['b-split3','boss:beat:split','Espero que no tenga más hijos.'],
   ['b-lich3','boss:beat:lich','¡Ya no puedes esconderte!'],['b-breaker3','boss:beat:breaker','¡Menudo cabezazo!'],['b-lava3','boss:beat:lava','Uf… Qué calor.'],
   ['b-frost3','boss:beat:frost','¡He ganado a un dragón!'],['b-yeti3','boss:beat:yeti','¡Guerra de bolas de nieve!']]);

@@ -1,8 +1,14 @@
-# Pocket Siege — V1.08
+# Pocket Siege — V1.09
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.09 · Sin puertas
+
+- Se quita la elección entre dos puertas tras cada jefe, con sus efectos (Fuente, Atajo, Feria, Mina, Nido y Guarida), su misión y sus frases. Ya no existe `paths.js`. Quien tuviera esa misión a medias recibe otra.
+- Los enemigos siguen entrando por los lados: eso no cambia.
+- Las burbujas se quedan 1,3 segundos más mientras se juega (`pace.stay` en `story-texts.js`) y otra frase tarda más en relevarlas.
 
 ## V1.08 · Fortaleza
 

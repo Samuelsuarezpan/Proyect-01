@@ -80,10 +80,10 @@ const Narrative=(()=>{
    if(Wound.count!==s.wounds){s.wounds=Wound.count;if(life>0)emit('heart:lost')}}
   s.state=state}
  // --- Momento tranquilo ---
- const blocked=()=>['upgrade','relic','chest','path'].includes(state)||state==='play'&&(Bosses.intro>0||!!bossNow());
+ const blocked=()=>['upgrade','relic','chest'].includes(state)||state==='play'&&(Bosses.intro>0||!!bossNow());
  function calm(){
   if(document.hidden||Practice.on&&state!=='menu'||blocked()||!Pocket.on||Saga.ending)return false;
-  if(state==='play')return !(Wound.on()||hordeAlert>0||Worlds.note>0||cast||Coach.now||Relics.pending||Loot.pending||Paths.pending);
+  if(state==='play')return !(Wound.on()||hordeAlert>0||Worlds.note>0||cast||Coach.now||Relics.pending||Loot.pending);
   if(state==='end')return performance.now()-ended>4500&&!overlay.classList.contains('hidden');
   return state==='menu'&&!panel.querySelector('#splash')}
  // Las que paran, solo sin enemigos cerca de la muralla.
@@ -126,7 +126,7 @@ const Narrative=(()=>{
  // Burbuja de las escenas (scenes.js): sin reloj ni cola.
  function bubble(t){make();hot=null;if(now&&!now.scene&&now.real>.8)close(true);veil?.classList.remove('on');if(!t){if(now?.scene)now=null;clearInterval(typing);box.classList.remove('on','stop');return}now={id:null,scene:true,stop:true,pages:[t],real:0,t:0,ms:9e9,at:state};box.classList.add('stop','on');put(t)}
  function open(l,stop=!!l.stop){make();
-  const pages=[].concat(l.text).map(q=>Array.isArray(q)?q:say(q)),t=pages[0];const kid=l.kind==='in'||act()===5&&state==='play'&&l.kind!=='out',step=l.on?.find(k=>k.startsWith('coach:show:'));now={id:l.id,l,t:0,ms:l.ms||clamp((live(l)?1.5:1.8)+t.length*.06,live(l)?2.2:2.8,6.5),real:0,stop,pages,in:kid,who:kid?T.names[l.who||'nene']:'',now:l.now,guide:step?.slice(11),at:state,up:state==='play'};if(state==='play'&&!stop&&l.id!=='_aim'&&!step&&!l.must){const k=kind(l);said.all=(said.all||0)+1;said[k]=(said[k]||0)+1}if(now.guide)guided=now.guide;
+  const pages=[].concat(l.text).map(q=>Array.isArray(q)?q:say(q)),t=pages[0];const kid=l.kind==='in'||act()===5&&state==='play'&&l.kind!=='out',step=l.on?.find(k=>k.startsWith('coach:show:'));now={id:l.id,l,t:0,ms:(l.ms||clamp((live(l)?1.5:1.8)+t.length*.06,live(l)?2.2:2.8,6.5))+(state==='play'?T.pace.stay:0),real:0,stop,pages,in:kid,who:kid?T.names[l.who||'nene']:'',now:l.now,guide:step?.slice(11),at:state,up:state==='play'};if(state==='play'&&!stop&&l.id!=='_aim'&&!step&&!l.must){const k=kind(l);said.all=(said.all||0)+1;said[k]=(said[k]||0)+1}if(now.guide)guided=now.guide;
   box.classList.toggle('stop',now.stop);box.classList.add('on');put(t);if(now.stop)hold()}
  // Dice una frase en el acto (despedidas del jefe final). Para el juego solo la primera vez.
  function tell(id){const l=byId[id];if(!l||now&&!now.now&&!(now.l&&live(now.l))||state!=='play')return false;if(now)close(true);const first=!shown[id];if(!first&&!/^fin-/.test(id))return false;open(l,first);return true}
@@ -154,9 +154,9 @@ const Narrative=(()=>{
    if(!on||document.hidden)return close(now.t>=now.ms*.5);
    if(now.l&&!live(now.l)&&!now.now&&!shown[now.id]&&blocked())return close(now.t>=now.ms*.5);
    // La del tutorial se queda mientras dure ese paso.
-   if(now.guide&&Coach.now===now.guide)now.t=Math.min(now.t+dt,now.ms-1);else if(!covered()||now.real>now.ms*2)now.t+=dt;
+   if(now.guide&&Coach.now===now.guide)now.t=Math.min(now.t+dt,now.ms-2);else if(!covered()||now.real>now.ms*2)now.t+=dt;
    // Algo más importante releva a una frase ya leída.
-   if(now.t>=now.ms||hot&&now.l&&ripe(hot.l)&&(now.real>1.2&&rank(hot.l)>rank(now.l)||now.real>2&&live(now.l)&&rank(hot.l)===rank(now.l)&&pri(hot.l)>=pri(now.l)+2))close(true);return}
+   if(now.t>=now.ms||hot&&now.l&&ripe(hot.l)&&(now.real>(now.up?2.4:1.2)&&rank(hot.l)>rank(now.l)||now.real>(now.up?3.2:2)&&live(now.l)&&rank(hot.l)===rank(now.l)&&pri(hot.l)>=pri(now.l)+2))close(true);return}
   if(!on)return;
   // La presentación de un jefe nuevo, mientras entra: aún no hace nada.
   if(state==='play'&&Bosses.intro<=0){const b=bossNow(),l=b&&queue.map(id=>byId[id]).find(l=>l.now&&fits(l));if(l&&!b.arrived)return open(l);if(l&&b.arrived)queue=queue.filter(id=>id!==l.id)}
