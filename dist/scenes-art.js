@@ -1,4 +1,4 @@
-/* Ilustraciones de la historia, dibujadas por código en los cuatro tonos. *** PROVISIONALES ***: se pueden cambiar una a
+/* Ilustraciones de la historia, dibujadas por código en los cuatro tonos. Todo ocurre en el mundo medieval del juego: nada del mundo real. *** PROVISIONALES ***: se pueden cambiar una a
    una por láminas; cada función recibe (lienzo, ancho, alto, segundos, argumento) y llena la pantalla. */
 const SceneArt=(()=>{
  const T=Pix.T,B=(g,c,x,y,w,h)=>{g.fillStyle=T[c];g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},still=t=>calmMotion?0:t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -9,28 +9,14 @@ const SceneArt=(()=>{
  const tree=(s,bare)=>pic('tree'+s+bare,130,150,q=>{q.p([[56,150],[60,92],[54,70],[76,70],[70,92],[76,150]],1);q.l(63,96,36,62,7,1);q.l(66,92,96,58,7,1);q.l(65,80,66,40,8,1);q.r(60,96,2,40,2);q.r(65,104,1.4,34,0);
    if(bare){q.l(38,66,22,44,4,1);q.l(44,72,46,42,4,1);q.l(92,62,108,40,4,1);q.l(82,72,84,40,4,1);q.l(66,48,56,20,4,1);q.l(66,48,78,18,4,1);return}
    for(const [x,y,r] of [[34,56,26],[65,34,32],[97,56,26],[50,60,24],[80,60,24]])q.e(x,y,r,r*.86,2);for(const [x,y,r] of [[28,48,13],[58,22,17],[92,46,12]])q.e(x,y,r,r*.6,3);for(const [x,y] of [[40,68],[66,60],[92,70],[74,42],[48,44],[104,60]])q.e(x,y,7,3,1)},{s});
- // La familia con ropa de casa. Alto en puntos: abuelo 46, padre 52, madre 48.
- const kin={
-  abuelo:s=>pic('abu'+s,36,54,q=>{q.r(12,40,5,12,1);q.r(19,40,5,12,1);q.r(10,51,7,2.4,0);q.r(19,51,7,2.4,0);q.e(18,33,9,10,2);q.r(9.5,30,17,12,2);q.r(16.6,26,3,16,3);q.e(8,35,3,7,2);q.e(28,35,3,7,2);q.e(8,41,2.4,2.4,3);q.e(28,41,2.4,2.4,3);
-   q.e(18,15,9.4,9.6,3);q.e(8.6,15,2.6,4,2);q.e(27.4,15,2.6,4,2);q.e(18,23,8,8,3);q.p([[11,24],[25,24],[18,35]],3);q.r(12,19.6,12,1.6,2);q.e(14,14,3,3,0);q.e(22,14,3,3,0);q.e(14,14,2,2,3);q.e(22,14,2,2,3);q.r(13.4,13.4,1.4,1.6,0);q.r(21.4,13.4,1.4,1.6,0);q.r(16,14,4,1,0);q.r(16.6,21.8,3,1,0)},{s}),
-  padre:s=>pic('pad'+s,38,60,q=>{q.r(12,42,6,16,1);q.r(20,42,6,16,1);q.r(10,57,8,2.4,0);q.r(20,57,8,2.4,0);q.r(8,26,22,17,2);q.e(19,27,11,5,2);for(let i=0;i<4;i++)q.r(10+i*5,26,1.3,17,1);for(const y of [30,36])q.r(8,y,22,1.3,1);q.e(6.6,33,3.4,8,2);q.e(31.4,33,3.4,8,2);q.e(6.6,41,2.6,2.6,3);q.e(31.4,41,2.6,2.6,3);
-   q.e(19,14,9,10,3);q.e(19,10,9.8,8,1,-9,.1);q.r(9.4,8,2.6,8,1);q.r(26,8,2.6,8,1);q.r(13,13.4,3,1.2,1);q.r(22,13.4,3,1.2,1);q.r(14,15,1.8,2.4,0);q.r(22,15,1.8,2.4,0);q.r(15.6,20,7,1.4,0)},{s}),
-  madre:s=>pic('mad'+s,38,56,q=>{q.e(19,17,11.6,15,1);q.r(8,17,22,13,1);q.r(14,46,3.4,8,3);q.r(20.6,46,3.4,8,3);q.r(12.6,53,6,2,0);q.r(20,53,6,2,0);q.p([[13,25],[25,25],[31,47],[7,47]],3);q.p([[13,25],[25,25],[26,34],[12,34]],2);q.e(8.6,33,2.8,7.4,2);q.e(29.4,33,2.8,7.4,2);q.e(8.6,40,2.4,2.4,3);q.e(29.4,40,2.4,2.4,3);
-   q.e(19,15,8.4,9,3);q.p([[10,13],[11,5],[19,3],[28,6],[28,14],[21,8.6]],1);q.r(14.4,14,1.8,2.6,0);q.r(22,14,1.8,2.6,0);q.r(16.6,19.6,5,1.2,0);q.r(18.4,24.6,1.2,4,0);q.e(19,29.4,1.8,2,3);q.r(18.6,29,1,1.2,0)},{s}),
-  nene:s=>Oliver.image('idle0',s,{home:1})};
- function slab(g,x,y,w,h,name,l2,l3,flowers){const R=Math.min(24,w>>1);const s=(c,a,b,W,H,r)=>{for(let i=0;i<H;i++){const q=i<r?Math.round(r-Math.sqrt(r*r-(r-i)**2)):0;B(g,c,a+q,b+i,W-q*2,1)}};
+ function slab(g,x,y,w,h,name,mark,flowers){const R=Math.min(24,w>>1);const s=(c,a,b,W,H,r)=>{for(let i=0;i<H;i++){const q=i<r?Math.round(r-Math.sqrt(r*r-(r-i)**2)):0;B(g,c,a+q,b+i,W-q*2,1)}};
   s(0,x-w/2-2,y-h-2,w+4,h+2,R);s(3,x-w/2,y-h,w,h,R-1);s(2,x-w/2+2,y-h+2,w-3,h-2,R-2);B(g,1,x+w/2-4,y-h+R,4,h-R);const big=name.length*16<w-12;
-  B(g,3,x-1,y-h+9,3,13);B(g,3,x-5,y-h+13,11,3);B(g,0,x,y-h+10,1,11);B(g,0,x-4,y-h+14,9,1);
-  txt(g,name,x,y-h+36,big?32:8,0);txt(g,l2,x,y-h+54,8,0);if(l3)l3.split('|').forEach((q,i)=>txt(g,q,x,y-h+69+i*11,8,0));
+  // Emblema de cada uno, tallado: estrella, martillo y arco. Las tres llevan el mismo día.
+  const E=[['...0...','...0...','..000..','0000000','..000..','...0...','...0...'],['0000000','0000000','0000000','...0...','...0...','...0...','...0...'],['..00...','.0..0..','.0...0.','0000000','.0...0.','.0..0..','..00...']][mark];
+  E.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='0'){B(g,3,x-6+i*2,y-h+11+j*2,2,2);B(g,0,x-7+i*2,y-h+10+j*2,2,2)}}));
+  txt(g,name,x,y-h+42,big?32:8,0);txt(g,"26",x,y-h+(big?66:61),big?32:8,0);txt(g,"DICIEMBRE",x,y-h+(big?84:73),8,0);
   for(let k=-w/2;k<w/2+4;k+=6){B(g,1,x+k,y-4,1,5);B(g,2,x+k+2,y-6,1,7)}
   if(flowers)for(const k of [-.36,-.2,.22,.38]){const X=Math.round(x+w*k),Y=y-9-Math.round(Math.abs(k)*10);B(g,2,X,Y,1,10);B(g,3,X-2,Y-1,5,2);B(g,3,X-1,Y-2,2,5);B(g,0,X,Y,1,1)}}
- function room(g,w,h,floor){B(g,1,0,0,w,h);for(let x=6;x<w;x+=18)for(let y=8+(x/18|0)%2*9;y<floor-14;y+=18){B(g,2,x,y,1,3);B(g,2,x-1,y+1,3,1)}B(g,0,0,floor-9,w,1);B(g,2,0,floor-8,w,6);B(g,0,0,floor-2,w,2);B(g,2,0,floor,w,h-floor);for(let y=floor+10,r=0;y<h;y+=11,r++){B(g,1,0,y,w,1);for(let x=(r*67)%120-20;x<w;x+=120)B(g,1,x,y-10,1,10)}}
- function windowAt(g,x,y,w,h,t,moon){B(g,0,x-3,y-3,w+6,h+6);B(g,3,x-2,y-2,w+4,h+4);B(g,0,x,y,w,h);if(moon){disc(g,3,x+w*.7|0,y+h*.28|0,7);disc(g,0,(x+w*.7|0)-4,(y+h*.28|0)-2,6)}g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.translate(x,y);snow(g,w,h,t,22);g.restore();B(g,3,x+w/2-1,y,2,h);B(g,3,x,y+h/2-1,w,2);B(g,3,x-6,y+h+3,w+12,4);B(g,0,x-6,y+h+7,w+12,1)}
- // La consola, tal como es por fuera.
- const console_=s=>pic('ps'+s,60,92,q=>{q.r(3,2,54,88,3);q.r(2,5,56,82,3);q.r(7,7,46,52,1);q.r(10,12,40,43,0);q.r(12,14,36,39,2);q.r(12,14,36,8,0);q.r(14,16,20,2,3);q.r(12,22,36,3,3);for(const [x,y] of [[20,34],[33,40],[40,31]]){q.e(x,y,3,3,0);q.r(x-1,y-1,1,1,3)}q.r(28,18,4,5,3);q.r(7,68,28,3,1);q.r(18,65,8,9,0);q.r(19,66,6,6,2);q.e(47,70,6.4,6.4,0);q.e(47,70,5,5,1);q.e(45.6,68.6,1.6,1.6,3);q.r(7,81,22,2.4,1);for(let i=0;i<4;i++)q.r(38+i*4,79,1.6,6,1)},{s});
- function xmas(g,x,feet,t,k=1){const c=pic('pino'+k,74,104,q=>{q.r(33,92,8,10,1);for(const [y,r] of [[92,35],[72,29],[52,22],[34,14]])q.p([[37,y-34],[37+r,y],[37-r,y]],1);for(const [y,r] of [[92,35],[72,29],[52,22]])q.p([[37-r,y],[37+r,y],[37+r-5,y-4],[37-r+5,y-4]],2)},{s:k});put(g,c,x,feet);
-  for(let i=0;i<13;i++){const y=feet-(18+i*6)*k,r=(i%5-2)*(1-i/14)*13*k;B(g,Math.floor(still(t)*1.6+i)%3?3:2,x+r-1,y,3,3)}const s=(X,Y)=>{B(g,3,X-5,Y,11,2);B(g,3,X-1,Y-5,3,11);B(g,3,X-3,Y-2,7,6)};s(Math.round(x),Math.round(feet-101*k))}
- const gift=(g,x,y,w,h)=>{B(g,0,x-1,y-1,w+2,h+2);B(g,3,x,y,w,h);B(g,1,x+w/2-2,y,4,h);B(g,1,x,y+h*.4,w,3);B(g,0,x+w/2-6,y-4,5,4);B(g,0,x+w/2+1,y-4,5,4)};
  const hero=(g,id,x,feet,t)=>(id==='oliver'?Oliver.draw(g,Oliver.idle(still(t)),x,feet,2/3,1.5):SiegeMotion.hero(g,id,{t:still(t),rate:1,fireTimer:.5},x,feet,2/3)||Pocket.sprite(g,window.cartoonArt,'h:'+id,Math.floor(still(t)/1.6%1*24),x,feet,1));
  const art={
   negro(g,w,h){B(g,0,0,0,w,h)},
@@ -38,58 +24,39 @@ const SceneArt=(()=>{
   cierra(g,w,h,t){if(calmMotion||t>1.3)return B(g,0,0,0,w,h);const k=Math.floor(h*cl(t/1.3)/8)*8;B(g,0,0,0,w,k);for(let y=k;y<k+24;y+=2)for(let x=(y/2%2)*2;x<w;x+=4)B(g,0,x,y,2,2)},
   lapidas(g,w,h,t,n){n=+n;const end=Saga.done.end,ground=Math.round(h*.8),t0=1.1,gap=n>1?2.1:0;B(g,0,0,0,w,h);disc(g,2,Math.round(w*.8),Math.round(h*.13),13);disc(g,0,Math.round(w*.8)-6,Math.round(h*.13)-4,12);
    put(g,tree(h>330?1.5:1.1,!end),w*(n>1?.5:.2),ground+4);if(!end)snow(g,w,h,t,46,2);else for(let i=0;i<20;i++)B(g,i%3?1:2,6+i*61%(w-12),5+i*37%(h*.4),2,2);
-   for(let i=0;i<w;i++){const y=ground+Math.round(Math.sin(i/w*3.1+.4)*-5);B(g,1,i,y,1,h-y)}for(let i=0;i<40;i++)B(g,end?2:3,i*.618%1*w,ground+4+i*.38%1*Math.max(8,h-ground-6),end?1:2,1+(end?2:0));
-   const who=[['ARTHUR','1919-1988'],['THOMAS','1952-1988'],['ELEANOR','1954-1988']],tw=n>1?Math.min(86,(w-14)/3):Math.min(150,w-70),th=n>1?104:118;
-   for(let i=0;i<n;i++){const k=calmMotion?1:cl((t-t0-i*gap)/1.3);if(k<=0)continue;const x=n>1?w/2+(i-1)*(tw+3):w/2,y=ground+2,s=k<1?Math.round(Math.sin(t*50)):0;g.save();g.beginPath();g.rect(x-tw/2-4,y-th-6,tw+8,th+7);g.clip();slab(g,x+s,y+Math.round((1-k)*th),tw,th,who[i][0],who[i][1],n>1?'':'26 DECEMBER',end);g.restore();if(k<1)for(let j=0;j<7;j++)B(g,2,x-tw/2+j*tw/6+s,y-2-j%3,4,3)}
-   if(n>1){const k=calmMotion||t>t0+gap*2+1.6;if(k){txt(g,'26 DECEMBER 1988',w/2,ground+26,w>260?16:8,3)}}},
-  foto(g,w,h,t){B(g,0,0,0,w,h);const W=Math.min(w-34,230),H=Math.round(W*.86),x=Math.round((w-W)/2),y=Math.round((h-H)/2);B(g,3,x-9,y-9,W+18,H+34);B(g,2,x-9,y+H+23,W+18,2);g.save();g.beginPath();g.rect(x,y,W,H);g.clip();g.translate(x,y);family(g,W,H,0);g.restore();txt(g,'NAVIDAD 1988',w/2,y+H+13,8,0)},
-  navidad(g,w,h,t){family(g,w,h,t)},
-  regalo(g,w,h,t){room(g,w,h,Math.round(h*.66));const c=console_(h>330?2:1.5),y=Math.round(h*.7),up=calmMotion?1:cl(t*1.1);for(let i=0;i<10;i++){const a=i*Math.PI/5+still(t)*.12;for(let r=70;r<110;r+=3)B(g,3,w/2+Math.cos(a)*r,y-90+Math.sin(a)*r,2,2)}
-   put(g,c,w/2,y+Math.round((1-up)*40)-14);B(g,0,w/2-80,y-34,160,62);B(g,3,w/2-78,y-32,156,58);B(g,1,w/2-8,y-32,16,58);B(g,2,w/2-78,y+18,156,8);B(g,0,w/2-86,y-42,172,14);B(g,3,w/2-84,y-40,168,10);B(g,1,w/2-10,y-40,20,10)},
-  coche(g,w,h,t){const road=Math.round(h*.62),s=still(t);B(g,0,0,0,w,h);disc(g,3,w*.76|0,h*.14|0,11);for(let x=0;x<w;x++){const y=road-46+Math.round(Math.sin((x+s*5)*.03)*9+Math.sin((x+s*5)*.071)*5);B(g,1,x,y,1,road-y)}
-   for(let i=0;i<6;i++){const x=w+30-((s*34+i*w/5)%(w+70));for(const [y,r] of [[0,13],[-10,10],[-19,7]])for(let k=0;k<r;k++)B(g,2,x-k,road-6+y-r+k,k*2+1,1);B(g,2,x-1,road-6,3,7)}
-   B(g,3,0,road,w,7);B(g,1,0,road+7,w,50);B(g,3,0,road+57,w,h);for(let x=-40+((-s*90)%40);x<w;x+=40)B(g,3,x,road+31,20,3);
-   const c=pic('coche',150,66,q=>{q.p([[36,28],[50,8],[108,8],[126,28]],2);q.r(6,27,138,22,2);q.e(10,38,8,11,2);q.e(140,38,7,11,2);q.p([[44,27],[54,12],[76,12],[76,27]],0);q.p([[81,27],[81,12],[104,12],[116,27]],0);q.r(6,37,138,3,1);q.r(78,28,1.4,20,1);q.r(82,32,7,2,0);q.r(48,32,7,2,0);q.r(50,3,54,3,1);q.r(56,-2,18,6,3);q.r(78,-1,20,5,1);q.e(63,22,4,5,3);q.e(95,21,4,5,3);q.e(108,23,3.4,4,1);q.e(69,25,2.6,3,3);q.r(140,32,6,5,3);q.r(4,32,4,5,1);for(const x of [36,114]){q.e(x,51,13,13,0);q.e(x,51,9,9,1);q.e(x,51,4,4,3)}});
-   const X=w/2,Y=road+34-(calmMotion?0:Math.floor(t*7)%2);put(g,c,X,Y);for(let i=0;i<70;i+=2)B(g,3,X+76+i,Y-32-i*.1,1,3+i*.24);snow(g,w,h,t,90,3,42)},
-  asiento(g,w,h,t){B(g,1,0,0,w,h);const x=Math.round(w*.3),y=Math.round(h*.1),W=w-x-14,H=Math.round(h*.3),s=still(t);B(g,0,x-6,y-6,W+12,H+12);B(g,2,x-3,y-3,W+6,H+6);g.save();g.beginPath();g.rect(x,y,W,H);g.clip();B(g,0,x,y,W,H);for(let i=0;i<5;i++){const X=x+W+20-((s*50+i*W/3)%(W+50));for(const [k,r] of [[0,20],[-16,15],[-30,10]])for(let j=0;j<r;j++)B(g,1,X-j,y+H-4+k-r+j,j*2+1,1)}B(g,3,x,y+H-6,W,6);g.translate(x,y);snow(g,W,H,t,46,3,40);g.restore();
-   // Asiento, y Oliver con la cara iluminada por la pantalla.
-   const seat=Math.round(h*.46);B(g,0,0,seat-3,w,h);B(g,1,0,seat,w,h);for(let q=0;q<w;q+=34)B(g,0,q,seat+2,1,h);const c=Oliver.image('idle0',3,{home:1}),X=Math.round(w*.42),F=Math.round(h*.88);g.drawImage(c,X-Math.round(29.5*3),F-c.height);
-   for(let i=0;i<9;i++)for(let q=-i*4;q<i*4;q+=6)if((q+i)%4)B(g,3,X+q,F-46-i*4,1,1);const p=console_(1);put(g,p,X,F+20);B(g,3,X-38,F-26,14,14);B(g,0,X-39,F-12,15,1);B(g,3,X+24,F-26,14,14);B(g,0,X+24,F-12,15,1);B(g,Math.floor(s*3)%2?3:2,X-18,F-58,36,30)},
-  cuarto(g,w,h,t){const floor=Math.round(h*.6);room(g,w,h,floor);g.fillStyle=T[0];for(let y=0;y<h;y+=2)for(let x=y/2%2*2;x<w;x+=4)g.fillRect(x,y,2,2);windowAt(g,Math.round(w*.58),Math.round(h*.1),Math.min(88,w*.32|0),Math.round(h*.24),t,1);
-   B(g,0,12,floor-62,70,3);B(g,2,12,floor-65,70,3);for(let i=0;i<6;i++)B(g,[2,3,1,2,1,3][i],16+i*7,floor-84+i%3*3,5,19-i%3*3);B(g,0,60,floor-85,20,20);B(g,3,61,floor-84,18,18);for(const [x,k] of [[65,6],[70,8],[75,7]]){B(g,0,x-1,floor-70-k,3,3);B(g,1,x-1,floor-67-k,3,k-1)}
-   const y=floor+18,L=Math.min(w-30,220),x=Math.round((w-L)/2);B(g,0,x-4,y-34,8,72);B(g,1,x-3,y-33,6,70);B(g,0,x-1,y-2,L+4,36);B(g,2,x,y,L,30);B(g,3,x,y,L,5);for(let q=x+40;q<x+L;q+=22)B(g,1,q,y+5,2,25);B(g,0,x+5,y-10,40,13);B(g,3,x+6,y-9,38,11);B(g,0,x+L-4,y-14,8,52);B(g,1,x+L-3,y-13,6,50);
-   const c=console_(1),X=x+L*.62|0;g.save();g.translate(X,y+3);g.rotate(-Math.PI/2);g.drawImage(c,-14,-46);g.restore();if(calmMotion||Math.floor(t*1.2)%4){B(g,3,X-8,y-23,30,3)}},
-  arbol(g,w,h,t,smile){const f=Math.round(h*.68);B(g,3,0,0,w,h);for(let i=0;i<4;i++){const x=(i*97+still(t)*4)%(w+60)-30,y=20+i*23;B(g,2,x,y,34,4);B(g,2,x+8,y-4,18,4)}for(let x=0;x<w;x++){const y=f-34+Math.round(Math.sin(x*.035)*8);B(g,2,x,y,1,h-y)}
-   put(g,tree(h>330?2:1.6,''),w/2,f+4);B(g,1,0,f+2,w,h);for(let i=0;i<70;i++){const x=i*53%w,y=f+4+i*31%Math.max(10,h-f-6);B(g,2,x,y,1,3);if(i%6===0){B(g,3,x-1,y-2,3,3);B(g,0,x,y-1,1,1)}}
-   for(let i=0;i<9;i++){const k=(still(t)*.13+i*.111)%1;B(g,1,w*.2+i*w*.075+Math.sin(k*9+i)*8,f*.35+k*f*.62,3,2)}
-   const q=Math.min(84,w*.225),o=f+36;hero(g,'normal',w/2-q*1.45,o,t);hero(g,'impact',w/2+q*1.5,o,t+.5);hero(g,'rapid',w/2+q*.52,o-2,t+.9);const walk=smile||calmMotion?1:cl(t/2.4),hop=walk<1?Math.abs(Math.sin(t*9))*3:0;Oliver.draw(g,smile?'power':Oliver.idle(still(t)),w/2-q*.44,o+10+Math.round((1-walk)*46-hop),2/3,1.5,{home:1})},
+   for(let i=0;i<w;i++){const y=ground+Math.round(Math.sin(i/w*3.1+.4)*-5);B(g,1,i,y,1,h-y)}for(let i=0;i<40;i++)B(g,end?2:3,i*.618%1*w,ground+4+i*.271%1*Math.max(8,h-ground-6),end?1:2,1+(end?2:0));
+   const who=[['ARTHUR',0],['THOMAS',1],['ELEANOR',2]],tw=n>1?Math.min(86,(w-14)/3):Math.min(150,w-70),th=n>1?104:118;
+   for(let i=0;i<n;i++){const k=calmMotion?1:cl((t-t0-i*gap)/1.3);if(k<=0)continue;const x=n>1?w/2+(i-1)*(tw+3):w/2,y=ground+2,s=k<1?Math.round(Math.sin(t*50)):0;g.save();g.beginPath();g.rect(x-tw/2-4,y-th-6,tw+8,th+7);g.clip();slab(g,x+s,y+Math.round((1-k)*th),tw,th,who[i][0],who[i][1],end);g.restore();if(k<1)for(let j=0;j<7;j++)B(g,2,x-tw/2+j*tw/6+s,y-2-j%3,4,3)}},
+  /* El roble del bosque, bajo el que acaba todo. Sin nada: de día, los cuatro · noche: nadie, en silencio · alba: sale el sol
+     y llegan · adios: los tres se van en luz y él se queda mirando. */
+  arbol(g,w,h,t,mode){const night=mode==='noche',dawn=mode==='alba',bye=mode==='adios',f=Math.round(h*.68),rise=dawn?(calmMotion?1:cl(t/3.4)):1,sky=night||dawn&&rise<.25?0:dawn&&rise<.6?1:dawn&&rise<.95?2:3;B(g,sky,0,0,w,h);
+   if(sky<2)for(let i=0;i<34;i++)B(g,i%3?1:2,i*.618%1*w,i*.271%1*h*.5,2,2);
+   if(!night){const sx=Math.round(w*.5),sy=Math.round(f-10-(dawn?rise:1)*h*.42);g.fillStyle=T[sky===3?2:Math.min(3,sky+1)];if(dawn||bye)for(let i=0;i<16;i++){const a=i*Math.PI/8+still(t)*.05;for(let r=46;r<w;r+=10)B(g,sky===3?2:sky+1,sx+Math.cos(a)*r,sy+Math.sin(a)*r,4,4)}if(dawn)disc(g,3,sx,sy,30);if(!dawn&&!bye)for(let i=0;i<4;i++){const x=(i*97+still(t)*4)%(w+60)-30,y=20+i*23;B(g,2,x,y,34,4);B(g,2,x+8,y-4,18,4)}}
+   for(let x=0;x<w;x++){const y=f-34+Math.round(Math.sin(x*.035)*8);B(g,sky===2?1:night?1:2,x,y,1,h-y)}
+   put(g,tree(h>330?2:1.6,night),w/2,f+4);B(g,night?0:1,0,f+2,w,h);for(let i=0;i<70;i++){const x=i*53%w,y=f+4+i*31%Math.max(10,h-f-6);B(g,night?1:2,x,y,1,3);if(i%6===0&&!night){B(g,3,x-1,y-2,3,3);B(g,0,x,y-1,1,1)}}
+   for(let i=0;i<9;i++){const k=(still(t)*.13+i*.111)%1;B(g,night?2:1,w*.2+i*w*.075+Math.sin(k*9+i)*8,f*.35+k*f*.62,3,2)}
+   if(night)return;const q=Math.min(84,w*.225),o=f+36,ox=w/2-q*.44;
+   [['normal',-1.45,0],['rapid',.52,-2],['impact',1.5,0]].forEach(([id,dx,dy],i)=>{const x=w/2+q*dx,go=bye?t-1-i*1.3:-1;if(dawn&&!calmMotion&&t<2.6+i*.4)return;
+    if(go<0||calmMotion)hero(g,id,x,o+dy,t+i*.5);else if(go<.7&&Math.floor(go*16)%2)hero(g,id,x,o+dy,t);
+    if(go>=0&&!calmMotion)for(let k=0;k<16;k++){const a=go-k*.05;if(a>0&&a<2.6)B(g,k%3?3:2,x+Math.sin(k*2.4+a)*20,o-8-k%5*9-a*46,3,3)}});
+   Oliver.draw(g,Oliver.idle(still(t)),ox,o+10,2/3,1.5)},
+  // Los cuatro en la muralla, sin nada que defender.
+  muralla(g,w,h,t){const y=Math.round(h*.56);B(g,2,0,0,w,h);Pocket.castle(g,w,0,y,t,calmMotion,Progress.castle);Pocket.rampart(g,w,y,y+18,false,Progress.castle);for(let i=0;i<30;i++)B(g,1,i*61%w,y+30+i*37%Math.max(8,h-y-34),3,2);
+   const q=Math.min(78,w*.225);[['normal',-1.5],['oliver',-.5],['rapid',.5],['impact',1.5]].forEach(([id,k],i)=>hero(g,id,w/2+q*k,y,t+i*.6));Pocket.rampart(g,w,y,y+18,false,Progress.castle)},
+  // Amuleto mágico, como los de las reliquias.
+  amuleto(g,w,h,t){B(g,0,0,0,w,h);const cx=Math.round(w/2),cy=Math.round(h*.44),s=still(t);for(let i=0;i<16;i++){const a=i*Math.PI/8+s*.1;for(let r=62;r<130;r+=9)B(g,r>100?1:2,cx+Math.cos(a)*r,cy+Math.sin(a)*r,3,3)}disc(g,1,cx,cy,56);
+   put(g,pic('amuleto',60,72,q=>{for(let i=0;i<=26;i++){const a=Math.PI*(i/26);q.r(30+Math.cos(a)*22-1.5,4+Math.sin(a)*32-1.5,3,3,3)}q.p([[30,34],[43,48],[30,68],[17,48]],3);q.p([[30,40],[38,48],[30,61],[22,48]],1);q.p([[30,40],[34,48],[30,53],[26,48]],2);q.r(27,30,6,6,2)},{s:1.5}),cx,cy+48);
+   if(calmMotion||Math.floor(t*2)%3===0){B(g,3,cx+16,cy-6,9,3);B(g,3,cx+19,cy-9,3,9)}},
   heroe(g,w,h,t,id){B(g,0,0,0,w,h);const cx=w/2,cy=Math.round(h*.6);g.fillStyle=T[1];for(let i=0;i<14;i++){const a=i*Math.PI/7+still(t)*.12;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.cos(a)*h,cy+Math.sin(a)*h);g.lineTo(cx+Math.cos(a+.2)*h,cy+Math.sin(a+.2)*h);g.fill()}
    disc(g,2,cx|0,cy,Math.round(Math.min(w,h)*.27));B(g,0,cx-50,cy+46,100,5);const c=document.createElement('canvas');c.width=180;c.height=150;const q=c.getContext('2d',{willReadFrequently:true}),k=t<.55&&!calmMotion;hero(q,id,90,136,t);if(k){q.globalCompositeOperation='source-in';q.fillStyle=T[Math.floor(t*14)%2?0:3];q.fillRect(0,0,180,150)}g.drawImage(c,Math.round(cx-90),cy+48-136);solid(g,w,h)},
-  // Oliver cae dentro de su consola y aterriza en la muralla.
+  // Oliver cae del cielo y aterriza en la muralla.
   entra(g,w,h,t){const y=Math.round(h*.56);B(g,2,0,0,w,h);Pocket.castle(g,w,0,y,t,calmMotion,Progress.castle);Pocket.rampart(g,w,y,y+18,false,Progress.castle);for(let i=0;i<26;i++)B(g,1,i*61%w,y+30+i*37%Math.max(8,h-y-34),3,2);const k=calmMotion?1:cl(t/1.1),Y=y+Math.round((k*k-1)*(y+20));Oliver.draw(g,k<1?'fall':t<1.5?'shoot':t<2.4?'power':Oliver.idle(t),w/2,Y,2/3,1.5);Pocket.rampart(g,w,y,y+18,false,Progress.castle);if(k>=1&&t<1.5)for(const s of [-1,1])for(let i=0;i<3;i++)B(g,3,w/2+s*(18+(t-1.1)*60+i*6),y-3-i*2,4,3)},
-  // El castillo de los cuentos, con las sombras de los ocho monstruos alrededor.
-  castillo(g,w,h,t){const y=Math.round(h*.62);B(g,0,0,0,w,h);disc(g,3,w*.76|0,h*.15|0,14);for(let i=0;i<34;i++)B(g,i%3?1:2,i*.618%1*w,i*.38%1*h*.5,2,2);const c=pic('torre',200,150,q=>{q.r(30,60,140,90,2);q.r(12,40,38,110,2);q.r(150,40,38,110,2);q.r(76,22,48,128,2);for(const [x,w,y] of [[8,46,32],[146,46,32],[72,56,14],[50,100,54]])for(let i=0;i<w;i+=12)q.r(x+i,y,8,12,3);q.r(8,42,46,4,1);q.r(146,42,46,4,1);q.r(72,24,56,4,1);q.r(86,104,28,46,0);q.e(100,104,14,14,0);for(const [x,y] of [[27,66],[165,66],[96,46],[27,98],[165,98]])q.r(x,y,8,14,0);for(let i=0;i<16;i++)q.r(34+i*37%130,66+i*23%76,9,2,1);q.r(99,-8,2,24,3);q.p([[101,-8],[120,-2],[101,4]],3)},{s:h>420?1.5:1});
-   put(g,c,w/2,y+4);B(g,1,0,y,w,h);for(let i=0;i<40;i++)B(g,2,i*.618%1*w,y+8+i*.38%1*(h-y),3,2);
-   for(let i=0;i<8;i++){const x=Math.round(w*(.09+i*.117)),Y=y+34+(i%2)*26+Math.round(calmMotion?0:Math.sin(t*2+i)*2),r=11+i%3*2;for(let j=-r;j<=r;j+=2){const q=Math.round(Math.sqrt(r*r-j*j));B(g,0,x-q,Y+j,q*2,j>0?6:2)}B(g,3,x-6,Y-3,4,4);B(g,3,x+3,Y-3,4,4)}},
-  /* Un recuerdo devuelto: un cuadro de luz con un dibujo sencillo. */
-  recuerdo(g,w,h,t,k){B(g,0,0,0,w,h);const S=Math.min(w-40,240),x=Math.round((w-S)/2),y=Math.round(h*.2),H=Math.round(S*.86),s=still(t);for(let i=0;i<26;i++){const a=i*2.4+s*.15,r=S*.56+(i*37%60)+Math.sin(s+i)*5;B(g,i%3?1:2,w/2+Math.cos(a)*r,y+H/2+Math.sin(a)*r,i%4?3:5,i%4?3:5)}
-   txt(g,'RECUERDO',w/2,Math.round(h*.1),32,3);B(g,3,x-6,y-6,S+12,H+12);B(g,0,x-3,y-3,S+6,H+6);g.save();g.beginPath();g.rect(x,y,S,H);g.clip();g.translate(x,y);memo(g,S,H,t,k);g.restore()},
-  fin(g,w,h,t){B(g,0,0,0,w,h);const i=art.logo??=Object.assign(new Image(),{src:'./pocket-logo.webp'}),show=(d,f)=>{if(calmMotion||t>d)f()};show(.3,()=>txt(g,'THE END',w/2,h*.16,32,3));show(1,()=>{if(i.complete&&i.naturalWidth)g.drawImage(i,Math.round((w-i.naturalWidth)/2),Math.round(h*.46-i.naturalHeight/2))});show(1.9,()=>{Scene.lines(StoryTexts.console.motto,Math.floor((w-20)/8)).forEach((s,k)=>txt(g,s,w/2,h*.76+k*13,8,3));txt(g,'ECHO SYSTEMS - 1988',w/2,h*.87,8,2)})}};
- function memo(g,w,h,t,k){const s=still(t),cx=w/2,f=Math.round(h*.8),day=()=>{B(g,3,0,0,w,h);B(g,2,0,f-6,w,h)},in_=()=>room(g,w,h,f),obj=(n,W,H,p,z=2)=>put(g,pic('ob'+n,W,H,p,{s:z}),cx,f+10);
-  if(k==='arbol'){day();put(g,tree(1.5,''),cx,f+4);put(g,kin.abuelo(1),cx-30,f+14);put(g,kin.nene(.75),cx+2,f+16)}
-  else if(k==='mago'){B(g,1,0,0,w,h);disc(g,2,cx|0,h*.52|0,Math.round(h*.38));hero(g,'normal',cx,f+6,t)}
-  else if(k==='nieve'){B(g,1,0,0,w,h);B(g,3,0,f,w,h);slab(g,cx|0,f+2,86,84,'','','');B(g,2,cx-24,f-42,48,16);snow(g,w,h,t,70,3,18)}
-  else if(k==='martillo'){in_();obj('mar',60,54,q=>{q.r(2,30,38,22,2);q.r(5,34,14,14,0);q.r(7,36,10,10,1);for(let i=0;i<3;i++)q.r(23,35+i*5,13,2,0);q.r(34,18,2,14,3);q.l(56,48,40,14,5,1);q.p([[28,12],[46,2],[51,11],[33,21]],3)});put(g,kin.padre(1.5),w*.16,f+12)}
-  else if(k==='galletas'){in_();xmas(g,w*.78,f+10,t,1);obj('gal',64,30,q=>{q.e(32,22,30,7,3);for(const [x,y] of [[18,16],[32,17],[46,16],[25,9],[39,9]]){q.e(x,y,8,5,2);q.r(x-3,y-1,2,2,0);q.r(x+2,y+1,2,2,0)}});if(!calmMotion)for(let i=0;i<3;i++)B(g,3,cx-16+i*16+Math.sin(s*2+i)*3,f-70-(s*9+i*7)%22,2,6)}
-  else if(k==='maleta'){in_();obj('mal',64,46,q=>{q.r(24,2,16,6,0);q.r(26,4,12,4,3);q.r(3,8,58,36,2);q.r(3,24,58,2,0);q.r(14,8,5,36,1);q.r(45,8,5,36,1);q.r(28,22,8,6,3)});put(g,kin.madre(1.5),w*.16,f+12)}
-  else if(k==='ventana'||k==='nevada'){B(g,1,0,0,w,h);const m=16;B(g,0,m-4,m-4,w-m*2+8,h*.66+8);g.save();g.beginPath();g.rect(m,m,w-m*2,h*.66);g.clip();for(let i=0;i<5;i++){const X=w+20-((s*40+i*w/4)%(w+60));for(const [q,r] of [[0,20],[-15,15],[-28,10]])for(let j=0;j<r;j++)B(g,1,X-j,h*.62+q-r+j,j*2+1,1)}B(g,3,0,h*.62,w,h);snow(g,w,h,t,k==='nevada'?190:60,3,k==='nevada'?70:36);g.restore();B(g,2,0,h*.78,w,4);put(g,Oliver.image('idle0',1.5,{home:1}),w*.66,h+12);if(k==='ventana')put(g,kin.abuelo(1.5),w*.36,h+14)}
-  else if(k==='consola'){B(g,0,0,0,w,h);for(let i=0;i<13;i++){const a=i*Math.PI/6.5+s*.1;for(let r=70;r<150;r+=4)B(g,1,cx+Math.cos(a)*r,h*.5+Math.sin(a)*r,2,2)}put(g,console_(2),cx,h*.5+92)}
-  else if(k==='colgante'){B(g,1,0,0,w,h);obj('col',60,70,q=>{for(let i=0;i<=22;i++){const a=Math.PI*(i/22);q.r(30+Math.cos(a)*24-1.5,8+Math.sin(a)*34-1.5,3,3,3)}q.e(30,54,11,13,3);q.e(30,54,7,9,2);q.r(26,48,3,5,3)});if(!calmMotion&&Math.floor(s*2)%3===0)for(const [a,b] of [[0,0],[-5,0],[5,0],[0,-5],[0,5]])B(g,3,cx+18+a,f-46+b,5,5)}
-  else if(k==='ruido'){const n=calmMotion?1:Math.floor(t*14);for(let y=0;y<h;y+=6)for(let x=0;x<w;x+=6){const v=Math.sin((x*12.9+y*78.2+n*37.7))*43758.5;B(g,Math.floor((v-Math.floor(v))*4),x,y,6,6)}}
-  else B(g,0,0,0,w,h)}
+  // El castillo, con ocho sombras alrededor. paz: sin nadie, en silencio.
+  castillo(g,w,h,t,mode){const y=Math.round(h*.62);B(g,0,0,0,w,h);disc(g,3,w*.76|0,h*.15|0,14);for(let i=0;i<34;i++)B(g,i%3?1:2,i*.618%1*w,i*.271%1*h*.5,2,2);const c=pic('torre',200,150,q=>{q.r(30,60,140,90,2);q.r(12,40,38,110,2);q.r(150,40,38,110,2);q.r(76,22,48,128,2);for(const [x,w,y] of [[8,46,32],[146,46,32],[72,56,14],[50,100,54]])for(let i=0;i<w;i+=12)q.r(x+i,y,8,12,3);q.r(8,42,46,4,1);q.r(146,42,46,4,1);q.r(72,24,56,4,1);q.r(86,104,28,46,0);q.e(100,104,14,14,0);for(const [x,y] of [[27,66],[165,66],[96,46],[27,98],[165,98]])q.r(x,y,8,14,0);for(let i=0;i<16;i++)q.r(34+i*37%130,66+i*23%76,9,2,1);q.r(99,-8,2,24,3);q.p([[101,-8],[120,-2],[101,4]],3)},{s:h>420?1.5:1});
+   put(g,c,w/2,y+4);B(g,1,0,y,w,h);for(let i=0;i<40;i++)B(g,2,i*.618%1*w,y+8+i*.271%1*(h-y),3,2);
+   if(mode==='paz')return;for(let i=0;i<8;i++){const x=Math.round(w*(.09+i*.117)),Y=y+34+(i%2)*26+Math.round(calmMotion?0:Math.sin(t*2+i)*2),r=11+i%3*2;for(let j=-r;j<=r;j+=2){const q=Math.round(Math.sqrt(r*r-j*j));B(g,0,x-q,Y+j,q*2,j>0?6:2)}B(g,3,x-6,Y-3,4,4);B(g,3,x+3,Y-3,4,4)}},
+  fin(g,w,h,t){B(g,0,0,0,w,h);const i=art.logo??=Object.assign(new Image(),{src:'./pocket-logo.webp'}),show=(d,f)=>{if(calmMotion||t>d)f()};show(.6,()=>{if(i.complete&&i.naturalWidth)g.drawImage(i,Math.round((w-i.naturalWidth)/2),Math.round(h*.46-i.naturalHeight/2))});show(1.9,()=>{Scene.lines(StoryTexts.console.motto,Math.floor((w-20)/8)).forEach((s,k)=>txt(g,s,w/2,h*.76+k*13,8,3));txt(g,'ECHO SYSTEMS - 1988',w/2,h*.87,8,2)})}};
  // Los rayos se pintan con bordes suaves: aquí vuelven a los cuatro tonos.
  function solid(g,w,h){const d=g.getImageData(0,0,w,h),p=d.data,R=[[16,44,32],[53,96,59],[139,172,80],[199,217,139]];for(let i=0;i<p.length;i+=4){const v=p[i+1],k=v<70?0:v<134?1:v<195?2:3;p[i]=R[k][0];p[i+1]=R[k][1];p[i+2]=R[k][2]}g.putImageData(d,0,0)}
- function family(g,w,h,t){const f=Math.round(h*(h<w?.88:.72));room(g,w,h,f);const low=h<w,s=low?1:h>420&&w>320?2:1.5;windowAt(g,Math.round(w*.08),Math.round(f-h*(low?.72:.5)),Math.round(w*.2),Math.round(h*(low?.3:.17)),t);xmas(g,w*(low?.82:.84),f+(low?8:16),t,low?1:1.5);
-  const o=f+(low?12:34);put(g,kin.abuelo(s),w*.17,o);put(g,kin.padre(s),w*.34,o-2);put(g,kin.madre(s),w*.53,o-2);const c=kin.nene(low?.75:s*.75);put(g,c,w*(low?.43:.44),o+(low?7:34));gift(g,w*(low?.66:.7),o-(low?10:4),low?20:32,low?14:22);gift(g,w*.88,o-(low?14:12),low?16:24,low?18:28)}
- return Object.assign(art,{kin,tree,slab,console_});
+ return Object.assign(art,{tree,slab});
 })();

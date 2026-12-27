@@ -27,7 +27,7 @@ const Narrative=(()=>{
  const topic=l=>l.group||l.id,rested=l=>l.once||!shown[l.id]||shown[l.id]<l.max&&clock-(at[l.id]??-1e9)>=l.cool&&runs-(last[l.id]??-99)>=l.rest;
  const calmed=l=>!(clock-(at['#'+topic(l)]??-1e9)<(l.calm||0));
  // Tras una lápida, la partida siguiente va casi en silencio: sin bromas.
- const hush=()=>act()>1&&act()<5&&Saga.at>=0&&runs<=Saga.at+1;
+ const hush=()=>act()>3&&act()<5&&Saga.at>=0&&runs<=Saga.at+1;
  const seen=ids=>ids.every(id=>shown[id]),missing=ids=>ids.filter(id=>!shown[id]).map(id=>byId[id]),mark=id=>{shown[id]=(shown[id]||0)+1;last[id]=runs;queue=queue.filter(q=>q!==id);save()};
  // ¿Le toca hablar ya? Por ritmo, y porque en un duelo solo cuenta el duelo. La que no puede nunca le quita el turno a la que sí.
  const due=l=>spare(l)&&(l.free||clock>=(next[lane(l)]||0))&&(state!=='play'||l.duel||!bossNow())&&l.where.includes(place_());
@@ -86,7 +86,8 @@ const Narrative=(()=>{
   if(state==='play')return !(Wound.on()||hordeAlert>0||Worlds.note>0||cast||Coach.now||Relics.pending||Loot.pending||Paths.pending);
   if(state==='end')return performance.now()-ended>4500&&!overlay.classList.contains('hidden');
   return state==='menu'&&!panel.querySelector('#splash')}
- const room=l=>!l.stop||state!=='play'||stops<(T.pace.stops[act()]||1);
+ // Las que paran, solo sin enemigos cerca de la muralla.
+ const room=l=>!l.stop||state!=='play'||danger<.3&&stops<(T.pace.stops[act()]||1);
  function story(){const p=act();queue=queue.filter(id=>{const l=byId[id];return !shown[id]&&when(l,p)&&!(l.fresh&&!(clock-(born[id]??-1e9)<l.fresh))});
   return queue.map(id=>byId[id]).filter(l=>fits(l,p)&&!l.now&&l.where.includes(state)&&(clock>=(next.memory||0)||l.free)&&room(l)&&spare(l)&&(l.world===undefined||state==='play'&&roomIndex()===l.world)).sort((a,b)=>rank(b)-rank(a)||pri(b)-pri(a))[0]}
  // ¿Puede salir ya una frase del momento? No pide calma, pero nunca tapa un golpe, una presentación ni un duelo.
@@ -125,7 +126,7 @@ const Narrative=(()=>{
  // Burbuja de las escenas (scenes.js): sin reloj ni cola.
  function bubble(t){make();hot=null;if(now&&!now.scene&&now.real>.8)close(true);veil?.classList.remove('on');if(!t){if(now?.scene)now=null;clearInterval(typing);box.classList.remove('on','stop');return}now={id:null,scene:true,stop:true,pages:[t],real:0,t:0,ms:9e9,at:state};box.classList.add('stop','on');put(t)}
  function open(l,stop=!!l.stop){make();
-  const pages=[].concat(l.text).map(q=>Array.isArray(q)?q:say(q)),t=pages[0];const kid=l.kind==='in'||act()===5&&state==='play'&&l.kind!=='out',step=l.on?.find(k=>k.startsWith('coach:show:'));now={id:l.id,l,t:0,ms:l.ms||clamp((live(l)?1.5:1.8)+t.length*.06,live(l)?2.2:2.8,6.5),real:0,stop,pages,in:kid,who:kid?T.names[l.who||'nene']:'',now:l.now,guide:step?.slice(11),at:state,up:state==='play'};if(state==='play'&&!stop&&l.id!=='_aim'&&!step){const k=kind(l);said.all=(said.all||0)+1;said[k]=(said[k]||0)+1}if(now.guide)guided=now.guide;
+  const pages=[].concat(l.text).map(q=>Array.isArray(q)?q:say(q)),t=pages[0];const kid=l.kind==='in'||act()===5&&state==='play'&&l.kind!=='out',step=l.on?.find(k=>k.startsWith('coach:show:'));now={id:l.id,l,t:0,ms:l.ms||clamp((live(l)?1.5:1.8)+t.length*.06,live(l)?2.2:2.8,6.5),real:0,stop,pages,in:kid,who:kid?T.names[l.who||'nene']:'',now:l.now,guide:step?.slice(11),at:state,up:state==='play'};if(state==='play'&&!stop&&l.id!=='_aim'&&!step&&!l.must){const k=kind(l);said.all=(said.all||0)+1;said[k]=(said[k]||0)+1}if(now.guide)guided=now.guide;
   box.classList.toggle('stop',now.stop);box.classList.add('on');put(t);if(now.stop)hold()}
  // Dice una frase en el acto (despedidas del jefe final). Para el juego solo la primera vez.
  function tell(id){const l=byId[id];if(!l||now&&!now.now&&!(now.l&&live(now.l))||state!=='play')return false;if(now)close(true);const first=!shown[id];if(!first&&!/^fin-/.test(id))return false;open(l,first);return true}
@@ -135,10 +136,10 @@ const Narrative=(()=>{
    veil.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();tap()});veil.addEventListener('keydown',e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap()}})}
   const s=overlay.style,v=veil.firstChild.style;v.left=s.left;v.top=s.top;v.width=s.width;v.height=s.height;
   if(state==='play'){state='talk';dragging=false;dragId=null;if(!now.l?.must)stops++}
-  now.at=state;veil.classList.add('on');veil.focus({preventScroll:true})}
+  now.at=state;Chip.soft(true);veil.classList.add('on');veil.focus({preventScroll:true})}
  // Un instante sin hacer caso al dedo, para no saltársela sin querer.
  function tap(){if(now?.scene){veil?.classList.remove('on');return Scene.tap()}if(!now?.stop||now.real<.6)return;if(finish())return;now.pages.shift();if(now.pages.length){now.real=0;put(now.pages[0]);return}close(true)}
- function free(){veil?.classList.remove('on');veil?.blur();if(state==='talk')state='play'}
+ function free(){Chip.soft(false);veil?.classList.remove('on');veil?.blur();if(state==='talk')state='play'}
  function close(done){const l=now;now=null;if(l?.stop)free();box?.classList.remove('on');if(!l)return;
   spoke=clock;breath=T.pace.breath;if(l.id==='_aim'){next.memory=Math.max(next.memory||0,clock+8);next.reaction=Math.max(next.reaction||0,clock+3);return}
   if(!byId[l.id])return;if(done){mark(l.id);at[l.id]=at['#'+topic(l.l)]=clock;space(l.l)}else if(!live(l.l))next.memory=clock+4;save()}

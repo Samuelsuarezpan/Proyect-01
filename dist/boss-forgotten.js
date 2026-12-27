@@ -1,5 +1,5 @@
 /* THE FORGOTTEN, el jefe secreto de Oliver: el miedo a olvidar. Sombra de píxeles que se deshacen. Solo sale con él.
-   1 El olvido: lleva tres recuerdos dando vueltas; se recuperan a golpes, mientras suelta sombras que trepan. Ayuda Arthur.
+   1 El olvido: lleva tres escudos robados dando vueltas; se recuperan a golpes, mientras suelta sombras que trepan. Ayuda Arthur.
    2 El miedo: tapa casi toda la muralla y hay que meterse en el hueco; cada golpe lo ensancha. Thomas cubre un sitio.
    3 La despedida: se echa encima sin parar y solo los golpes lo hacen retroceder. Eleanor lo frena con flechas.
    Los familiares ayudan con sombras y empujones, pero nunca le quitan vida: el combate lo termina Oliver. */
@@ -42,9 +42,10 @@ const Forgotten=(()=>{
   const open=o.open,b=o.blink;for(const d of [-1,1]){g.fillStyle=T[3];const ex=x+d*19*s,ey=y-10*s;if(b)R4(ex-9*s,ey,18*s,3*s);else{R4(ex-9*s,ey-9*s,18*s,18*s);R4(ex-6*s,ey-12*s,12*s,24*s);g.fillStyle=T[0];R4(ex-3*s+(o.look||0)*3*s,ey-4*s,7*s,10*s)}}
   g.fillStyle=T[3];if(open){R4(x-13*s,y+17*s,26*s,14*s);g.fillStyle=T[0];R4(x-9*s,y+20*s,18*s,8*s)}else for(let i=-3;i<4;i++)R4(x+i*6*s-2*s,y+(i%2?20:23)*s,4*s,4*s);g.restore()}
  function paint(e){const t=calmMotion?0:time,j=e.hit>.12&&!calmMotion?Math.sin(time*60)*2:0;Pocket.shade(ctx,e.x,e.y+e.r+4,46,canvas.width/W);body(ctx,e.x+j,e.y,t,1,{lost:e.lives>1?0:.35,open:e.open>0,blink:!calmMotion&&time%3.4<.14,look:clamp((gunX-e.x)/120,-1,1)});return true}
- function frameArt(a){const y=a.y+(calmMotion?0:Math.sin(time*3+a.memo)*2);box(3,a.x-19,y-17,38,34);box(0,a.x-17,y-15,34,30);box(3,a.x-14,y-12,28,24);box(2,a.x-13,y-11,26,22);
-  // Cada uno guarda algo: un libro, un martillo y un colgante.
-  if(a.memo===0){box(0,a.x-9,y-6,18,13);box(3,a.x-7,y-4,6,9);box(3,a.x+1,y-4,6,9)}else if(a.memo===1){box(0,a.x-8,y-8,16,7);box(0,a.x-2,y-1,4,10)}else{ctx.strokeStyle=T[0];ctx.lineWidth=2;ctx.beginPath();ctx.arc(a.x,y-5,7,.3,2.84);ctx.stroke();box(0,a.x-3.5,y+1,7,8);box(3,a.x-1.5,y+3,3,4)}
+ function frameArt(a){const y=a.y+(calmMotion?0:Math.sin(time*3+a.memo)*2);
+  // Tres escudos del castillo, con el emblema de cada familiar: estrella, martillo y arco.
+  const E=(c,k)=>{for(let i=0;i<34-k*2;i++){const w=Math.round((i<18-k?17:17*Math.sqrt(Math.max(0,1-((i-18+k)/(17-k))**2)))-k);if(w>0)box(c,a.x-w,y-17+k+i,w*2,1)}};E(3,0);E(0,2);E(2,5);
+  if(a.memo===0){box(0,a.x-1.5,y-11,3,17);box(0,a.x-8.5,y-4,17,3);box(0,a.x-4,y-6.5,8,8);box(3,a.x-1.5,y-4,3,3)}else if(a.memo===1){box(0,a.x-9,y-10,18,8);box(3,a.x-7,y-8,5,2);box(0,a.x-2,y-2,4,11)}else{box(0,a.x-10,y-3,20,2);box(0,a.x+7,y-5,2,6);for(let i=-8;i<9;i++)box(0,a.x-1+Math.round(Math.sqrt(Math.max(0,81-i*i))*.7)-2,y-2+i,3,1);box(0,a.x-3,y-11,1,18)}
   if(a.hp<a.max)Duel.bar(a,y+19,34);return true}
  function shadeArt(a){const f=calmMotion?0:Math.floor(time*8);for(let i=-3;i<4;i++)for(let j=-3;j<4;j++){if(Math.hypot(i,j)>3.4||Math.hypot(i,j)>2.6&&hash(i*3+j*11+f)<.4)continue;box(0,a.x+i*4-2,a.y+j*4-2,4,4)}box(3,a.x-7,a.y-4,4,6);box(3,a.x+3,a.y-4,4,6);return true}
  function under(e,n){if(n===3&&fog>0){const y=e.y-e.r-16;ctx.fillStyle=T[1];for(let q=y;q<FLOOR;q+=8)for(let x=LEFT+((q/8|0)%2)*8;x<RIGHT;x+=16)if(hash(x*.7+(q|0)*.13)<fog*.8)ctx.fillRect(x,q,4,4)}}

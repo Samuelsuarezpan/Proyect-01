@@ -14,15 +14,15 @@ const Saga=(()=>{
  // Lo que se enseña en una tarjeta cerrada.
  const lock=id=>alone()?{text:'Te espera'}:{text:Math.min(count(),NEED[id])+'/'+NEED[id]+' jefes',k:Math.min(1,count()/NEED[id])};
  const act=()=>done.end?6:done.oliver?5:done.family?4:done.eleanor?3:done.arthur?2:1;
- function record(kind){if(Practice.on||!FOES.includes(kind))return;const c=count(),mom=count('rapid'),kid=count('oliver');(by[starter]??={})[kind]=1;
-  if(count()>c)add('m'+count());if(starter==='rapid'&&count('rapid')>mom)add('e'+count('rapid'));if(starter==='oliver'&&count('oliver')>kid)add('o'+count('oliver'));calm=1.1;if(starter==='oliver'&&count('oliver')>=8)wait=8;save()}
- // --- Recuerdos --- Cada jefe vencido devuelve uno; se cuenta en cuanto termina el combate.
- const add=k=>{if(!done[k]&&!todo.includes(k))todo.push(k)};
+ function record(kind){if(Practice.on||!FOES.includes(kind))return;const mom=count('rapid'),kid=count('oliver');(by[starter]??={})[kind]=1;
+  if(starter==='rapid'&&count('rapid')>mom)add('e'+count('rapid'));if(starter==='oliver'&&count('oliver')>kid)add('o'+count('oliver'));calm=1.1;if(starter==='oliver'&&count('oliver')>=8)wait=8;save()}
+ // --- Escenas tras un jefe (beats) --- Salen en cuanto termina el combate.
+ const add=k=>{if(StoryTexts.beats[k]&&!done[k]&&!todo.includes(k))todo.push(k)};
  const steps=k=>{const b=StoryTexts.beats[k];return b.text.map((t,i)=>({art:i?undefined:b.art,...(Array.isArray(t)?{who:t[0],say:t[1]}:{say:t}),beat:i===b.text.length-1?k:undefined}))};
  const tell=k=>{done[k]=1;todo=todo.filter(q=>q!==k);save()};
  // Lo que toca ahora, en palabras del niño.
  function aim(menu){const a=act(),T=StoryTexts.aims,c=count(),r=count('rapid'),n=8-count('oliver'),k=a===1&&!c?'start':a===3&&starter!=='rapid'?'mom':a===5&&n<=0?'shadow':a;if(a===5&&menu)return null;
-  return {text:T[k].replace('{c}',c).replace('{r}',r).replace('{n}',n).replace('Me quedan 1 monstruos','Me queda un monstruo'),kind:a===5?'in':'out',who:'nene'}}
+  return {text:T[k].replace('{c}',c).replace('{r}',r).replace('{n}',n).replace('Me quedan 1.','Me queda uno.'),kind:a===5?'in':'out',who:'nene'}}
  // Entre los dos jefes de un mundo sale antes el que aún hace falta.
  const wanted=k=>count()<8?!has(k):['rapid','oliver'].includes(starter)?!has(k,starter):true;
  // --- Capítulos ---
@@ -31,8 +31,8 @@ const Saga=(()=>{
   ['end',()=>done.won],
   ['arthur',()=>count()>=3],
   ['eleanor',()=>done.arthur&&count()>=8],
-  ['photo',()=>done.arthur&&count()>=5],
-  ['family',()=>done.eleanor&&done.photo&&count('rapid')>=8],
+  // Las tres lápidas salen a mitad del camino con Eleanor, cuando ya se han oído las pistas del viaje; con los ocho, siempre.
+  ['family',()=>done.eleanor&&(count('rapid')>=8||count('rapid')>=5&&Narrative.seen(['a2-nevaba','a3-detras']))],
   ['oliver',()=>done.family&&count('rapid')>=8]];
  // Uno por partida: así cada revelación tiene su sitio aunque se cumplan varias a la vez.
  const due=()=>{const c=chapters.find(([id,ok])=>!done[id]&&ok());return c&&(c[0]==='end'||c[0]==='intro'||Narrative.runs>at)?c[0]:null};
@@ -40,12 +40,9 @@ const Saga=(()=>{
  function play(id,next){for(const h of ['normal','rapid','impact'])window.SiegeMotion?.warm(h);
   const end=()=>{done[id]=1;if(id!=='intro')at=Narrative.runs;if(!open(starter)){starter=alone()?'oliver':'normal';saveMeta()}save();if(id==='oliver')return showArsenal();next()};
   // Las pistas que falten se cuentan antes: ninguna revelación llega sin ellas.
-  const lost=Narrative.missing(StoryTexts.clues[id]||[]);
+  const lost=Narrative.missing(StoryTexts.clues[id]||[]).flatMap(l=>(Array.isArray(l.text)?l.text:[l.text]).map((t,i)=>({art:l.kind==='in'?'negro':'pantalla',who:l.who,say:t,...(Array.isArray(t)?{who:t[0],say:t[1]}:{}),id:i?undefined:l.id})));
   if(id==='oliver'){starter='rapid';peek=1;showArsenal()}
-  const old=[...new Set([...todo.filter(k=>k[0]!=='o'),...(StoryTexts.needs[id]||[]).filter(k=>!done[k])])].sort((a,b)=>'meo'.indexOf(a[0])-'meo'.indexOf(b[0])||a.localeCompare(b));
-  // La foto va siempre antes que Eleanor, aunque los ocho jefes caigan en una sola partida.
-  const album=id==='eleanor'&&!done.photo?StoryTexts.scenes.photo:[];
-  Scene.play([...old.flatMap(steps),...lost.map(l=>({art:l.kind==='in'?'negro':'pantalla',who:l.who,say:l.text,id:l.id})),...album,...StoryTexts.scenes[id]],()=>{peek=0;if(album.length)done.photo=1;end()},{song:id==='end'?'recuerdo':null})}
+  Scene.play([...todo.filter(k=>k[0]!=='o').flatMap(steps),...lost,...StoryTexts.scenes[id]],()=>{peek=0;end()},{song:id==='end'?'recuerdo':null})}
  // La silueta que asoma en el selector: 1 oscura, 2 encendida.
  let peek=0;
  // --- El jefe secreto ---
@@ -62,7 +59,7 @@ const Saga=(()=>{
  function win(){done.won=1;won=2.6;save()}
  // La primera vez que se elige a Oliver.
  function pick(then){if(done.me)return then();done.me=1;save();Scene.play(StoryTexts.scenes.me,then)}
- const album=()=>[['arthur','La lápida'],['photo','La foto'],['family','Aquel día'],['end','Una última partida']].filter(([id])=>done[id]);
+ const album=()=>[['arthur','La lápida'],['family','Tres lápidas'],['end','Una última partida']].filter(([id])=>done[id]);
  function wipe(){by={};done={};todo=[];calm=0;at=-1;wait=-1;won=0;peek=0;try{localStorage.removeItem(KEY)}catch{}}
  return {FOES,NEED,tell,steps,aim,get todo(){return todo},has,count,open,lock,act,record,wanted,due,gate,play,begin,update,win,pick,album,wipe,save,
   get done(){return done},get by(){return by},get peek(){return peek},set peek(v){peek=v},get alone(){return alone()},get waiting(){return wait>=0||won>0},get ending(){return won>0},set wait(v){wait=v},get at(){return at},set at(v){at=v}};

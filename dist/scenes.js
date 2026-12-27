@@ -20,20 +20,20 @@ const Scene=(()=>{
   raf=requestAnimationFrame(draw)}
  const ready=()=>now()-born>=(step?.title?1.4:.6);
  function go(){step=list[++n];if(!step)return finish();born=now();if(step.art){const [a,b='']=step.art.split(':');if(a!==art||!artBorn){artBorn=born}art=a;arg=b}
-  if(step.light)Saga.peek=2,showArsenal(),state='scene',Chip.fx('relic');if(step.title&&!step.quiet)Chip.fx(art==='foto'?'relic':'record');
+  if(step.light)Saga.peek=2,showArsenal(),state='scene',Chip.fx('relic');if(step.title&&!step.quiet)Chip.fx('record');
   if(step.id)Narrative.mark(step.id);if(step.beat)Saga.tell(step.beat);
   if(step.say&&!step.who)Narrative.bubble(say(step.say));else Narrative.bubble(null);
   root.focus({preventScroll:true});if(!raf)draw();
   clearTimeout(timer);if(step.wait&&!step.say)timer=setTimeout(go,step.wait*1000*(calmMotion?.6:1))}
  let timer=0;
  function tap(){if(!on||!step)return;if(step.wait&&!step.say){if(Saga.done.end&&ready())go();return}if(!ready())return;const t=step.cap||step.who&&step.say;if(t&&shown<say(t).length){born-=9;return}if(!step.who&&step.say&&Narrative.finish())return;go()}
- function play(steps,end,o={}){build();if(on)return;on=true;list=steps;n=-1;done=end;artBorn=0;art='negro';song=o.song??null;back=state;state='scene';view.classList.add('on');root.classList.add('on');go()}
- function finish(){on=false;clearTimeout(timer);cancelAnimationFrame(raf);raf=0;Narrative.bubble(null);root.classList.remove('on');root.blur();view.classList.remove('on');dragging=false;dragId=null;state=['end','play'].includes(back)?back:'menu';const f=done;done=null;step=null;f?.()}
+ function play(steps,end,o={}){build();if(on)return;on=true;list=steps;n=-1;done=end;artBorn=0;art='negro';song=o.song??null;back=state;state='scene';if(back==='play')Chip.soft(true);view.classList.add('on');root.classList.add('on');go()}
+ function finish(){on=false;clearTimeout(timer);cancelAnimationFrame(raf);raf=0;Narrative.bubble(null);root.classList.remove('on');root.blur();view.classList.remove('on');dragging=false;dragId=null;state=['end','play'].includes(back)?back:'menu';Chip.soft(false);const f=done;done=null;step=null;f?.()}
  // Fundido a negro al acabar la partida final.
  function fade(then){play([{art:'cierra',wait:2.4}],then)}
  // Recuerdos: volver a ver lo descubierto.
- function album(back){state='menu';Narrative.visit('album');Moments.reset();overlay.classList.remove('menuPanel');panel.innerHTML='<h2>Recuerdos</h2>'+Saga.album().map(([id,name])=>'<button class="secondary guideBtn" data-scene="'+id+'">'+tile(({arthur:'ghost',photo:'amulet',family:'ghost',end:'home'})[id])+name+'</button>').join('')+'<button class="secondary" id="back">Volver</button>';
+ function album(back){state='menu';Narrative.visit('album');Moments.reset();overlay.classList.remove('menuPanel');panel.innerHTML='<h2>Recuerdos</h2>'+Saga.album().map(([id,name])=>'<button class="secondary guideBtn" data-scene="'+id+'">'+tile(({arthur:'ghost',family:'ghost',end:'home'})[id])+name+'</button>').join('')+'<button class="secondary" id="back">Volver</button>';
   panel.querySelector('#back').onclick=back;panel.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{const id=b.dataset.scene;play(StoryTexts.scenes[id].filter(s=>!/^heroe/.test(s.art||'')),()=>album(back),{song:id==='end'?'recuerdo':null})})}
  window.addEventListener('resize',()=>{if(on)setTimeout(()=>{if(on)fit()},60)});
- return {play,fade,album,tap,lines,get on(){return on},get song(){return song},get art(){return art},get step(){return step},get size(){return [W,H]}};
+ return {play,fade,album,tap,lines,get on(){return on},get song(){return song},get within(){return on&&back==='play'},get art(){return art},get step(){return step},get size(){return [W,H]}};
 })();

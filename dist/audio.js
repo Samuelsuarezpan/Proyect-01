@@ -40,10 +40,10 @@ const Chip=(()=>{
   if(s.bass[i]!=='.'){let e=1;while(i+e<16&&s.bass[i+e]==='.'&&e<4)e++;voice(R,R.music,t,dt*e*.85,hz(chord[0]-12+(+s.bass[i])),.34)}
   const d=s.drum[i];if(d==='k')voice(R,R.music,t,.09,150,.4,null,45);else if(d==='s')hiss(R,R.music,t,.1,.13,.8);else if(d==='h')hiss(R,R.music,t,.03,.05,2.6)}
  // Qué toca ahora: cada mundo tiene su tema y los jefes el suyo.
- function wanted(){if(state==='scene')return Scene.song;if(state==='menu')return 'menu';if(state==='end'||state==='splash')return null;if(Bosses.intro>0||enemies.some(e=>e.type==='boss'&&!e.dead))return 'jefe';return ['bosque','cripta','volcan','cumbre'][roomIndex()]}
+ function wanted(){if(state==='scene'&&!Scene.within)return Scene.song;if(state==='menu')return 'menu';if(state==='end'||state==='splash')return null;if(Bosses.intro>0||enemies.some(e=>e.type==='boss'&&!e.dead))return 'jefe';return ['bosque','cripta','volcan','cumbre'][roomIndex()]}
  const level=()=>mode?0:state==='pause'?.18:state==='upgrade'||state==='relic'||state==='path'?.28:.5;
  function tick(){if(!ac||ac.state!=='running')return;const t=ac.currentTime,w=mode?null:wanted();
-  O.music.gain.setTargetAtTime(level()*duckTo,t,.05);
+  O.music.gain.setTargetAtTime(level()*Math.min(duckTo,low?.3:1),t,low||t<ease?.3:.05);
   if(w!==song){song=w;step=0;next=t+.12}
   if(!song)return;if(next<t-.2)next=t+.05;
   const s=parsed[song],hurry=state==='play'&&typeof danger==='number'&&danger>.6?1.14:1,dt=60/s.bpm/4/hurry;
@@ -53,11 +53,14 @@ const Chip=(()=>{
  function tone(f=400,vol=.025,len=.06){if(mode===2||!ac||ac.state!=='running')return;const t=ac.currentTime,k=Math.round(f/40);if(t-(lastTone[k]??-1)<.045)return;lastTone[k]=t;busy=busy.filter(q=>q>t);if(busy.length>=10&&vol<.05)return;busy.push(t+len);
   const v=Math.min(.32,vol*2.2+.01);if(f<=150){hiss(O,O.fx,t,Math.max(.08,len),v*.8,f<100?.22:.45);voice(O,O.fx,t,len,f*1.6,v,null,f*.5)}else voice(O,O.fx,t,Math.max(.04,len),f,v,f>600?O.p25:O.p50,f*.55)}
  function jingle(R,name,t){let end=0;for(const q of jingles[name].split('|')){const [n,a,l]=q.split(' ');voice(R,R.fx,t+a/1000,l/1000,hz(midi(n)),.2,R.p25);voice(R,R.fx,t+a/1000,l/1000,hz(midi(n)-12),.14);end=Math.max(end,+a+ +l)}return end}
- let duck=0;function fx(name){if(mode===2||!ac||ac.state==='closed')return;const end=jingle(O,name,ac.currentTime+.01);duckTo=.35;clearTimeout(duck);duck=setTimeout(()=>duckTo=1,end)}
+ let duck=0,low=false,ease=0;
+ // Mientras Oliver para la partida para hablar, la música baja poco a poco y luego vuelve igual.
+ const soft=v=>{if(low&&!v&&ac)ease=ac.currentTime+1.2;low=v};
+ function fx(name){if(mode===2||!ac||ac.state==='closed')return;const end=jingle(O,name,ac.currentTime+.01);duckTo=.35;clearTimeout(duck);duck=setTimeout(()=>duckTo=1,end)}
  function setMode(m){mode=m;try{localStorage.setItem('toy-attack-muted',m===2?'1':'0');localStorage.setItem('toy-attack-music',m?'0':'1')}catch{}if(m!==2){start();tone(660,.05,.1)}if(ac)O.fx.gain.value=m===2?0:1;if(ac&&m)O.music.gain.setTargetAtTime(0,ac.currentTime,.02)}
  // El móvil corta el audio al cambiar de aplicación: se detiene al salir y vuelve al tocar.
  document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else start()});
  for(const e of ['pointerup','keydown'])window.addEventListener(e,()=>{if(ac&&ac.state!=='running')start()});
- return {start,tone,fx,setMode,songs,jingles,parsed,get mode(){return mode},get song(){return song},get state(){return ac?ac.state:'none'},label:()=>['Música','Efectos','Mudo'][mode],icon:()=>['music','soundOn','soundOff'][mode],
+ return {start,tone,fx,soft,get low(){return low},setMode,songs,jingles,parsed,get mode(){return mode},get song(){return song},get state(){return ac?ac.state:'none'},label:()=>['Música','Efectos','Mudo'][mode],icon:()=>['music','soundOn','soundOff'][mode],
   async render(name,sec){const c=new OfflineAudioContext(1,44100*sec,44100),R=rig(c);if(parsed[name]){const s=parsed[name],dt=60/s.bpm/4;for(let i=0;i*dt<sec;i++)play(R,s,i%(s.bars*16),i*dt+.01,dt)}else jingle(R,name,.01);return (await c.startRendering()).getChannelData(0)}}
 })();

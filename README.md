@@ -1,8 +1,23 @@
-# Pocket Siege — V1.04
+# Pocket Siege — V1.05
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.05 · Dos mundos
+
+Sigue el documento «Revisión narrativa y dirección creativa».
+
+- **El mundo real solo se oye; el de fantasía se ve.** Fuera las ilustraciones de Navidad, la foto, el coche, la maleta, la habitación y la consola. El final transcurre en el castillo, en la muralla y bajo el roble, con un amanecer y una despedida (`scenes-art.js`: `castillo:paz`, `arbol:noche|alba|adios`, `muralla`, `amuleto`).
+- **Oliver, escudero:** túnica con cinturón, capa, capucha, botas, espada de madera y escudo redondo (`oliver.js`, sigue siendo un dibujo provisional).
+- **The Forgotten** ya no lleva cuadros con recuerdos, sino tres escudos del castillo: estrella, martillo y arco. Mismas reglas y vida.
+- **Lápidas** sin años: nombre, emblema y el mismo día, 26 de diciembre.
+- **Mucho menos que contar:** de 327 a 259 frases. Se quitan los 16 recuerdos que salían tras los jefes y casi todo lo familiar. En la primera etapa solo se sabe que la consola es un regalo del abuelo.
+- **Las pistas del viaje**, una por partida y en orden: `a2-nevaba` → `a3-detras` → `a3-jugar`.
+- **Las tres lápidas** salen con cinco jefes vencidos con Eleanor si ya se han oído las dos primeras pistas; si no, con los ocho. Oliver se desbloquea igual que antes, con los ocho.
+- **Los jefes nuevos ya no paran la partida** al presentarse. Las pausas quedan para lo importante, solo si no hay enemigos cerca de la muralla, y la música baja mientras duran (`Chip.soft`).
+- Los identificadores que siguen existiendo no cambian: las partidas guardadas valen. Lo que se quitó se ignora.
+- Son propuestas, no vienen en el guion: lo que dice la familia dentro del juego (salvo contra The Forgotten), `beats` o3/o6/o8 y las frases `w1-` que no son `w1-regalo`.
 
 ## V1.04 · Los diálogos no estorban
 
