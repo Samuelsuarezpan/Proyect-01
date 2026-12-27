@@ -3,7 +3,8 @@
    - recuerdos y revelaciones esperan en una cola guardada hasta un momento tranquilo y salen una sola vez;
    - tutorial y reacciones son del momento: si no pueden salir enseguida, se olvidan. Cada tipo lleva su propio ritmo.
    Si coinciden manda el `rank`: revelación, tutorial, recuerdo, reacción. Nunca hay dos burbujas a la vez.
-   La burbuja va sobre la carcasa y no recibe toques. Las frases con `stop` paran la partida (state 'talk') hasta tocar.
+   Jugando, la burbuja va en la franja de encima de la pantalla, con tope de frases por partida (`spare`); en menús, abajo.
+   No recibe toques. Las frases con `stop` paran la partida (state 'talk') hasta tocar.
    Cuando Oliver está dentro del juego (fase 5) todo sale en un cuadro del LCD. localStorage 'toy-attack-story-v1'. */
 const Narrative=(()=>{
  const KEY='toy-attack-story-v1',T=StoryTexts;
@@ -12,7 +13,7 @@ const Narrative=(()=>{
  const byId=Object.fromEntries(T.lines.map(l=>[l.id,l])),rank=l=>l.rank??T.cats[l.cat]?.rank??0,live=l=>l.cat==='reaction'||l.cat==='tutorial';
  // Índice suceso → frases: los sucesos llegan a decenas por segundo y así casi todos se descartan sin buscar.
  const index=new Map();for(const l of T.lines)for(const k of l.on){const [ev,from]=k.split('@');index.has(ev)||index.set(ev,[]);index.get(ev).push([l,Number(from)||0])}
- let aim=null,on=true,runs=0,shown={},queue=[],box=null,now=null,breath=0,stops=0,clock=0,hot=null,next={},veil=null,snap=null,finger=null,ended=0,last={},at={},guided='',spoke=0,lulls=0,born={};
+ let aim=null,on=true,runs=0,shown={},queue=[],box=null,now=null,breath=0,stops=0,clock=0,hot=null,next={},veil=null,snap=null,finger=null,ended=0,last={},at={},guided='',spoke=0,lulls=0,born={},said={},goal='';
  try{const m=JSON.parse(localStorage.getItem(KEY)||'{}')||{};on=m.on!==false;runs=Math.max(0,Math.floor(Number(m.runs)||0));for(const id in m.shown||{})if(byId[id])shown[id]=Math.max(1,Math.floor(Number(m.shown[id])||1));for(const id in m.last||{})if(byId[id])last[id]=Number(m.last[id])||0;queue=(Array.isArray(m.queue)?m.queue:[]).filter(id=>byId[id]&&!shown[id])}catch{}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({on,runs,shown,last,queue}))}catch{}};
  const say=t=>t.replace(/\{(\w+)\}/g,(m,k)=>T.names[k]??m),pri=l=>l.pri??5;
@@ -29,7 +30,12 @@ const Narrative=(()=>{
  const hush=()=>act()>1&&act()<5&&Saga.at>=0&&runs<=Saga.at+1;
  const seen=ids=>ids.every(id=>shown[id]),missing=ids=>ids.filter(id=>!shown[id]).map(id=>byId[id]),mark=id=>{shown[id]=(shown[id]||0)+1;last[id]=runs;queue=queue.filter(q=>q!==id);save()};
  // ¿Le toca hablar ya? Por ritmo, y porque en un duelo solo cuenta el duelo. La que no puede nunca le quita el turno a la que sí.
- const due=l=>(l.free||clock>=(next[lane(l)]||0))&&(state!=='play'||l.duel||!bossNow())&&l.where.includes(place_());
+ const due=l=>spare(l)&&(l.free||clock>=(next[lane(l)]||0))&&(state!=='play'||l.duel||!bossNow())&&l.where.includes(place_());
+ /* Tope de frases mientras se juega (pace.run): distraen. No cuentan las que paran la partida ni las que explican un paso
+    de Coach, que sin ellas no se entiende. Entre dos frases hay además un silencio largo (pace.silence). */
+ const kind=l=>l.on.some(k=>k.startsWith('boss:'))?'boss':l.cat;
+ const spare=l=>{if(state!=='play'||l.stop||l.must||l.on.some(k=>k.startsWith('coach:show')))return true;const P=T.pace,k=kind(l),R=(act()===5?P.runs.inside:novice()?P.runs.first:P.runs.normal);
+  return (said.all||0)<R.all&&(said[k]||0)<(R[k]??R.all)&&(!said.all||clock-spoke>=(k==='boss'||k==='tutorial'?P.silence/3:P.silence))};
  const beats=(a,b)=>{const x=due(a),y=due(b);return x!==y?x:rank(a)!==rank(b)?rank(a)>rank(b):pri(a)>pri(b)};
  /* Un suceso puede dejar una frase de historia en la cola y, aparte, una del momento. De las posibles del momento sale la de
     más categoría y prioridad; entre iguales, la que menos se ha oído. */
@@ -55,9 +61,9 @@ const Narrative=(()=>{
   if(starter!==s.hero){s.hero=starter;emit('hero:pick',starter)}
   if(Progress.castle!==s.castle){if(Progress.castle>s.castle)emit('castle:grow',Progress.castle);s.castle=Progress.castle}
   if(state==='end'){if(s.state!=='end'){ended=performance.now();s.lost=true;emit('run:lost')}s.time=Infinity}
-  else if(state==='menu'){if(s.state!=='menu')emit('menu');s.time=Infinity;const m=!!panel.querySelector('#go');if(m&&!s.home){aim=Saga.aim(true);breath=Math.min(breath,.7);next.memory=Math.min(next.memory||0,clock+.7)}if(!m&&aim){aim=null;if(now?.id==='_aim')close(true)}s.home=m}
+  else if(state==='menu'){if(s.state!=='menu')emit('menu');s.time=Infinity;const m=!!panel.querySelector('#go');if(m&&!s.home){aim=Saga.aim(true);goal=aim?.text;breath=Math.min(breath,.7);next.memory=Math.min(next.memory||0,clock+.7)}if(!m&&aim){aim=null;if(now?.id==='_aim')close(true)}s.home=m}
   else if(state==='play'){
-   if(time<s.time){if(now?.id==='_aim')close(true);runs++;stops=lulls=0;spoke=clock;breath=.4;if(!hot?.l.where.includes('play'))hot=null;next={memory:clock+T.pace.first,reaction:clock+8,tutorial:clock};Object.assign(s,{types:new Set(),relics:new Set(),world:-1,boss:null,wounds:Wound.count,life,kills,hordes:0,doors:0,gold:0,shot:0,combo:0,big:0,near:0});save();if(s.lost){s.lost=false;emit('run:again')}emit('run:start');aim=Saga.aim()}
+   if(time<s.time){if(now?.id==='_aim')close(true);runs++;stops=lulls=0;said={};spoke=clock;breath=.4;if(!hot?.l.where.includes('play'))hot=null;next={memory:clock+T.pace.first,reaction:clock+8,tutorial:clock};Object.assign(s,{types:new Set(),relics:new Set(),world:-1,boss:null,wounds:Wound.count,life,kills,hordes:0,doors:0,gold:0,shot:0,combo:0,big:0,near:0});save();if(s.lost){s.lost=false;emit('run:again')}emit('run:start');aim=Saga.aim();if(aim&&aim.text===goal)aim=null}
    s.time=time;
    if(roomIndex()!==s.world){s.world=roomIndex();emit('world:enter',s.world)}
    if(!s.shot&&balls.length){s.shot=1;emit('shot')}if(!s.combo&&comboFlash>0&&/^COMBO|PERFECT/i.test(comboText)){s.combo=1;emit('combo')}
@@ -82,10 +88,10 @@ const Narrative=(()=>{
   return state==='menu'&&!panel.querySelector('#splash')}
  const room=l=>!l.stop||state!=='play'||stops<(T.pace.stops[act()]||1);
  function story(){const p=act();queue=queue.filter(id=>{const l=byId[id];return !shown[id]&&when(l,p)&&!(l.fresh&&!(clock-(born[id]??-1e9)<l.fresh))});
-  return queue.map(id=>byId[id]).filter(l=>fits(l,p)&&!l.now&&l.where.includes(state)&&(clock>=(next.memory||0)||l.free)&&room(l)&&(l.world===undefined||state==='play'&&roomIndex()===l.world)).sort((a,b)=>rank(b)-rank(a)||pri(b)-pri(a))[0]}
+  return queue.map(id=>byId[id]).filter(l=>fits(l,p)&&!l.now&&l.where.includes(state)&&(clock>=(next.memory||0)||l.free)&&room(l)&&spare(l)&&(l.world===undefined||state==='play'&&roomIndex()===l.world)).sort((a,b)=>rank(b)-rank(a)||pri(b)-pri(a))[0]}
  // ¿Puede salir ya una frase del momento? No pide calma, pero nunca tapa un golpe, una presentación ni un duelo.
  const place_=()=>panel.querySelector('#splash')?'splash':state;
- function ripe(l){const w=place_();if(document.hidden||!Pocket.on||Saga.ending||!l.where.includes(w)||!fits(l))return false;
+ function ripe(l){const w=place_();if(document.hidden||!Pocket.on||Saga.ending||!l.where.includes(w)||!fits(l)||!spare(l))return false;
   if(w==='play'){const b=bossNow();if(Wound.on()||Bosses.intro>0||b&&(b.bossKind==='forgotten'||!l.duel))return false}
   if(w==='end'&&(performance.now()-ended<2800||overlay.classList.contains('hidden')))return false;
   return l.free||clock>=(next[lane(l)]||0)}
@@ -95,11 +101,17 @@ const Narrative=(()=>{
  // --- Burbuja ---
  /* Sobre la carcasa y la franja vacía de debajo del campo: grande, sin tapar el combate. Las que paran ocupan todo el ancho;
     las demás dejan libre el botón rojo. En los menús no se mete en la pantalla. */
- function place(){if(!box||!now)return;if(now.in)return inside();box.classList.remove('lcd');const c=canvas.getBoundingClientRect(),g=game.getBoundingClientRect(),u=c.width/W,b=powerButton(),big=now.stop,strip=state==='play'||big;
-  const x=c.left-g.left+(big?2:0),top=c.top-g.top+(FLOOR+(strip?5:49))*u,right=big?c.right-g.left-2:x+(b.x-b.r-18)*u,room=g.height-top-(big?16:14);
+ function place(){if(!box||!now)return;box.classList.toggle('above',!!now.up&&!(now.in&&now.stop));if(now.up&&!now.stop)return above();if(now.in)return inside();box.classList.remove('lcd');const c=canvas.getBoundingClientRect(),g=game.getBoundingClientRect(),u=c.width/W,b=powerButton(),big=now.stop,strip=state==='play'||big;
+  const x=c.left-g.left+(big?2:0),top=now.up?4:c.top-g.top+(FLOOR+(strip?5:49))*u,right=big?c.right-g.left-2:x+(b.x-b.r-18)*u,room=now.up?c.top-g.top+DANGER*u:g.height-top-(big?16:14);
   let f=big?clamp(g.width*.078,21,46):clamp(g.width*.062,17,36);box.style.left=x+'px';box.style.maxWidth=right-x+'px';box.style.width=big?right-x+'px':'';box.style.minHeight=big?Math.floor(Math.min(room-2,f*3.4))+'px':'';
   do{box.style.fontSize=f+'px';f-=.5}while((box.offsetHeight>room||box.scrollWidth>box.clientWidth+1)&&f>=11);
-  box.style.top=Math.round(top+Math.max(0,(room-box.offsetHeight)*(big?.5:strip?0:.5)))+'px'}
+  box.style.top=Math.round(top+Math.max(0,(room-box.offsetHeight)*(now.up?0:big?.5:strip?0:.5)))+'px'}
+ /* Jugando se habla en la franja de encima de la pantalla: ahí no llega el dedo ni tapa el juego. Dos líneas como mucho; la
+    familia, con la letra de la consola. */
+ function above(){box.classList.toggle('lcd',!!now.in);box.classList.remove('small');const c=canvas.getBoundingClientRect(),g=game.getBoundingClientRect(),room=c.top-g.top-6;
+  Object.assign(box.style,{left:c.left-g.left+'px',width:c.width+'px',maxWidth:'none',minHeight:'',fontSize:''});
+  if(!now.in){let f=clamp(room*.38,12,32);do{box.style.fontSize=f+'px';f-=.5}while(box.offsetHeight>room&&f>=8)}
+  box.style.top=Math.round(Math.max(1,3+(room-box.offsetHeight)/2))+'px'}
  // Cuadro de dentro: abajo del LCD, con la letra y los tonos del juego.
  function inside(){box.classList.add('lcd');box.classList.remove('small');const s=overlay.style,c=canvas.getBoundingClientRect(),g=game.getBoundingClientRect(),lp=parseFloat(getComputedStyle(game).getPropertyValue('--lp'))||1;box.style.minHeight='';box.style.fontSize='';box.style.maxWidth='none';box.style.width=parseFloat(s.width)-lp*20+'px';box.style.left=parseFloat(s.left)+lp*10+'px';if(box.offsetHeight>c.height*.3)box.classList.add('small');box.style.top=Math.round(c.top-g.top+FLOOR*c.width/W-box.offsetHeight-lp*8)+'px'}
  // El texto se escribe letra a letra, con un pitido suave; un toque lo termina. El hueco se reserva entero desde el principio.
@@ -113,7 +125,7 @@ const Narrative=(()=>{
  // Burbuja de las escenas (scenes.js): sin reloj ni cola.
  function bubble(t){make();hot=null;if(now&&!now.scene&&now.real>.8)close(true);veil?.classList.remove('on');if(!t){if(now?.scene)now=null;clearInterval(typing);box.classList.remove('on','stop');return}now={id:null,scene:true,stop:true,pages:[t],real:0,t:0,ms:9e9,at:state};box.classList.add('stop','on');put(t)}
  function open(l,stop=!!l.stop){make();
-  const pages=[].concat(l.text).map(q=>Array.isArray(q)?q:say(q)),t=pages[0];const kid=l.kind==='in'||act()===5&&state==='play'&&l.kind!=='out',step=l.on?.find(k=>k.startsWith('coach:show:'));now={id:l.id,l,t:0,ms:l.ms||clamp((live(l)?1.5:1.8)+t.length*.06,live(l)?2.2:2.8,6.5),real:0,stop,pages,in:kid,who:kid?T.names[l.who||'nene']:'',now:l.now,guide:step?.slice(11),at:state};if(now.guide)guided=now.guide;
+  const pages=[].concat(l.text).map(q=>Array.isArray(q)?q:say(q)),t=pages[0];const kid=l.kind==='in'||act()===5&&state==='play'&&l.kind!=='out',step=l.on?.find(k=>k.startsWith('coach:show:'));now={id:l.id,l,t:0,ms:l.ms||clamp((live(l)?1.5:1.8)+t.length*.06,live(l)?2.2:2.8,6.5),real:0,stop,pages,in:kid,who:kid?T.names[l.who||'nene']:'',now:l.now,guide:step?.slice(11),at:state,up:state==='play'};if(state==='play'&&!stop&&l.id!=='_aim'&&!step){const k=kind(l);said.all=(said.all||0)+1;said[k]=(said[k]||0)+1}if(now.guide)guided=now.guide;
   box.classList.toggle('stop',now.stop);box.classList.add('on');put(t);if(now.stop)hold()}
  // Dice una frase en el acto (despedidas del jefe final). Para el juego solo la primera vez.
  function tell(id){const l=byId[id];if(!l||now&&!now.now&&!(now.l&&live(now.l))||state!=='play')return false;if(now)close(true);const first=!shown[id];if(!first&&!/^fin-/.test(id))return false;open(l,first);return true}
@@ -153,7 +165,9 @@ const Narrative=(()=>{
   if(hot&&(breath<=0||hot.l.cat==='tutorial'&&breath<1)&&rank(hot.l)>=3&&ripe(hot.l))return say_();
   if(breath>0)return;
   // Un rato sin que pase nada: es cuando Oliver se acuerda de cosas.
-  if(!hot&&state==='play'&&lulls<T.pace.lulls&&time>25&&clock-spoke>T.pace.lull&&clock>=(next.memory||0)&&calm()&&emit('lull'))lulls++;
+  if(!hot&&state==='play'&&act()===5&&lulls<T.pace.lulls&&time>25&&clock-spoke>T.pace.lull&&clock>=(next.memory||0)&&calm()&&emit('lull'))lulls++;
+  // Al acabar la partida no se distrae a nadie: ahí salen los recuerdos.
+  if(!hot&&state==='end'&&!lulls&&!queue.some(id=>byId[id].where.includes('end'))&&calm()&&emit('lull'))lulls++;
   if(queue.length&&calm()){const l=story(),first=hot?.l.free&&ripe(hot.l)&&l&&rank(l)<4;if(l&&!first)return open(l)}
   // (la sorpresa del momento va antes que el recuerdo que despierta)
   if(hot&&ripe(hot.l))return say_();

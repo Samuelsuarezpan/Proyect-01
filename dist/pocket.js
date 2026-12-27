@@ -171,7 +171,7 @@ window.Pocket=(()=>{
  const M={};
  function layout(game,canvas,W){
   if(!M.body)for(const k of ['body','controls','glass']){const e=M[k]=document.createElement(k==='glass'?'div':'canvas');e.id='pocket-'+k;e.className='pocketPart';e.setAttribute('aria-hidden','true');game.append(e)}
-  const G=game.clientWidth,T=game.clientHeight,d=devicePixelRatio||1,side=Math.max(13,G*.042),top=Math.max(26,T*.036),room=G-side*2;let n=1,best=1e9;
+  const G=game.clientWidth,T=game.clientHeight,d=devicePixelRatio||1,side=Math.max(13,G*.042),top=Math.round(Math.max(26,Math.min(64,Math.max(42,G*.137)))),room=G-side*2;let n=1,best=1e9;
   for(let k=1;k<7;k++){const w=Math.floor(room*d/k),e=Math.abs(Math.log(w/305));if(w>=240&&w<=430&&e<best){best=e;n=k}}
   // Cada píxel del LCD ocupa un número entero de píxeles reales, así todos miden exactamente lo mismo.
   const lw=Math.floor(room*d/n),css=lw*n/d;
@@ -191,9 +191,10 @@ window.Pocket=(()=>{
   g.save();g.beginPath();g.roundRect(0,0,G,T,[16,16,30,30]);g.clip();
   for(let i=0;i<G*T/55;i++){g.fillStyle=seedy(i)>.5?'#ffffff16':'#5b4f3514';g.fillRect(seedy(i+.3)*G,seedy(i+.7)*T,1,1)}
   g.lineWidth=5;g.strokeStyle='#ffffff7a';g.beginPath();g.roundRect(1,1,G+8,T+12,[16,16,30,30]);g.stroke();g.strokeStyle='#6d62484f';g.beginPath();g.roundRect(-9,-12,G+8,T+11,[16,16,30,30]);g.stroke();
-  g.fillStyle='#6d624866';g.fillRect(0,top*.36,G,1);g.fillStyle='#ffffff90';g.fillRect(0,top*.36+1,G,1);g.restore();
+  // Franja de arriba: canto acanalado. Es el hueco donde habla Oliver mientras se juega (narrative.js, `above`).
+  for(let i=0;i<4;i++){const y=(top-13)*(.26+i*.17);g.fillStyle='#6d624858';g.fillRect(side,y,G-side*2,1);g.fillStyle='#ffffff90';g.fillRect(side,y+1,G-side*2,1)}g.restore();
   // Marco oscuro hundido alrededor de la pantalla.
-  const bx=side*.42,by=top*.5,bw=G-bx*2,bh=end+9*u-by,R=[9,9,26,9];box(bx-1,by-1,bw+2,bh+2,R.map(r=>r+1),'#7e7359');box(bx-1,by+1,bw+2,bh+1.5,R.map(r=>r+1),'#fffbec');box(bx,by,bw,bh,R,grad(0,by,0,by+bh,[0,'#4c5160'],[.06,'#5d6272'],[1,'#50556a']),'#33374a',1.2);
+  const bx=side*.42,by=top-13,bw=G-bx*2,bh=end+9*u-by,R=[9,9,26,9];box(bx-1,by-1,bw+2,bh+2,R.map(r=>r+1),'#7e7359');box(bx-1,by+1,bw+2,bh+1.5,R.map(r=>r+1),'#fffbec');box(bx,by,bw,bh,R,grad(0,by,0,by+bh,[0,'#4c5160'],[.06,'#5d6272'],[1,'#50556a']),'#33374a',1.2);
   const ty=(by+top)/2+.5;g.fillStyle='#a63a62';g.fillRect(side,ty-2.4,css*.24,1.6);g.fillRect(side+css*.76,ty-2.4,css*.24,1.6);g.fillStyle='#3f5fa6';g.fillRect(side,ty+.9,css*.24,1.6);g.fillRect(side+css*.76,ty+.9,css*.24,1.6);
   g.font='700 '+Math.max(6.5,G*.019)+'px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#c9cddb';g.fillText('S O N I D O   E S T É R E O',G/2,ty);
   box(side-2,top-2,css+4,end-top+4,3,'#15171f');

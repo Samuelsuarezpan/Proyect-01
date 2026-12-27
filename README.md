@@ -1,8 +1,16 @@
-# Pocket Siege — V1.03
+# Pocket Siege — V1.04
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.04 · Los diálogos no estorban
+
+- **Franja encima de la pantalla:** lo que se dice jugando sale en la carcasa, por encima del LCD, donde no llega el dedo ni se tapa el juego (`above()` en `narrative.js`). También las respuestas de la familia con Oliver. La pantalla cede entre 16 y 27 píxeles de alto (3-4 %) en móvil y tableta.
+- Las frases que paran la partida salen arriba y en grande. Menús y escenas, como estaban.
+- **Mucho menos hablar jugando:** de unas 20 frases por partida a 3-6. Tope en `pace.runs` (al aprender 5, normal 3, con Oliver 5) y 30 segundos de silencio entre dos (`pace.silence`). No cuentan los primeros pasos del tutorial, el objetivo ni las frases que paran.
+- **Los recuerdos pequeños salen al acabar la partida**, uno cada vez; ya no mientras se juega (salvo con Oliver).
+- El objetivo no se repite al empezar si ya se dijo en el menú.
 
 ## V1.03 · Recuerdos pequeños
 

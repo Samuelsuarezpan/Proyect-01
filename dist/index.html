@@ -205,6 +205,7 @@ html.pocket .loadout{align-items:center}html.pocket .loadout .slots{display:flex
 #storyVeil{all:unset;position:absolute;inset:0;z-index:8;display:none;touch-action:none;cursor:pointer}#storyVeil.on{display:block}
 #storyVeil span{position:absolute;display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box;padding-bottom:calc(var(--lp)*9);background:repeating-conic-gradient(#102c20 0 25%,#0000 0 50%) 0 0/calc(var(--lp)*2) calc(var(--lp)*2)}
 #storyVeil b{background:#102c20;color:#c7d98b;box-shadow:0 0 0 calc(var(--lp)*1) #c7d98b;padding:calc(var(--lp)*6) calc(var(--lp)*9);font:400 calc(var(--lp)*8)/calc(var(--lp)*9) "Toy Pixel 8",monospace;animation:storyAsk 1.2s .6s steps(1) infinite backwards}@keyframes storyAsk{0%{color:#c7d98b}65%{color:#35603b}}
+#story.above{transform-origin:50% 0}#story.above:not(.stop){padding:.1em .8em .16em;line-height:1.16;border-radius:.7em;box-shadow:0 2px 0 #4b443450}#story.above::before,#story.above::after{display:none}
 #story u{text-decoration:none;opacity:0}#story.stop{font-weight:700;border-width:3px;padding:.55em .8em 1em;text-align:left}#story.stop.on{border-color:#a63a62}#story.stop::before{border-top-color:#a63a62}
 /* Señal de «toca»: aparece cuando el texto está entero. */
 #story.stop.full span::after{content:'▶';position:absolute;right:.75em;bottom:.45em;font-size:.72em;color:#a63a62;animation:storyGo .8s steps(2) infinite}@keyframes storyGo{50%{transform:translateX(5px)}}#storyVeil b{display:none}
@@ -212,7 +213,7 @@ html.pocket .loadout{align-items:center}html.pocket .loadout .slots{display:flex
 /* Escenas de la historia (scenes.js) y cuadro de diálogo de dentro del LCD. */
 #sceneView{position:absolute;z-index:6;display:none;image-rendering:pixelated;border-radius:3px}#sceneView.on{display:block}
 #sceneTap{all:unset;position:absolute;inset:0;z-index:8;display:none;cursor:pointer;touch-action:none}#sceneTap.on{display:block}
-#story.lcd{box-sizing:border-box;border:calc(var(--lp)*2) solid #102c20;border-radius:0;box-shadow:0 0 0 calc(var(--lp)*2) #c7d98b;background:#102c20;color:#c7d98b;padding:calc(var(--lp)*5) calc(var(--lp)*7);font:400 calc(var(--lp)*8)/calc(var(--lp)*12) "Toy Pixel 8",monospace;transform:none;text-align:left;z-index:9}#story.lcd.stop span,#story.lcd.stop u{font:400 calc(var(--lp)*16)/calc(var(--lp)*20) "Toy Pixel 16",monospace}#story.lcd.stop.small span,#story.lcd.stop.small u{font:inherit}#story.lcd.stop.full span::after{color:#c7d98b;font-size:calc(var(--lp)*10);bottom:calc(var(--lp)*3)}#story.lcd.stop.on{border-color:#102c20}#story.lcd::before,#story.lcd::after{display:none}#story.lcd b{display:block;color:#8bac50;font-weight:400;text-transform:uppercase}
+#story.lcd{box-sizing:border-box;border:calc(var(--lp)*2) solid #102c20;border-radius:0;box-shadow:0 0 0 calc(var(--lp)*2) #c7d98b;background:#102c20;color:#c7d98b;padding:calc(var(--lp)*5) calc(var(--lp)*7);font:400 calc(var(--lp)*8)/calc(var(--lp)*12) "Toy Pixel 8",monospace;transform:none;text-align:left;z-index:9}#story.lcd.stop span,#story.lcd.stop u{font:400 calc(var(--lp)*16)/calc(var(--lp)*20) "Toy Pixel 16",monospace}#story.lcd.stop.small span,#story.lcd.stop.small u{font:inherit}#story.lcd.stop.full span::after{color:#c7d98b;font-size:calc(var(--lp)*10);bottom:calc(var(--lp)*3)}#story.lcd.stop.on{border-color:#102c20}#story.lcd::before,#story.lcd::after{display:none}#story.lcd b{display:block;color:#8bac50;font-weight:400;text-transform:uppercase}#story.lcd.above:not(.stop){padding:calc(var(--lp)*2) calc(var(--lp)*5);line-height:calc(var(--lp)*11);border-radius:0;box-shadow:0 0 0 calc(var(--lp)*1) #c7d98b}#story.lcd.above:not(.stop) b{display:inline;margin-right:calc(var(--lp)*6)}
 html.pocket .heroes.four{gap:calc(var(--lp)*4)}.face.kid{background:var(--kid) 0 0/100% 100%}.heroCard.glow .face{animation:kidGlow .5s steps(2) 3}@keyframes kidGlow{50%{filter:invert(1)}}
 html.pocket .heroCard .who{color:inherit;opacity:.85}
 </style></head>
@@ -536,7 +537,7 @@ function resize(){
 window.addEventListener('resize',resize);if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(game);
 function sound(f,vol,len){Chip.tone(f,vol,len)}
 function beginAudio(){Chip.start()}
-function menu(title,body,button,action){overlay.classList.remove('hidden');panel.innerHTML='<div class="eyebrow">PLINKO · V1.03</div><h1>'+title+'</h1><p>'+body+'</p><button id="go">'+button+'</button><div class="tip">Control táctil · Arrastra a izquierda y derecha</div>';panel.querySelector('#go').onclick=action}
+function menu(title,body,button,action){overlay.classList.remove('hidden');panel.innerHTML='<div class="eyebrow">PLINKO · V1.04</div><h1>'+title+'</h1><p>'+body+'</p><button id="go">'+button+'</button><div class="tip">Control táctil · Arrastra a izquierda y derecha</div>';panel.querySelector('#go').onclick=action}
 new MutationObserver(()=>{if(!panel.querySelector('.logo'))overlay.classList.remove('home')}).observe(panel,{childList:true});
 function showBoards(){if(Saga.gate(showBoards))return;Moments.reset();
  state='menu';overlay.classList.remove('hidden');

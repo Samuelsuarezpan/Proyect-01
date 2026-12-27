@@ -53,12 +53,14 @@ const StoryTexts={
   reveal:{rank:4,gap:[20,30],acts:[1,2,3,4,5],where:['play','menu','end'],once:true},
   tutorial:{rank:3,gap:[5,10],acts:[1,2,3,4,5,6],where:['play'],once:true,wait:3},
   memory:{rank:2,gap:[40,60],acts:[1],where:['play','menu','end'],once:true},
-  reaction:{rank:1,gap:[15,25],acts:[1,2,3,6],where:['play'],wait:2.5,cool:90,rest:3,max:6}},
+  reaction:{rank:1,gap:[60,90],acts:[1,2,3,6],where:['play'],wait:2.5,cool:90,rest:3,max:6}},
  // stops: cuántas revelaciones pueden parar una partida (por fase) · first: silencio al empezar · breath: pausa tras cualquier frase
  // menu: espera entre comentarios de menú · mood: cuánto se espacian las reacciones en cada fase (más alto = más silencio)
- // lulls: recuerdos de rato tranquilo por partida · lull: segundos de silencio que hacen falta antes de uno
+ // lulls: recuerdos de rato tranquilo por partida con Oliver (en las demás fases salen al acabar la partida) · lull: segundos de silencio que hacen falta antes de uno
+ // runs: frases como mucho mientras se juega, en total y por tipo: al aprender, normal y con Oliver · silence: segundos callado entre dos
  // chatty: en las primeras `runs` partidas habla más · novice: hasta qué partida se explican las cosas básicas
- pace:{stops:{1:2,2:2,3:2,4:3,5:3},first:3,breath:1.6,menu:[5,8],mood:{1:1,2:1.6,3:2.3,4:3,5:1.3,6:2.2},lulls:3,lull:9,chatty:{runs:3,k:.65},novice:5,queue:8},
+ pace:{stops:{1:2,2:2,3:2,4:3,5:3},first:3,breath:1.6,menu:[5,8],mood:{1:1,2:1.6,3:2.3,4:3,5:1.3,6:2.2},lulls:3,lull:30,silence:30,
+  runs:{first:{all:5,tutorial:3,memory:1,reaction:2,boss:1},normal:{all:3,tutorial:1,memory:1,reaction:1,boss:1},inside:{all:5,memory:3,reaction:1,boss:1}},chatty:{runs:3,k:.65},novice:5,queue:8},
  /* RECUERDOS: el hilo de la historia. Ocho monstruos han robado los recuerdos del castillo y cada jefe vencido devuelve uno.
     m1-m8: la primera vez que cae cada jefe, con quien sea · e1-e8: los que se vencen después con Eleanor · o1-o8: con Oliver.
     Salen siempre, en orden, en cuanto acaba el combate. art: dibujo (scenes-art.js) · text: lo que dice Oliver, tocando para
@@ -377,7 +379,7 @@ const StoryTexts={
  /* ---- RECUERDOS PEQUEÑOS: la familia contada por Oliver, antes de saber qué pasó. Los de `lull` salen en los ratos
     tranquilos, de arriba abajo y como mucho `pace.lulls` por partida; los demás, si viene a cuento (`fresh`).
     Lo que se siembra en las fases 1-3 lo contesta su familia en la 5 (`w5-`, con `after`). Propuestas. ---- */
- const calmly=(act,rows,more={})=>pack({cat:'memory',act,where:['play'],...more},rows.map(([id,from,text,m],i)=>[id,'lull'+(from>1?'@'+from:''),text,{pri:4-i*.01,...m}]));
+ const calmly=(act,rows,more={})=>pack({cat:'memory',act,where:act===5?['play']:['end'],...more},rows.map(([id,from,text,m],i)=>[id,'lull'+(from>1?'@'+from:''),text,{pri:4-i*.01,...m}]));
  calmly(1,[
   ['w1-cuentos',1,'Mi abuelo se sabe todos los cuentos. Todos.'],
   ['w1-voces',1,'Cuando cuenta uno, pone una voz a cada monstruo.'],
