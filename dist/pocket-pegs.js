@@ -56,8 +56,19 @@ Pocket.pegs=(()=>{
   // Bloque de hielo: estalla en frío y se apaga mientras se recarga.
   icepeg(g,c,R,o){const m=Math.floor(c),hex=(q,t)=>g.paint((x,y)=>Math.max(Math.abs(x-c)*.866+Math.abs(y-c)*.5,Math.abs(y-c))<=q?t:null);hex(R-.4,0);hex(R-1.7,o.shut?1:3);hex(R-3,o.shut?0:2);
    for(let i=0;i<3;i++){const a=i*Math.PI/3+Math.PI/6;for(let d=-R+4;d<=R-4;d+=.5)g.dot(c+Math.cos(a)*d,c+Math.sin(a)*d,o.shut?1:0);for(const s of [-1,1])for(const b of [-.6,.6])for(let d=0;d<R*.25;d+=.5)g.dot(c+Math.cos(a)*s*R*.42+Math.cos(a+b)*s*d,c+Math.sin(a)*s*R*.42+Math.sin(a+b)*s*d,o.shut?1:0)}},
-  // Guante de boxeo con muelle: empuja la bola hacia el centro.
-  bankpeg(g,c,R,o){const e=o.hit?3:0,x=c+R*.12+e;for(let i=0;i<Math.round(R*.9)+e;i++)g.box(c-R+i,c-2+(i%4<2?0:2),2,2,0);g.box(c-R-1,c-R*.6,2,Math.round(R*1.2),0);g.oval(x+1,c,R*.78,R*.72,0);g.oval(x+1,c,R*.78-1.3,R*.72-1.3,1);g.oval(x+2,c-R*.18,R*.42,R*.2,3);g.oval(x-1,c+R*.3,R*.42,R*.3,0);g.oval(x-1,c+R*.3,R*.42-1.2,R*.3-1.2,2);g.box(x-R*.72,c-R*.5,3,Math.round(R),0);g.box(x-R*.72+1,c-R*.5+1,1,Math.round(R)-2,3)},
+  // Puño de armadura al final de una cadena: empuja la bola hacia el centro. Se dibuja mirando a la derecha.
+  bankpeg(g,c,R,o){const s=R/10,e=o.hit?3:0,O=(x,y,a,b,t)=>g.oval(c+x*s+e,c+y*s,a*s,b*s,t),
+    // Trapecio tumbado: de x0 (media altura h0) a x1 (media altura h1). Hace el guantelete.
+    cuff=(x0,h0,x1,h1,t)=>g.paint((x,y)=>{const k=((x-c-e)/s-x0)/(x1-x0);return k>=0&&k<=1&&Math.abs((y-c)/s)<=h0+(h1-h0)*k?t:null});
+   // Placa de la pared y cadena.
+   g.box(Math.round(c-R)-2,Math.round(c-R*.5),2,Math.round(R),0);for(let i=0;i<Math.round(R*.3)+e;i++)g.box(Math.round(c-R)+i,Math.round(c)-1+(i%4<2?-1:1),1,2,0);
+   // Guantelete: ancho en la boca y estrecho en la muñeca.
+   cuff(-9,8.6,-1.5,4.2,0);cuff(-7.6,6.7,-2,3.4,2);cuff(-7.6,6.7,-6,5.8,3);cuff(-4.2,4.6,-3.2,4,0);
+   // Mano redonda y cuatro nudillos que asoman.
+   O(3,0,7,7.8,0);for(let i=0;i<4;i++)O(7.6,-5.4+i*3.6,3.9,2.5,0);O(2.6,-.6,5.4,6,1);O(1.6,-3.2,3,1.6,2);
+   for(let i=0;i<4;i++){O(7.6,-5.4+i*3.6,2.7,1.35,2);O(8.1,-5.9+i*3.6,1.7,.8,3)}
+   // Pulgar cruzado por delante.
+   O(3.4,4,5,2.9,0);O(3.4,4,3.7,1.7,2);O(3.9,3.4,2.6,.8,3)},
   // Paleta de pinball: levanta y manda la bola hacia el centro.
   deflect(g,c,R,o){const a=o.hit?-.45:.35,x0=c-R*.75,y0=c-(o.hit?-2:2),L=R*1.75,C=Math.cos(a),S=Math.sin(a);const bar=(e,t)=>g.paint((x,y)=>{const u=Math.max(0,Math.min(L,(x-x0)*C+(y-y0)*S)),d=Math.hypot(x-x0-u*C,y-y0-u*S);return d<=R*.52*(1-u/L*.45)-e?t:null});bar(0,0);bar(1.3,o.hit?3:2);g.oval(x0,y0,R*.24,R*.24,0)},
  };

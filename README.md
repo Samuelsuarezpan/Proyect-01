@@ -1,8 +1,12 @@
-# Pocket Siege — V1.06
+# Pocket Siege — V1.07
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.07 · Puño de armadura
+
+La pieza que lanza la bola al centro (`bankpeg`) deja de ser un guante de boxeo y pasa a ser un puño de armadura con cadena (`pocket-pegs.js`). Solo cambia el dibujo y su nombre en la ayuda («Puño»): choca y empuja igual.
 
 ## V1.06 · Encendido
 
