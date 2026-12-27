@@ -28,10 +28,11 @@
     rank   solo para saltarse el orden de su categoría (las victorias van por delante del tutorial)
     group  tema: no salen dos del mismo tema seguidas · calm: segundos de descanso del tema
     once / max / cool / rest   si se repite: una vez · veces como mucho · segundos y partidas de descanso
+    fresh  segundos que un recuerdo espera su momento; después se olvida hasta la próxima vez que ocurra
     ms     segundos en pantalla; sin poner nada, según el largo
 
    Eventos: console:boot · screen:<home|heroes|shop|goals|book|graves|trophies|guide|album>[:detalle] · hero:pick:<héroe> · shop:buy:<mejora> · castle:grow:<nivel>
-    run:start · run:again · run:lost · record:break · coach:show:<paso> · coach:complete:<paso> · shot · bounce:<1|3> · combo · danger · horde · door
+    lull (rato tranquilo) · run:start · run:again · run:lost · record:break · coach:show:<paso> · coach:complete:<paso> · shot · bounce:<1|3> · combo · danger · horde · door
     peg:see:<pieza> (la primera vez que sale) · peg:<pieza> · rune:lit · rune:all · gem:get · gold:get
     enemy:new:<FAMILIA> · enemy:act:<tipo> · enemy:big · world:enter:<0-3> · heart:lost · heart:gain · power:ready · power:cast:<héroe>
     level:up:<first|more> · upgrade:pick:<new|more|gold> · chest:open · power:evolve · relic:see · relic:get:<reliquia> · relic:both · path:see · path:pick:<safe|hard>
@@ -55,8 +56,9 @@ const StoryTexts={
   reaction:{rank:1,gap:[15,25],acts:[1,2,3,6],where:['play'],wait:2.5,cool:90,rest:3,max:6}},
  // stops: cuántas revelaciones pueden parar una partida (por fase) · first: silencio al empezar · breath: pausa tras cualquier frase
  // menu: espera entre comentarios de menú · mood: cuánto se espacian las reacciones en cada fase (más alto = más silencio)
+ // lulls: recuerdos de rato tranquilo por partida · lull: segundos de silencio que hacen falta antes de uno
  // chatty: en las primeras `runs` partidas habla más · novice: hasta qué partida se explican las cosas básicas
- pace:{stops:{1:2,2:2,3:2,4:3,5:3},first:3,breath:1.6,menu:[5,8],mood:{1:1,2:1.6,3:2.3,4:3,5:1.3,6:2.2},chatty:{runs:3,k:.65},novice:5,queue:8},
+ pace:{stops:{1:2,2:2,3:2,4:3,5:3},first:3,breath:1.6,menu:[5,8],mood:{1:1,2:1.6,3:2.3,4:3,5:1.3,6:2.2},lulls:3,lull:9,chatty:{runs:3,k:.65},novice:5,queue:8},
  /* RECUERDOS: el hilo de la historia. Ocho monstruos han robado los recuerdos del castillo y cada jefe vencido devuelve uno.
     m1-m8: la primera vez que cae cada jefe, con quien sea · e1-e8: los que se vencen después con Eleanor · o1-o8: con Oliver.
     Salen siempre, en orden, en cuanto acaba el combate. art: dibujo (scenes-art.js) · text: lo que dice Oliver, tocando para
@@ -370,6 +372,84 @@ const StoryTexts={
   ['k-duende','event:start:duende','¡Ese es mío!',{who:'nene',free:true}],
   ['k-runas','rune:all','¡Las has encendido todas!',{who:'abuelo'}],
   ['k-punto','bounce:3','¡Vaya puntería, hijo!',{who:'padre'}]]);
+
+
+ /* ---- RECUERDOS PEQUEÑOS: la familia contada por Oliver, antes de saber qué pasó. Los de `lull` salen en los ratos
+    tranquilos, de arriba abajo y como mucho `pace.lulls` por partida; los demás, si viene a cuento (`fresh`).
+    Lo que se siembra en las fases 1-3 lo contesta su familia en la 5 (`w5-`, con `after`). Propuestas. ---- */
+ const calmly=(act,rows,more={})=>pack({cat:'memory',act,where:['play'],...more},rows.map(([id,from,text,m],i)=>[id,'lull'+(from>1?'@'+from:''),text,{pri:4-i*.01,...m}]));
+ calmly(1,[
+  ['w1-cuentos',1,'Mi abuelo se sabe todos los cuentos. Todos.'],
+  ['w1-voces',1,'Cuando cuenta uno, pone una voz a cada monstruo.'],
+  ['w1-nueve',1,'Tengo nueve años. Bueno, casi diez.'],
+  ['w1-gafas',2,'Al abuelo se le caen las gafas cuando hace de dragón.'],
+  ['w1-silbar',2,'Mamá silba cuando cocina. No sabe que la oigo.',{late:true}],
+  ['w1-silla',2,'Papá arregló la silla del abuelo. Ahora cojea más.'],
+  ['w1-pilas',2,'Que no se acaben las pilas, que no se acaben…'],
+  ['w1-pared',3,'Una vez dibujé un castillo en la pared del pasillo.',{late:true}],
+  ['w1-bandera',3,'Mamá no se enfadó. Dijo que le faltaba una bandera.',{late:true,after:['w1-pared']}],
+  ['w1-truco',3,'El abuelo dice que todos los monstruos tienen un truco.'],
+  ['w1-cama',3,'Ya debería estar en la cama. Un ratito más.'],
+  ['w1-ensenar',4,'Cuando gane, se lo enseño a todos.']]);
+ pack({cat:'memory',act:1,where:['play'],fresh:14,pri:5},[
+  ['w1-abeja','enemy:new:ABEJAS','A papá le picó una abeja en la nariz. ¡Qué risa!',{late:true}],
+  ['w1-perro','enemy:new:LOBOS@2','Yo quiero un perro. Papá siempre dice «ya veremos».'],
+  ['w1-bufanda','enemy:new:PINGÜINOS','Mamá me hizo una bufanda con pingüinos.',{late:true}],
+  ['w1-hadas','event:start:hada','Mamá deja la luz del pasillo encendida, por las hadas.'],
+  ['w1-oscuro','world:enter:1','Con el abuelo no me da miedo la oscuridad.',{world:1}],
+  ['w1-tostadas','world:enter:2','Aquí huele como cuando papá hace tostadas.',{world:2}],
+  ['w1-nieve','world:enter:3','¡Nieve! ¡Ojalá nevara siempre!',{world:3}]]);
+ // 2. Falta el abuelo. Oliver juega para tenerlo cerca.
+ calmly(2,[
+  ['w2-menta',1,'Siempre llevaba caramelos de menta en el bolsillo.'],
+  ['w2-ves',1,'Abuelo, ¿me ves desde ahí?',{hero:'normal'}],
+  ['w2-bici',1,'Papá me enseñó a montar en bici. Me soltó sin avisar.',{hero:'impact',late:true}],
+  ['w2-silla',1,'Su silla sigue donde siempre.'],
+  ['w2-valiente',1,'Papá dice que los valientes también tienen miedo.',{hero:'impact'}],
+  ['w2-voz',1,'He intentado contar un cuento con su voz. No me sale.'],
+  ['w2-final',1,'Había un cuento que nunca terminó de contarme.',{late:true}],
+  ['w2-dos',1,'Papá y yo hacemos buen equipo.',{hero:'impact'}]]);
+ pack({cat:'memory',act:2,where:['play'],fresh:14,pri:5},[
+  ['w2-dedico','boss:beat','Este va por ti, abuelo.',{hero:'normal',fresh:30}],
+  ['w2-deseo','event:start:hada','Si pido un deseo… No, que no se cumple.'],
+  ['w2-manos','combo','¡Mira, papá! ¡Sin manos!',{hero:'impact'}],
+  ['w2-muneco','enemy:new:MUÑECOS','El nuestro llevaba el sombrero del abuelo.'],
+  ['w2-otra','run:lost','No pasa nada. Aquí siempre se puede volver a empezar.',{where:['end','play'],fresh:60}]]);
+ // 3. Con mamá van volviendo trozos del viaje. Cada vez menos bromas.
+ calmly(3,[
+  ['w3-cancion',1,'Mamá cantaba siempre la misma canción en el coche.',{hero:'rapid'}],
+  ['w3-falta',1,'«¿Falta mucho?» Se lo pregunté mil veces.',{hero:'rapid'}],
+  ['w3-dormido',1,'El abuelo se durmió con la boca abierta.',{hero:'rapid'}],
+  ['w3-galletas',1,'Llevábamos las galletas que sobraron.',{hero:'rapid'}],
+  ['w3-radio',1,'En la radio decían que iba a nevar más.',{hero:'rapid'}],
+  ['w3-colonia',1,'Por un momento me ha olido a su colonia.',{hero:'rapid'}],
+  ['w3-despacio',1,'Si voy despacio, tardaré más en llegar al final.'],
+  ['w3-deprisa',1,'No quiero acordarme tan deprisa.']]);
+ pack({cat:'memory',act:3,where:['play'],fresh:20,pri:5},[
+  ['w3-mira','boss:beat','¿Has visto, mamá? ¿Lo has visto?',{hero:'rapid',fresh:30}],
+  ['w3-ventana','world:enter:3','Los copos parecían estrellas.',{world:3,hero:'rapid'}],
+  ['w3-frio','enemy:new:MUÑECOS','Ya no me gusta tanto la nieve.']]);
+ // 4. Casi no habla.
+ calmly(4,[
+  ['w4-quedaos',1,'Quedaos un poco más.'],
+  ['w4-apagar',1,'No voy a apagarla.'],
+  ['w4-cansado',1,'No tengo sueño. De verdad que no.']],{after:['a4-pase']});
+ // 5. Las respuestas: solo si se oyó la frase que contestan.
+ calmly(5,[
+  ['w5-silbar',1,'Silbaba porque sabía que me oías.',{who:'madre',after:['w1-silbar']}],
+  ['w5-bici',1,'Te solté porque ya sabías ir solo.',{who:'padre',after:['w2-bici']}],
+  ['w5-menta',1,'Mira en el bolsillo. Te guardé un caramelo.',{who:'abuelo',after:['w2-menta']}],
+  ['w5-bandera',1,'Al castillo del pasillo le puse la bandera.',{who:'madre',after:['w1-bandera']}],
+  ['w5-silla',1,'Vale, la silla cojea. Lo reconozco.',{who:'padre',after:['w1-silla']}],
+  ['w5-final',1,'Aquel cuento no lo terminé para que siguieras tú.',{who:'abuelo',after:['w2-final']}],
+  ['w5-perro',1,'Lo del perro iba a ser que sí.',{who:'padre',after:['w1-perro']}],
+  ['w5-dosveces',1,'Me pedías cada cuento dos veces.',{who:'abuelo'}],
+  ['w5-aqui',1,'Aquí se está bien.',{who:'nene'}]],{kind:'in'});
+ // 6. Sin decir qué fue de él.
+ calmly(6,[
+  ['w6-final',1,'Ya me sé el final. Me gusta igual.'],
+  ['w6-contar',1,'Esta parte la cuento yo.'],
+  ['w6-silbar',1,'Se me ha pegado la canción de mamá.',{after:['w3-cancion']}]]);
 
  // ---- 6. Después del final. ----
  pack({cat:'memory',act:6},[

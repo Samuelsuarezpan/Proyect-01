@@ -12,7 +12,7 @@ const Narrative=(()=>{
  const byId=Object.fromEntries(T.lines.map(l=>[l.id,l])),rank=l=>l.rank??T.cats[l.cat]?.rank??0,live=l=>l.cat==='reaction'||l.cat==='tutorial';
  // Índice suceso → frases: los sucesos llegan a decenas por segundo y así casi todos se descartan sin buscar.
  const index=new Map();for(const l of T.lines)for(const k of l.on){const [ev,from]=k.split('@');index.has(ev)||index.set(ev,[]);index.get(ev).push([l,Number(from)||0])}
- let aim=null,on=true,runs=0,shown={},queue=[],box=null,now=null,breath=0,stops=0,clock=0,hot=null,next={},veil=null,snap=null,finger=null,ended=0,last={},at={},guided='';
+ let aim=null,on=true,runs=0,shown={},queue=[],box=null,now=null,breath=0,stops=0,clock=0,hot=null,next={},veil=null,snap=null,finger=null,ended=0,last={},at={},guided='',spoke=0,lulls=0,born={};
  try{const m=JSON.parse(localStorage.getItem(KEY)||'{}')||{};on=m.on!==false;runs=Math.max(0,Math.floor(Number(m.runs)||0));for(const id in m.shown||{})if(byId[id])shown[id]=Math.max(1,Math.floor(Number(m.shown[id])||1));for(const id in m.last||{})if(byId[id])last[id]=Number(m.last[id])||0;queue=(Array.isArray(m.queue)?m.queue:[]).filter(id=>byId[id]&&!shown[id])}catch{}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({on,runs,shown,last,queue}))}catch{}};
  const say=t=>t.replace(/\{(\w+)\}/g,(m,k)=>T.names[k]??m),pri=l=>l.pri??5;
@@ -39,7 +39,7 @@ const Narrative=(()=>{
    if(!live(l)){if(!queue.includes(l.id)&&queue.length<T.pace.queue&&(!story||pri(l)>pri(story)))story=l;continue}
    if(!rested(l)||!calmed(l)||l.cat==='reaction'&&hush())continue;
    const b=now_;if(!b||beats(l,b)||!beats(b,l)&&(shown[l.id]||0)<(shown[b.id]||0))now_=l}
-  if(story){queue.push(story.id);save()}
+  if(story){queue.push(story.id);born[story.id]=clock;save()}
   if(now_&&(!hot||clock>hot.until||!beats(hot.l,now_)))hot={l:now_,until:clock+now_.wait};
   return now_?.id||story?.id||null}
  // Los menús avisan de cuál se abre; volver a pintarse no cuenta.
@@ -57,7 +57,7 @@ const Narrative=(()=>{
   if(state==='end'){if(s.state!=='end'){ended=performance.now();s.lost=true;emit('run:lost')}s.time=Infinity}
   else if(state==='menu'){if(s.state!=='menu')emit('menu');s.time=Infinity;const m=!!panel.querySelector('#go');if(m&&!s.home){aim=Saga.aim(true);breath=Math.min(breath,.7);next.memory=Math.min(next.memory||0,clock+.7)}if(!m&&aim){aim=null;if(now?.id==='_aim')close(true)}s.home=m}
   else if(state==='play'){
-   if(time<s.time){if(now?.id==='_aim')close(true);runs++;stops=0;breath=.4;if(!hot?.l.where.includes('play'))hot=null;next={memory:clock+T.pace.first,reaction:clock+8,tutorial:clock};Object.assign(s,{types:new Set(),relics:new Set(),world:-1,boss:null,wounds:Wound.count,life,kills,hordes:0,doors:0,gold:0,shot:0,combo:0,big:0,near:0});save();if(s.lost){s.lost=false;emit('run:again')}emit('run:start');aim=Saga.aim()}
+   if(time<s.time){if(now?.id==='_aim')close(true);runs++;stops=lulls=0;spoke=clock;breath=.4;if(!hot?.l.where.includes('play'))hot=null;next={memory:clock+T.pace.first,reaction:clock+8,tutorial:clock};Object.assign(s,{types:new Set(),relics:new Set(),world:-1,boss:null,wounds:Wound.count,life,kills,hordes:0,doors:0,gold:0,shot:0,combo:0,big:0,near:0});save();if(s.lost){s.lost=false;emit('run:again')}emit('run:start');aim=Saga.aim()}
    s.time=time;
    if(roomIndex()!==s.world){s.world=roomIndex();emit('world:enter',s.world)}
    if(!s.shot&&balls.length){s.shot=1;emit('shot')}if(!s.combo&&comboFlash>0&&/^COMBO|PERFECT/i.test(comboText)){s.combo=1;emit('combo')}
@@ -81,7 +81,7 @@ const Narrative=(()=>{
   if(state==='end')return performance.now()-ended>4500&&!overlay.classList.contains('hidden');
   return state==='menu'&&!panel.querySelector('#splash')}
  const room=l=>!l.stop||state!=='play'||stops<(T.pace.stops[act()]||1);
- function story(){const p=act();queue=queue.filter(id=>!shown[id]&&when(byId[id],p));
+ function story(){const p=act();queue=queue.filter(id=>{const l=byId[id];return !shown[id]&&when(l,p)&&!(l.fresh&&!(clock-(born[id]??-1e9)<l.fresh))});
   return queue.map(id=>byId[id]).filter(l=>fits(l,p)&&!l.now&&l.where.includes(state)&&(clock>=(next.memory||0)||l.free)&&room(l)&&(l.world===undefined||state==='play'&&roomIndex()===l.world)).sort((a,b)=>rank(b)-rank(a)||pri(b)-pri(a))[0]}
  // ¿Puede salir ya una frase del momento? No pide calma, pero nunca tapa un golpe, una presentación ni un duelo.
  const place_=()=>panel.querySelector('#splash')?'splash':state;
@@ -128,7 +128,7 @@ const Narrative=(()=>{
  function tap(){if(now?.scene){veil?.classList.remove('on');return Scene.tap()}if(!now?.stop||now.real<.6)return;if(finish())return;now.pages.shift();if(now.pages.length){now.real=0;put(now.pages[0]);return}close(true)}
  function free(){veil?.classList.remove('on');veil?.blur();if(state==='talk')state='play'}
  function close(done){const l=now;now=null;if(l?.stop)free();box?.classList.remove('on');if(!l)return;
-  breath=T.pace.breath;if(l.id==='_aim'){next.memory=Math.max(next.memory||0,clock+8);next.reaction=Math.max(next.reaction||0,clock+3);return}
+  spoke=clock;breath=T.pace.breath;if(l.id==='_aim'){next.memory=Math.max(next.memory||0,clock+8);next.reaction=Math.max(next.reaction||0,clock+3);return}
   if(!byId[l.id])return;if(done){mark(l.id);at[l.id]=at['#'+topic(l.l)]=clock;space(l.l)}else if(!live(l.l))next.memory=clock+4;save()}
  // Con el dedo encima de la burbuja el tiempo de lectura espera (con un tope).
  const covered=()=>{if(!finger||!box)return false;const r=box.getBoundingClientRect();return finger.x>r.left-30&&finger.x<r.right+30&&finger.y>r.top-40&&finger.y<r.bottom+30};
@@ -152,7 +152,10 @@ const Narrative=(()=>{
   if(!hot&&Coach.now&&state==='play'&&guided!==Coach.now)emit('coach:show',Coach.now);
   if(hot&&(breath<=0||hot.l.cat==='tutorial'&&breath<1)&&rank(hot.l)>=3&&ripe(hot.l))return say_();
   if(breath>0)return;
-  if(queue.length&&calm()){const l=story();if(l)return open(l)}
+  // Un rato sin que pase nada: es cuando Oliver se acuerda de cosas.
+  if(!hot&&state==='play'&&lulls<T.pace.lulls&&time>25&&clock-spoke>T.pace.lull&&clock>=(next.memory||0)&&calm()&&emit('lull'))lulls++;
+  if(queue.length&&calm()){const l=story(),first=hot?.l.free&&ripe(hot.l)&&l&&rank(l)<4;if(l&&!first)return open(l)}
+  // (la sorpresa del momento va antes que el recuerdo que despierta)
   if(hot&&ripe(hot.l))return say_();
   if(aim&&!hot&&clock>=(next.memory||0)&&calm()){const a=aim;aim=null;open({id:'_aim',ms:state==='menu'?9:4.5,...a})}}
  const say_=()=>{const l=hot.l;hot=null;open(l)};

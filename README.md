@@ -1,8 +1,16 @@
-# Pocket Siege — V1.02
+# Pocket Siege — V1.03
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.03 · Recuerdos pequeños
+
+- **58 frases nuevas** (327 en total) para conocer a la familia antes de saber qué pasó: `w1-` a `w6-` en `story-texts.js`. Todas son propuestas.
+- Salen en los ratos tranquilos (suceso `lull`), en orden y como mucho tres por partida (`pace.lulls`), o cuando viene a cuento: al ver abejas, nieve, un hada… (`fresh`: si no encuentran hueco en unos segundos, esperan a la próxima).
+- **Lo que se siembra al principio se contesta al final:** cuando juega Oliver, su familia responde a frases que él dijo antes (el silbido, la bici, los caramelos de menta). Solo salen si se oyó la primera (`after`).
+- En la fase 4 casi calla. Después del final no se dice qué fue de Oliver.
+- La sorpresa del momento sale antes que el recuerdo que despierta.
 
 ## V1.02 · La introducción ya no se bloquea
 
