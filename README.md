@@ -1,8 +1,17 @@
-# Pocket Siege — V0.98
+# Pocket Siege — V0.99
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.99 · El niño guía la historia
+
+- **Un hilo claro:** ocho monstruos han robado los recuerdos del castillo y cada jefe vencido devuelve uno. Oliver lo explica al abrir el juego por primera vez.
+- **24 recuerdos** (`beats` en `story-texts.js`): ocho al vencer a cada jefe por primera vez, ocho más con Eleanor, que recuerda el viaje, y ocho conversaciones con la familia cuando juega Oliver. Salen siempre al acabar el combate, en orden; los que falten se cuentan antes del capítulo que los necesita.
+- **Oliver presenta a cada jefe** la primera vez y da la pista para vencerlo.
+- **Objetivo en sus palabras** en el menú y al empezar cada partida (`aims`).
+- **Diálogos grandes:** los que paran ocupan todo el ancho de la carcasa y la franja vacía de debajo del campo; se escriben letra a letra. Un toque completa el texto y otro pasa. Las frases sueltas también crecen, salen más a menudo y dejan libre el botón rojo.
+- Dibujos nuevos, también provisionales: `castillo` y `recuerdo` en `scenes-art.js`.
 
 ## V0.98 · «One More Game»: la historia es la progresión
 
@@ -22,7 +31,7 @@ Archivos: `saga.js` (jefes por héroe, capítulos y desbloqueos; `toy-attack-sag
 - The Forgotten: `body()` en `boss-forgotten.js`.
 - Ilustraciones de `scenes-art.js`: lápidas, foto, Navidad, regalo, coche, asiento trasero, habitación y árbol.
 
-**Textos propuestos que no venían en el guion:** las cuatro frases de Oliver por mundo (`a5-bosque`, `a5-cripta`, `a5-volcan`, `a5-cumbre`) y «No quiero olvidaros» (`a5-olvidar`).
+**Textos propuestos que no venían en el guion:** casi todos los de `beats`, `aims`, la escena `intro` y las presentaciones de jefes (V0.99), las cuatro frases de Oliver por mundo (`a5-bosque`, `a5-cripta`, `a5-volcan`, `a5-cumbre`) y «No quiero olvidaros» (`a5-olvidar`).
 
 ## V0.97 · Dos tipos de frase
 
