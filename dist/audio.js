@@ -19,6 +19,29 @@ const Chip=(()=>{
   // Caja de música del desenlace.
   recuerdo:{bpm:72,duty:.5,ch:'G Em C D G Em Am D C G Am Em C D G G',bass:'0.......7.......',arp:'0.1.2.1.3.1.2.1.',drum:'................',
    lead:'D5-6 G5-2 B5-8|A5-6 G5-2 E5-8|C5-4 E5-4 G5-8|F#5-12 r-4|D5-6 G5-2 B5-8|D6-6 B5-2 G5-8|A5-4 C6-4 E5-8|D5-12 r-4|E5-6 G5-2 C6-8|B5-6 A5-2 G5-8|A5-4 G5-4 E5-8|G5-12 r-4|C5-4 E5-4 G5-4 A5-4|F#5-8 D5-8|G5-16|r-16'},
+  // Un tema por jefe. El de The Forgotten es la caja de música del final, en menor. lapidas y aventura: escenas.
+  'j-tar':{bpm:150,duty:.50,ch:'Cm Cm G Cm Fm Cm G Cm',bass:'0.0.7.0.0.0.7.7.',arp:'..1...2...1.3.2.',drum:'k...s...k.k.s...',
+   lead:'C5-2 r-2 Eb5-2 r-2 G5-2 F#5-2 G5-4|C5-2 r-2 Eb5-2 r-2 C5-2 B4-2 C5-4|D5-2 r-2 F5-2 r-2 B5-4 G5-4|Eb5-4 G5-4 C5-4 r-4|Ab5-2 G5-2 F5-2 r-2 C5-4 F5-4|G5-2 F5-2 Eb5-2 r-2 C5-4 Eb5-4|D5-4 G5-4 F5-2 D5-2 B4-4|C5-8 r-8'},
+  'j-tree':{bpm:120,duty:.25,ch:'Em Em C D Em Am B Em',bass:'0...0.7.0...0.7.',arp:'0.1.2.1.0.1.2.1.',drum:'k.....k.s.......',
+   lead:'E5-6 F#5-2 G5-4 B5-4|A5-4 G5-4 E5-8|C5-4 E5-4 G5-6 E5-2|F#5-4 A5-4 D5-8|E5-6 F#5-2 G5-4 B5-4|C6-4 B5-4 A5-4 E5-4|D#5-4 F#5-4 B5-4 A5-4|G5-4 F#5-4 E5-8'},
+  'j-split':{bpm:156,duty:.25,ch:'Bm Bm G F# Bm Em F# Bm',bass:'0.0...0.0.0...7.',arp:'0.2.1.2.3.2.1.2.',drum:'k.hhs.h.k.hhs.hh',
+   lead:'B4-2 C#5-2 D5-2 r-2 F#5-2 r-2 D5-4|B4-2 C#5-2 D5-2 r-2 B5-2 r-2 F#5-4|G5-2 F#5-2 G5-2 r-2 D5-2 r-2 B4-4|A#4-4 C#5-4 F#5-4 E5-4|D5-2 E5-2 F#5-2 r-2 B5-4 A5-4|G5-2 F#5-2 E5-2 r-2 B5-4 G5-4|F#5-2 E5-2 C#5-2 A#4-2 C#5-4 F#5-4|B4-8 r-8'},
+  'j-lich':{bpm:124,duty:.50,ch:'Gm Eb Cm D Gm Eb A D',bass:'0.....0.7.....0.',arp:'0121012101210121',drum:'k.......s.....k.',
+   lead:'G5-4 Bb5-4 D6-6 C6-2|Bb5-4 G5-4 Eb5-8|C5-4 Eb5-4 G5-4 Eb5-4|F#5-8 D5-8|D6-4 C6-2 Bb5-2 G5-8|G5-4 Bb5-4 Eb6-4 Bb5-4|C#6-4 A5-4 E5-4 G5-4|F#5-4 A5-4 D5-8'},
+  'j-breaker':{bpm:172,duty:.25,ch:'Am Am G Am F G E Am',bass:'0.000.000.000.7.',arp:'0...1...2...1...',drum:'k.kks.k.k.kks.ks',
+   lead:'A4-2 A4-2 C5-2 A4-2 E5-4 D5-4|A4-2 A4-2 C5-2 E5-2 A5-4 E5-4|G4-2 G4-2 B4-2 D5-2 G5-4 D5-4|C5-4 B4-4 A4-4 r-4|F5-4 A5-2 F5-2 C5-4 F5-4|G5-4 B5-2 G5-2 D5-4 G5-4|G#5-4 B5-4 E5-4 D5-4|C5-4 B4-4 A4-8'},
+  'j-lava':{bpm:132,duty:.25,ch:'Fm Fm Db Eb Fm Bbm C Fm',bass:'0.0.0...0.0.0.7.',arp:'0.1.2.1.3.1.2.1.',drum:'k...s.k.k...s.ss',
+   lead:'F4-4 F4-2 Ab4-2 C5-4 B4-4|C5-4 Ab4-4 F4-8|Db5-4 F5-4 Ab5-4 F5-4|Eb5-4 G5-4 Bb4-8|F5-4 F5-2 Ab5-2 C6-4 B5-4|Bb5-4 F5-4 Db5-8|E5-4 G5-4 C6-4 Bb5-4|Ab5-4 G5-4 F5-8'},
+  'j-frost':{bpm:148,duty:.50,ch:'F#m D A E F#m D Bm C#',bass:'0...7...0...7.0.',arp:'0123212301232123',drum:'k.h.s.h.k.h.s.h.',
+   lead:'F#5-4 A5-4 C#6-6 B5-2|A5-4 F#5-4 D5-8|E5-4 A5-4 C#6-4 E6-4|B5-8 G#5-4 E5-4|C#6-4 D6-2 C#6-2 A5-4 F#5-4|D6-4 A5-4 F#5-4 A5-4|B5-4 D6-4 F#6-4 D6-4|C#6-4 G#5-4 F5-4 r-4'},
+  'j-yeti':{bpm:138,duty:.50,ch:'Dm C Bb A Dm F Gm A',bass:'0...0...0.0.0...',arp:'....1.2.....1.2.',drum:'k...k...s...k.s.',
+   lead:'D5-4 r-2 D5-2 F5-4 D5-4|E5-4 r-2 C5-2 G5-8|F5-4 D5-4 Bb4-4 D5-4|C#5-4 E5-4 A4-8|D5-4 r-2 F5-2 A5-4 D6-4|C6-6 A5-2 F5-8|Bb5-4 G5-4 D5-4 G5-4|A5-4 E5-4 C#5-4 r-4'},
+  'j-forgotten':{bpm:132,duty:.50,ch:'Gm Eb Cm D Gm Eb F D',bass:'0.0.0.0.0.0.7.7.',arp:'0.1.2.1.3.1.2.1.',drum:'k.......k...s...',
+   lead:'D5-6 G5-2 Bb5-8|Bb5-6 G5-2 Eb5-8|C5-4 Eb5-4 G5-8|F#5-12 r-4|D5-6 G5-2 Bb5-8|Eb6-6 Bb5-2 G5-8|A5-4 C6-4 F5-8|D5-4 F#5-4 A5-8'},
+  'lapidas':{bpm:66,duty:.50,ch:'Em C G D Em Am B Em',bass:'0.......7.......',arp:'0...1...2...1...',drum:'................',
+   lead:'B4-6 E5-2 G5-8|E5-6 G5-2 C5-8|D5-4 G5-4 B5-8|A5-12 r-4|G5-6 F#5-2 E5-8|C5-4 E5-4 A5-8|F#5-4 D#5-4 B4-8|E5-12 r-4'},
+  'aventura':{bpm:112,duty:.25,ch:'G D Em C G D C D',bass:'0...0...7...0...',arp:'0.1.2.1.0.1.2.1.',drum:'k...s...k...s.s.',
+   lead:'G4-4 D5-4 G5-6 A5-2|F#5-4 D5-4 A4-8|G5-4 B5-4 E5-6 F#5-2|G5-4 E5-4 C5-8|B5-4 A5-2 G5-2 D5-8|A5-4 F#5-4 D5-8|E5-4 G5-4 C6-4 B5-4|A5-12 r-4'},
   jefe:{bpm:164,duty:.25,ch:'Dm Dm Eb Dm Dm Bb Eb A Gm Gm Dm Dm Bb C A A',bass:'0.00.00.0.00.07.',arp:'0.1.2.1.0.1.2.1.',drum:'k.hks.h.k.kks.ss',
    lead:'D5-2 r-2 D5-2 F5-2 G#5-4 A5-4|D5-2 r-2 D5-2 F5-2 A5-4 D6-4|Eb5-2 r-2 Eb5-2 G5-2 Bb5-4 G5-4|A5-4 F5-4 D5-4 r-4|D5-2 r-2 D5-2 F5-2 G#5-4 A5-4|Bb5-4 F5-4 D5-4 F5-4|G5-4 Bb5-4 Eb6-4 Bb5-4|C#6-4 A5-4 E5-4 r-4|D6-6 Bb5-2 G5-4 D5-4|G5-2 A5-2 Bb5-4 D6-4 G5-4|A5-6 F5-2 D5-4 A4-4|D5-2 E5-2 F5-4 A5-4 D5-4|D6-4 Bb5-4 F5-4 Bb5-4|E5-4 G5-4 C6-4 E6-4|C#6-2 A5-2 E5-2 A5-2 C#6-2 E6-2 A5-4|C#5-4 E5-4 A5-4 r-4'}};
  // Avisos cortos: [nota, inicio y duración en ms]. Bajan la música un momento.
@@ -40,7 +63,7 @@ const Chip=(()=>{
   if(s.bass[i]!=='.'){let e=1;while(i+e<16&&s.bass[i+e]==='.'&&e<4)e++;voice(R,R.music,t,dt*e*.85,hz(chord[0]-12+(+s.bass[i])),.34)}
   const d=s.drum[i];if(d==='k')voice(R,R.music,t,.09,150,.4,null,45);else if(d==='s')hiss(R,R.music,t,.1,.13,.8);else if(d==='h')hiss(R,R.music,t,.03,.05,2.6)}
  // Qué toca ahora: cada mundo tiene su tema y los jefes el suyo.
- function wanted(){if(state==='scene'&&!Scene.within)return Scene.song;if(state==='menu')return 'menu';if(state==='end'||state==='splash')return null;if(Bosses.intro>0||enemies.some(e=>e.type==='boss'&&!e.dead))return 'jefe';return ['bosque','cripta','volcan','cumbre'][roomIndex()]}
+ function wanted(){if(state==='scene'&&!Scene.within)return Scene.song;if(state==='menu')return 'menu';if(state==='end'||state==='splash')return null;const b=enemies.find(e=>e.type==='boss'&&!e.dead);if(b||Bosses.intro>0)return songs['j-'+b?.bossKind]?'j-'+b.bossKind:'jefe';return ['bosque','cripta','volcan','cumbre'][roomIndex()]}
  const level=()=>mode?0:state==='pause'?.18:state==='upgrade'||state==='relic'?.28:.5;
  function tick(){if(!ac||ac.state!=='running')return;const t=ac.currentTime,w=mode?null:wanted();
   O.music.gain.setTargetAtTime(level()*Math.min(duckTo,low?.3:1),t,low||t<ease?.3:.05);
@@ -52,6 +75,10 @@ const Chip=(()=>{
  // Efecto genérico: tono de pulso que cae; los graves llevan ruido, como un golpe de consola.
  function tone(f=400,vol=.025,len=.06){if(mode===2||!ac||ac.state!=='running')return;const t=ac.currentTime,k=Math.round(f/40);if(t-(lastTone[k]??-1)<.045)return;lastTone[k]=t;busy=busy.filter(q=>q>t);if(busy.length>=10&&vol<.05)return;busy.push(t+len);
   const v=Math.min(.32,vol*2.2+.01);if(f<=150){hiss(O,O.fx,t,Math.max(.08,len),v*.8,f<100?.22:.45);voice(O,O.fx,t,len,f*1.6,v,null,f*.5)}else voice(O,O.fx,t,Math.max(.04,len),f,v,f>600?O.p25:O.p50,f*.55)}
+ // Golpes de bola: 0 toque seco · 1 golpe · 2 mazazo grave. Cada fuerza espera un poco para no amontonarse.
+ const hitAt=[0,0,0];
+ function smack(R,w,t){const r=1+(Math.random()-.5)*.12;if(!w)return voice(R,R.fx,t,.08,430*r,.05,R.p25,250);if(w===1){hiss(R,R.fx,t,.05,.07,1.1*r);return voice(R,R.fx,t,.09,250*r,.17,null,105)}hiss(R,R.fx,t,.15,.16,.42*r);voice(R,R.fx,t,.24,165*r,.42,null,40);voice(R,R.fx,t,.05,760*r,.07,R.p25,190)}
+ function hit(w){if(mode===2||!ac||ac.state!=='running')return;const t=ac.currentTime;if(t-hitAt[w]<[.07,.09,.16][w]||w<2&&t-hitAt[2]<.09)return;hitAt[w]=t;smack(O,w,t)}
  function jingle(R,name,t){let end=0;for(const q of jingles[name].split('|')){const [n,a,l]=q.split(' ');voice(R,R.fx,t+a/1000,l/1000,hz(midi(n)),.2,R.p25);voice(R,R.fx,t+a/1000,l/1000,hz(midi(n)-12),.14);end=Math.max(end,+a+ +l)}return end}
  let duck=0,low=false,ease=0;
  // Mientras Oliver para la partida para hablar, la música baja poco a poco y luego vuelve igual.
@@ -61,6 +88,6 @@ const Chip=(()=>{
  // El móvil corta el audio al cambiar de aplicación: se detiene al salir y vuelve al tocar.
  document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden)ac.suspend().catch(()=>{});else start()});
  for(const e of ['pointerup','keydown'])window.addEventListener(e,()=>{if(ac&&ac.state!=='running')start()});
- return {start,tone,fx,soft,get low(){return low},setMode,songs,jingles,parsed,get mode(){return mode},get song(){return song},get state(){return ac?ac.state:'none'},label:()=>['Música','Efectos','Mudo'][mode],icon:()=>['music','soundOn','soundOff'][mode],
-  async render(name,sec){const c=new OfflineAudioContext(1,44100*sec,44100),R=rig(c);if(parsed[name]){const s=parsed[name],dt=60/s.bpm/4;for(let i=0;i*dt<sec;i++)play(R,s,i%(s.bars*16),i*dt+.01,dt)}else jingle(R,name,.01);return (await c.startRendering()).getChannelData(0)}}
+ return {start,tone,fx,hit,soft,get low(){return low},setMode,songs,jingles,parsed,get mode(){return mode},get song(){return song},get state(){return ac?ac.state:'none'},label:()=>['Música','Efectos','Mudo'][mode],icon:()=>['music','soundOn','soundOff'][mode],
+  async render(name,sec){const c=new OfflineAudioContext(1,44100*sec,44100),R=rig(c);if(parsed[name]){const s=parsed[name],dt=60/s.bpm/4;for(let i=0;i*dt<sec;i++)play(R,s,i%(s.bars*16),i*dt+.01,dt)}else if(/^golpe\d$/.test(name))smack(R,+name[5],.01);else jingle(R,name,.01);return (await c.startRendering()).getChannelData(0)}}
 })();

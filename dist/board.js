@@ -15,7 +15,7 @@ const Board=(()=>{
   for(const s of slots){
    const [X,Z]=Layout.at({...s,x:s.baseX},time-from),Y=DANGER+48+Z;s.now=X;
    // Con un jefe, las piezas especiales del centro se esconden: queda un pasillo recto hasta él.
-   if(duel&&s.k!=='n'&&Math.abs(X-210)<36){if(s.peg){if(s.peg.load)fire(s.peg);pinReleaseQueue.push(...(s.peg.storage||[]).splice(0));s.peg.broken=true;s.peg=null;particle(X,Y,'#ffe9b0',4)}s.wait=1;continue}
+   if(duel&&!Divide.arena&&s.k!=='n'&&Math.abs(X-210)<36){if(s.peg){if(s.peg.load)fire(s.peg);pinReleaseQueue.push(...(s.peg.storage||[]).splice(0));s.peg.broken=true;s.peg=null;particle(X,Y,'#ffe9b0',4)}s.wait=1;continue}
    if(s.peg&&!s.peg.broken){s.peg.x=s.peg.baseX=X;s.peg.y=Y;s.peg.lamp=s.lit;if(s.peg.load&&time>=s.peg.fireAt)fire(s.peg);continue}
    if(s.peg){s.peg=null;s.wait=8}
    s.wait-=dt;if(s.wait>0)continue;

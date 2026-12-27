@@ -8,7 +8,7 @@ const Wound=(()=>{
  function hit(x){count++;
   from=performance.now()/1000;left=Math.max(0,life);marks.push({x:clamp(x,30,390),s:marks.length*7+3});shake=Math.max(shake,.6);flash=0;
   for(let i=0;i<12;i++)chip(clamp(x,20,400)+rnd(-26,26),DANGER+4,rnd(.3,2.8),rnd(90,210),4);
-  sound(58,.22,.55);sound(41,.2,.8);if(!calmMotion){slowmo=Math.max(slowmo,.5);try{navigator.vibrate?.([70,50,140])}catch{}}
+  sound(58,.22,.55);sound(41,.2,.8);if(!calmMotion){slowmo=Math.max(slowmo,.5);Feel.buzz([70,50,140])}
   const g=document.querySelector('#game');g.classList.remove('ouch');void g.offsetWidth;g.classList.add('ouch')}
  // Lo que venga después (pantalla final) espera a que se vea el corazón partirse.
  function then(f){const id=run;if(!on()||calmMotion)return f();setTimeout(()=>{if(id===run&&state==='end')f()},Math.max(0,long()-age())*1000)}

@@ -1,8 +1,16 @@
-# Pocket Siege — V1.13
+# Pocket Siege — V1.14
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.14 · Cada jefe, su campo y su música
+
+- Campo propio de cada jefe (`arenas.js`): charca elástica, raíces, telarañas que frenan la bola, lápidas que suben y bajan, columnas, aspas de roca, placas de hielo que resbalan, carámbanos y, para The Forgotten, solo runas que giran. Sale al entrar el jefe y se hunde al caer; el centro queda libre para apuntarle.
+- Un tema musical por jefe, uno suave para las lápidas y otro para la llegada al castillo (`audio.js`). Los cuatro mundos conservan el suyo.
+- Golpe flojo, medio y fuerte suenan distinto (`feel.js`). Donde el navegador lo permite también vibra, con su opción en Ajustes. iPhone no deja vibrar a las páginas web.
+- Ballesta, Abrojos, Furia, Brújula, Campana y Rastrillo salen desde la primera partida; el camino de novedades pasa de 19 a 17 pasos y las partidas guardadas se adaptan.
+- Archivo › Partidas (`diary.js`): en qué minuto se cae, con qué héroe y ante quién, en las últimas 40. «Copiar informe» lo pasa a texto para ajustar la dificultad; no sale del móvil por sí solo.
 
 ## V1.13 · El arte de Oliver
 

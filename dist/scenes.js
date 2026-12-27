@@ -33,7 +33,7 @@ const Scene=(()=>{
  function fade(then){play([{art:'cierra',wait:2.4}],then)}
  // Recuerdos: volver a ver lo descubierto.
  function album(back){state='menu';Narrative.visit('album');Fort.open('album',{title:'RECUERDOS',back,html:Saga.album().map(([id,name])=>'<button class="fRow" data-scene="'+id+'">'+Fort.icon(({arthur:'ghost',family:'ghost',end:'home'})[id])+'<b class="slim">'+name+'</b>'+Fort.bit('right',2)+'</button>').join('')});
-  panel.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{const id=b.dataset.scene;play(StoryTexts.scenes[id].filter(s=>!/^heroe/.test(s.art||'')),()=>album(back),{song:id==='end'?'recuerdo':null})})}
+  panel.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{const id=b.dataset.scene;play(StoryTexts.scenes[id].filter(s=>!/^heroe/.test(s.art||'')),()=>album(back),{song:Saga.songs[id]||null})})}
  window.addEventListener('resize',()=>{if(on)setTimeout(()=>{if(on)fit()},60)});
  return {play,fade,album,tap,lines,get on(){return on},get song(){return song},get within(){return on&&back==='play'},get art(){return art},get step(){return step},get size(){return [W,H]}};
 })();

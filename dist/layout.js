@@ -67,8 +67,10 @@ const Layout=(()=>{
   for(const f of forms(shape)){const g=f(),r=build(g,walls,has),score=Math.min(r.runes,6)*3+Math.min(r.extra,5)*2;r.name=g.name;if(!best||score>best.score){best=r;best.score=score}if(r.runes>=5&&r.extra>=4)break}
   if(!shape.zones){memo.forms.push(best.name);memo.forms=memo.forms.slice(-6)}save();
   return {name:best.name,pieces:best.done.sort((a,b)=>a.y-b.y)}}
+ // Campo de un jefe: piezas fijas; la que aún no se conoce sale como runa. Las telas no estorban a las piezas.
+ function arena(a,wallsAt){const walls=times.map(t=>wallsAt(t).filter(w=>!w.web)),done=[];walls.live=JSON.stringify(walls[0])!==JSON.stringify(walls[7]);for(const [k,x,y,m] of a.pieces)put({k:Learn.piece(k)?k:'n',x,y,m},done,walls);return {name:a.name,pieces:done.sort((p,q)=>p.y-q.y)}}
  // Primer campo de la partida: uno abierto, distinto del de la última vez. En la primera partida, el Claro.
  function first(ids){if(Learn.points<1)return 'claro';const can=ids.filter(i=>i!==memo.start),id=pick(can.length?can:ids);memo.start=id;save();return id}
  function wipe(){memo={forms:[],start:''};try{localStorage.removeItem(KEY)}catch{}}
- return {make,first,at,wipe,open,half,third,get memo(){return memo}};
+ return {make,arena,first,at,wipe,open,half,third,get memo(){return memo}};
 })();

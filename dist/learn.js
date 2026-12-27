@@ -12,25 +12,23 @@ const Learn=(()=>{
   {icon:'gemMagnet',name:'Objetos',text:'Imán y bomba por el suelo',items:['iman','bomba']},
   {icon:'wind',name:'2 cartas nuevas',text:'Ráfaga y Trébol',cards:['wind','luck']},
   {icon:'wall',name:'Campo: Setos',text:'Y también Arco',field:'setos',more:['arco']},
-  {icon:'bolt',name:'3 cartas nuevas',text:'Ballesta, Abrojos y Furia',cards:['bolt','trap','rage']},
   {icon:'wind',name:'Mundos vivos',text:'Cada mundo tiene su propia regla',rules:1},
   {icon:'skull',name:'2 cartas nuevas',text:'Marca y Almas',cards:['target','skull']},
   {icon:'wall',name:'Campo: Ruinas',text:'Y también Compuerta',field:'ruinas',more:['puerta']},
   {icon:'gem',name:'5 cartas de gemas',text:'Recoger gemas también ataca',cards:['gemMagnet','miner','collector','gemBlast','gemSplit']},
   {icon:'wall',name:'Campo: Pasillos',text:'Tres calles enteras',field:'pasillos'},
   {icon:'target',name:'Piezas mágicas',text:'Portales, aspas y mortero',pieces:'psuo'},
-  {icon:'bell',name:'3 cartas nuevas',text:'Brújula, Campana y Rastrillo',cards:['seek','bell','gate']},
   {icon:'wall',name:'Campo: Aspas',text:'Y también Péndulo',field:'aspas',more:['pendulo']},
   {icon:'staff',name:'6 cartas maestras',text:'Martillo, Pluma, Halcón y más',cards:['metal','echo','heavy','light','sniper','wave']},
   {icon:'clock',name:'Todo abierto',text:'Más piezas, reloj y doble tiro',items:['reloj','double'],pieces:'txikfgvelra'}];
- const base={cards:['speed','caliber','impact','spread','explosive','frost','split','rebound'],items:['heal'],pieces:'nbdmch',fields:['claro','islas']};
+ const base={cards:['speed','caliber','impact','spread','explosive','frost','split','rebound','bolt','trap','rage','seek','bell','gate'],items:['heal'],pieces:'nbdmch',fields:['claro','islas']};
  // Mejoras del Taller que se van enseñando: desde qué punto.
  const ware={fortuna:3,saber:3,poder:5,ventaja:5,cazador:7,cambio:7};
  // Primera vez que llega cada familia: qué hace.
  const traits={SLIMES:'avanzan a saltos',GOBLINS:'rápidos y en zigzag',LOBOS:'cargan en manada',ABEJAS:'vuelan de lado a lado',SETAS:'curan a los suyos',HUESOS:'salen de la tierra','MURCIÉLAGOS':'se lanzan en picado','ARAÑAS':'caminan de lado',MOMIAS:'se levantan una vez',OJOS:'esquivan las bolas',FANTASMAS:'se desvanecen',DIABLILLOS:'explotan al caer',ORCOS:'lentos y duros',SALAMANDRAS:'encienden piezas',TORTUGAS:'se esconden al golpe','GÓLEMS':'dejan cristales','PINGÜINOS':'patinan de lado','MUÑECOS':'crecen con el tiempo',CABALLEROS:'llevan escudo',MAGOS:'lanzan hechizos'};
  let points=0,met={},fresh=null,won=false,open=null,queue=[];
- try{const m=JSON.parse(localStorage.getItem(KEY)||'{}');points=Math.max(0,Math.floor(Number(m.points)||0));if(!m.v)points+=(points>=8)+(points>=6);/* dos pasos nuevos intercalados en V0.94 y otros dos en V1.11 */if(!(m.v>=3))points+=(points>=14)+(points>=8);met=m.met||{}}catch{}
- const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({points,met,v:3}))}catch{}};
+ try{const m=JSON.parse(localStorage.getItem(KEY)||'{}');points=Math.max(0,Math.floor(Number(m.points)||0));if(!m.v)points+=(points>=8)+(points>=6);/* dos pasos nuevos intercalados en V0.94 y otros dos en V1.11 */if(!(m.v>=3))points+=(points>=14)+(points>=8);if(!(m.v>=4))points-=(points>=16)+(points>=9);/* en V1.14 esos dos pasos se quitan: sus cartas salen desde el principio */met=m.met||{}}catch{}
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({points,met,v:4}))}catch{}};
  function build(){open={cards:new Set(base.cards),items:new Set(base.items),pieces:new Set(base.pieces),fields:[...base.fields],relics:false,rules:false};for(const s of path.slice(0,points)){for(const c of s.cards||[])open.cards.add(c);for(const c of s.items||[])open.items.add(c);for(const c of s.pieces||'')open.pieces.add(c);if(s.field)open.fields.push(s.field,...(s.more||[]));if(s.relics)open.relics=true;if(s.rules)open.rules=true}}
  build();
  function step(){fresh=path[points]||null;if(!fresh)return;points++;build();save()}

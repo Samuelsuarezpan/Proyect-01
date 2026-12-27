@@ -125,15 +125,15 @@ const Fort=(()=>{
  // --- Archivo ---
  function archive(){state='menu';const done=Progress.won+'/'+Progress.total,ready=Saga.album().length;
   const card=(id,ic,name,note)=>'<button class="fCard" id="'+id+'">'+icon(ic)+'<b>'+name+'</b><small>'+note+'</small></button>';
-  open('archive',{title:'ARCHIVO',tab:'archive',html:'<div class="fGrid two big">'+card('goalBtn','flag','Misiones','3 activas')+card('bookBtn','skull','Bestiario',Book.seen+'/'+Book.total)+card('unlockMenu','trophy','Trofeos',done)+card('graveBtn','ghost','Tumbas',Graves.list.length+' de 6')+'</div>'+(ready?row({id:'albumBtn',icon:'amulet',text:'Recuerdos',note:ready+'/3'}):'')});
-  const q=(id,f)=>{const e=panel.querySelector('#'+id);if(e)e.onclick=()=>{tick_();f()}};q('goalBtn',()=>Goals.show(archive));q('bookBtn',()=>Book.show(0));q('unlockMenu',()=>Progress.hall(archive));q('graveBtn',()=>Graves.show(archive));q('albumBtn',()=>Scene.album(archive))}
+  open('archive',{title:'ARCHIVO',tab:'archive',html:'<div class="fGrid two big">'+card('goalBtn','flag','Misiones','3 activas')+card('bookBtn','skull','Bestiario',Book.seen+'/'+Book.total)+card('unlockMenu','trophy','Trofeos',done)+card('graveBtn','ghost','Tumbas',Graves.list.length+' de 6')+'</div>'+row({id:'diaryBtn',icon:'clock',text:'Partidas',note:'dónde caes'})+(ready?row({id:'albumBtn',icon:'amulet',text:'Recuerdos',note:ready+'/3'}):'')});
+  const q=(id,f)=>{const e=panel.querySelector('#'+id);if(e)e.onclick=()=>{tick_();f()}};q('goalBtn',()=>Goals.show(archive));q('bookBtn',()=>Book.show(0));q('unlockMenu',()=>Progress.hall(archive));q('graveBtn',()=>Graves.show(archive));q('diaryBtn',()=>Diary.show(archive));q('albumBtn',()=>Scene.album(archive))}
 
  // --- Ajustes ---
  const pick=(id,ic,name,value)=>'<div class="fPick" id="'+id+'">'+icon(ic)+'<b>'+name+'</b><span><button data-step="-1" aria-label="'+name+': anterior">'+bit('left')+'</button><output aria-live="polite">'+value+'</output><button data-step="1" aria-label="'+name+': siguiente">'+bit('right')+'</button></span></div>';
- const options=()=>pick('soundBtn',Chip.icon(),'Sonido',Chip.label())+pick('gainBtn','swipe','Control',gains[gainIndex].name);
+ const options=()=>pick('soundBtn',Chip.icon(),'Sonido',Chip.label())+(Feel.can?pick('buzzBtn','smash','Vibrar',Feel.on?'Sí':'No'):'')+pick('gainBtn','swipe','Control',gains[gainIndex].name);
  // Sonido y sensibilidad, con flechas. Valen para Ajustes y para la pausa.
  function bindOptions(again){const on=(id,f)=>panel.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{f(+b.dataset.step);again()});
-  on('soundBtn',d=>{Chip.setMode((Chip.mode+d+3)%3);muted=Chip.mode===2});on('gainBtn',d=>{gainIndex=(gainIndex+d+gains.length)%gains.length;try{localStorage.setItem('toy-attack-gain',gainIndex)}catch{}tick_()})}
+  on('soundBtn',d=>{Chip.setMode((Chip.mode+d+3)%3);muted=Chip.mode===2});on('buzzBtn',()=>{Feel.toggle();tick_()});on('gainBtn',d=>{gainIndex=(gainIndex+d+gains.length)%gains.length;try{localStorage.setItem('toy-attack-gain',gainIndex)}catch{}tick_()})}
  function settings(back){state='menu';const again=()=>settings(back);
   open('settings',{title:'AJUSTES',back,html:options()+'<button class="fRow" id="storyBtn" aria-pressed="'+Narrative.on+'">'+icon('scroll')+'<b>Diálogos</b><em>'+(Narrative.on?'Sí':'No')+'</em></button>'+row({id:'guideBtn',icon:'flag',text:'Cómo jugar'})+'<hr>'+row({id:'resetBtn',icon:'skull',text:'Borrar progreso',cls:'danger'})+'<p class="fTip">Pocket Siege · '+VERSION+'</p>'});
   bindOptions(again);const q=(s,f)=>panel.querySelector(s).onclick=f;q('#storyBtn',()=>{Narrative.toggle();tick_();again()});q('#guideBtn',()=>{tick_();Coach.guide(again)});q('#resetBtn',()=>{tick_();ask({title:'¿Borrar todo?',text:'Pierdes el oro, el Taller, los trofeos, los héroes, las misiones, el bestiario, las tumbas, la historia y el récord. No se puede deshacer.',no:'No, volver',yes:'Sí, borrar todo'},()=>{resetGame();showBoards()})})}
@@ -150,6 +150,8 @@ const Fort=(()=>{
 @ .fi{display:block;flex:none;width:36p;height:36p;background-size:100% 100%;image-rendering:pixelated}@ .fi.sm{width:18p;height:18p}
 @ .fb{display:block;flex:none;width:calc(var(--lp)*var(--w));height:calc(var(--lp)*var(--h));background-size:100% 100%;image-rendering:pixelated}
 @ .fort button{margin:0;min-height:0;width:auto;color:#c7d98b;font-size:8p;line-height:11p;text-align:left;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+@ .dTop{text-align:center;padding:4p}@ .dTop small{display:block}@ .dTop b{display:block;font-size:32p;line-height:34p}
+@ .dRow{display:flex;align-items:center;justify-content:space-between;gap:6p;margin:3p 4p}@ .dRow small{min-width:26p;color:#c7d98b}@ .dRow .fMeter{flex:1}@ .dText{width:100%;height:90p;box-sizing:border-box;background:#35603b;color:#c7d98b;border:0;font:400 8p/11p "Toy Pixel 8",monospace;user-select:text;-webkit-user-select:text}
 @ .fort b{font-family:"Toy Pixel 16";font-size:16p;line-height:18p}@ .fort small{font-size:8p;line-height:11p;color:#8bac50}
 /* Marco de piedra: línea de 2 píxeles con las esquinas cortadas. */
 @ .fRow,@ .fCard,@ .fCell,@ .fPick,@ .fBtn,@ .fNote,@ .fort .fBox{border:0;margin:2p;color:#c7d98b;background:linear-gradient(var(--line),var(--line)) 0 0/2p 2p no-repeat,linear-gradient(var(--line),var(--line)) 100% 0/2p 2p no-repeat,linear-gradient(var(--line),var(--line)) 0 100%/2p 2p no-repeat,linear-gradient(var(--line),var(--line)) 100% 100%/2p 2p no-repeat,var(--fill,#102c20);box-shadow:0 -2p 0 var(--line),0 2p 0 var(--line),-2p 0 0 var(--line),2p 0 0 var(--line);transition:transform .09s ease-out}

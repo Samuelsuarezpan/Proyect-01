@@ -26,5 +26,5 @@ const Graves=(()=>{
   B(g,2,0,h-9,w,1);B(g,1,0,h-8,w,8);for(let k=2;k<w;k+=7){B(g,2,k,h-12+k*3%3,1,6);B(g,3,k+2,h-14+k%4,1,7)}
   if(q===last)B(g,3,c-20,h-4,40,2)}
  const pics={};
- return {add,blame,show,stone,get list(){return list},get by(){return by},wipe(){list=[];last=null;try{localStorage.removeItem(KEY)}catch{}}};
+ return {add,blame,show,stone,killer,get list(){return list},get by(){return by},wipe(){list=[];last=null;try{localStorage.removeItem(KEY)}catch{}}};
 })();
