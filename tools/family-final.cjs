@@ -23,8 +23,10 @@ if(bg)for(let i=0;i<z.d.length;i+=4)if(!z.d[i+3])z.d.set([...P[off?0:1],255],i);
 async function main(){
 let poses={},portraits={};
 for(const [id,[name,ext,target,menu]] of Object.entries(defs)){
+ portraits[id]=portrait(await read(S+name+'-model.'+ext),id);
+ if(id==='normal')continue; // Arthur conserva la animación original de V1.18.
  const a=await read(S+name+'-poses.png'),p=[];for(let j=0;j<3;j++)for(let i=0;i<3;i++){let x=Math.round(a.w*i/3),y=Math.round(a.h*j/3);p.push(trim(quant(region(a,x,y,Math.round(a.w*(i+1)/3)-x,Math.round(a.h*(j+1)/3)-y),true)))}
- poses[id]=p;portraits[id]=portrait(await read(S+name+'-model.'+ext),id);
+ poses[id]=p;
  const s=Math.min(target/p[0].h,118/Math.max(...p.map(a=>a.w)),108/Math.max(...p.map(a=>a.h)));
  console.log(id,p.map(a=>a.w+'x'+a.h).join(' '),'scale',s);
  if(id==='oliver')continue;
@@ -34,9 +36,11 @@ const icons=await read(D+'pocket-icons.webp'),ij=JSON.parse(fs.readFileSync(D+'p
 const old=await read(D+'pocket-cast.webp'),cj=JSON.parse(fs.readFileSync(D+'pocket-cast.json')),base=3088,cast=blank(old.w,base+72);paste(cast,region(old,0,0,old.w,base),0,0);
 const atlas=await read(D+'pocket-atlas.webp'),aj=JSON.parse(fs.readFileSync(D+'pocket-data.json'));let cell=0;
 for(const id of ['normal','rapid','impact']){
- const a=portraits[id],p=poses[id],menu=defs[id][3],s=Math.min(menu/p[0].h,68/Math.max(...p.map(a=>a.w)),68/Math.max(...p.map(a=>a.h)));
+ const a=portraits[id];
  const f=ij.index['face:'+id];paste(icons,card(a,112,112),f.x,f.y);paste(icons,card(a,112,112,true),f.x,f.off);
  for(const key of ['i:face-'+id,'i:face-'+id+'+']){let z=ij.index[key];paste(icons,card(a,z.w,z.h,false,false),z.x,z.y)}
+ if(id==='normal')continue; // No modificar sus fotogramas de menú ni sprite estático.
+ const p=poses[id],menu=defs[id][3],s=Math.min(menu/p[0].h,68/Math.max(...p.map(a=>a.w)),68/Math.max(...p.map(a=>a.h)));
  const entry=cj.index['h:'+id];entry.f=[];const unique=new Map();
  for(let i=0;i<50;i++){let n=i<24?anim('idle',i)[0]:i<32?1:i<42?2:3,dy=i<24?anim('idle',i)[1]:0,key=n+':'+dy;
  if(!unique.has(key)){let x=cell%28*72,y=base+(cell/28|0)*72;cell++;paste(cast,frame(p[n],72,72,36,70,s,0,dy),x,y);unique.set(key,[x,y,72,72,-36,-70])}entry.f.push(...unique.get(key))}
