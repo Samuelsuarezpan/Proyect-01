@@ -1,24 +1,29 @@
 /* Una bola distinta para cada héroe. EN PRUEBA: solo actúa en las partidas de «Probar bolas» (menú), que no guardan nada.
    Mago: se carga en los pivotes y estalla. Guerrero: pesada, aplasta a los débiles y empuja al resto. Arquera: flecha recta
-   que pasa sobre los muros, pega más de lejos y al repetir objetivo. Oliver: tiro flojo, pero sus padres disparan cruzado con él.
+   que pasa sobre los muros, pega más de lejos y al repetir objetivo. Oliver: bola pequeña, rápida y muy saltarina, floja, pero sus padres disparan cruzado con él.
    Para dejarlas fijas: `on` siempre cierto y quitar show/go/end, el botón del menú (index.html) y Practice.free. */
 const Style=(()=>{
  let trial=false,neu=true,home=null,mark=null,streak=0,turn=0,stuck=[];
  const on=()=>trial&&neu,FULL=5,SIDES=[['impact',54],['rapid',366]];
  // Fuerza y espera entre tiros respecto a los de siempre.
- const TUNE={normal:[.92,1],impact:[1.5,1.3],rapid:[1.7,.88],oliver:[.72,1]};
+ const TUNE={normal:[.92,1],impact:[1.5,1.3],rapid:[1.7,.88],oliver:[.67,1]};
  const force=()=>on()?TUNE[starter][0]:1,wait=()=>on()?TUNE[starter][1]:1;
  // Lo llama launch() con cada bola recién disparada.
- function dress(b){if(!on())return b;b.style=starter;b.grow=starter==='impact'?4:starter==='oliver'?-1:starter==='rapid'?-1.5:0;b.r=Math.max(4,b.r+b.grow);if(starter==='rapid'){b.vx*=.4;b.vy=430}return b}
+ function dress(b,kin){if(!on())return b;b.style=starter;b.grow=starter==='impact'?4:starter==='oliver'?(kin?-1:-2.6):starter==='rapid'?-1.5:0;b.r=Math.max(4,b.r+b.grow);if(starter==='rapid'){b.vx*=.4;b.vy=430}if(starter==='oliver'&&!kin){b.vy=300;b.quick=1}return b}
  const near=x=>Math.abs(gunX-x)<62,here=()=>on()&&starter==='oliver'&&!cast?SIDES.filter(q=>!near(q[1])):[];
- function family(){if(!here().length||balls.length>=40)return;const s=SIDES[turn++%2];if(near(s[1]))return;const b=dress(newBall(s[1],TOP+10,clamp((gunX-s[1])/.72,-270,270),95,shotPower(1)*.8));b.kin=1;balls.push(b)}
+ function family(){if(!here().length||balls.length>=40)return;const s=SIDES[turn++%2];if(near(s[1]))return;const b=dress(newBall(s[1],TOP+10,clamp((gunX-s[1])/.72,-270,270),95,shotPower(1)*.8),1);b.kin=1;balls.push(b)}
  // Las flechas pasan por encima de los muros.
  const over=b=>b.style==='rapid'&&!b.child;
+ // La de Oliver rebota una vez en el suelo y vuelve a subir.
+ function floor(b){if(!b.quick||b.child||b.landed||b.y<FLOOR-b.r||b.vy<=0)return;b.landed=1;b.y=FLOOR-b.r;b.vy=-560;b.vx=clamp(b.vx*1.2+(b.vx<0?-40:40),-300,300);resetChain(b);b.visited=[];particle(b.x,b.y,'#fff0a0',3)}
  // La flecha no rebota hasta las runas escondidas del Árbol: las enciende al pasar cerca.
  function runes(b){if(b.child)return;for(const p of OldTree.marks)if(Math.hypot(p.x-b.x,p.y-b.y)<46){p.pulse=1;Bosses.rune(p);return}}
  // Gravedad propia. Una bola que se atasca vuelve a ser normal.
- function fall(b,dt){if(b.style==='rapid'){if(b.life>3)b.style='';runes(b);b.vx*=Math.exp(-3*dt);return Math.min(b.vy+dt*900,600)}if(b.style==='impact'){if(b.life>5)b.style='';return Math.min(b.vy+dt*800,500)}return Math.min(b.vy+dt*620,475)}
- function peg(b,p,nx){if(b.style==='impact'){b.vx*=.6;if(b.vy<0)b.vy*=.35;if(!calmMotion)shake=Math.max(shake,.03)}
+ function fall(b,dt){if(b.style==='rapid'){if(b.life>3)b.style='';runes(b);b.vx*=Math.exp(-3*dt);return Math.min(b.vy+dt*900,600)}if(b.style==='impact'){if(b.life>5)b.style='';return Math.min(b.vy+dt*800,500)}if(b.quick&&!b.child){if(b.life>8)b.quick=0;return Math.min(b.vy+dt*900,620)}return Math.min(b.vy+dt*620,475)}
+ // Oliver: bola saltarina, sale de cada pivote con más fuerza de la que trae.
+ const spring=b=>b.quick&&!b.child?.22:0;
+ function peg(b,p,nx,ny){if(b.quick&&!b.child){const v=Math.hypot(b.vx,b.vy)||1,k=Math.max(1,430/v);b.vx=clamp(b.vx*k,-350,350);b.vy*=k;if(ny<.2&&b.vy>-260)b.vy=-260;return}
+  if(b.style==='impact'){b.vx*=.6;if(b.vy<0)b.vy*=.35;if(!calmMotion)shake=Math.max(shake,.03)}
   else if(b.style==='rapid'){b.vy=Math.max(b.vy,300);b.vx=(Math.abs(nx)>.04?Math.sign(nx):Math.random()<.5?-1:1)*75}
   else if(b.style==='normal'&&(b.magic||0)<FULL&&b.lastPeg!==p){b.lastPeg=p;b.magic=(b.magic||0)+1;if(b.magic===FULL)sound(980,.02,.1)}}
  // Guerrero: si el golpe basta para tumbarlo, la bola sigue de largo.
@@ -55,5 +60,5 @@ const Style=(()=>{
  function show(){end();state='menu';Fort.open('trial',{title:'PRUEBA',back:showBoards,html:row()+'<p class="fTip">Elige héroe. No guarda nada.</p>'+starters.map(s=>'<button class="fBtn fHero" data-try="'+s.id+'">'+Fort.face(s.id,52)+'<span><b>'+s.name+'</b><small>'+SAY[s.id]+'</small></span>'+Fort.bit('right')+'</button>').join('')});
   panel.querySelector('#ballBtn').onclick=()=>{Fort.tick();flip();show()};panel.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{Fort.tick();go(b.dataset.try)})}
  function go(id=starter){home??=starter;starter=id;trial=true;turn=0;stuck=[];mark=null;Practice.free()}
- return {TUNE,over,force,wait,dress,family,fall,peg,crush,mult,impact,stick,draw,drawKin,drawStuck,row,flip,end,show,go,get trial(){return trial},get on(){return on()}};
+ return {TUNE,floor,spring,over,force,wait,dress,family,fall,peg,crush,mult,impact,stick,draw,drawKin,drawStuck,row,flip,end,show,go,get trial(){return trial},get on(){return on()}};
 })();

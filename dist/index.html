@@ -235,7 +235,7 @@ const rooms=[
 ];
 // The display font reads best in sentence case.
 const nice=t=>{const q=String(t).toLowerCase(),i=q.search(/[a-záéíóúñ]/);return i<0?q:q.slice(0,i)+q[i].toUpperCase()+q.slice(i+1)};
-const VERSION='V1.18';
+const VERSION='V1.19';
 // Botón provisional «Probar bolas nuevas» (style.js). En el enlace público va en false.
 const TRY_BALLS=true;
 const calmMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -424,7 +424,7 @@ function synergyHints(id){return synergyDefs.filter(s=>s.a===id&&cannonLevels[s.
 function weaponBuild(){return cannonUpgrades.filter(u=>cannonLevels[u.id]>0).map(u=>u.name+(u.max>1?' '+cannonLevels[u.id]:'')).join(' · ')||'Sin modificadores'}
 function buildSummary(){let sy=activeSynergies(),f=activeBuild();return '<small>'+(f?'<b>ESPECIALIZACIÓN: '+f.name+' · '+f.perk+'</b><br>':'')+weaponBuild()+(sy.length?'<br>Sinergias: '+sy.map(s=>s.name).join(' · '):'')+(activeEvolutions().length?'<br>Evoluciones: '+activeEvolutions().map(e=>e.name).join(' · '):'')+'</small>'}
 
-function restitution(b){return (b.heavy?.60:b.light?1.04:.90)+(Worlds.ice?.14:0)}
+function restitution(b){return (b.heavy?.60:b.light?1.04:.90)+(Worlds.ice?.14:0)+Style.spring(b)}
 function maxBallLife(b){return b.heavy?7:b.light?13:10}
 function buyCannon(id){
  let u=cannonUpgrades.find(v=>v.id===id);if(!u||state!=='upgrade'||cannonLevels[id]>=u.max||(id==='heavy'&&cannonLevels.light)||(id==='light'&&cannonLevels.heavy)||!Loot.allowed(u))return false;
@@ -719,7 +719,7 @@ function hitFixedPeg(b,p){
  if(p.disabled<=0&&p.kind==='deflect'){const sign=p.dir||1;b.vx=sign*Math.max(235,Math.abs(b.vx));b.vy=ny<0?-Math.max(70,Math.abs(b.vy)*.38):Math.max(70,Math.abs(b.vy)*.38)}
  if(b.vx*nx+b.vy*ny<35){const q=35-(b.vx*nx+b.vy*ny);b.vx+=q*nx;b.vy+=q*ny}
  if(Math.abs(b.vx)<44)b.vx=(Math.abs(nx)>.06?Math.sign(nx):Math.random()<.5?-1:1)*85;
- Style.peg(b,p,nx);p.pulse=1;Board.hit(p);if(p.kind==='normal')Bosses.rune(p);let fresh=!(b.visited||[]).includes(p);onBounce(b,p);if(p.disabled>0){particle(p.x,p.y,'#c5b7ce',2);return}pinballImpact(b,p,nx,ny,fresh);Worlds.touch(b,p);if(p.broken)return;
+ Style.peg(b,p,nx,ny);p.pulse=1;Board.hit(p);if(p.kind==='normal')Bosses.rune(p);let fresh=!(b.visited||[]).includes(p);onBounce(b,p);if(p.disabled>0){particle(p.x,p.y,'#c5b7ce',2);return}pinballImpact(b,p,nx,ny,fresh);Worlds.touch(b,p);if(p.broken)return;
  if(p.kind==='crystal'&&--p.hits<=0){Narrative.emit('peg','crystal');dropCrystal(p.x,p.y,1+cannonLevels.miner);breakPeg(p)}
  if(p.kind==='multiplier'&&!(b.chargedPegs||[]).includes(p)){(b.chargedPegs||(b.chargedPegs=[])).push(p);if(b.chargedPegs.length<=3){b.power*=1.13;addLabel(p.x,p.y-17,'+13%','damage')}}
  if(p.kind==='elastic'){b.vx*=1.20;b.vy*=1.25}
@@ -1176,7 +1176,7 @@ function update(dt){
  for(let b of balls){if(b.captured)continue;b.life+=dt;
  for(let p of pegs){if(p.broken||p.kind!=='magnet'||p.disabled>0||p.y>FLOOR)continue;let dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy);if(d>p.r+b.r+2&&d<70){b.vx=clamp(b.vx+dx/d*220*(1-d/80)*dt,-340,340);b.vy+=dy/d*180*(1-d/80)*dt}}
  for(let e of enemies){if(e.type!=='magnetic'||e.dead||e.frozen>0)continue;let dx=e.x-b.x,dy=e.y-b.y,d=Math.hypot(dx,dy);if(d<102&&d>10){b.vx=clamp(b.vx+dx/d*440*(1-d/125)*dt,-340,340);b.vy+=dy/d*160*dt}}
- Arsenal.steer(b,dt);const prevX=b.x,prevY=b.y;b.vx=clamp(b.vx+Worlds.wind*dt,-390,390);b.vy=Style.fall(b,dt);b.x+=b.vx*dt;b.y+=b.vy*dt;solidEnemyHit(b,prevX,prevY);b.hit=Math.max(0,b.hit-dt);if(b.x<LEFT+b.r){b.x=LEFT+b.r;b.vx=Math.abs(b.vx)*Worlds.wall;Relics.wall(b)}if(b.x>RIGHT-b.r){b.x=RIGHT-b.r;b.vx=-Math.abs(b.vx)*Worlds.wall;Relics.wall(b)}Style.over(b)||Divide.ball(b);Events.ball(b);Relics.floor(b);
+ Arsenal.steer(b,dt);const prevX=b.x,prevY=b.y;b.vx=clamp(b.vx+Worlds.wind*dt,-390,390);b.vy=Style.fall(b,dt);b.x+=b.vx*dt;b.y+=b.vy*dt;solidEnemyHit(b,prevX,prevY);b.hit=Math.max(0,b.hit-dt);if(b.x<LEFT+b.r){b.x=LEFT+b.r;b.vx=Math.abs(b.vx)*Worlds.wall;Relics.wall(b)}if(b.x>RIGHT-b.r){b.x=RIGHT-b.r;b.vx=-Math.abs(b.vx)*Worlds.wall;Relics.wall(b)}Style.over(b)||Divide.ball(b);Events.ball(b);Relics.floor(b);Style.floor(b);
  if(b.y<TOP+b.r&&b.vy<0){b.y=TOP+b.r;b.vy=Math.abs(b.vy)*.8;b.vx=clamp(b.vx+rnd(-30,30),-260,260)}
  collectGems(b);
  if(!enemies.some(e=>!e.dead&&!e.phased&&b.through!==e&&Math.hypot(b.x-e.x,b.y-e.y)<b.r+e.r))for(let p of pegs)if(p.fixed&&p.y-p.r<FLOOR+4&&p.y+p.r>DANGER)hitFixedPeg(b,p);

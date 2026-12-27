@@ -1,8 +1,12 @@
-# Pocket Siege — V1.18
+# Pocket Siege — V1.19
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.19 · La bola de Oliver
+
+En prueba, como las demás de la V1.18: más pequeña, un 35 % más rápida y muy saltarina. Sale despedida de cada pivote y rebota una vez en el suelo (`peg`, `floor` y `spring` en `style.js`). Los tiros de sus padres no cambian.
 
 ## V1.18 · Bolas de cada héroe (en prueba) y martillazo
 
