@@ -215,7 +215,7 @@ html.pocket .heroCard .who{color:inherit;opacity:.85}
 <script src="./cartoon-anim.js"></script>
 <script src="./pocket.js"></script>
 <script src="./siege-motion/manifest-data.js"></script><script src="./siege-motion/state-selector.js"></script><script src="./siege-motion/packed-data.js"></script><script src="./siege-motion/runtime.js"></script>
-<script src="./pix.js"></script><script src="./story-texts.js"></script><script src="./pocket-pegs.js"></script><script src="./arcana.js"></script><script src="./arsenal.js"></script><script src="./wound.js"></script><script src="./tomb.js"></script><script src="./graves.js"></script><script src="./goals.js"></script><script src="./book.js"></script><script src="./events.js"></script><script src="./duel.js"></script><script src="./boss-slime.js"></script><script src="./boss-tree.js"></script><script src="./boss-spider.js"></script><script src="./boss-lich.js"></script><script src="./boss-bull.js"></script><script src="./boss-lava.js"></script><script src="./boss-dragon.js"></script><script src="./boss-yeti.js"></script><script src="./boss-forgotten.js"></script><script src="./bosses.js"></script><script src="./practice.js"></script><script src="./board.js"></script><script src="./progress.js"></script><script src="./oliver.js"></script><script src="./saga.js"></script><script src="./scenes-art.js"></script><script src="./scenes.js"></script><script src="./worlds.js"></script><script src="./relics.js"></script><script src="./troops.js"></script><script src="./coach.js"></script><script src="./moments.js"></script><script src="./learn.js"></script><script src="./divide.js"></script><script src="./economy.js"></script><script src="./effects.js"></script><script src="./world-bg.js"></script><script src="./audio.js"></script><script src="./splash.js"></script>
+<script src="./pix.js"></script><script src="./story-texts.js"></script><script src="./pocket-pegs.js"></script><script src="./arcana.js"></script><script src="./arsenal.js"></script><script src="./wound.js"></script><script src="./tomb.js"></script><script src="./graves.js"></script><script src="./goals.js"></script><script src="./book.js"></script><script src="./events.js"></script><script src="./duel.js"></script><script src="./boss-slime.js"></script><script src="./boss-tree.js"></script><script src="./boss-spider.js"></script><script src="./boss-lich.js"></script><script src="./boss-bull.js"></script><script src="./boss-lava.js"></script><script src="./boss-dragon.js"></script><script src="./boss-yeti.js"></script><script src="./boss-forgotten.js"></script><script src="./bosses.js"></script><script src="./practice.js"></script><script src="./board.js"></script><script src="./progress.js"></script><script src="./oliver.js"></script><script src="./saga.js"></script><script src="./scenes-art.js"></script><script src="./scenes.js"></script><script src="./worlds.js"></script><script src="./relics.js"></script><script src="./troops.js"></script><script src="./coach.js"></script><script src="./moments.js"></script><script src="./learn.js"></script><script src="./layout.js"></script><script src="./divide.js"></script><script src="./economy.js"></script><script src="./effects.js"></script><script src="./world-bg.js"></script><script src="./audio.js"></script><script src="./splash.js"></script>
 <script>
 'use strict';
 const canvas=document.querySelector('canvas'), mainCtx=canvas.getContext('2d'), game=document.querySelector('#game'), overlay=document.querySelector('#overlay'), panel=document.querySelector('#panel');
@@ -565,7 +565,7 @@ function showBoards(){if(Saga.gate(showBoards))return;Moments.reset();
 }
 // Resetear: deja el juego como recién instalado. El sonido y la velocidad del control se quedan.
 function resetGame(){
- Progress.wipe();Goals.wipe();Book.wipe();Graves.wipe();Coach.wipe();Learn.wipe();Narrative.wipe();Saga.wipe();totalKills=bestTime=crystalTotal=0;starter='normal';banked=true;powerKnown=false;
+ Progress.wipe();Goals.wipe();Book.wipe();Graves.wipe();Coach.wipe();Learn.wipe();Narrative.wipe();Saga.wipe();Layout.wipe();totalKills=bestTime=crystalTotal=0;starter='normal';banked=true;powerKnown=false;
  for(const k of ['toy-attack-unlocks-v18','toy-attack-endless-best-v12','toy-attack-power-known'])try{localStorage.removeItem(k)}catch{}
 }
 function showArsenal(){
@@ -677,6 +677,7 @@ function pinArea(p,b,color,rad,damage,frost=false){
  for(const e of [...enemies])if(!e.dead&&e.y-e.r<FLOOR+4&&Math.hypot(e.x-p.x,e.y-p.y)<rad){if(frost)e.frozen=Math.max(e.frozen,.85);if(damage)hurt(e,b.power*damage,null,b)}
 }
 function pinballImpact(b,p,nx,ny,fresh){
+ Board.touch(b,p);
  if(p.kind==='bumper'){
   b.vx=clamp(b.vx*1.25+nx*90,-390,390);b.vy=clamp(b.vy*1.18+ny*110,-500,490);
   if(fresh&&(b.bumperCharges||0)<3){b.bumperCharges=(b.bumperCharges||0)+1;b.power*=1.08;addLabel(p.x,p.y-23,'+8%','damage');if(b.explosive)pinArea(p,b,'#ffb18b',53,.22)}
@@ -1371,7 +1372,7 @@ function spriteEnemy(e){
  return spriteDraw(art.image,entry,e.x,e.y,size,a)
 }
 function spritePeg(p){
- const art=window.cartoonArt,entry=art?.index['p:'+(p.kind==='egg'?'fragile':p.kind)];if(!entry)return false;
+ const art=window.cartoonArt,entry=art?.index['p:'+(['egg','cannon','lever'].includes(p.kind)?'fragile':p.kind)];if(!entry)return false;
  if(art.pocket){ctx.globalAlpha=p.disabled>0?.55:1;Pocket.pegs(ctx,p,canvas.width/W,{time,calm:calmMotion,triangle:()=>trianglePoints(p).map(([x,y])=>[x-p.x,y-p.y])});ctx.globalAlpha=1;return true}
  const a=window.CartoonMotion.peg(p,calmMotion);a.rot=p.kind==='spinner'?p.angle:p.kind==='deflect'&&p.dir<0?1.1:0;a.flip=p.kind==='triangle'&&p.dir<0;
  ellipse(p.x,p.y+p.r*.45,p.r*.86,p.r*.27,'#281b3855');

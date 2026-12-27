@@ -71,6 +71,12 @@ Pocket.pegs=(()=>{
    O(3.4,4,5,2.9,0);O(3.4,4,3.7,1.7,2);O(3.9,3.4,2.6,.8,3)},
   // Paleta de pinball: levanta y manda la bola hacia el centro.
   deflect(g,c,R,o){const a=o.hit?-.45:.35,x0=c-R*.75,y0=c-(o.hit?-2:2),L=R*1.75,C=Math.cos(a),S=Math.sin(a);const bar=(e,t)=>g.paint((x,y)=>{const u=Math.max(0,Math.min(L,(x-x0)*C+(y-y0)*S)),d=Math.hypot(x-x0-u*C,y-y0-u*S);return d<=R*.52*(1-u/L*.45)-e?t:null});bar(0,0);bar(1.3,o.hit?3:2);g.oval(x0,y0,R*.24,R*.24,0)},
+ // Mortero: caldero de hierro con la boca hacia abajo; con una bola dentro, la mecha chispea.
+  cannon(g,c,R,o){const m=Math.floor(c),q=R*.86,cy=c-R*.1;g.box(m-Math.round(R*.62),c+R*.3,Math.round(R*.62)*2+1,Math.round(R*.72),0);g.box(m-Math.round(R*.62)+1,c+R*.8,Math.round(R*.62)*2-1,2,3);g.oval(c,cy,q,q,0);g.oval(c,cy,q-1.4,q-1.4,1);g.oval(c-q*.3,cy-q*.35,q*.34,q*.24,2);g.box(m-Math.round(q),cy+1,Math.round(q)*2+1,3,0);g.box(m-Math.round(q)+1,cy+2,Math.round(q)*2-1,1,2);
+   g.oval(c,cy,q*.34,q*.34,0);g.oval(c,cy,q*.34-1.2,q*.34-1.2,o.n||o.hit?3:1);if(o.n)g.stamp(o.f%2?['3.3','.3.','3.3']:['.3.','333','.3.'],m-1,Math.round(cy-q)-3)},
+  // Palanca: apunta a un lado y, al usarla, cae al otro y se apaga mientras se recarga.
+  lever(g,c,R,o){const m=Math.floor(c),w=Math.round(R*.95),y=Math.round(c+R*.35),s=o.shut||o.hit?1:-1;for(let i=0;i<=Math.round(R*1.05);i++)g.box(Math.round(m+s*i*.62)-1,y-i-1,4,3,0);for(let i=1;i<=Math.round(R*1.05);i++)g.box(Math.round(m+s*i*.62),y-i,2,1,o.shut?1:3);const kx=m+s*R*.68+.5,ky=y-R*1.1;g.oval(kx,ky,3.6,3.6,0);g.oval(kx,ky,2.3,2.3,o.shut?1:3);
+   g.box(m-w,y,w*2+1,Math.round(R*.6),0);g.box(m-w+1,y+1,w*2-1,Math.round(R*.6)-2,1);g.box(m-w+1,y+1,w*2-1,1,o.shut?1:2);g.dot(m-w+3,y+3,3);g.dot(m+w-3,y+3,3)},
  };
  function wedge(o,px,pts){ // Rampa gruñona: la bola resbala siguiendo las flechas. Usa el triángulo real del choque.
   const P=pts.map(([x,y])=>[x*px*(o.flip?-1:1),y*px]),x0=Math.floor(Math.min(...P.map(p=>p[0])))-3,y0=Math.floor(Math.min(...P.map(p=>p[1])))-3,x1=Math.ceil(Math.max(...P.map(p=>p[0])))+3,y1=Math.ceil(Math.max(...P.map(p=>p[1])))+3,W=2*Math.max(-x0,x1),H=2*Math.max(-y0,y1)+6,g=grid(W,H);
@@ -87,7 +93,7 @@ Pocket.pegs=(()=>{
   g.oval(c,y,h+1.6,h+1.6,0);g.oval(c,y,h+.3,h+.3,3);g.oval(c,y,h*.66,h*.66,o.lit?1:0);g.oval(c,y,h*.3,h*.3,3);return g}
  const slow=new Set(['normal','magnet','crystal']);
  function peg(ctx,p,px,v){ // v: tiempo, calma y triángulo del choque
-  const t=v.calm?0:v.time,f=Math.floor(t*(slow.has(p.kind)?6:p.kind==='teleport'?12:8)+p.x*.05)%(p.kind==='boost'?6:p.kind==='multiplier'?12:p.kind==='normal'?2:8);const o={hit:p.pulse>.35?1:0,shut:p.disabled>0||p.kind==='icepeg'&&p.cooldown>0,f,el:p.element,lit:p.lit?1:0,lamp:p.lamp?1:0,n:p.kind==='multiball'?p.storage.length:Number.isFinite(p.hits)?p.hits:0,flip:p.dir<0};
+  const t=v.calm?0:v.time,f=Math.floor(t*(slow.has(p.kind)?6:p.kind==='teleport'?12:8)+p.x*.05)%(p.kind==='boost'?6:p.kind==='multiplier'?12:p.kind==='normal'?2:8);const o={hit:p.pulse>.35?1:0,shut:p.disabled>0||(p.kind==='icepeg'||p.kind==='lever')&&p.cooldown>0,f,el:p.element,lit:p.lit?1:0,lamp:p.lamp?1:0,n:p.kind==='cannon'?+!!p.load:p.kind==='multiball'?p.storage.length:Number.isFinite(p.hits)?p.hits:0,flip:p.dir<0};
   if(p.kind==='bankpeg')o.flip=p.x>=210;const mirrored=o.flip&&['deflect','bankpeg','triangle'].includes(p.kind);
   const a=p.kind==='spinner'?Math.round(((p.angle%Math.PI)+Math.PI)%Math.PI*48/Math.PI)%48:0,key=['g',p.kind,p.r,o.hit,+o.shut,o.lamp,p.kind==='normal'?0:o.f,p.kind==='elemental'?o.el:'',o.lit,o.n,+mirrored,a,Math.round(px*100)].join();
   Pocket.bitmap(ctx,key,()=>{let g;if(p.kind==='triangle')g=wedge({...o,flip:mirrored},px,v.triangle());else if(p.kind==='spinner')g=blade(o,px,a*Math.PI/48);else if(p.kind==='target')g=target(o,px);

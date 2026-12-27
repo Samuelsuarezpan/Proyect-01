@@ -1,8 +1,17 @@
-# Pocket Siege — V1.11
+# Pocket Siege — V1.12
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.12 · Tableros distintos en cada partida
+
+- Antes, el segundo diseño de piezas de cada campo no salía hasta vencer a ocho jefes, y siempre se empezaba en el Claro. Ahora `dist/layout.js` reparte las piezas de nuevo en cada campo.
+- 12 formaciones de runas para campos abiertos y 10 para los partidos; seis se mueven despacio (noria, gemelas, vaivén, rueda, peine y vela). Los huecos se rellenan con lotes de piezas ya aprendidas. Nada se pisa ni toca un muro en su recorrido, y se evitan las formaciones de las últimas partidas (`toy-attack-fields-v1`).
+- Seis campos nuevos (14 en total): Islas, Zigzag, Embudo, Arco, Compuerta y Péndulo. Se aprenden junto a los que ya había. Cada campo tiene variantes de muro y espejo (`v` en `divide.js`).
+- Dos piezas nuevas: Mortero (se traga la bola y la dispara al enemigo más cercano, +25% de daño) y Palanca (baja los muros 6 s).
+- Mientras haya jefe, las piezas especiales del centro se esconden y queda un pasillo recto hasta él.
+- Cada partida empieza en un campo abierto distinto del anterior; la primera de todas, en el Claro.
 
 ## V1.11 · Seis poderes nuevos
 

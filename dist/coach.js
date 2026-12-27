@@ -48,7 +48,7 @@ const Coach=(()=>{
  const pieces=[['normal','Runa','todas = pleno'],['bumper','Tambor','rebota fuerte'],['multiplier','Doblón','+13% de daño'],['target','Diana','3 = doble tiro'],['crystal','Cristal','suelta oro'],
   ['multiball','Tragabolas','3 = multibola'],['spinner','Aspas','desvían la bola'],['triangle','Rampa','empuja a un lado'],['teleport','Portal','lleva a otro'],['divider','Divisor','parte la bola'],
   ['blastpeg','Bomba','daña alrededor'],['icepeg','Hielo','congela cerca'],['elemental','Elemento','carga la bola'],['magnet','Imán','atrae la bola'],['boost','Turbo','acelera la bola'],
-  ['elastic','Muelle','bota más alto'],['bankpeg','Puño','lanza al centro'],['deflect','Flecha','lanza de lado'],['fragile','Barril','aguanta 3 golpes']];
+  ['elastic','Muelle','bota más alto'],['bankpeg','Puño','lanza al centro'],['deflect','Flecha','lanza de lado'],['fragile','Barril','aguanta 3 golpes'],['cannon','Mortero','dispara tu bola'],['lever','Palanca','baja los muros']];
  const fakes={};// En el catálogo las piezas grandes van algo reducidas de radio para caber en su casilla.
  const fake=(kind,x=0,y=0)=>{const k=kind+x+','+y,p=fakes[k]||(fakes[k]={x,y,kind,r:kind==='bumper'||kind==='multiball'?17:kind==='target'?17:kind==='normal'?9:14,dir:1,hits:3,storage:[],element:'explosive',angle:.5,pulse:0,disabled:0,cooldown:0});return p};
  const peg=(g,p,t)=>Pocket.pegs(g,p,1,{time:t,calm:calmMotion,triangle:()=>trianglePoints(p).map(([x,y])=>[x-p.x,y-p.y])});

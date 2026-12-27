@@ -6,24 +6,24 @@ const Learn=(()=>{
  const path=[
   {icon:'wall',name:'Campo: Muro',text:'El tiro no cruza: cambia de lado',field:'muro'},
   {icon:'amulet',name:'Reliquias',text:'Cada jefe te da una tirada',relics:1},
-  {icon:'wall',name:'Campo: Rampas',text:'Las bolas ruedan cuesta abajo',field:'rampas'},
+  {icon:'wall',name:'Campo: Rampas',text:'Y también Zigzag',field:'rampas',more:['zigzag']},
   {icon:'electric',name:'3 cartas nuevas',text:'Rayo, Veneno y Esquirlas',cards:['electric','venom','shards']},
-  {icon:'wall',name:'Campo: Placas',text:'Busca el hueco que se mueve',field:'placas'},
+  {icon:'wall',name:'Campo: Placas',text:'Y también Embudo',field:'placas',more:['embudo']},
   {icon:'gemMagnet',name:'Objetos',text:'Imán y bomba por el suelo',items:['iman','bomba']},
   {icon:'wind',name:'2 cartas nuevas',text:'Ráfaga y Trébol',cards:['wind','luck']},
-  {icon:'wall',name:'Campo: Setos',text:'Tres calles cortas',field:'setos'},
+  {icon:'wall',name:'Campo: Setos',text:'Y también Arco',field:'setos',more:['arco']},
   {icon:'bolt',name:'3 cartas nuevas',text:'Ballesta, Abrojos y Furia',cards:['bolt','trap','rage']},
   {icon:'wind',name:'Mundos vivos',text:'Cada mundo tiene su propia regla',rules:1},
   {icon:'skull',name:'2 cartas nuevas',text:'Marca y Almas',cards:['target','skull']},
-  {icon:'wall',name:'Campo: Ruinas',text:'Cuela bolas por las ventanas',field:'ruinas'},
+  {icon:'wall',name:'Campo: Ruinas',text:'Y también Compuerta',field:'ruinas',more:['puerta']},
   {icon:'gem',name:'5 cartas de gemas',text:'Recoger gemas también ataca',cards:['gemMagnet','miner','collector','gemBlast','gemSplit']},
   {icon:'wall',name:'Campo: Pasillos',text:'Tres calles enteras',field:'pasillos'},
-  {icon:'target',name:'Piezas mágicas',text:'Portales, aspas y triple bola',pieces:'psu'},
+  {icon:'target',name:'Piezas mágicas',text:'Portales, aspas y mortero',pieces:'psuo'},
   {icon:'bell',name:'3 cartas nuevas',text:'Brújula, Campana y Rastrillo',cards:['seek','bell','gate']},
-  {icon:'wall',name:'Campo: Aspas',text:'Dos brazos que giran',field:'aspas'},
+  {icon:'wall',name:'Campo: Aspas',text:'Y también Péndulo',field:'aspas',more:['pendulo']},
   {icon:'staff',name:'6 cartas maestras',text:'Martillo, Pluma, Halcón y más',cards:['metal','echo','heavy','light','sniper','wave']},
   {icon:'clock',name:'Todo abierto',text:'Más piezas, reloj y doble tiro',items:['reloj','double'],pieces:'txikfgvelra'}];
- const base={cards:['speed','caliber','impact','spread','explosive','frost','split','rebound'],items:['heal'],pieces:'nbdmc',fields:['claro']};
+ const base={cards:['speed','caliber','impact','spread','explosive','frost','split','rebound'],items:['heal'],pieces:'nbdmch',fields:['claro','islas']};
  // Mejoras del Taller que se van enseñando: desde qué punto.
  const ware={fortuna:3,saber:3,poder:5,ventaja:5,cazador:7,cambio:7};
  // Primera vez que llega cada familia: qué hace.
@@ -31,7 +31,7 @@ const Learn=(()=>{
  let points=0,met={},fresh=null,won=false,open=null,queue=[];
  try{const m=JSON.parse(localStorage.getItem(KEY)||'{}');points=Math.max(0,Math.floor(Number(m.points)||0));if(!m.v)points+=(points>=8)+(points>=6);/* dos pasos nuevos intercalados en V0.94 y otros dos en V1.11 */if(!(m.v>=3))points+=(points>=14)+(points>=8);met=m.met||{}}catch{}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({points,met,v:3}))}catch{}};
- function build(){open={cards:new Set(base.cards),items:new Set(base.items),pieces:new Set(base.pieces),fields:[...base.fields],relics:false,rules:false};for(const s of path.slice(0,points)){for(const c of s.cards||[])open.cards.add(c);for(const c of s.items||[])open.items.add(c);for(const c of s.pieces||'')open.pieces.add(c);if(s.field)open.fields.push(s.field);if(s.relics)open.relics=true;if(s.rules)open.rules=true}}
+ function build(){open={cards:new Set(base.cards),items:new Set(base.items),pieces:new Set(base.pieces),fields:[...base.fields],relics:false,rules:false};for(const s of path.slice(0,points)){for(const c of s.cards||[])open.cards.add(c);for(const c of s.items||[])open.items.add(c);for(const c of s.pieces||'')open.pieces.add(c);if(s.field)open.fields.push(s.field,...(s.more||[]));if(s.relics)open.relics=true;if(s.rules)open.rules=true}}
  build();
  function step(){fresh=path[points]||null;if(!fresh)return;points++;build();save()}
  function begin(){fresh=null;won=false;queue=[]}
