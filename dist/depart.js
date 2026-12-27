@@ -22,9 +22,9 @@ const Depart=(()=>{
  // Lo llama start() al poner el reloj: hora del camino a la que se sale.
  function clock(){room=chosen||0;chosen=null;return from=room*ROOM_TIME}
  // Con la partida ya preparada: cartas, reliquias y experiencia para elegir las últimas.
- function pack(){if(!room)return;const n=LEVELS[room],auto=Math.max(0,n-PICKS);
+ function pack(){if(!room||Resume.going)return;const n=LEVELS[room],auto=Math.max(0,n-PICKS);
   for(let i=0;i<auto+room;i++){const can=cannonUpgrades.filter(u=>Learn.card(u.id)&&Loot.allowed(u)&&cannonLevels[u.id]<u.max&&!(u.id==='heavy'&&cannonLevels.light)&&!(u.id==='light'&&cannonLevels.heavy)&&totalKills>=(u.meta||0)),own=can.filter(u=>cannonLevels[u.id]),bag=own.length&&Math.random()<.5?own:can;
    if((i%3===2||!bag.length)&&ballLevel<=DAMAGE_MAX)grantBall();else if(bag.length)grantCannon(bag[Math.floor(Math.random()*bag.length)].id)}
   upgradeCount=auto;need=xpNeed();for(let i=auto;i<n;i++)xp+=xpNeed(i);setDamage();if(Learn.relics)Relics.give(room)}
- return {ask,clock,pack,visit,reach,wipe(){far={};chosen=null;room=from=0;try{localStorage.removeItem(KEY)}catch{}},get from(){return from},get room(){return room},get hordes(){return HORDES[room]},get played(){return time-from}};
+ return {ask,force(n){chosen=n},clock,pack,visit,reach,wipe(){far={};chosen=null;room=from=0;try{localStorage.removeItem(KEY)}catch{}},get from(){return from},get room(){return room},get hordes(){return HORDES[room]},get played(){return time-from}};
 })();

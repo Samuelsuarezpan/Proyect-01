@@ -56,6 +56,6 @@ const Progress=(()=>{
  let freeRerolls=0;
  return {items,trophies,gift,has:id=>!!done[id],get castle(){return castle()},steps,begin,ready,deposit,buy,refund,wipe,spent,shop,hall,affordable,button,award,price,level,
   damage:()=>1+.1*level('fuerza'),rate:()=>1/(1+.06*level('ritmo')),charge:()=>1+.12*level('poder'),boss:()=>1+.15*level('cazador'),
-  pleno(){plenos++;if(plenos>=25)award('pleno')},get bank(){return bank},get earned(){return earned()},get fresh(){return fresh},get free(){return freeRerolls},useFree(){freeRerolls--},
+  pleno(){plenos++;if(plenos>=25)award('pleno')},get bank(){return bank},get earned(){return earned()},get fresh(){return fresh},get free(){return freeRerolls},get saved(){return saved},resume(s,f){saved=s;freeRerolls=f},useFree(){freeRerolls--},
   get won(){return trophies.filter(t=>done[t.id]).length+unlocks.filter(u=>Saga.done[u.id==='impact'?'arthur':'eleanor']).length},get total(){return trophies.length+unlocks.length}};
 })();

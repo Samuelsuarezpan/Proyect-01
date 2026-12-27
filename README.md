@@ -1,8 +1,14 @@
-# Pocket Siege — V1.15
+# Pocket Siege — V1.16
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.16 · Guardado seguro y pistas
+
+- Partida a medias (`resume.js`): se guarda cada pocos segundos, al salir del juego y al ir al menú. El menú ofrece «Seguir». El tablero empieza limpio; tiempo, mundo, corazones, cartas, reliquias y oro se conservan. El jefe vuelve con las vidas que le quedaban.
+- Ajustes › Copia (`backup.js`): un código con todo el avance, para recuperarlo o llevarlo a otro móvil. Se comprueba antes de usarlo y se pregunta antes de sustituir nada. Sonido, vibración y control no viajan.
+- La tumba enseña (`hints.js`): si se cae ante un jefe que aún no se ha vencido, sale una pista del acto en el que se cayó (27 en total).
 
 ## V1.15 · Empezar en el último mundo
 
