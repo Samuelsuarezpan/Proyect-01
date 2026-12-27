@@ -1,8 +1,18 @@
-# Pocket Siege — V1.17
+# Pocket Siege — V1.18
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.18 · Bolas de cada héroe (en prueba) y martillazo
+
+- **Menú › Probar bolas nuevas** (`style.js`): botón provisional. Partida normal con sus jefes, con cualquiera de los cuatro héroes y sin guardar oro, récord ni historia. En la pausa se cambia entre las bolas nuevas y las de antes. El juego normal sigue con las de antes.
+  - Mago: se carga en cada pivote (hasta 5) y estalla al dar. Sin rebotes pega menos.
+  - Guerrero: bola grande y pesada, que apenas rebota; atraviesa a quien tumba y empuja al resto.
+  - Arquera: flecha recta que pasa sobre los muros; más daño de lejos y al repetir objetivo, un solo golpe por tiro.
+  - Oliver: tiro flojo; sus padres disparan cruzado hacia él y un enemigo tocado por ambos recibe más daño. Pegado a un lado pierde a uno.
+  - Para dejarlas fijas o quitarlas, ver la cabecera de `style.js`.
+- **Martillazo** (`slam.js`, en todas las partidas): martillo gigante, grietas y ola de roca que levanta a los enemigos y les quita vida al pasar. Mismo daño y aturdimiento que antes.
 
 ## V1.17 · Orden de inicio
 
