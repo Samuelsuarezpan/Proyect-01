@@ -1,29 +1,30 @@
 /* Cementerio: las seis mejores partidas quedan como tumbas, con el héroe, el tiempo y quién acabó con ella.
    localStorage 'toy-attack-graves-v1': [{t, hero, by}]; `by` es la figura del culpable. */
 const Graves=(()=>{
- const KEY='toy-attack-graves-v1',MAX=6,CW=118,CH=92,TOP_=42,T=['#102c20','#35603b','#8bac50','#c7d98b'];
+ const KEY='toy-attack-graves-v1',MAX=6,T=['#102c20','#35603b','#8bac50','#c7d98b'];
  let list=[],by='',last=null;
  try{const m=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(m))list=m.filter(g=>g&&Number(g.t)>0).map(g=>({t:Number(g.t),hero:starters_ok(g.hero),by:String(g.by||'')})).slice(0,MAX)}catch{}
  function starters_ok(h){return ['normal','rapid','impact','oliver'].includes(h)?h:'normal'}
  const blame=id=>by=id;
  function add(t){last={t,hero:starter,by};list.push(last);list.sort((a,b)=>b.t-a.t);list=list.slice(0,MAX);try{localStorage.setItem(KEY,JSON.stringify(list))}catch{}}
- function show(back){state='menu';Narrative.visit('graves',list.length?'some':'none');overlay.classList.remove('menuPanel');const rows=Math.max(1,Math.ceil(list.length/2));
-  panel.innerHTML='<h2>Cementerio</h2>'+(list.length?Moments.canvas('cementerio',CW*2,CH*rows+TOP_):'<p>Aquí quedarán tus mejores partidas.</p>')+(Saga.done.arthur?'<button class="secondary" id="kin">'+tile('ghost')+'Lápidas antiguas</button>':'')+'<button class="secondary" id="back">Volver</button>';Moments.open('mMuerte');overlay.classList.add('now');panel.querySelector('#back').onclick=()=>{Moments.reset();back()};const kin=panel.querySelector('#kin');if(kin)kin.onclick=()=>{Moments.reset();Scene.play([{art:Saga.done.family?'lapidas:3':'lapidas:1',hold:true}],()=>show(back))};
-  panel.querySelector('.stage')?.setAttribute('aria-label',list.map(g=>clock(g.t)).join(', '))}
- const box=(g,c,x,y,w,h)=>{g.fillStyle=T[c];g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
- const slab=(g,c,x,y,w,h,R)=>{for(let i=0;i<h;i++){const s=i<R?Math.round(R-Math.sqrt(R*R-(R-i)**2)):0;box(g,c,x+s,y+i,w-s*2,1)}};
- const big=document.createElement('canvas');big.width=big.height=150;
- function draw(g,t){const w=g.canvas.width,h=g.canvas.height,art=window.cartoonArt;box(g,0,0,0,w,h);
-  for(let i=0;i<16;i++)if(calmMotion||Math.sin(t*1.2+i*2)>-.7)box(g,i%3?1:2,6+i*61%(w-12),4+i*37%(h-20),1+(i%5<1),1+(i%5<1));
-  // Un jefe asoma como una sombra detrás de su tumba.
-  if(art?.cast)list.forEach((q,i)=>{if(!q.by.startsWith('b:'))return;const c=big.getContext('2d');c.globalCompositeOperation='source-over';c.clearRect(0,0,150,150);Pocket.sprite(c,art,'e:boss-'+q.by.slice(2),0,75,140,1);c.globalCompositeOperation='source-in';c.fillStyle=T[1];c.fillRect(0,0,150,150);g.drawImage(big,clamp(i%2*CW-25,-13,w-137),(i>>1)*CH+TOP_+CH-142)});
-  list.forEach((q,i)=>{const x=i%2*CW,y=(i>>1)*CH+TOP_,floor=y+CH-6,cx=x+50,boss=q.by.startsWith('b:');
-   for(let k=0;k<CW;k+=2)box(g,1,x+k,floor-3+Math.round(((k-CW/2)/CW)**2*8),2,8);
-   slab(g,0,cx-46,floor-64,92,66,20);slab(g,3,cx-44,floor-62,88,62,18);slab(g,2,cx-42,floor-60,86,60,17);box(g,1,cx+40,floor-42,4,42);
-   Pocket.mini(g,art,'i:face-'+q.hero,cx,floor-47,1,18);if(i===0)for(const s of [-1,1])Pocket.bitmap(g,'t:crown9',()=>['3...3...3','33.333.33','333333333','333333333','333333333'].map(r=>r.replace(/3/g,'0')),cx+s*20,floor-46,1);
-   const s=clock(q.t);Pocket.text(g,s,cx+1,floor-23,32,T[3],'center',1);Pocket.text(g,s,cx,floor-24,32,T[0],'center',1);
-   for(let k=3;k<CW;k+=8){box(g,2,x+k,floor-3,1,4);box(g,2,x+k+2,floor-5,1,6)}
-   if(q.by&&!boss&&art?.cast)Pocket.sprite(g,art,q.by,calmMotion?0:Math.floor((t*.7+i*.2)*24)%24,x+CW-20,floor+3,1);
-   if(q===last)box(g,3,cx-20,floor+3,40,1)})}
- return {add,blame,show,draw,get list(){return list},get by(){return by},wipe(){list=[];last=null;try{localStorage.removeItem(KEY)}catch{}}};
+ // Quién acabó con la partida, en palabras.
+ const killer=q=>q.by.startsWith('b:')?Practice.list.find(p=>p[0]===q.by.slice(2))?.[1]||'':q.by?nice(Book.family(q.by.slice(2))||''):'';
+ function show(back){state='menu';Narrative.visit('graves',list.length?'some':'none');const said=q=>starters.find(s=>s.id===q.hero).name+', '+clock(q.t)+(killer(q)?', cayó ante '+killer(q):'');
+  const pic=(i,h,cls)=>'<div role="img" aria-label="'+said(list[i])+'">'+Fort.art('tumba',h,i,cls)+'</div>',top=list[0]&&list[0].hero!=='oliver';
+  Fort.open('graves',{title:'TUMBAS',back,html:(list.length?(top?pic(0,206,'first')+(killer(list[0])?'<p class="fTip">Cayó ante '+killer(list[0])+'</p>':''):'')+'<div class="fGrid two">'+list.map((q,i)=>i||!top?pic(i,118,'slab'):'').join('')+'</div>':Fort.icon('ghost',{cls:'mid'})+'<p class="fTip">Aquí quedarán tus mejores partidas.</p>')+(Saga.done.arthur?Fort.row({id:'kin',icon:'ghost',text:'Lápidas',note:'antiguas'}):'')});
+  const kin=panel.querySelector('#kin');if(kin)kin.onclick=()=>Scene.play([{art:Saga.done.family?'lapidas:3':'lapidas:1',hold:true}],()=>show(back))}
+ const emblem={normal:'staff',rapid:'hunter',impact:'smash',oliver:'metal'};
+ // La mejor partida lleva la lápida pintada de su héroe; las demás, un arco con su emblema. Devuelve false si falta algún dibujo.
+ function stone(g,w,h,i){const q=list[i],B=Fort.B;if(!q)return;B(g,0,0,0,w,h);const c=w>>1,name=starters.find(s=>s.id===q.hero).name.toUpperCase(),by=killer(q),A=window.cartoonArt;
+  if(h>=200){const k=Tomb.paint(g,q.hero,c);if(!k)return false;const x=c-118+k;Pocket.text(g,name,x,82,8,T[0],'center',1);Pocket.text(g,clock(q.t),x,103,32,T[0],'center',1);Pocket.text(g,'RÉCORD',x,121,8,T[1],'center',1);return}
+  const W=Math.min(w-6,122),x=c-(W>>1),R=W>>1,arch=(t,m,top,bot)=>{for(let y=top;y<bot;y++){const u=R-(y-top),r=W/2-m,s=y-top<26?Math.round(r-Math.sqrt(Math.max(0,1-((26-(y-top))/26)**2))*r):0;if(r-s>0)B(g,t,x+m+s,y,(r-s)*2,1)}};
+  arch(3,0,2,h-8);arch(2,2,4,h-8);arch(0,7,10,h-8);arch(1,9,12,58);
+  const ic=A?.frames?.mini['i:'+emblem[q.hero]+'+'];if(ic){if(!pics[q.hero]){const im=new Image();im.src=(Fort.icon(emblem[q.hero]).match(/url\(([^)]+)/)||[])[1]||'';pics[q.hero]=im}const im=pics[q.hero];if(!im.complete||!im.naturalWidth)return false;g.imageSmoothingEnabled=false;g.drawImage(im,c-18,18)}
+  Fort.ivy(g,x+6,14,7,i);Fort.ivy(g,x+W-10,26,5,i+7);
+  B(g,0,x-1,57,W+2,17);B(g,3,x+1,59,W-2,13);B(g,2,x+1,70,W-2,2);Pocket.text(g,name,c,65,8,T[0],'center',1);
+  Pocket.text(g,clock(q.t),c,84,32,T[3],'center',1);if(by)Pocket.text(g,by,c,99,8,T[2],'center',1);
+  B(g,2,0,h-9,w,1);B(g,1,0,h-8,w,8);for(let k=2;k<w;k+=7){B(g,2,k,h-12+k*3%3,1,6);B(g,3,k+2,h-14+k%4,1,7)}
+  if(q===last)B(g,3,c-20,h-4,40,2)}
+ const pics={};
+ return {add,blame,show,stone,get list(){return list},get by(){return by},wipe(){list=[];last=null;try{localStorage.removeItem(KEY)}catch{}}};
 })();

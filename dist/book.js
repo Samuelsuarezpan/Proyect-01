@@ -9,11 +9,20 @@ const Book=(()=>{
  // Cada tropa cuenta para una sola familia: donde es la tropa principal y, si no, donde manda o ayuda.
  let home=null;const family=type=>{if(!home){home={};for(const k of ['t','L','s'])for(const q of Troops.squads)for(const e of q[k]||[])home[e]??=q.name}return home[type]};
  function kill(e){if(Practice.on||e.type==='boss')return;const f=family(e.type);if(!f)return;n[f]=(n[f]||0)+1;if(n[f]===GOAL){Progress.gift(PAY);delete comboSeen['¡LIBRO! +'+PAY+' ORO'];combo('¡LIBRO! +'+PAY+' ORO','scroll');save()}}
- function show(p=page,turned=false){page=(p+4)%4;state='menu';Moments.reset();Bosses.intro=0;overlay.classList.remove('hidden','menuPanel');
-  panel.innerHTML='<h2>Libro</h2><div class="turn"><button class="secondary" id="prev" aria-label="Página anterior">&lt;</button><b>'+where[page]+'</b><button class="secondary" id="next" aria-label="Página siguiente">&gt;</button></div><div class="pageGrid">'+
-   Troops.squads.filter(q=>q.w===page).map(q=>{const k=n[q.name]||0;return '<div class="beast entry'+(k?' won':'')+'">'+figure('e:'+q.t[0],{still:!k,flat:1})+'<span><b>'+(k?nice(q.name):'???')+'</b><small>'+(k?Learn.traits[q.name]:'Aún no lo has vencido')+'</small><em>'+(k>=GOAL?k+' bajas':k?k+'/'+GOAL+tile('coin')+PAY:'')+'</em></span></div>'}).join('')+'</div><div class="beasts duels">'+
-   Practice.list.filter(q=>q[2]===page&&(q[0]!=='forgotten'||Saga.done.end)).map(([id,name])=>{const ok=Progress.has(id)||id==='forgotten';return '<button class="beast'+(ok?' won':'')+'" data-duel="'+id+'"'+(ok?'':' disabled')+' aria-label="'+(ok?'Repetir el combate contra '+name:name+': véncelo para poder repetirlo')+'">'+figure('b:'+id,{still:!ok,trim:8,flat:1})+'<em>'+(ok?name:'Véncelo antes')+'</em></button>'}).join('')+'</div><button class="secondary" id="back">Volver</button>';
-  if(p===page&&!turned)Narrative.visit('book');else Narrative.emit('book:page',Troops.squads.some(q=>q.w===page&&!n[q.name])?'new':'known');
-  panel.querySelector('#prev').onclick=()=>show(page-1,true);panel.querySelector('#next').onclick=()=>show(page+1,true);panel.querySelector('#back').onclick=showBoards;panel.querySelectorAll('[data-duel]').forEach(b=>b.onclick=()=>Practice.fight(b.dataset.duel))}
- return {kill,show,save,family,GOAL,PAY,get seen(){return Object.keys(n).length},get count(){return n},wipe(){n={};page=0;try{localStorage.removeItem(KEY)}catch{}}};
+ let chosen='';
+ // Se toca una criatura para leer su ficha; la de un jefe vencido deja repetir el combate.
+ function show(p=page,turned=false){page=(p+4)%4;if(!turned)chosen='';state='menu';Bosses.intro=0;
+  const own=Troops.squads.filter(q=>q.w===page),foes=Practice.list.filter(q=>q[2]===page&&(q[0]!=='forgotten'||Saga.done.end)),beat=id=>Progress.has(id)||id==='forgotten';
+  if(!own.some(q=>'e'+q.name===chosen)&&!foes.some(q=>'b'+q[0]===chosen))chosen='';
+  const cell=(id,fig,name,ok,o)=>'<button class="fCell'+(ok?'':' off')+(id===chosen?' pick':'')+'" data-beast="'+id+'" aria-label="'+(ok?name:'Sin descubrir')+'">'+figure(fig,{still:!ok,tone:0,flat:1,...o})+'<span>'+(ok?name:'???')+'</span></button>';
+  const note=()=>{const e=own.find(q=>'e'+q.name===chosen),b=foes.find(q=>'b'+q[0]===chosen),k=e?n[e.name]||0:0;
+   if(e)return '<span><b>'+(k?nice(e.name):'Sin descubrir')+'</b><small>'+(k?Learn.traits[e.name]:'Derrota a uno para verlo')+'</small>'+(k&&k<GOAL?Fort.bar(k/GOAL):'')+'</span><small>'+(k>=GOAL?k+' bajas':k?k+'/'+GOAL+'<br>+'+PAY+' oro':'')+'</small>';
+   if(b)return '<span><b>'+(beat(b[0])?b[1]:'Jefe sin vencer')+'</b><small>'+(beat(b[0])?'Jefe vencido':'Véncelo para repetir el combate')+'</small></span>'+(beat(b[0])?'<button class="fBtn" data-duel="'+b[0]+'">Luchar</button>':'');
+   return '<span><b>'+own.filter(q=>n[q.name]).length+'/'+own.length+' descubiertos</b><small>Toca una criatura para ver su ficha</small></span>'};
+  Fort.open('book',{title:'BESTIARIO',back:Fort.archive,foot:false,html:'<div class="turn"><button class="fBtn" id="prev" aria-label="Mundo anterior">'+Fort.bit('left')+'</button><b>'+where[page]+'</b><button class="fBtn" id="next" aria-label="Mundo siguiente">'+Fort.bit('right')+'</button></div><div class="fGrid three">'+
+   own.map(q=>cell('e'+q.name,'e:'+q.t[0],nice(q.name),!!n[q.name])).join('')+'</div><div class="fGrid two foes">'+foes.map(([id,name])=>cell('b'+id,'b:'+id,name,beat(id),{trim:8})).join('')+'</div><div class="fPinned"><div class="fNote" aria-live="polite">'+note()+'</div></div>'});
+  if(p===page&&!turned)Narrative.visit('book');else if(turned!=='pick')Narrative.emit('book:page',own.some(q=>!n[q.name])?'new':'known');
+  panel.querySelector('#prev').onclick=()=>{Fort.tick();show(page-1,true)};panel.querySelector('#next').onclick=()=>{Fort.tick();show(page+1,true)};
+  panel.querySelectorAll('[data-beast]').forEach(b=>b.onclick=()=>{Fort.tick();chosen=b.dataset.beast;show(page,'pick')});panel.querySelectorAll('[data-duel]').forEach(b=>b.onclick=()=>Practice.fight(b.dataset.duel))}
+ return {kill,show,save,family,GOAL,PAY,get seen(){return Troops.squads.filter(q=>n[q.name]).length},get total(){return Troops.squads.length},get count(){return n},wipe(){n={};page=0;try{localStorage.removeItem(KEY)}catch{}}};
 })();

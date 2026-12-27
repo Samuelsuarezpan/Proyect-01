@@ -28,8 +28,9 @@ const Goals=(()=>{
  function begin(){fill();won=[];sec=0;for(const q of now)if(def(q).run)q.n=0}
  function add(on,k=1){if(Practice.on||state==='menu')return;for(const q of now){const d=def(q);if(q.ok||d.on!==on)continue;q.n=Math.min(d.n,q.n+k);if(q.n>=d.n){q.ok=true;past=[d.id,...past].slice(0,6);won.push(d);Narrative.emit('mission:complete');Progress.gift(d.pay);save();Chip.fx('buy');delete comboSeen['¡MISIÓN! +'+d.pay+' ORO'];combo('¡MISIÓN! +'+d.pay+' ORO','scroll');comboFlash=2.4}}}
  function update(dt){sec+=dt;if(sec>=1){sec-=1;add('segundo')}}
- function show(back){fill();state='menu';overlay.classList.remove('menuPanel');
-  panel.innerHTML='<h2>Misiones</h2><div class="goals">'+now.map(q=>{const d=def(q),run=d.run&&!q.ok?0:q.n;return '<div class="ware goal">'+tile(d.icon)+'<span><b>'+d.text+'</b><i class="goalBar"><i style="width:'+Math.round(run/d.n*100)+'%"></i></i></span><small>'+(d.run?'En una partida':Math.floor(run)+' de '+d.n)+'</small><em>'+tile('coin')+d.pay+'</em></div>'}).join('')+'</div><p>Cada vez que cumplas una, llega otra nueva.</p><button class="secondary" id="back">Volver</button>';panel.querySelector('#back').onclick=back;Narrative.visit('goals',won.length?'done':now.some(q=>!def(q).run&&q.n/def(q).n>=.7)?'near':'')}
+ function show(back){fill();state='menu';
+  Fort.open('goals',{title:'MISIONES',back,gold:true,html:now.map(q=>{const d=def(q),run=d.run&&!q.ok?0:q.n;return '<div class="fNote goal'+(q.ok?' ok':'')+'" style="--line:#8bac50">'+Fort.icon(d.icon)+'<span><b>'+d.text+'</b>'+Fort.bar(run/d.n)+'<small>'+(q.ok?'¡Cumplida!':d.run?'En una partida':Math.floor(run)+' de '+d.n)+'</small></span><em aria-label="Premio: '+d.pay+' monedas">'+Fort.bit('coin')+d.pay+'</em></div>'}).join('')+'<p class="fTip">Cada vez que cumplas una, llega otra nueva.</p>'});
+  Narrative.visit('goals',won.length?'done':now.some(q=>!def(q).run&&q.n/def(q).n>=.7)?'near':'')}
  function wipe(){now=[];past=[];won=[];try{localStorage.removeItem(KEY)}catch{}}
  return {list,begin,add,update,show,save,fill,wipe,get now(){return now},set now(v){now=v},get won(){return won}};
 })();

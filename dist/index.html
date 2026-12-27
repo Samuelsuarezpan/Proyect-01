@@ -241,6 +241,7 @@ const rooms=[
 ];
 // The display font reads best in sentence case.
 const nice=t=>{const q=String(t).toLowerCase(),i=q.search(/[a-záéíóúñ]/);return i<0?q:q.slice(0,i)+q[i].toUpperCase()+q.slice(i+1)};
+const VERSION='V1.08';
 const calmMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 let ctx=mainCtx;Pocket.skin(Pocket.lowCtx);
 let FONT='"Germania One",ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif';
@@ -281,15 +282,9 @@ const starters=[{id:'normal',name:'Mago',face:0,desc:'Equilibrado · Meteoritos'
 try{let m=JSON.parse(localStorage.getItem('toy-attack-unlocks-v18')||'{}');totalKills=Math.max(0,Number(m.kills)||0);if(starters.some(x=>x.id===m.starter))starter=m.starter}catch{}
 if(!Saga.open(starter))starter=Saga.alone?'oliver':'normal';
 // Un toque: música y efectos → solo efectos → mudo.
-function toggleSound(btn){Chip.setMode((Chip.mode+1)%3);muted=Chip.mode===2;btn.innerHTML=soundLabel()}
 // Drag gain: how far the cannon travels for each finger movement.
 const gains=[{name:'Suave',k:1},{name:'Normal',k:1.4},{name:'Rápido',k:1.9}];let gainIndex=1;
 try{const g=localStorage.getItem('toy-attack-gain');if(g!==null&&gains[+g])gainIndex=+g}catch{}
-function cycleGain(btn){gainIndex=(gainIndex+1)%gains.length;try{localStorage.setItem('toy-attack-gain',gainIndex)}catch{}btn.innerHTML=gainLabel()}
-function gainLabel(){return tile('swipe')+gains[gainIndex].name}
-function bindOptions(){const a=panel.querySelector('#soundBtn'),b=panel.querySelector('#gainBtn');if(a)a.onclick=()=>toggleSound(a);if(b)b.onclick=()=>cycleGain(b)}
-const optionButtons=()=>'<button class="secondary" id="soundBtn">'+soundLabel()+'</button><button class="secondary" id="gainBtn" aria-label="Velocidad del control">'+gainLabel()+'</button>';
-function soundLabel(){return tile(Chip.icon())+Chip.label()}
 function saveMeta(){try{localStorage.setItem('toy-attack-unlocks-v18',JSON.stringify({kills:totalKills,starter}))}catch{}}
 function bankRun(){if(Practice.on)return [];Progress.deposit();if(banked)return [];banked=true;totalKills+=kills;saveMeta();return []}
 function shotBase(){return Progress.rate()*CANNON_BASE_RATE*(starter==='rapid'?.79:starter==='impact'?1.25:1)}
@@ -452,7 +447,7 @@ window.addEventListener('cartoon-art-ready',()=>{for(const k of Object.keys(icon
 // Icono de menú: una casilla de la lámina, siempre a tamaño real (36 o 18 píxeles según el sitio).
 function tile(id,alt=''){if(id==='face-oliver')return '<i class="tile"'+(alt?' role="img" aria-label="'+alt+'"':'')+' style="background:url('+Oliver.url(36,36)+') 0 0/100% 100%"></i>';const e=window.cartoonArt?.frames?.mini['i:'+id+'+']||{x:0,y:0};return '<i class="tile"'+(alt?' role="img" aria-label="'+alt+'"':'')+' style="--x:'+e.x/36+';--y:'+e.y/36+'"></i>'}
 // Figura animada de menú, con sus 16 fotogramas.
-function figure(id,o={}){const e=id==='b:forgotten'?{w:100,h:88}:window.cartoonArt?.cast?.index[id];if(!e)return '';const c=e.w+16,h=Math.round(e.h*1.16)+(o.flat?4:8);return '<canvas class="fig" data-fig="'+id+'" data-beat="'+(o.beat||1)+'"'+(o.still?' data-still="1"':'')+' width="'+c+'" height="'+h+'" style="--c:'+c+';--h:'+h+';--m:-'+(o.trim??11)+'"></canvas>'}
+function figure(id,o={}){const e=id==='b:forgotten'?{w:100,h:88}:window.cartoonArt?.cast?.index[id];if(!e)return '';const c=e.w+16,h=Math.round(e.h*1.16)+(o.flat?4:8);return '<canvas class="fig" data-fig="'+id+'" data-beat="'+(o.beat||1)+'"'+(o.still?' data-still="1" data-tone="'+(o.tone??2)+'"':'')+' width="'+c+'" height="'+h+'" style="--c:'+c+';--h:'+h+';--m:-'+(o.trim??11)+'"></canvas>'}
 function drawIcon(id,x,y,size){
  const pa=pocketArt();if(pa&&Pocket.mini(ctx,pa,'i:'+id,x,y,canvas.width/W,size))return;
  ctx.drawImage(iconBitmap(id),x-size/2,y-size/2,size,size)}
@@ -537,34 +532,28 @@ function resize(){
 window.addEventListener('resize',resize);if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(game);
 function sound(f,vol,len){Chip.tone(f,vol,len)}
 function beginAudio(){Chip.start()}
-function menu(title,body,button,action){overlay.classList.remove('hidden');panel.innerHTML='<div class="eyebrow">PLINKO · V1.07</div><h1>'+title+'</h1><p>'+body+'</p><button id="go">'+button+'</button><div class="tip">Control táctil · Arrastra a izquierda y derecha</div>';panel.querySelector('#go').onclick=action}
+function menu(title,body,button,action){overlay.classList.remove('hidden');panel.innerHTML='<div class="eyebrow">PLINKO · V1.08</div><h1>'+title+'</h1><p>'+body+'</p><button id="go">'+button+'</button><div class="tip">Control táctil · Arrastra a izquierda y derecha</div>';panel.querySelector('#go').onclick=action}
 new MutationObserver(()=>{if(!panel.querySelector('.logo'))overlay.classList.remove('home')}).observe(panel,{childList:true});
 function showBoards(){if(Saga.gate(showBoards))return;Moments.reset();
- state='menu';overlay.classList.remove('hidden');
- panel.innerHTML=Pocket.logo()+'<p>¡Defiende la muralla!</p><div class="chips" style="grid-template-columns:1fr 1fr"><div class="chip">'+tile('clock','Récord')+'<b>'+clock(bestTime)+'</b></div><div class="chip">'+tile('skull','Bajas')+'<b>'+totalKills+'</b></div></div><button class="go" id="go">'+tile('play')+'Jugar</button>'+Progress.button()+'<div class="trio"><button class="secondary" id="goalBtn">'+tile('scroll')+'Misiones</button><button class="secondary" id="bookBtn">'+tile('skull')+'Libro</button><button class="secondary" id="graveBtn">'+tile('ghost')+'Tumbas</button></div><div class="duo">'+(Saga.album().length?'<button class="secondary guideBtn" id="albumBtn">'+tile('amulet')+'Recuerdos</button>':'')+'<button class="secondary guideBtn" id="guideBtn">'+tile('swipe')+(Saga.album().length?'Guía':'Cómo jugar')+'</button><button class="secondary guideBtn" id="resetBtn">'+tile('redo')+'Resetear</button></div><div class="btnRow"><button class="secondary" id="arsenal">'+tile('face-'+starter)+starters.find(x=>x.id===starter).name+'</button><button class="secondary" id="unlockMenu">'+tile('trophy')+Progress.won+'/'+Progress.total+'</button>'+optionButtons()+'</div><div class="tip">V0.99</div>';
- overlay.classList.add('menuPanel','home');panel.querySelector('.btnRow').classList.add('menuRow');panel.querySelector('#go').onclick=start;panel.querySelector('#guideBtn').onclick=()=>Coach.guide(showBoards);panel.querySelector('#resetBtn').onclick=askReset;const mem=panel.querySelector('#albumBtn');if(mem){mem.parentElement.classList.replace('duo','trio');mem.parentElement.querySelectorAll('.guideBtn').forEach(b=>b.classList.remove('guideBtn'));mem.onclick=()=>Scene.album(showBoards)}panel.querySelector('#goalBtn').onclick=()=>Goals.show(showBoards);panel.querySelector('#bookBtn').onclick=()=>Book.show(0);panel.querySelector('#graveBtn').onclick=()=>Graves.show(showBoards);bindOptions();
- Narrative.visit('home');panel.querySelector('#arsenal').onclick=showArsenal;panel.querySelector('#unlockMenu').onclick=()=>Progress.hall(showBoards);panel.querySelector('#shopBtn').onclick=()=>Progress.shop(showBoards);
+ state='menu';const me=starters.find(x=>x.id===starter),stat=(ic,name,v)=>'<div class="fCell fStat">'+Fort.icon(ic,{small:true})+'<span><small>'+name+'</small><b>'+v+'</b></span></div>';
+ Fort.open('home',{tab:'home',foot:false,html:Fort.art('portada',116,'','grow')+'<button class="fGo huge" id="go">JUGAR'+Fort.bit('right',0)+'</button><button class="fBtn fHero" id="arsenal" aria-label="Héroe actual: '+me.name+'. Cambiar">'+Fort.face(starter,52)+'<span><small>Héroe</small><b>'+me.name+'</b><small>'+me.desc.split(' · ')[1]+'</small></span>'+Fort.bit('right')+'</button><div class="fGrid two">'+stat('clock','Récord',clock(bestTime))+stat('skull','Bajas',totalKills)+'</div>'});
+ panel.querySelector('#go').onclick=start;panel.querySelector('#arsenal').onclick=()=>{Fort.tick();showArsenal()};Narrative.visit('home');
 }
 // Resetear: deja el juego como recién instalado. El sonido y la velocidad del control se quedan.
-function askReset(){
- state='menu';overlay.classList.remove('menuPanel');
- panel.innerHTML='<h2>¿Resetear?</h2><p>Borra tu oro, el Taller, los trofeos, los héroes, las misiones, el libro, las tumbas, la historia y el récord. No se puede deshacer.</p><button class="go" id="keep">No, volver</button><button class="secondary guideBtn" id="wipe">'+tile('redo')+'Sí, borrar todo</button>';
- panel.querySelector('#keep').onclick=showBoards;panel.querySelector('#wipe').onclick=()=>{resetGame();showBoards()};
-}
 function resetGame(){
  Progress.wipe();Goals.wipe();Book.wipe();Graves.wipe();Coach.wipe();Learn.wipe();Narrative.wipe();Saga.wipe();totalKills=bestTime=crystalTotal=0;starter='normal';banked=true;powerKnown=false;
  for(const k of ['toy-attack-unlocks-v18','toy-attack-endless-best-v12','toy-attack-power-known'])try{localStorage.removeItem(k)}catch{}
 }
 function showArsenal(){
- state='menu';overlay.classList.remove('hidden','menuPanel');
+ state='menu';
  // Oliver no aparece hasta que toca; en su escena sale primero como una silueta (Saga.peek).
- const list=starters.filter(x=>!x.secret||Saga.done.oliver||Saga.peek);
- panel.innerHTML='<h2>Elige héroe</h2><div class="heroes'+(list.length>3?' four':'')+'">'+list.map(x=>{const kid=x.secret,dark=kid&&Saga.peek===1,no=!Saga.open(x.id),lock=no&&!kid?Saga.lock(x.id):null,[style,shot]=x.desc.split(' · '),who=!no&&Narrative.hero(x.id);
-  return '<button class="heroCard'+(x.id===starter&&!no?' on':'')+(kid&&Saga.peek===2?' glow':'')+'" data-starter="'+x.id+'" '+(no?'disabled':'')+'><i class="face'+(kid?' kid':'')+'" style="'+(kid?'--kid:url('+Oliver.url(112,88,dark?0:undefined)+')':'--i:'+x.face+';--o:'+(no?1:0))+'"></i><span><strong>'+(dark?'???':x.name)+'</strong>'+(who?'<small class="who">'+who+'</small>':'')+
-   (lock?'<small>'+lock.text+'</small>'+(lock.k===undefined?'':'<span class="unlockBar"><i style="width:'+Math.floor(lock.k*100)+'%"></i></span>')+'<span class="pow">'+tile('lock','Bloqueado')+'</span>':dark||no?'':'<small>'+style+'</small><span class="pow">'+tile(heroPowers[x.id].icon)+'<small>'+shot+'</small></span>')+'</span></button>'}).join('')+'</div><button class="secondary" id="back">Volver</button>';
- // Con cuatro tarjetas se recortan las caras hasta que quepa todo.
- const box=panel.querySelector('.heroes');for(let n=88;n>=40&&panel.scrollHeight>panel.clientHeight+1;n-=4)box.style.setProperty('--faceRows',n);
- panel.querySelectorAll('[data-starter]').forEach(b=>b.onclick=()=>{const id=b.dataset.starter;if(!Saga.open(id))return;const go=()=>{starter=id;saveMeta();showArsenal()};id==='oliver'?Saga.pick(go):go()});panel.querySelector('#back').onclick=showBoards;Narrative.visit('heroes');
+ const list=starters.filter(x=>!x.secret||Saga.done.oliver||Saga.peek),lp=parseFloat(getComputedStyle(game).getPropertyValue('--lp'))||1,tap=clamp(Math.ceil(44/lp),30,46);
+ // Los retratos ocupan lo que deja libre la pantalla entre el título y la navegación.
+ const rows=clamp(Math.floor((panel.clientHeight/lp-tap*2-7-46-12)/list.length)-8,56,112);
+ Fort.open('heroes',{title:'HÉROES',tab:'heroes',html:list.map(x=>{const kid=x.secret,dark=kid&&Saga.peek===1,no=!Saga.open(x.id),lock=no&&!kid?Saga.lock(x.id):null,[style,shot]=x.desc.split(' · '),who=!no&&Narrative.hero(x.id),on=x.id===starter&&!no;
+  return '<button class="fRow heroCard'+(on?' on':'')+(kid&&Saga.peek===2?' glow':'')+'" data-starter="'+x.id+'" aria-pressed="'+on+'" '+(no?'disabled':'')+'>'+Fort.face(x.id,rows,{off:no,dark})+'<span><strong>'+(dark?'???':x.name)+'</strong>'+(who?'<small class="who">'+who+'</small>':'')+
+   (lock?'<small>'+lock.text+'</small>'+(lock.k===undefined?'':Fort.bar(lock.k)):dark||no?'':(rows>=72?'<small>'+style+'</small>':'')+'<span class="pow">'+Fort.icon(heroPowers[x.id].icon,{small:true,alt:'Poder'})+'<small>'+shot+'</small></span>')+'</span><i class="fMark">'+(no?Fort.bit('lock',2):on?Fort.bit('check',0):'')+'</i></button>'}).join('')});
+ panel.querySelectorAll('[data-starter]').forEach(b=>b.onclick=()=>{const id=b.dataset.starter;if(!Saga.open(id)||id===starter)return;const go=()=>{starter=id;saveMeta();showArsenal();panel.querySelector('[data-starter="'+id+'"]')?.classList.add('picked')};Fort.tick();id==='oliver'?Saga.pick(go):go()});Narrative.visit('heroes');
 }
 function initPegs(){pegs=[];Board.reset()}
 // Vertical base speed is 20% lower and does not increase with survival time.
@@ -967,8 +956,9 @@ function finish(){
 // Dejar la partida a medias: se guarda lo ganado, pero no cuenta como tumba ni como récord.
 function leave(){if(Practice.on)return;bankRun();Book.save();Goals.save()}
 function pause(){if(state!=='play')return;state='pause';dragging=false;overlay.classList.remove('hidden');
- panel.innerHTML='<h1>Pausa</h1>'+loadout()+'<button class="go" id="go">'+tile('play')+'Seguir</button><div class="duo"><button class="secondary guideBtn" id="guideBtn">'+tile('scroll')+'Cómo jugar</button><button class="secondary guideBtn" id="storyBtn" aria-pressed="'+Narrative.on+'">'+Narrative.label()+'</button></div>'+(Practice.on?'<button class="secondary guideBtn" id="foes">'+tile('skull')+'Otro jefe</button>':'')+(Coach.pending()?'<button class="secondary guideBtn" id="skipTips">Quitar consejos</button>':'')+'<div class="btnRow"><button class="secondary" id="restart">'+tile('redo')+'Reiniciar</button>'+optionButtons()+'</div><button class="secondary" id="quit">Volver al menú</button>';
- panel.querySelector('#go').onclick=()=>{state='play';overlay.classList.add('hidden')};panel.querySelector('#guideBtn').onclick=()=>Coach.guide(()=>{state='play';pause()});const talk=panel.querySelector('#storyBtn');talk.onclick=()=>{talk.setAttribute('aria-pressed',Narrative.toggle());talk.textContent=Narrative.label()};const tips=panel.querySelector('#skipTips');if(tips)tips.onclick=()=>{Coach.skip();tips.remove()};panel.querySelector('#restart').onclick=()=>{if(Practice.on)return Practice.again();leave();start()};panel.querySelector('#quit').onclick=()=>{leave();showBoards()};const foes=panel.querySelector('#foes');if(foes)foes.onclick=Practice.menu;bindOptions()}
+ Fort.open('pause',{title:'PAUSA',bare:true,html:loadout()+'<button class="fGo" id="go">Seguir</button>'+Fort.options()+Fort.row({id:'guideBtn',icon:'flag',text:'Cómo jugar'})+'<button class="fRow" id="storyBtn" aria-pressed="'+Narrative.on+'">'+Fort.icon('scroll')+'<b>Diálogos</b><em>'+(Narrative.on?'Sí':'No')+'</em></button>'+(Practice.on?Fort.row({id:'foes',icon:'skull',text:'Otro jefe'}):'')+(Coach.pending()?'<button class="fBtn wide" id="skipTips">Quitar consejos</button>':'')+'<div class="fGrid two"><button class="fBtn wide" id="restart">Reiniciar</button><button class="fBtn wide" id="quit">Ir al menú</button></div>'});
+ const again=()=>{state='play';pause()},on=(id,f)=>{const e=panel.querySelector('#'+id);if(e)e.onclick=f};Fort.bindOptions(again);
+ on('go',()=>{state='play';overlay.classList.add('hidden')});on('guideBtn',()=>Coach.guide(again));on('storyBtn',()=>{Narrative.toggle();again()});on('skipTips',()=>{Coach.skip();again()});on('restart',()=>{if(Practice.on)return Practice.again();leave();start()});on('quit',()=>{leave();showBoards()});on('foes',Practice.menu)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(['play','talk','upgrade','pause','relic','chest','path'].includes(state)){Progress.deposit();Book.save();Goals.save()}pause()}});
 function bomb(){if(special<100||state!=='play'||cannonLevels.wave===0)return;special=0;usedSpecial++;flash=.32;shake=.35;combo('¡NOVA!');for(let e of [...enemies])if(!e.dead){particle(e.x,e.y,'#ffd392',7);if(cannonLevels.frost&&e.type!=='boss')e.frozen=Math.max(e.frozen,2);hurt(e,5.5*Math.pow(damage/3,.82))}sound(100,.07,.35)}
 // Losing a life shoves the whole machine back, and hits every toy for 35% of its health,
@@ -1584,4 +1574,4 @@ function paint(ts){if(ts>lastTs&&ts-lastTs<50)refresh+=(ts-lastTs-refresh)*.05;l
 function frame(ts){requestAnimationFrame(frame);let delta=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(state==='play'&&slowmo>0){slowmo=Math.max(0,slowmo-delta);delta*=.35}if(state==='play'&&Bosses.intro>0){Bosses.intro-=delta;acc=0}else if(state==='play'){acc+=delta;while(acc>=1/120&&state==='play'){update(1/120);acc-=1/120;if(state==='play'&&xp>=need&&Moments.free())showCannonUpgrade()}}else{acc=0;if(Pocket.on)Coach.tick(ts/1000);if(Pocket.on)Pocket.figures(panel,ts/1000,calmMotion)}paint(ts)}
 initPegs();resize();Splash.show();requestAnimationFrame(frame);
 </script>
-<script src="./narrative.js"></script><script src="./cartoon-loader.js"></script></body></html>
+<script src="./fort.js"></script><script src="./narrative.js"></script><script src="./cartoon-loader.js"></script></body></html>

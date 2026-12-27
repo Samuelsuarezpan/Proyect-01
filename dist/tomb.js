@@ -10,7 +10,7 @@ const Tomb=(()=>{
  function html(s,o={}){secs=Math.floor(s);note=o.note||'';record=!!o.record;hero='h:'+starter;H=document.querySelector('#game').clientHeight>640?206:158;GROUND=H-24;return '<div class="tomb" role="img" aria-label="Has aguantado '+clock(secs)+'. '+note+'">'+Moments.canvas('tumba',W,H)+'</div><div class="bigTime" hidden>'+clock(secs)+'</div>'}
  // `still`: ya grabada, al volver del taller.
  function open(still){
-  born=performance.now()-(still?9000:0);const c=panel.querySelector('.tomb canvas');if(H>158&&panel.scrollHeight>panel.clientHeight+1){H=158;GROUND=H-24;c.height=H;c.style.setProperty('--h',H)}Moments.open('mMuerte');const el=panel.querySelector('.tomb'),live=()=>state==='end'&&el.isConnected&&overlay.classList.contains('mMuerte');overlay.classList.toggle('now',!!still||calmMotion);if(still)return;
+  Fort.leave();born=performance.now()-(still?9000:0);const c=panel.querySelector('.tomb canvas');if(H>158&&panel.scrollHeight>panel.clientHeight+1){H=158;GROUND=H-24;c.height=H;c.style.setProperty('--h',H)}Moments.open('mMuerte');const el=panel.querySelector('.tomb'),live=()=>state==='end'&&el.isConnected&&overlay.classList.contains('mMuerte');overlay.classList.toggle('now',!!still||calmMotion);if(still)return;
   Chip.fx('over');if(calmMotion)return;const at=(s,f)=>setTimeout(()=>{if(live()&&!overlay.classList.contains('now'))f()},s*1000);
   at(HIT,()=>{sound(44,.24,.6);sound(70,.16,.3);const g=document.querySelector('#game');g.classList.remove('thud');void g.offsetWidth;g.classList.add('thud')});
   for(let i=0;i<7;i++)at(CUT[0]+i*.14,()=>sound(1500+i%2*300,.03,.04));at(CUT[1],()=>{sound(90,.12,.3);if(record)Chip.fx('record')});
@@ -58,5 +58,7 @@ const Tomb=(()=>{
   }
   const k=(t-HIT)/.6;if(k>=0&&k<1)for(let j=0;j<10;j++){const s=j%2?1:-1,r=Math.round((7-j*.4)*(1-k));if(r>0)disc(g,j%3?3:2,Math.round(W/2+s*(64+k*(18+j*3))),Math.round(H-20-j%4*5*k-k*8),r)}
  }
- return {html,open,draw,now,SHOW};
+ // La lápida pintada, para el cementerio: devuelve dónde cae su centro.
+ function paint(g,id,c){if(!art.complete||!art.naturalWidth)return 0;const i=heroIndex['h:'+id]??0;g.imageSmoothingEnabled=false;for(const y of [0,206])g.drawImage(art,i*W,y,W,206,c-118,0,W,206);return [127,121,119][i]}
+ return {html,open,draw,paint,now,SHOW};
 })();

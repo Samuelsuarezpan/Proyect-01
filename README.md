@@ -1,8 +1,19 @@
-# Pocket Siege — V1.07
+# Pocket Siege — V1.08
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.08 · Fortaleza
+
+Todos los menús comparten un sistema visual: `dist/fort.js`. No cambian precios, habilidades, estadísticas, desbloqueos, mecánicas ni datos guardados.
+
+- **Navegación:** Inicio, Héroes, Taller y Archivo están siempre abajo. Misiones, Bestiario, Trofeos, Tumbas y Recuerdos cuelgan del Archivo. Las pantallas secundarias llevan «Volver» arriba a la izquierda y los Ajustes están arriba a la derecha.
+- **Pantalla nueva:** `Fort.open(id,{title,tab,back,html,…})`. Pone cabecera de almenas, cuerpo desplazable, navegación o Volver y el movimiento de entrada.
+- **Piezas:** `Fort.row`, `Fort.art` (dibujos en lienzo), `Fort.face`, `Fort.pips`, `Fort.bar`, `Fort.ask` (confirmación) y `Fort.options` (sonido, control y diálogos; las usan Ajustes y Pausa).
+- **Tamaños:** dentro del CSS de `fort.js`, `8p` son 8 píxeles de la consola. `--tap` mantiene los botones en unos 44 px reales.
+- **Al salir de un menú:** `Fort.leave()` retira el estilo antes de que otra pantalla se mida.
+- Subir de nivel, cofre, reliquia, caminos y la lápida final conservan su diseño.
 
 ## V1.07 · Puño de armadura
 
