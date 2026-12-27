@@ -1,8 +1,16 @@
-# Pocket Siege — V1.05
+# Pocket Siege — V1.06
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.06 · Encendido
+
+Al abrir el juego: **ECHO SYSTEMS → intro → splash → menú** (`opening()` en `splash.js`).
+
+- La primera vez la intro lleva los diálogos de Oliver y se pasa tocando. Las demás veces sale sola, sin texto, unos 3 segundos; un toque la salta. El nombre de la compañía también se puede saltar.
+- Los pasos están en `scenes` de `story-texts.js`: `boot`, `hello`, `intro` y `short`. El rótulo es `marca` en `scenes-art.js`.
+- Los dibujos se cargan mientras tanto.
 
 ## V1.05 · Dos mundos
 

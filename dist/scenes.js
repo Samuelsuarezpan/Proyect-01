@@ -5,7 +5,7 @@ const Scene=(()=>{
  const now=()=>performance.now()/1000,say=t=>Narrative.say(t);
  function build(){if(root)return;view=document.createElement('canvas');view.id='sceneView';view.setAttribute('aria-hidden','true');g=view.getContext('2d',{willReadFrequently:true});overlay.after(view);
   root=document.createElement('button');root.id='sceneTap';root.type='button';root.setAttribute('aria-label','Continuar');game.append(root);
-  root.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();tap()});root.addEventListener('keydown',e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap()}})}
+  root.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();beginAudio();tap()});root.addEventListener('keydown',e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap()}})}
  // Un punto del dibujo = un píxel de la pantalla.
  function fit(){const lp=parseFloat(getComputedStyle(game).getPropertyValue('--lp'))||1,s=overlay.style,w=Math.max(1,Math.round(parseFloat(s.width)/lp)),h=Math.max(1,Math.round(parseFloat(s.height)/lp));if(w!==W||h!==H){W=view.width=w;H=view.height=h}view.style.left=s.left;view.style.top=s.top;view.style.width=s.width;view.style.height=s.height}
  const lines=(t,max)=>{const o=[''];for(const w of t.split(' ')){const a=o.length-1;if(o[a]&&(o[a]+' '+w).length>max)o.push(w);else o[a]+=(o[a]?' ':'')+w}return o};
@@ -26,7 +26,7 @@ const Scene=(()=>{
   root.focus({preventScroll:true});if(!raf)draw();
   clearTimeout(timer);if(step.wait&&!step.say)timer=setTimeout(go,step.wait*1000*(calmMotion?.6:1))}
  let timer=0;
- function tap(){if(!on||!step)return;if(step.wait&&!step.say){if(Saga.done.end&&ready())go();return}if(!ready())return;const t=step.cap||step.who&&step.say;if(t&&shown<say(t).length){born-=9;return}if(!step.who&&step.say&&Narrative.finish())return;go()}
+ function tap(){if(!on||!step)return;if(step.wait&&!step.say){if((step.skip||Saga.done.end)&&ready())go();return}if(!ready())return;const t=step.cap||step.who&&step.say;if(t&&shown<say(t).length){born-=9;return}if(!step.who&&step.say&&Narrative.finish())return;go()}
  function play(steps,end,o={}){build();if(on)return;on=true;list=steps;n=-1;done=end;artBorn=0;art='negro';song=o.song??null;back=state;state='scene';if(back==='play')Chip.soft(true);view.classList.add('on');root.classList.add('on');go()}
  function finish(){on=false;clearTimeout(timer);cancelAnimationFrame(raf);raf=0;Narrative.bubble(null);root.classList.remove('on');root.blur();view.classList.remove('on');dragging=false;dragId=null;state=['end','play'].includes(back)?back:'menu';Chip.soft(false);const f=done;done=null;step=null;f?.()}
  // Fundido a negro al acabar la partida final.

@@ -7,13 +7,23 @@ const Splash=(()=>{
  const lerp=(a,b,t)=>a+(b-a)*t,clamp01=t=>Math.max(0,Math.min(1,t));
  const ease=t=>1-(1-clamp01(t))**3;
  const load=url=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url});
+ /* Encendido: la compañía, la intro y después el splash. La primera vez Oliver habla; luego la intro va sola, corta y se
+    salta con un toque. */
+ async function opening(){if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));
+  const first=Saga.due()==='intro',S=StoryTexts.scenes;
+  await Promise.race([Promise.all([8,16,32].map(n=>document.fonts?.load(n+'px "Toy Pixel '+n+'"'))),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
+  await new Promise(r=>Scene.play(first?[...S.boot,...S.hello,...S.intro]:[...S.boot,...S.short],r));
+  if(first){Saga.done.intro=1;Saga.save()}state='splash';return first}
  async function show(){
   state='splash';overlay.classList.remove('hidden');overlay.classList.add('splashOn');
+  // Los archivos del splash se piden ya, mientras salen la compañía y la intro.
+  const files=Promise.race([Promise.all([load('./pocket-splash.webp'),load('./pocket-splash-layers.webp'),fetch('./pocket-splash-layers.json').then(r=>{if(!r.ok)throw Error('Missing splash layers');return r.json()})]),new Promise(r=>setTimeout(r,9000)).then(()=>{throw Error('Splash timeout')})]);files.catch(()=>{});
+  panel.innerHTML='';const first=await opening();if(done)return;
   panel.innerHTML='<button id="splash" aria-label="Pocket Siege. Toca para empezar"><canvas class="siegeSplash" aria-hidden="true"></canvas><b class="splashLoading">Cargando</b></button>';
   const el=panel.firstChild,canvas=el.querySelector('canvas'),loading=el.querySelector('b');
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   let art,layers,meta;
-  try{[art,layers,meta]=await Promise.race([Promise.all([load('./pocket-splash.webp'),load('./pocket-splash-layers.webp'),fetch('./pocket-splash-layers.json').then(r=>{if(!r.ok)throw Error('Missing splash layers');return r.json()})]),wait(9000).then(()=>{throw Error('Splash timeout')})])}catch(e){return leave()}
+  try{[art,layers,meta]=await files}catch(e){return leave()}
   if(done)return;
   const scene=document.createElement('canvas');const g=scene.getContext('2d',{alpha:false}),out=canvas.getContext('2d',{alpha:false});
   const W=meta.width,H=meta.height,SKY=88;
@@ -78,7 +88,7 @@ const Splash=(()=>{
   raf=requestAnimationFrame(paint);
   const t=performance.now();while(!window.cartoonArt&&performance.now()-t<12000&&!done)await wait(60);
   await wait(Math.max(0,(calmMotion?0:1150)-(performance.now()-t)));if(done)return;
-  ready=true;Narrative.emit('console:boot');loading.hidden=true;el.classList.add('ready');el.onclick=()=>{if(done||stop)return;stop=true;cancelAnimationFrame(raf);el.classList.add('go');beginAudio();Chip.fx('start');setTimeout(leave,calmMotion?0:220)};el.focus({preventScroll:true});
+  ready=true;if(!first)Narrative.emit('console:boot');loading.hidden=true;el.classList.add('ready');el.onclick=()=>{if(done||stop)return;stop=true;cancelAnimationFrame(raf);el.classList.add('go');beginAudio();Chip.fx('start');setTimeout(leave,calmMotion?0:220)};el.focus({preventScroll:true});
  }
  function leave(){if(done)return;done=true;cancelAnimationFrame(raf);overlay.classList.remove('splashOn');showBoards()}
  return {show,get done(){return done}}

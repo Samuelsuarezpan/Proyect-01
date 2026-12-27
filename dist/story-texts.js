@@ -127,6 +127,10 @@ const StoryTexts={
  /* CAPÍTULOS: pasos en orden. art: ilustración (scenes-art.js), se queda hasta la siguiente · wait: segundos en silencio
     say: burbuja de Oliver fuera de la pantalla · who+say: cuadro dentro · cap: texto narrado · title: rótulo grande */
  scenes:{
+  // Al encender: boot (la compañía) → hello + intro la primera vez, short las demás → splash → menú.
+  boot:[{art:'marca',wait:2.8,skip:true}],
+  hello:[{say:'¡Por fin puedo estrenar mi consola!',id:'t-boot'}],
+  short:[{art:'castillo',wait:3.2,skip:true}],
   intro:[{art:'castillo',say:'¡Hala! ¡Un castillo!'},{say:'¿Y esos de ahí abajo?'},{say:'¡Vienen hacia aquí!'}],
   arthur:[{art:'lapidas:1',wait:4.5},{say:'Abuelo…'},{wait:1.8},{say:'¿Por qué está tu lápida aquí?'},{wait:4},{art:'heroe:impact',title:['NEW HERO','UNLOCKED','{padre}']}],
   eleanor:[{art:'heroe:rapid',title:['NEW HERO','UNLOCKED','{madre}']},{say:'{madre}…'},{say:'Se llama como mamá.'}],
@@ -180,7 +184,7 @@ const StoryTexts={
 
  // ---- MENÚS ----
  pack({cat:'reaction',where:['menu'],group:'menu',calm:4,cool:60,rest:0,max:4,wait:5},[
-  ['m-boot','console:boot','¡Enciéndete, enciéndete!',{where:['splash'],act:1,after:['t-boot'],wait:9,free:true}],
+  ['m-boot','console:boot','¡Venga, empieza ya!',{where:['splash'],act:1,after:['t-boot'],wait:9,free:true}],
   ['m-boot2','console:boot','Me encanta cuando suena la música.',{where:['splash'],act:[1,2],after:['t-boot'],wait:9,free:true}],
   ['m-otros','screen:heroes','¿Quiénes serán los otros dos?',{act:1,max:2,pri:8}],
   ['a1-sombrero',['hero:pick:normal','screen:heroes@2'],'¡Mira qué sombrero!',{act:1,max:2,pri:6}],

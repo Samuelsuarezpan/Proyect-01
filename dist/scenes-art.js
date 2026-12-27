@@ -20,6 +20,12 @@ const SceneArt=(()=>{
  const hero=(g,id,x,feet,t)=>(id==='oliver'?Oliver.draw(g,Oliver.idle(still(t)),x,feet,2/3,1.5):SiegeMotion.hero(g,id,{t:still(t),rate:1,fireTimer:.5},x,feet,2/3)||Pocket.sprite(g,window.cartoonArt,'h:'+id,Math.floor(still(t)/1.6%1*24),x,feet,1));
  const art={
   negro(g,w,h){B(g,0,0,0,w,h)},
+  // Encendido de la consola: baja el nombre de la compañía y, al llegar, suelta su eco.
+  marca(g,w,h,t){B(g,2,0,0,w,h);const cx=w/2,cy=Math.round(h*.44),k=calmMotion?1:cl(t/1.1),y=Math.round(-30+(cy+30)*k),[a,b]=StoryTexts.console.maker.split(' '),e=t-1.1;
+   if(k>=1&&!calmMotion)for(let i=0;i<3;i++){const r=(e-i*.22)*150+40;if(r>95&&r<230)for(let j=0;j<72;j++){const q=j*Math.PI/36;B(g,r<150?0:1,cx+Math.cos(q)*r,cy+10+Math.sin(q)*r*.7,2,2)}}
+   // Letras de bloque, dibujadas a mano: trazo de 9 puntos.
+   const L={E:[[0,0,9,46],[0,0,34,9],[0,18,28,9],[0,37,34,9]],C:[[4,0,30,9],[0,4,9,38],[4,37,30,9]],H:[[0,0,9,46],[25,0,9,46],[0,18,34,9]],O:[[4,0,26,9],[4,37,26,9],[0,4,9,38],[25,4,9,38]]},x0=Math.round(cx-(a.length*42-8)/2);
+   [...a].forEach((c,i)=>(L[c]||[]).forEach(([X,Y,W,H])=>B(g,0,x0+i*42+X,y-23+Y,W,H)));if(k>=1){B(g,0,cx-80,cy+31,160,2);txt(g,b.split('').join(' '),cx,cy+50,32,0)}},
   // El tablero se apaga de arriba abajo y queda en negro.
   cierra(g,w,h,t){if(calmMotion||t>1.3)return B(g,0,0,0,w,h);const k=Math.floor(h*cl(t/1.3)/8)*8;B(g,0,0,0,w,k);for(let y=k;y<k+24;y+=2)for(let x=(y/2%2)*2;x<w;x+=4)B(g,0,x,y,2,2)},
   lapidas(g,w,h,t,n){n=+n;const end=Saga.done.end,ground=Math.round(h*.8),t0=1.1,gap=n>1?2.1:0;B(g,0,0,0,w,h);disc(g,2,Math.round(w*.8),Math.round(h*.13),13);disc(g,0,Math.round(w*.8)-6,Math.round(h*.13)-4,12);
