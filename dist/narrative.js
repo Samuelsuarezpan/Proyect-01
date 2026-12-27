@@ -111,7 +111,7 @@ const Narrative=(()=>{
  function finish(){clearInterval(typing);if(!ink)return false;const had=ink[1].textContent!=='';ink[0].textContent=ink[2];ink[1].textContent='';box.classList.add('full');return had}
  function make(){if(!box){box=document.createElement('div');box.id='story';box.setAttribute('role','status');game.append(box)}}
  // Burbuja de las escenas (scenes.js): sin reloj ni cola.
- function bubble(t){make();hot=null;if(now&&!now.scene&&now.real>.8)close(true);if(!t){if(now?.scene)now=null;clearInterval(typing);box.classList.remove('on','stop');return}now={id:null,scene:true,stop:true,pages:[t],real:0,t:0,ms:9e9,at:state};box.classList.add('stop','on');put(t)}
+ function bubble(t){make();hot=null;if(now&&!now.scene&&now.real>.8)close(true);veil?.classList.remove('on');if(!t){if(now?.scene)now=null;clearInterval(typing);box.classList.remove('on','stop');return}now={id:null,scene:true,stop:true,pages:[t],real:0,t:0,ms:9e9,at:state};box.classList.add('stop','on');put(t)}
  function open(l,stop=!!l.stop){make();
   const pages=[].concat(l.text).map(q=>Array.isArray(q)?q:say(q)),t=pages[0];const kid=l.kind==='in'||act()===5&&state==='play'&&l.kind!=='out',step=l.on?.find(k=>k.startsWith('coach:show:'));now={id:l.id,l,t:0,ms:l.ms||clamp((live(l)?1.5:1.8)+t.length*.06,live(l)?2.2:2.8,6.5),real:0,stop,pages,in:kid,who:kid?T.names[l.who||'nene']:'',now:l.now,guide:step?.slice(11),at:state};if(now.guide)guided=now.guide;
   box.classList.toggle('stop',now.stop);box.classList.add('on');put(t);if(now.stop)hold()}
@@ -125,7 +125,7 @@ const Narrative=(()=>{
   if(state==='play'){state='talk';dragging=false;dragId=null;if(!now.l?.must)stops++}
   now.at=state;veil.classList.add('on');veil.focus({preventScroll:true})}
  // Un instante sin hacer caso al dedo, para no saltársela sin querer.
- function tap(){if(!now?.stop||now.real<.6)return;if(finish())return;now.pages.shift();if(now.pages.length){now.real=0;put(now.pages[0]);return}close(true)}
+ function tap(){if(now?.scene){veil?.classList.remove('on');return Scene.tap()}if(!now?.stop||now.real<.6)return;if(finish())return;now.pages.shift();if(now.pages.length){now.real=0;put(now.pages[0]);return}close(true)}
  function free(){veil?.classList.remove('on');veil?.blur();if(state==='talk')state='play'}
  function close(done){const l=now;now=null;if(l?.stop)free();box?.classList.remove('on');if(!l)return;
   breath=T.pace.breath;if(l.id==='_aim'){next.memory=Math.max(next.memory||0,clock+8);next.reaction=Math.max(next.reaction||0,clock+3);return}
@@ -159,7 +159,7 @@ const Narrative=(()=>{
  let tock=performance.now();setInterval(()=>{const t=performance.now(),dt=Math.min(.5,(t-tock)/1000);tock=t;try{step(dt)}catch(e){console.warn('Historia:',e)}},200);
  for(const k of ['pointerdown','pointermove'])window.addEventListener(k,e=>{if(k==='pointerdown'||finger)finger={x:e.clientX,y:e.clientY}},{passive:true,capture:true});
  for(const k of ['pointerup','pointercancel'])window.addEventListener(k,()=>finger=null,{passive:true,capture:true});
- window.addEventListener('resize',()=>setTimeout(()=>{place();if(now?.stop)hold()},60));
+ window.addEventListener('resize',()=>setTimeout(()=>{place();if(now?.stop&&!now.scene)hold()},60));
  // --- Ajustes ---
  function toggle(){on=!on;if(!on){if(now)close(false);queue=[];hot=null}save();return on}
  function wipe(){runs=stops=breath=0;shown={};last={};at={};next={};hot=null;aim=null;screen='';met.clear();guided='';queue=[];snap=null;if(now){now=null;free();box.classList.remove('on')}save()}
