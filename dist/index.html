@@ -235,7 +235,7 @@ const rooms=[
 ];
 // The display font reads best in sentence case.
 const nice=t=>{const q=String(t).toLowerCase(),i=q.search(/[a-záéíóúñ]/);return i<0?q:q.slice(0,i)+q[i].toUpperCase()+q.slice(i+1)};
-const VERSION='V1.20';
+const VERSION='V1.21';
 // Botón provisional «Probar bolas nuevas» (style.js). En el enlace público va en false.
 const TRY_BALLS=true;
 const calmMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -707,7 +707,7 @@ function pinballImpact(b,p,nx,ny,fresh){
 // Piezas que se notan con solo tocarlas; las demás avisan cuando hacen su efecto.
 const TOUCHY=new Set(['bumper','magnet','spinner','triangle','elastic','boost','multiplier','elemental','bankpeg','deflect','fragile']);
 function hitFixedPeg(b,p){
- if(p.broken||b.captured||Style.skip(b,p))return;let contact=pinContact(b,p);if(!contact)return;
+ if(p.broken||b.captured)return;let contact=pinContact(b,p);if(!contact)return;
  let {nx,ny}=contact;
  // Correct overlap without counting a second bounce when moving away.
  b.x=contact.x;b.y=contact.y;
@@ -1129,7 +1129,7 @@ function solidEnemyHit(b,x0,y0){
  if(!b.contacts.has(e)||b.life-b.contacts.get(e)>=.11){
   b.contacts.set(e,b.life);
   const wasAlive=!e.dead;if(wasAlive)ballImpact(e,b);
-  onBounce(b,e);afterEnemyImpact(b,e,nx,ny,wasAlive&&e.dead);Style.stick(b,e);
+  onBounce(b,e);afterEnemyImpact(b,e,nx,ny,wasAlive&&e.dead);
   if(blast){for(const near of enemies)if(near!==e&&!near.dead&&Math.hypot(near.x-e.x,near.y-e.y)<45)hurt(near,b.power*blast*.7,b)}
  }
  return true;
@@ -1176,14 +1176,14 @@ function update(dt){
  for(let b of balls){if(b.captured)continue;b.life+=dt;
  for(let p of pegs){if(p.broken||p.kind!=='magnet'||p.disabled>0||p.y>FLOOR)continue;let dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy);if(d>p.r+b.r+2&&d<70){b.vx=clamp(b.vx+dx/d*220*(1-d/80)*dt,-340,340);b.vy+=dy/d*180*(1-d/80)*dt}}
  for(let e of enemies){if(e.type!=='magnetic'||e.dead||e.frozen>0)continue;let dx=e.x-b.x,dy=e.y-b.y,d=Math.hypot(dx,dy);if(d<102&&d>10){b.vx=clamp(b.vx+dx/d*440*(1-d/125)*dt,-340,340);b.vy+=dy/d*160*dt}}
- Arsenal.steer(b,dt);const prevX=b.x,prevY=b.y;b.vx=clamp(b.vx+Worlds.wind*dt,-390,390);b.vy=Style.fall(b,dt);b.x+=b.vx*dt;b.y+=b.vy*dt;solidEnemyHit(b,prevX,prevY);b.hit=Math.max(0,b.hit-dt);if(b.x<LEFT+b.r){b.x=LEFT+b.r;b.vx=Math.abs(b.vx)*Worlds.wall;Relics.wall(b)}if(b.x>RIGHT-b.r){b.x=RIGHT-b.r;b.vx=-Math.abs(b.vx)*Worlds.wall;Relics.wall(b)}Style.over(b)||Divide.ball(b);Events.ball(b);Relics.floor(b);Style.floor(b);
+ Arsenal.steer(b,dt);const prevX=b.x,prevY=b.y;b.vx=clamp(b.vx+Worlds.wind*dt,-390,390);b.vy=Style.fall(b,dt);b.x+=b.vx*dt;b.y+=b.vy*dt;solidEnemyHit(b,prevX,prevY);b.hit=Math.max(0,b.hit-dt);if(b.x<LEFT+b.r){b.x=LEFT+b.r;b.vx=Math.abs(b.vx)*Worlds.wall;Relics.wall(b)}if(b.x>RIGHT-b.r){b.x=RIGHT-b.r;b.vx=-Math.abs(b.vx)*Worlds.wall;Relics.wall(b)}Divide.ball(b);Events.ball(b);Relics.floor(b);Style.floor(b);
  if(b.y<TOP+b.r&&b.vy<0){b.y=TOP+b.r;b.vy=Math.abs(b.vy)*.8;b.vx=clamp(b.vx+rnd(-30,30),-260,260)}
  collectGems(b);
  if(!enemies.some(e=>!e.dead&&!e.phased&&b.through!==e&&Math.hypot(b.x-e.x,b.y-e.y)<b.r+e.r))for(let p of pegs)if(p.fixed&&p.y-p.r<FLOOR+4&&p.y+p.r>DANGER)hitFixedPeg(b,p);
  if(b.captured)continue;
  for(let root of roots){if(root.hp<=0)continue;let dx=b.x-root.x,dy=b.y-root.y,d=Math.hypot(dx,dy);if(d<b.r+root.r&&d>.01){root.hp-=b.power;let nx=dx/d,ny=dy/d;b.x=root.x+nx*(b.r+root.r+.5);b.y=root.y+ny*(b.r+root.r+.5);let dot=b.vx*nx+b.vy*ny;if(dot<0){b.vx-=1.7*dot*nx;b.vy-=1.7*dot*ny}particle(root.x,root.y,'#b2d990',5)}}
  // Pegs, walls and crowded enemy rows can push a ball into an adjacent body.
- for(let collisionPass=0;collisionPass<5;collisionPass++){if(!solidEnemyHit(b,b.x,b.y))break}Style.over(b)||Divide.ball(b);
+ for(let collisionPass=0;collisionPass<5;collisionPass++){if(!solidEnemyHit(b,b.x,b.y))break}Divide.ball(b);
  if(Math.floor(b.life*60)%3===0){b.trail.push([b.x,b.y]);if(b.trail.length>5)b.trail.shift()}}
  processExplosions();roots=roots.filter(r=>r.hp>0&&!r.owner.dead);gems=gems.filter(g=>!g.gone&&(!g.rare||g.age<22));for(const b of balls)if(!b.captured&&b.y>=FLOOR+55)Arsenal.fallen(b);balls=balls.filter(b=>!b.captured&&b.y<FLOOR+55&&b.life<maxBallLife(b));for(let b of pinReleaseQueue){if(balls.length>=42)break;b.captured=false;balls.push(b)}pinReleaseQueue=[];enemies=enemies.filter(e=>!e.dead);pegs=pegs.filter(p=>p.fixed&&!p.broken&&p.y+p.r>DANGER);for(let p of pegs){if(p.host){p.x=p.host.x;p.y=p.host.y}}reinforce(dt);
  for(let f of fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=dt*180;f.l-=dt}fx=fx.filter(f=>f.l>0);for(let l of labels){l.y-=dt*37;l.l-=dt}labels=labels.filter(l=>l.l>0);
@@ -1544,7 +1544,7 @@ function draw(){
  for(let q of bossShots){ctx.strokeStyle=q.color;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(q.x-q.vx*.12,q.y-q.vy*.12);ctx.lineTo(q.x,q.y);ctx.stroke();circle(q.x,q.y,10,q.color,ink,2);circle(q.x-2,q.y-2,4,'#fff6de')}
  if(Pocket.on)for(const b of balls)Pocket.shade(ctx,b.x+2,b.y+b.r+6,b.r*.8,canvas.width/W);
  for(let b of balls){if(Pocket.on){Style.draw(b)||Pocket.ball(ctx,b,canvas.width/W);continue}{let c=ballColor(b);ctx.strokeStyle=c;ctx.lineCap='round';for(let i=0;i<b.trail.length;i++){let q=b.trail[i+1]||[b.x,b.y],k=(i+1)/b.trail.length;ctx.globalAlpha=k*.42;ctx.lineWidth=b.r*1.7*k;ctx.beginPath();ctx.moveTo(b.trail[i][0],b.trail[i][1]);ctx.lineTo(q[0],q[1]);ctx.stroke()}ctx.lineCap='butt'}ctx.globalAlpha=1;if(useSprites){let c=b.explosive?'#ff8e69':b.frost?'#8fdaf8':b.venom?'#94d45d':b.split||b.child?'#c297e8':b.electric?'#ffdf55':'#f2cd71';let gr=ctx.createRadialGradient(b.x-b.r*.38,b.y-b.r*.45,.5,b.x,b.y,b.r*1.13);gr.addColorStop(0,'#fffde8');gr.addColorStop(.40,c);gr.addColorStop(1,'#665b6e');circle(b.x+1,b.y+3,b.r+1,'#27404988');circle(b.x,b.y,b.r+1.5,c,'#a97a41',.6);circle(b.x-b.r*.22,b.y-b.r*.22,b.r*.6,'#fff1c5a0');circle(b.x-b.r*.31,b.y-b.r*.32,b.r*.23,'#fff8df')}else if(!use3D){circle(b.x,b.y+2,b.r+1,'#30284570');circle(b.x,b.y,b.r+1.5,b.explosive?'#ff9b72':b.frost?'#a6eeff':b.impact?'#87c9f8':b.venom?'#b5e87a':b.split||b.child?'#d9b2f6':b.heavy?'#b0c2d6':b.electric?'#fff567':b.metal?'#dce7f1':b.power>damage+.1?'#ffc856':ballLevel>=12?'#ffc0f3':ballLevel>=7?'#d7c9ff':ballLevel>=4?'#aaf4ff':'#ffef9a',ink,1.7);}if(b.chainHits>=2)circle(b.x,b.y,b.r+4,null,b.chainHits>=6?'#ff8fd4':b.chainHits>=4?'#ffc078':'#fff0a8',b.chainHits>=4?2.3:1.5);if(b.electric)circle(b.x,b.y,b.r+2,null,'#ffe269',1.4);if(!use3D&&!useSprites)circle(b.x-2,b.y-2,2.7,'#ffffe9')}
- Style.drawStuck();drawPowerEffects();
+ drawPowerEffects();
  if(Pocket.on){Fx.bolts();Fx.rings();Fx.bits()}else{
  for(let a of arcs){ctx.globalAlpha=Math.min(1,a.t*7);ctx.strokeStyle='#fff8a4';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo((a.x+a.x2)/2+7,(a.y+a.y2)/2-8);ctx.lineTo(a.x2,a.y2);ctx.stroke();ctx.globalAlpha=1}
  for(let r of rings){let t=1-r.t/r.max;ctx.globalAlpha=(1-t)*.65;circle(r.x,r.y,r.r*Math.max(.05,t),null,r.c,3);ctx.globalAlpha=1}

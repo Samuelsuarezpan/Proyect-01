@@ -1,8 +1,13 @@
-# Pocket Siege — V1.20
+# Pocket Siege — V1.21
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.21 · La Arquera vuelve al Plinko
+
+- Fuera la flecha que saltaba (V1.20): dejaba de ser un Plinko. Ahora su bola cae y rebota como siempre, y se parte en dos, una a cada lado, en el primer pivote; cada mitad, otra vez en el siguiente (`part` en `style.js`). Una bola acaba en cuatro, más pequeñas y flojas.
+- La bola de Oliver es casi negra, con brillo y estela marcada, para verla mejor.
 
 ## V1.20 · La flecha de la Arquera
 
