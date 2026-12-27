@@ -1,5 +1,5 @@
-/* Dibujo a píxel por código: formas sin suavizado en cuatro tonos, con contorno oscuro. Lo usan el dibujo PROVISIONAL de
-   Oliver (oliver.js), el jefe secreto (boss-forgotten.js) y las ilustraciones de la historia (scenes-art.js).
+/* Dibujo a píxel por código: formas sin suavizado en cuatro tonos, con contorno oscuro. Lo usan el jefe secreto
+   (boss-forgotten.js) y algunas ilustraciones de la historia (scenes-art.js).
    `s` es la escala: las medidas se escriben a tamaño 1 y se redondean al pintar. */
 const Pix=(()=>{
  const T=['#102c20','#35603b','#8bac50','#c7d98b'],RGB=T.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));

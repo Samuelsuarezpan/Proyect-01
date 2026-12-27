@@ -15,7 +15,7 @@ const Scene=(()=>{
   // Cada ilustración entra por franjas, como el cambio de pantalla de una consola vieja.
   const k=(t-artBorn)*2.2;if(!calmMotion&&k<1&&art!=='nada'&&art!=='pantalla'){g.fillStyle=Pix.T[0];for(let y=0;y<H;y+=8)g.fillRect(0,y,W,Math.ceil(8*(1-k)))}
   shown=calmMotion?999:Math.floor(q*34);if(step.cap)box(say(step.cap));if(step.who&&step.say)box(say(step.say),say('{'+step.who+'}'));
-  if(step.title&&q>.4){const L=step.title.map(say).filter(Boolean);L.forEach((s,i)=>Pocket.text(g,s,W/2,(L.length>1?H*.13:H*.1)+i*(L.length>1?20:0)+(i===L.length-1&&i?10:0),i===L.length-1?32:8,Pix.T[3],'center',1,Pix.T[0]))}
+  if(step.title&&q>.4&&art!=='heroe'){const L=step.title.map(say).filter(Boolean);L.forEach((s,i)=>Pocket.text(g,s,W/2,(L.length>1?H*.13:H*.1)+i*(L.length>1?20:0)+(i===L.length-1&&i?10:0),i===L.length-1?32:8,Pix.T[3],'center',1,Pix.T[0]))}
   if(ready()&&!step.wait&&(calmMotion||Math.floor(t*1.6)%2))Pocket.bitmap(g,'scene-next',()=>['3333333','.33333.','..333..','...3...'],W-18,H-(step.cap||step.who?17:9),1);
   raf=requestAnimationFrame(draw)}
  const ready=()=>now()-born>=(step?.title?1.4:.6);
@@ -27,7 +27,7 @@ const Scene=(()=>{
   clearTimeout(timer);if(step.wait&&!step.say)timer=setTimeout(go,step.wait*1000*(calmMotion?.6:1))}
  let timer=0;
  function tap(){if(!on||!step)return;if(step.wait&&!step.say){if((step.skip||Saga.done.end)&&ready())go();return}if(!ready())return;const t=step.cap||step.who&&step.say;if(t&&shown<say(t).length){born-=9;return}if(!step.who&&step.say&&Narrative.finish())return;go()}
- function play(steps,end,o={}){build();if(on)return;on=true;list=steps;n=-1;done=end;artBorn=0;art='negro';song=o.song??null;back=state;state='scene';if(back==='play')Chip.soft(true);view.classList.add('on');root.classList.add('on');go()}
+ function play(steps,end,o={}){build();if(on)return;SceneArt.warm();on=true;list=steps;n=-1;done=end;artBorn=0;art='negro';song=o.song??null;back=state;state='scene';if(back==='play')Chip.soft(true);view.classList.add('on');root.classList.add('on');go()}
  function finish(){on=false;clearTimeout(timer);cancelAnimationFrame(raf);raf=0;Narrative.bubble(null);root.classList.remove('on');root.blur();view.classList.remove('on');dragging=false;dragId=null;state=['end','play'].includes(back)?back:'menu';Chip.soft(false);const f=done;done=null;step=null;f?.()}
  // Fundido a negro al acabar la partida final.
  function fade(then){play([{art:'cierra',wait:2.4}],then)}

@@ -70,7 +70,7 @@ const StoryTexts={
   e2:{art:'amuleto',text:['Mamá tiene un colgante parecido.']},
   o3:{art:'pantalla',text:[['padre','¡Bien parado, escudero!'],['nene','¿Lo habéis visto?']]},
   o6:{art:'pantalla',text:[['madre','Ya casi no nos necesitas.'],['nene','Sí que os necesito.']]},
-  o8:{art:'pantalla',text:[['nene','Ya no quedan monstruos.'],['abuelo','Queda uno.']]}
+  o8:{art:'olvido',text:[['nene','Ya no quedan monstruos.'],['abuelo','Queda uno.']]}
  },
  // Frases que se dicen justo antes del capítulo si no habían salido.
  clues:{arthur:['m-arthur'],end:['fin-abuelo','fin-padre','fin-madre']},
@@ -133,11 +133,11 @@ const StoryTexts={
   hello:[{say:'¡Por fin puedo estrenar mi consola!',id:'t-boot'}],
   short:[{art:'castillo',wait:3.2,skip:true}],
   intro:[{art:'castillo',say:'¡Hala! ¡Un castillo!'},{say:'¿Y esos de ahí abajo?'},{say:'¡Vienen hacia aquí!'}],
-  arthur:[{art:'lapidas:1',wait:4.5},{say:'Abuelo…'},{wait:1.8},{say:'¿Por qué está tu lápida aquí?'},{wait:4},{art:'heroe:impact',title:['NEW HERO','UNLOCKED','{padre}']}],
-  eleanor:[{art:'heroe:rapid',title:['NEW HERO','UNLOCKED','{madre}']},{say:'{madre}…'},{say:'Se llama como mamá.'}],
+  arthur:[{art:'lapidas:1',wait:4.5},{say:'Abuelo…'},{wait:1.8},{say:'¿Por qué está tu lápida aquí?'},{wait:4},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']}],
+  eleanor:[{art:'heroe:rapid',title:['Nuevo héroe','desbloqueado','{madre}']},{say:'{madre}…'},{say:'Se llama como mamá.'}],
   family:[{art:'lapidas:3',wait:9},{say:'Mamá…'},{say:'Papá…'},{wait:4},{say:'¿Podemos seguir jugando?'}],
-  oliver:[{art:'nada',wait:1.2},{say:'¿Hay otro personaje?'},{light:true,wait:1.6},{say:'Espera…'},{say:'Ese soy yo.'},{art:'heroe:oliver',title:['NEW HERO','UNLOCKED','{nene}']}],
-  me:[{art:'nada',say:'Ahora me toca a mí.'},{art:'entra',wait:3.4},{who:'abuelo',say:'Te estábamos esperando.'}],
+  oliver:[{art:'nada',wait:1.2},{say:'¿Hay otro personaje?'},{light:true,wait:1.6},{say:'Espera…'},{say:'Ese soy yo.'},{art:'heroe:oliver',title:['Nuevo héroe','desbloqueado','{nene}']}],
+  me:[{art:'nada',say:'Ahora me toca a mí.'},{art:'entra',wait:3.4},{art:'llega',who:'abuelo',say:'Te estábamos esperando.'}],
   // El final entero ocurre en el castillo y bajo el árbol: lo que pasó de verdad solo se oye.
   end:[
    {art:'castillo:paz',wait:3.6},{cap:'El abuelo me regaló esta consola en Navidad.'},{cap:'Al día siguiente nos fuimos todos de viaje.'},

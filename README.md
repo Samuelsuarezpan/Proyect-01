@@ -1,8 +1,16 @@
-# Pocket Siege — V1.12
+# Pocket Siege — V1.13
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.13 · El arte de Oliver
+
+- Oliver usa ya su arte definitivo (`arte/oliver`): capucha remendada, capa y tirachinas, con 12 dibujos de animación más herido y derrotado. También sus caras, su tarjeta y su figura en las tumbas.
+- Las escenas de la historia son láminas: castillo sitiado, lápida de Arthur, las tres lápidas (se encienden de una en una, con su nombre y fecha), Oliver en la puerta, Arthur le recibe, la familia, el alba y el adiós. La sombra de The Forgotten sale antes del combate final.
+- «Nuevo héroe desbloqueado»: cinta, rayos, figura grande y nombre, para Thomas, Eleanor y Oliver.
+- `tools/oliver-pack.py` convierte las imágenes a los cuatro tonos exactos (`pocket-oliver.webp`, `pocket-scene-*.webp`). `scenes-art.js` ajusta cada lámina al ancho de la pantalla punto por punto: todos los píxeles miden lo mismo y no hay bordes borrosos.
+- Se sigue dibujando por código: el encendido (`marca`), el amuleto y el cierre.
 
 ## V1.12 · Tableros distintos en cada partida
 
