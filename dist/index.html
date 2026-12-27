@@ -235,7 +235,7 @@ const rooms=[
 ];
 // The display font reads best in sentence case.
 const nice=t=>{const q=String(t).toLowerCase(),i=q.search(/[a-záéíóúñ]/);return i<0?q:q.slice(0,i)+q[i].toUpperCase()+q.slice(i+1)};
-const VERSION='V1.16';
+const VERSION='V1.17';
 const calmMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 let ctx=mainCtx;Pocket.skin(Pocket.lowCtx);
 let FONT='"Germania One",ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif';

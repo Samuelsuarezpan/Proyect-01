@@ -1,8 +1,12 @@
-# Pocket Siege — V1.16
+# Pocket Siege — V1.17
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.17 · Orden de inicio
+
+Al abrir el juego: **ECHO SYSTEMS → splash → menú**. La primera vez que se pulsa JUGAR sale el inicio de la historia y, al acabar, empieza la partida. Hasta entonces Oliver no habla en los menús (`Saga.fresh`). Quien ya ha jugado no la vuelve a ver, salvo que borre el progreso. Esto sustituye al orden de la V1.06.
 
 ## V1.16 · Guardado seguro y pistas
 

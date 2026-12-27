@@ -39,7 +39,7 @@ const Narrative=(()=>{
  const beats=(a,b)=>{const x=due(a),y=due(b);return x!==y?x:rank(a)!==rank(b)?rank(a)>rank(b):pri(a)>pri(b)};
  /* Un suceso puede dejar una frase de historia en la cola y, aparte, una del momento. De las posibles del momento sale la de
     más categoría y prioridad; entre iguales, la que menos se ha oído. */
- function emit(name,detail=''){if(!on||Practice.on&&state!=='menu')return null;const near=index.get(name+':'+detail),wide=detail===''?null:index.get(name);if(!near&&!wide&&!index.has(name))return null;
+ function emit(name,detail=''){if(!on||Practice.on&&state!=='menu'||state!=='play'&&Saga.fresh())return null;const near=index.get(name+':'+detail),wide=detail===''?null:index.get(name);if(!near&&!wide&&!index.has(name))return null;
   const p=act();let story=null,now_=null;
   for(const list of [detail===''?index.get(name):near,wide])for(const [l,from] of list||[]){if(runs<from||!fits(l,p))continue;
    if(!live(l)){if(!queue.includes(l.id)&&queue.length<T.pace.queue&&(!story||pri(l)>pri(story)))story=l;continue}
@@ -61,7 +61,7 @@ const Narrative=(()=>{
   if(starter!==s.hero){s.hero=starter;emit('hero:pick',starter)}
   if(Progress.castle!==s.castle){if(Progress.castle>s.castle)emit('castle:grow',Progress.castle);s.castle=Progress.castle}
   if(state==='end'){if(s.state!=='end'){ended=performance.now();s.lost=true;emit('run:lost')}s.time=Infinity}
-  else if(state==='menu'){if(s.state!=='menu')emit('menu');s.time=Infinity;const m=!!panel.querySelector('#go');if(m&&!s.home){aim=Saga.aim(true);goal=aim?.text;breath=Math.min(breath,.7);next.memory=Math.min(next.memory||0,clock+.7)}if(!m&&aim){aim=null;if(now?.id==='_aim')close(true)}s.home=m}
+  else if(state==='menu'){if(s.state!=='menu')emit('menu');s.time=Infinity;const m=!!panel.querySelector('#go');if(m&&!s.home){aim=Saga.fresh()?null:Saga.aim(true);goal=aim?.text;breath=Math.min(breath,.7);next.memory=Math.min(next.memory||0,clock+.7)}if(!m&&aim){aim=null;if(now?.id==='_aim')close(true)}s.home=m}
   else if(state==='play'){
    if(time<s.time){if(now?.id==='_aim')close(true);runs++;stops=lulls=0;said={};spoke=clock;breath=.4;if(!hot?.l.where.includes('play'))hot=null;next={memory:clock+T.pace.first,reaction:clock+8,tutorial:clock};Object.assign(s,{types:new Set(),relics:new Set(),world:-1,boss:null,wounds:Wound.count,life,kills,hordes:0,doors:0,gold:0,shot:0,combo:0,big:0,near:0});save();if(s.lost){s.lost=false;emit('run:again')}emit('run:start');aim=Saga.aim();if(aim&&aim.text===goal)aim=null}
    s.time=time;

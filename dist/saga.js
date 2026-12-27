@@ -36,7 +36,9 @@ const Saga=(()=>{
   ['oliver',()=>done.family&&count('rapid')>=8]];
  // Uno por partida: así cada revelación tiene su sitio aunque se cumplan varias a la vez.
  const due=()=>{const c=chapters.find(([id,ok])=>!done[id]&&ok());return c&&(c[0]==='end'||c[0]==='intro'||Narrative.runs>at)?c[0]:null};
- function gate(next){if(Practice.queued||!Splash.done||!window.cartoonArt?.pocket)return false;const id=due();if(!id){if(!todo.length)return false;Scene.play(todo.flatMap(k=>steps(k).map(s=>s.art==='pantalla'?{...s,art:'negro'}:s)),next);return true}play(id,next);return true}
+ // La historia empieza al pulsar JUGAR por primera vez: hasta entonces, ni escenas ni frases en los menús.
+ const fresh=()=>!done.intro&&due()==='intro';
+ function gate(next){if(Practice.queued||!Splash.done||!window.cartoonArt?.pocket)return false;const id=due();if(id==='intro'&&next!==start)return false;if(!id){if(!todo.length)return false;Scene.play(todo.flatMap(k=>steps(k).map(s=>s.art==='pantalla'?{...s,art:'negro'}:s)),next);return true}play(id,next);return true}
  function play(id,next){for(const h of ['normal','rapid','impact'])window.SiegeMotion?.warm(h);
   const end=()=>{done[id]=1;if(id!=='intro')at=Narrative.runs;if(!open(starter)){starter=alone()?'oliver':'normal';saveMeta()}save();if(id==='oliver')return showArsenal();next()};
   // Las pistas que falten se cuentan antes: ninguna revelación llega sin ellas.
@@ -63,6 +65,6 @@ const Saga=(()=>{
  function wipe(){by={};done={};todo=[];calm=0;at=-1;wait=-1;won=0;peek=0;try{localStorage.removeItem(KEY)}catch{}}
  // Música de cada capítulo (audio.js); los que no están suenan en silencio.
  const songs={intro:'aventura',me:'aventura',arthur:'lapidas',family:'lapidas',end:'recuerdo'};
- return {songs,FOES,NEED,tell,steps,aim,get todo(){return todo},has,count,open,lock,act,record,wanted,due,gate,play,begin,update,win,pick,album,wipe,save,
+ return {songs,fresh,FOES,NEED,tell,steps,aim,get todo(){return todo},has,count,open,lock,act,record,wanted,due,gate,play,begin,update,win,pick,album,wipe,save,
   get done(){return done},get by(){return by},get peek(){return peek},set peek(v){peek=v},get alone(){return alone()},get waiting(){return wait>=0||won>0},get ending(){return won>0},set wait(v){wait=v},get at(){return at},set at(v){at=v}};
 })();
