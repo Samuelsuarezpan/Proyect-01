@@ -64,6 +64,8 @@ const Splash=(()=>{
     // Hammer and wand impacts are secondary pixel effects; never recolor or distort the illustration.
     if(step>2.05&&step<2.5){let v=(step-2.05)/.45;spark(284+Sx,334+Sy,2+Math.sin(v*Math.PI)*8);px(275+Sx-v*12,328+Sy-v*16,2,3);px(294+Sx+v*9,348+Sy+v*10,2,2)}
    }
+   // Tras el desenlace, Oliver está con los demás.
+   if(Saga.done.end)Oliver.draw(g,Oliver.idle(calm?0:T),w/2+4,h-(O.cut?52:62)+Math.round((1-intro)*40),2/3,1.5);
    const drop=calm?1:ease((T-.48)/.42),bounce=calm?0:T>.9&&T<1.17?Math.round(-4*Math.sin((T-.9)/.27*Math.PI)):0;
    part('logo',0,Math.round((1-drop)*-(114+O.logo[1]))+bounce);
    // En pantallas bajas el texto cae sobre la ilustración: lleva su placa.

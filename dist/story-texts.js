@@ -1,74 +1,119 @@
-/* TEXTOS DE LA HISTORIA. Aquí se cambian nombres, ritmo y frases; la lógica está en narrative.js.
-   En las frases, {nene} {abuelo} {padre} {madre} se cambian por los nombres de abajo.
+/* TEXTOS DE LA HISTORIA «One More Game». Aquí se cambian nombres, ritmo y frases; la lógica está en narrative.js (frases),
+   saga.js (capítulos y héroes) y scenes.js (escenas). {nene} {abuelo} {padre} {madre} se cambian por los nombres de abajo.
 
    Cada frase:
     id     único; no lo cambies después de publicarlo o volverá a salir
-    phase  1 Curiosidad · 2 Recuerdos · 3 Inquietud · 4 Negación · 5 Revelación
+    act    1 Arthur · 2 tras la lápida del abuelo (Thomas) · 3 Eleanor · 4 tras las tres lápidas · 5 Oliver
     on     qué la despierta: 'evento', 'evento:detalle' o 'evento@N' (solo desde la partida N). Vale con uno
-    text   lo que dice (hasta unas 60 letras). Si para el juego, puede ser una lista: ['una','otra'] y se pasa tocando
+    text   lo que dice (hasta unas 62 letras). Si para el juego, puede ser una lista: ['una','otra'] y se pasa tocando
+    kind   'out' burbuja sobre la carcasa (sin poner nada) · 'in' cuadro dentro de la pantalla
+    who    quién habla en los cuadros de dentro: nene, abuelo, padre o madre
     stop   true = para el juego hasta que se toca la pantalla. Sin poner nada, sale mientras se juega y se va sola
-    who    quién habla; sin poner nada, el niño
     pri    prioridad de 1 a 9; sin poner nada, 5
     after  frases que tienen que haberse visto antes
-    world  solo se enseña en ese mundo: 0 Bosque, 1 Cripta, 2 Volcán, 3 Cumbre
+    hero   solo con ese héroe: normal (Arthur), impact (Thomas), rapid (Eleanor), oliver
+    world  solo en ese mundo: 0 Bosque, 1 Cripta, 2 Volcán, 3 Cumbre
+    late   true = también vale en los actos siguientes (hasta el 3)
+    now    true = sale en cuanto entra el jefe, sin esperar a que acabe el combate
+    ms     segundos en pantalla; sin poner nada, según el largo
 
-   Eventos: run:start · run:lost · hero:see · hero:pick:<héroe> · hero:unlock:<héroe> · enemy:new:<tipo> · world:enter:<0-3>
-    boss:appear:<jefe> · boss:down:<jefe> · relic:get:<reliquia> · heart:lost · grave:visit · castle:grow:<nivel>
-   Las de jefes se dicen al acabar el combate, nunca en medio: escríbelas en pasado. */
+   Eventos: run:start · run:lost · shot · combo · hero:see · hero:pick:<héroe> · enemy:new:<tipo> · enemy:big · menu
+    world:enter:<0-3> · boss:appear:<jefe> · boss:down:<jefe> · relic:get:<reliquia> · heart:lost · castle:grow:<nivel> */
 const StoryTexts={
+ title:'One More Game',
  names:{nene:'Oliver',abuelo:'Arthur',padre:'Thomas',madre:'Eleanor'},
  // Nombre que se lee en «Elige héroe». Vacío = no sale.
- heroes:{normal:'{abuelo}',impact:'{padre}',rapid:'{madre}'},
+ heroes:{normal:'{abuelo}',impact:'{padre}',rapid:'{madre}',oliver:'9 años'},
  console:{maker:'ECHO SYSTEMS',model:'MODEL PS-88',founded:1982,year:1988,motto:'Nothing is ever truly lost.'},
- pace:{gap:30,perRun:3,stops:1,first:6,queue:6},
- // gap: segundos entre frases · perRun: frases por partida · stops: cuántas de ellas pueden parar el juego · first: espera al empezar
- // Última fase abierta. Las siguientes ya tienen sitio, pero no salen hasta subir este número.
- lastPhase:2,
- // Qué hace falta para entrar en cada fase: partidas jugadas, frases vistas de la anterior y pistas concretas.
- phases:{2:{runs:5,seen:6,clues:['f1-abuelo','f1-martillo']},3:{runs:11,seen:7,clues:['f2-arreglar','f2-bosque','f2-dragones','f2-madre']},4:{runs:18,seen:5,clues:['f3-nombre']},5:{runs:25,seen:5,clues:['f4-apagar','f4-perdon']}},
+ // gap: segundos entre frases · perRun: frases por partida · stops: cuántas pueden parar el juego (por acto) · first: espera al empezar
+ pace:{gap:30,perRun:3,stops:{1:1,2:1,3:2,4:2,5:2},first:6,queue:6},
+ // Frases que hay que haber visto antes de cada capítulo. Si falta alguna, se cuenta justo antes.
+ clues:{end:['fin-abuelo','fin-padre','fin-madre'],arthur:['a1-arthur','a1-parecido'],family:['a3-eleanor','a3-f1','a3-f2','a3-f3','a3-f4','a3-f5','a3-f6']},
  lines:[
-  {id:'f1-chulo',phase:1,on:['run:start'],text:'¡Qué chulo!',pri:9},
-  {id:'f1-abuelo',stop:true,phase:1,on:['hero:see','run:start@2'],text:'{abuelo}… ¡Se llama igual que mi abuelo!',pri:8,after:['f1-chulo']},
-  {id:'f1-martillo',stop:true,phase:1,on:['hero:see','hero:pick:impact','hero:unlock:impact','run:start@3'],text:'Mi padre tenía un martillo como ese.',pri:7,after:['f1-abuelo']},
-  {id:'f1-favorito',phase:1,on:['hero:pick'],text:'Creo que este es mi favorito.'},
-  {id:'f1-nuevo',phase:1,on:['hero:unlock'],text:'¡Uno nuevo! Lo quiero probar ya.'},
-  {id:'f1-arbol',phase:1,on:['boss:appear:tree','run:start@4'],text:'Ese árbol me suena.',pri:6},
-  {id:'f1-enorme',phase:1,on:['boss:appear'],text:'¡Ese monstruo era enorme!'},
-  {id:'f1-solo',phase:1,on:['boss:down'],text:'¡Toma! ¡Y lo he hecho yo solo!',pri:6},
-  {id:'f1-lobos',phase:1,on:['enemy:new:wolf'],text:'¡Lobos! ¡Que vienen!',pri:4},
-  {id:'f1-uf',phase:1,on:['heart:lost'],text:'¡Uf! Por poco.'},
-  {id:'f1-otra',phase:1,on:['run:lost'],text:'Otra. Esta vez sí que puedo.'},
-  {id:'f1-tesoro',phase:1,on:['relic:get'],text:'¡Un tesoro! Este me lo guardo.'},
-  {id:'f1-oscuro',phase:1,on:['world:enter:1'],text:'Qué oscuro está esto…',world:1},
-  {id:'f1-castillo',phase:1,on:['castle:grow'],text:'¡Hala! Mi castillo ha crecido.'},
-  {id:'f1-tumbas',phase:1,on:['grave:visit'],text:'Esto da un poco de miedo.'},
+  // ---- 1. La infancia y las primeras coincidencias. Nada de muertes, accidente ni ECHO Systems. ----
+  {id:'a1-fin',act:1,on:['run:start'],text:'¡Por fin puedo jugar!',pri:9},
+  {id:'a1-toma',act:1,on:['shot'],text:'¡Toma!',pri:4,after:['a1-fin']},
+  {id:'a1-combo',act:1,on:['combo'],text:'¡Eso ha sido increíble!'},
+  {id:'a1-grande',act:1,on:['enemy:big'],text:'¿Cómo voy a matar a ese?'},
+  {id:'a1-jo',act:1,on:['run:lost'],text:'¡Jo! Otra vez.'},
+  {id:'a1-enorme',act:1,on:['boss:appear'],text:'¡Es enorme!',pri:8,now:true},
+  {id:'a1-logre',act:1,on:['boss:down'],text:'¡Lo conseguí!',pri:7},
+  {id:'a1-sombrero',act:1,on:['hero:see','run:start@2'],text:'Me gusta su sombrero.',pri:6},
+  {id:'a1-arthur',act:1,stop:true,on:['hero:see','run:start@2'],text:'{abuelo}… Se llama como mi abuelo.',pri:8,after:['a1-fin']},
+  {id:'a1-una',act:1,on:['run:start@3'],text:'Una partida más.',pri:6},
+  {id:'a1-arbol',act:1,on:['world:enter:0@3'],text:'Ese árbol me suena.',pri:7,world:0,after:['a1-arthur']},
+  {id:'a1-parecido',act:1,stop:true,on:['run:start@4','boss:appear:tree'],text:'Mi abuelo y yo íbamos a uno parecido.',pri:8,after:['a1-arbol']},
+  {id:'a1-ramas',act:1,stop:true,on:['run:start@5','boss:down:tree'],text:'Me contaba historias debajo de sus ramas.',pri:7,after:['a1-parecido']},
+  {id:'a1-historias',act:1,stop:true,on:['run:start@6'],text:'El abuelo me dijo que siempre estaría dentro de sus historias.',pri:7,after:['a1-ramas'],hero:'normal'},
+  {id:'a1-dragon',act:1,on:['boss:appear:frost'],text:'¡Es el dragón de las historias del abuelo!',pri:9,now:true,late:true,after:['a1-arthur']},
+  {id:'a1-memoria',act:1,on:['boss:down:frost','run:start'],text:'Me sabía esa historia de memoria.',pri:6,late:true,after:['a1-dragon']},
+  {id:'a1-reliquia',act:1,on:['relic:get@3'],text:'Creo que tenemos algo parecido.',late:true},
+  {id:'a1-casa',act:1,on:['castle:grow'],text:'Me recuerda a nuestra casa.',late:true},
 
-  {id:'f2-regalo',stop:true,phase:2,on:['run:start'],text:['Esta consola me la regaló el abuelo.','Dijo que la cuidara mucho.'],pri:8},
-  {id:'f2-dragones',phase:2,on:['boss:appear:frost','enemy:new:lizard','run:start@7'],text:'Mi abuelo me contaba historias sobre dragones.',pri:7,after:['f2-regalo']},
-  {id:'f2-arreglar',stop:true,phase:2,on:['castle:grow','hero:pick:impact','run:start@6'],text:'Papá siempre decía que podía arreglar cualquier cosa.',pri:6},
-  {id:'f2-bosque',phase:2,on:['world:enter:0'],text:'Me recuerda al bosque donde íbamos juntos.',pri:5,world:0,after:['f2-regalo']},
-  {id:'f2-madre',stop:true,phase:2,on:['hero:see','hero:pick:rapid','run:start@8'],text:'{madre}… Así se llama mamá.',pri:7,after:['f2-regalo']},
-  {id:'f2-colgante',stop:true,phase:2,on:['relic:get:talisman','relic:get@9'],text:'Mamá tenía un colgante igual.',pri:7},
-  {id:'f2-setas',phase:2,on:['enemy:new:healer'],text:'El abuelo sabía qué setas se podían comer.',pri:3},
-  {id:'f2-abejas',phase:2,on:['enemy:new:bee'],text:'A mamá no le daban miedo las abejas.',pri:3},
-  {id:'f2-hondo',phase:2,on:['heart:lost'],text:'«Respira hondo y otra vez», decía mamá.'},
-  {id:'f2-mano',phase:2,on:['world:enter:1'],text:'Aquí mamá me habría dado la mano.',world:1},
-  {id:'f2-nieve',phase:2,on:['enemy:new:snowman'],text:'Papá y yo hicimos un muñeco como ese.',world:3},
-  {id:'f2-flores',phase:2,on:['grave:visit'],text:'Nadie les ha traído flores.'},
-  {id:'f2-tarde',phase:2,on:['run:lost'],text:'Una más. El abuelo me dejaría.'},
-  {id:'f2-ojala',stop:true,phase:2,on:['boss:down','run:start@9'],text:'Ojalá estuvieran aquí para verlo.',pri:6,after:['f2-dragones','f2-arreglar']},
+  // ---- 2. El refugio: el abuelo ha muerto y Oliver juega para tenerlo cerca. Llega Thomas. ----
+  {id:'a2-hola',act:2,on:['run:start'],text:'Hola, abuelo.',pri:8,hero:'normal'},
+  {id:'a2-ganar',act:2,on:['world:enter:1','run:start'],text:'Hoy vamos a ganar.',hero:'normal',after:['a2-hola']},
+  {id:'a2-vuelto',act:2,on:['run:start'],text:'He vuelto.',pri:7,hero:'normal',after:['a2-ganar']},
+  {id:'a2-vayas',act:2,on:['heart:lost'],text:'No te vayas todavía.',pri:6,hero:'normal',after:['a2-hola']},
+  {id:'a2-cuento',act:2,on:['run:start','boss:down'],text:'¿Me cuentas otra historia?',hero:'normal',after:['a2-hola']},
+  {id:'a2-thomas',act:2,stop:true,on:['hero:see','hero:pick:impact','run:start'],text:'¡Se llama como mi padre!',pri:9,hero:'impact'},
+  {id:'a2-martillo',act:2,stop:true,on:['run:start','boss:down'],text:'Papá también tiene un martillo enorme.',pri:7,after:['a2-thomas']},
+  {id:'a2-arreglar',act:2,on:['castle:grow','world:enter:1','run:start'],text:'Siempre está arreglando cosas.',pri:6,after:['a2-martillo']},
+  {id:'a2-hacer',act:2,on:['heart:lost','run:start'],text:'Papá siempre sabía qué hacer.',hero:'impact',after:['a2-arreglar']},
+  {id:'a2-parece',act:2,on:['castle:grow'],text:'Cada vez se parece más a nuestra casa.',late:true,after:['a1-casa']},
+  {id:'a2-cuarto',act:2,on:['boss:down'],text:'Voy a construir una habitación para ti, abuelo.',pri:6},
+  {id:'a2-nevaba',act:2,stop:true,on:['world:enter:3'],text:'Aquel día también nevaba.',pri:8,world:3,late:true},
+  {id:'a2-fuego',act:2,on:['world:enter:2'],text:'No me gusta el fuego.',pri:7,world:2,late:true},
+  {id:'a2-perderos',act:2,on:['run:lost'],text:'No quiero perderos.',late:true},
+  {id:'a2-solo',act:2,on:['run:start'],text:'Solo una más.',pri:4,late:true,after:['a2-martillo']},
 
-  // --- Preparadas, aún cerradas (lastPhase) ---
-  {id:'f3-nombre',stop:true,phase:3,on:['run:start'],text:'¿Cómo sabe el juego mi nombre?',pri:8},
-  {id:'f3-antes',phase:3,on:['world:enter:2','run:start@13'],text:'No recuerdo haber visto esto antes.'},
-  {id:'f3-sonido',phase:3,on:['boss:down','run:start@14'],text:'Ese sonido me resulta familiar.'},
-  {id:'f3-dia',stop:true,phase:3,on:['world:enter:3','run:start@16'],text:'Creo que estuvimos aquí aquel día.',after:['f3-nombre','f3-antes']},
-  {id:'f3-sitio',phase:3,on:['grave:visit','run:start@17'],text:'No me gusta este sitio.'},
-  {id:'f4-apagar',stop:true,phase:4,on:['run:start'],text:'No quiero apagar la consola.',pri:8},
-  {id:'f4-antes',phase:4,on:['boss:down','run:start@20'],text:'Si gano, todo volverá a ser como antes.'},
-  {id:'f4-perderos',stop:true,phase:4,on:['heart:lost'],text:'No puedo perderos otra vez.',after:['f4-antes']},
-  {id:'f4-perdon',stop:true,phase:4,on:['relic:get:talisman','run:start@22'],text:'Perdóname, mamá.',after:['f4-antes']},
-  {id:'f4-una',phase:4,on:['run:lost'],text:'Solo una partida más.'}
-  // Fase 5: la cuarta lápida y la respuesta dentro de la pantalla se harán aparte (who:'madre' necesita su propio cuadro).
- ]
+  // ---- 3. Eleanor y los últimos recuerdos: el viaje, la nieve y el ruido. ----
+  {id:'a3-eleanor',act:3,stop:true,on:['hero:see','hero:pick:rapid','run:start'],text:'{madre}… Como mamá.',pri:9,hero:'rapid'},
+  {id:'a3-colgante',act:3,stop:true,on:['run:start','relic:get','world:enter:1'],text:'Hasta tiene su colgante.',pri:8,hero:'rapid',after:['a3-eleanor']},
+  {id:'a3-raro',act:3,on:['run:start','boss:down'],text:'Qué raro.',pri:7,after:['a3-colgante']},
+  {id:'a3-tarde',act:3,on:['run:start','heart:lost'],text:'Mamá nunca me dejaba jugar tan tarde.',hero:'rapid',after:['a3-eleanor']},
+  {id:'a3-juntos',act:3,on:['menu'],text:'Aquí estamos todos juntos.',after:['a3-eleanor']},
+  {id:'a3-f1',act:3,stop:true,on:['run:start','world:enter','boss:down'],text:'Mamá me dijo que mirase por la ventana.',pri:7,hero:'rapid',after:['a3-colgante']},
+  {id:'a3-f2',act:3,stop:true,on:['run:start','world:enter','boss:down'],text:'Estaba nevando mucho.',pri:7,hero:'rapid',after:['a3-f1']},
+  {id:'a3-f3',act:3,stop:true,on:['run:start','world:enter','boss:down'],text:'Yo estaba jugando.',pri:7,hero:'rapid',after:['a3-f2']},
+  {id:'a3-f4',act:3,stop:true,on:['run:start','world:enter','boss:down'],text:'No quería apagar la consola.',pri:7,hero:'rapid',after:['a3-f3']},
+  {id:'a3-f5',act:3,stop:true,on:['run:start','world:enter','boss:down'],text:'Recuerdo un ruido muy fuerte.',pri:7,hero:'rapid',after:['a3-f4']},
+  {id:'a3-f6',act:3,stop:true,on:['run:start','world:enter','boss:down'],text:'Después todo se quedó en silencio.',pri:7,hero:'rapid',after:['a3-f5']},
+
+  // ---- 4. Lo sabemos todo menos cómo termina. ----
+  {id:'a4-pase',act:4,stop:true,on:['run:start'],text:'Hoy no voy a dejar que os pase nada.',pri:9},
+  {id:'a4-casa',act:4,on:['world:enter','boss:down','run:start'],text:'Voy a proteger nuestra casa.',pri:6,after:['a4-pase']},
+  {id:'a4-juntos',act:4,stop:true,on:['boss:down','run:start'],text:'Si sigo jugando, podemos estar juntos.',pri:7,after:['a4-pase']},
+  {id:'a4-perder',act:4,on:['heart:lost','run:start'],text:'Esta vez no voy a perder.',pri:5,after:['a4-pase']},
+
+  // ---- 5. Oliver dentro del juego: todo se oye dentro de la pantalla. (Estas frases no venían en el guion: son propuestas.) ----
+  {id:'a5-bosque',act:5,kind:'in',who:'abuelo',on:['world:enter:0','run:start'],text:'Aquí empezaban todas nuestras historias.',world:0,pri:7},
+  {id:'a5-cripta',act:5,kind:'in',who:'padre',on:['world:enter:1'],text:'Está oscuro, pero vamos contigo.',world:1,pri:7},
+  {id:'a5-volcan',act:5,kind:'in',who:'madre',on:['world:enter:2'],text:'Ya pasó, cariño. Ya pasó.',world:2,pri:7},
+  {id:'a5-cumbre',act:5,kind:'in',who:'nene',on:['world:enter:3'],text:'Nieva como aquel día.',world:3,pri:7},
+  {id:'a5-olvidar',act:5,kind:'in',who:'nene',stop:true,on:[],text:'No quiero olvidaros.'},
+  // Despedidas durante el combate contra The Forgotten.
+  {id:'fin-abuelo',act:5,kind:'in',who:'abuelo',stop:true,on:[],text:'Las historias nunca desaparecen del todo.'},
+  {id:'fin-padre',act:5,kind:'in',who:'padre',stop:true,on:[],text:'No tienes que ser fuerte siempre.'},
+  {id:'fin-madre',act:5,kind:'in',who:'madre',stop:true,on:[],text:'No tienes que seguir jugando para recordarnos.'}
+ ],
+ /* CAPÍTULOS: pasos en orden. art: ilustración (scenes-art.js), se queda hasta la siguiente · wait: segundos en silencio
+    say: burbuja de Oliver fuera de la pantalla · who+say: cuadro dentro · cap: texto narrado · title: rótulo grande */
+ scenes:{
+  arthur:[{art:'lapidas:1',wait:4.5},{say:'Abuelo…'},{say:'Esa es tu lápida.'},{say:'La misma que está en el cementerio.'},{say:'Te echo mucho de menos.'},{wait:1.6},{art:'heroe:impact',title:['NEW HERO','UNLOCKED','{padre}']}],
+  photo:[{art:'foto',title:['','','RECUERDO'],wait:2.2},{say:'Fue nuestra última Navidad todos juntos.'}],
+  eleanor:[{art:'heroe:rapid',title:['NEW HERO','UNLOCKED','{madre}']}],
+  family:[{art:'lapidas:3',wait:9},{say:'No…'},{say:'No quiero volver a recordar ese día.'},{say:'Por favor.'},{say:'Podemos seguir jugando, ¿verdad?'}],
+  oliver:[{art:'nada',wait:1.2},{say:'¿Hay otro personaje?'},{say:'No lo había visto antes.'},{light:true,wait:1.6},{say:'Espera…'},{say:'Ese soy yo.'},{art:'heroe:oliver',title:['NEW HERO','UNLOCKED','{nene}']}],
+  me:[{art:'nada',say:'Ahora me toca a mí.'},{art:'entra',wait:3.4}],
+  end:[
+   {art:'navidad',wait:3.6},
+   {art:'regalo',cap:'El abuelo me regaló Pocket Siege en Navidad.'},
+   {art:'coche',cap:'Al día siguiente salimos todos juntos de viaje.'},
+   {art:'asiento',cap:'Mamá me pidió que dejara de jugar y mirara por la ventana.'},{cap:'Le dije que esperara un poco.'},{cap:'Quería terminar la partida.'},
+   {art:'negro',wait:2.2},
+   {art:'cuarto',cap:'Después, ya no pude volver a hablar con ellos.'},{cap:'Durante mucho tiempo pensé que, si conseguía ganar, todo volvería a ser como antes.'},{cap:'Ahora sé que no puedo cambiar lo que pasó.'},{cap:'Pero tampoco tengo que olvidarlos.'},
+   {art:'arbol',wait:3},{who:'abuelo',say:'¿Una última partida?'},{art:'arbol:1',wait:1.8},{who:'nene',say:'Hoy no, abuelo.'},{wait:4.5},
+   {art:'negro',wait:1.8},{art:'fin',wait:3},{art:'fin',hold:true}]
+ }
 };

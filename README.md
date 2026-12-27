@@ -1,8 +1,28 @@
-# Pocket Siege — V0.97
+# Pocket Siege — V0.98
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V0.98 · «One More Game»: la historia es la progresión
+
+No hay modo historia ni mundo nuevo: todo pasa en las partidas de siempre.
+
+- **Héroes por jefes, ya no por bajas.** Arthur desde el principio; Thomas con 3 jefes distintos; Eleanor con los 8. Oliver, tras vencer a los 8 **con Eleanor** (las victorias con otros no cuentan). Mientras Oliver no termine su partida, los demás esperan sin perder nada.
+- **Orden fijo de la historia:** lápida del abuelo (con Thomas) → Eleanor → foto de Navidad → las tres lápidas → Oliver → The Forgotten → final. Cada capítulo sale entre partidas, uno por partida. Si faltan pistas anteriores, se cuentan justo antes.
+- **The Forgotten**, jefe secreto de Oliver, en tres actos (`dist/boss-forgotten.js`). Sale tras su octavo jefe; si se pierde, en el siguiente intento aparece en el sitio del primer jefe. Arthur, Thomas y Eleanor ayudan un momento, pero no le quitan vida.
+- **Después del final:** los cuatro héroes, el jefe secreto en el Libro, Oliver en la presentación y «Recuerdos» en el menú para volver a ver las escenas. «Diálogos: no» calla los comentarios, no los capítulos.
+- **Entre los dos jefes de un mundo** sale antes el que aún hace falta.
+- **Partidas guardadas:** oro, Taller, trofeos y récord se conservan. Los héroes se recalculan con los jefes ya vencidos (sus trofeos).
+
+Archivos: `saga.js` (jefes por héroe, capítulos y desbloqueos; `toy-attack-saga-v1`), `story-texts.js` (todos los textos, pistas y escenas), `narrative.js` (frases por fuera y por dentro de la pantalla), `scenes.js` (escenas), `scenes-art.js`, `oliver.js`, `pix.js`.
+
+**Arte provisional, hecho por código, a la espera del definitivo:**
+- Oliver: basta añadir su lámina `oliver` a siege-motion con las posturas de los demás héroes; el juego la usará sola en la partida. Su cara de menús está en `oliver.js`.
+- The Forgotten: `body()` en `boss-forgotten.js`.
+- Ilustraciones de `scenes-art.js`: lápidas, foto, Navidad, regalo, coche, asiento trasero, habitación y árbol.
+
+**Textos propuestos que no venían en el guion:** las cuatro frases de Oliver por mundo (`a5-bosque`, `a5-cripta`, `a5-volcan`, `a5-cumbre`) y «No quiero olvidaros» (`a5-olvidar`).
 
 ## V0.97 · Dos tipos de frase
 

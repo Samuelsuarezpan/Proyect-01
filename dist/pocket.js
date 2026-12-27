@@ -66,6 +66,7 @@ window.Pocket=(()=>{
   let was=p[0]+1|0,to=0;for(let i=0;i<n;i++){const v=p[i];if(v!==was){was=v;const y=(v&255)*54+(v>>>8&255)*183+(v>>>16&255)*19;to=P32[y<15104?0:y<29440?1:y<45312?2:3]}if(v!==to)p[i]=to}
   detailCtx.putImageData(img,0,0);detailCtx.save();detailCtx.setTransform(1,0,0,1,0,0);detailCtx.clearRect(0,h,w,detail.height-h);detailCtx.restore();out.clearRect(0,0,low.width,low.height)}
  function sprite(ctx,art,id,n,x,feet,px){
+  if(id==='h:oliver')return Oliver.draw(ctx,Oliver.byFrame(n),x,feet,px);if(id==='b:forgotten'||id==='e:boss-forgotten')return Forgotten.figure(ctx,x,feet,n,id[0]==='e'?1:.7);
   const high=art.enemies54?.index[id],I=art.cast.index,e=high||(px>.72&&I[id+'+'])||I[id];if(!e)return false;
   const d=high?art.enemies54.scale:1,f=e.f,i=(n*6<f.length?n:n%24)*6,w=f[i+2],h=f[i+3];
   ctx.imageSmoothingEnabled=false;ctx.drawImage(high?art.enemies54Sheet:art.castSheet,f[i],f[i+1],w,h,(Math.round(x*px*d)+f[i+4])/(px*d),(Math.round(feet*px*d)+f[i+5])/(px*d),w/(px*d),h/(px*d));return true}
@@ -82,7 +83,7 @@ window.Pocket=(()=>{
   coin:['..33333..','.3000003.','300333003','303300303','303300303','300333003','.3000003.','..33333..'],gem:['..33333..','.3222223.','322333223','333333333','.3222223.','..32223..','...323...','....3....'],skull:['.3333333.','333333333','300333003','300333003','333303333','.3333333.','..30303..','..30303..'],flag:['33.......','3333.....','333333...','33333333.','333333...','3333.....','33.......','33.......','33.......'],
   heal:['000000000','000333000','000333000','033333330','033333330','033333330','000333000','000333000','000000000'],frost:['000000000','030030030','003030300','000333000','033333330','000333000','003030300','030030030','000000000'],electric:['000000000','000033300','000333000','003330000','033333300','000333000','003300000','003000000','000000000'],metal:['000000000','033333330','032222230','032222230','032222230','003222300','000323000','000030000','000000000'],explosive:['000003000','000030300','000300000','003333300','033333330','033333330','033333330','003333300','000000000'],gemMagnet:['000000000','033000330','033000330','022000220','022000220','022202220','002222200','000222000','000000000']};
  tiny.damage=['000000000','000000330','000003330','000033300','030333000','033330000','003300000','030330000','000000000'];
- function mini(ctx,art,id,x,y,px,size){const k=id.slice(2);if(size*px<13&&tiny[k]){bitmap(ctx,'t:'+k,()=>tiny[k],x,y,px);return true}
+ function mini(ctx,art,id,x,y,px,size){const k=id.slice(2);if(k==='face-oliver'){const z=size*px>=32?36:18;ctx.imageSmoothingEnabled=false;ctx.drawImage(Oliver.face(z,z),Math.round(x*px-z/2)/px,Math.round(y*px-z/2)/px,z/px,z/px);return true}if(size*px<13&&tiny[k]){bitmap(ctx,'t:'+k,()=>tiny[k],x,y,px);return true}
   const e=art.frames.mini[size*px>=32?id+'+':id];if(!e)return false;ctx.imageSmoothingEnabled=false;const m=ctx.getTransform(),fx=m.b||m.c?0:m.e,fy=m.b||m.c?0:m.f;ctx.drawImage(art.mini,e.x,e.y,e.w,e.h,(Math.round(x*px-e.w/2+fx)-fx)/px,(Math.round(y*px-e.h/2+fy)-fy)/px,e.w/px,e.h/px);return true}
  // Letra de píxel: 8 o 16 puntos de alto con su propia letra, siempre a tamaño real y sin suavizado.
  const words=new Map(),scaleOf=size=>size<22?1:size===64?4:2;

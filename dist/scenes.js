@@ -1,0 +1,39 @@
+/* Escenas de la historia: ocupan la pantalla entre partidas y avanzan tocando. El dibujo está en scenes-art.js y los
+   pasos en story-texts.js. Mientras dura, `state` es 'scene': ni la partida ni los menús reciben toques. */
+const Scene=(()=>{
+ let root=null,view,g,list=[],n=-1,step=null,born=0,artBorn=0,art='negro',arg='',done=null,back='menu',raf=0,W=0,H=0,song=null,dark=0,on=false;
+ const now=()=>performance.now()/1000,say=t=>Narrative.say(t);
+ function build(){if(root)return;view=document.createElement('canvas');view.id='sceneView';view.setAttribute('aria-hidden','true');g=view.getContext('2d',{willReadFrequently:true});overlay.after(view);
+  root=document.createElement('button');root.id='sceneTap';root.type='button';root.setAttribute('aria-label','Continuar');game.append(root);
+  root.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();tap()});root.addEventListener('keydown',e=>{if(!e.repeat&&(e.key==='Enter'||e.key===' ')){e.preventDefault();tap()}})}
+ // Un punto del dibujo = un píxel de la pantalla.
+ function fit(){const lp=parseFloat(getComputedStyle(game).getPropertyValue('--lp'))||1,s=overlay.style,w=Math.max(1,Math.round(parseFloat(s.width)/lp)),h=Math.max(1,Math.round(parseFloat(s.height)/lp));if(w!==W||h!==H){W=view.width=w;H=view.height=h}view.style.left=s.left;view.style.top=s.top;view.style.width=s.width;view.style.height=s.height}
+ const lines=(t,max)=>{const o=[''];for(const w of t.split(' ')){const a=o.length-1;if(o[a]&&(o[a]+' '+w).length>max)o.push(w);else o[a]+=(o[a]?' ':'')+w}return o};
+ function box(t,who){const L=lines(t,Math.floor((W-34)/8)),h=L.length*12+(who?24:14),y=H-h-10;g.fillStyle=Pix.T[3];g.fillRect(8,y-2,W-16,h+4);g.fillStyle=Pix.T[0];g.fillRect(10,y,W-20,h);if(who)Pocket.text(g,who.toUpperCase(),17,y+11,8,Pix.T[2],'left',1);L.forEach((q,i)=>Pocket.text(g,q,17,y+(who?24:12)+i*12,8,Pix.T[3],'left',1));return y}
+ function draw(){raf=0;if(!on)return;fit();const t=now(),q=t-born;g.imageSmoothingEnabled=false;g.clearRect(0,0,W,H);
+  if(art!=='nada'&&art!=='pantalla')SceneArt[art](g,W,H,t-artBorn,arg);
+  // Cada ilustración entra por franjas, como el cambio de pantalla de una consola vieja.
+  const k=(t-artBorn)*2.2;if(!calmMotion&&k<1&&art!=='nada'&&art!=='pantalla'){g.fillStyle=Pix.T[0];for(let y=0;y<H;y+=8)g.fillRect(0,y,W,Math.ceil(8*(1-k)))}
+  if(step.cap)box(say(step.cap));if(step.who&&step.say)box(say(step.say),say('{'+step.who+'}'));
+  if(step.title&&q>.4){const L=step.title.map(say).filter(Boolean);L.forEach((s,i)=>Pocket.text(g,s,W/2,(L.length>1?H*.13:H*.1)+i*(L.length>1?20:0)+(i===L.length-1&&i?10:0),i===L.length-1?32:8,Pix.T[3],'center',1,Pix.T[0]))}
+  if(ready()&&!step.wait&&(calmMotion||Math.floor(t*1.6)%2))Pocket.bitmap(g,'scene-next',()=>['3333333','.33333.','..333..','...3...'],W-18,H-(step.cap||step.who?17:9),1);
+  raf=requestAnimationFrame(draw)}
+ const ready=()=>now()-born>=(step?.title?1.4:.6);
+ function go(){step=list[++n];if(!step)return finish();born=now();if(step.art){const [a,b='']=step.art.split(':');if(a!==art||!artBorn){artBorn=born}art=a;arg=b}
+  if(step.light)Saga.peek=2,showArsenal(),state='scene',Chip.fx('relic');if(step.title&&!step.quiet)Chip.fx(art==='foto'?'relic':'record');
+  if(step.id)Narrative.mark(step.id);
+  if(step.say&&!step.who)Narrative.bubble(say(step.say));else Narrative.bubble(null);
+  root.focus({preventScroll:true});if(!raf)draw();
+  clearTimeout(timer);if(step.wait&&!step.say)timer=setTimeout(go,step.wait*1000*(calmMotion?.6:1))}
+ let timer=0;
+ function tap(){if(!on||!step)return;if(step.wait&&!step.say){if(Saga.done.end&&ready())go();return}if(ready())go()}
+ function play(steps,end,o={}){build();if(on)return;on=true;list=steps;n=-1;done=end;artBorn=0;art='negro';song=o.song??null;back=state;state='scene';view.classList.add('on');root.classList.add('on');go()}
+ function finish(){on=false;clearTimeout(timer);cancelAnimationFrame(raf);raf=0;Narrative.bubble(null);root.classList.remove('on');root.blur();view.classList.remove('on');state=back==='end'?'end':'menu';const f=done;done=null;step=null;f?.()}
+ // Fundido a negro al acabar la partida final.
+ function fade(then){play([{art:'cierra',wait:2.4}],then)}
+ // Recuerdos: volver a ver lo descubierto.
+ function album(back){state='menu';Moments.reset();overlay.classList.remove('menuPanel');panel.innerHTML='<h2>Recuerdos</h2>'+Saga.album().map(([id,name])=>'<button class="secondary guideBtn" data-scene="'+id+'">'+tile(({arthur:'ghost',photo:'amulet',family:'ghost',end:'home'})[id])+name+'</button>').join('')+'<button class="secondary" id="back">Volver</button>';
+  panel.querySelector('#back').onclick=back;panel.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{const id=b.dataset.scene;play(StoryTexts.scenes[id].filter(s=>!/^heroe/.test(s.art||'')),()=>album(back),{song:id==='end'?'recuerdo':null})})}
+ window.addEventListener('resize',()=>{if(on)setTimeout(()=>{if(on)fit()},60)});
+ return {play,fade,album,tap,lines,get on(){return on},get song(){return song},get art(){return art},get step(){return step},get size(){return [W,H]}};
+})();

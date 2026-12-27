@@ -26,7 +26,7 @@ const Progress=(()=>{
  function gift(n){bank+=n;save()}
  // El castillo crece con lo comprado en el Taller: ocho aspectos, de 0 a 7.
  const steps=[1,4,8,13,19,26,34],castle=()=>{const n=items.reduce((a,i)=>a+level(i.id),0);return steps.filter(s=>n>=s).length};
- function award(id){if(done[id]||Practice.on)return;const t=trophies.find(t=>t.id===id);done[id]=true;bank+=t.pay;fresh.push(t);save();if(state==='play'){combo('¡TROFEO: '+t.name.toUpperCase()+'!','trophy');Chip.fx('buy')}}
+ function award(id){if(done[id]||Practice.on)return;const t=trophies.find(t=>t.id===id);if(!t)return;done[id]=true;bank+=t.pay;fresh.push(t);save();if(state==='play'){combo('¡TROFEO: '+t.name.toUpperCase()+'!','trophy');Chip.fx('buy')}}
  // Guarda lo recogido desde la última vez: también al salir de la app a mitad de partida.
  function deposit(){if(Practice.on)return;const total=earned();if(total>saved){bank+=total-saved;saved=total}for(const t of trophies)if(t.time&&time>=t.time)award(t.id);save()}
  const earned=()=>Math.round(crystalTotal*(1+.1*level('fortuna')));
@@ -48,12 +48,12 @@ const Progress=(()=>{
   panel.querySelector('#refund').onclick=()=>{if(!back.sure){back.sure=true;return shop(back)}back.sure=back.grew=false;refund();Chip.fx('buy');shop(back)};
   panel.querySelector('#back').onclick=()=>{back.sure=back.grew=false;Moments.reset();back()};panel.querySelectorAll('[data-ware]').forEach(b=>b.onclick=()=>{back.sure=false;const was=castle();if(buy(b.dataset.ware)){back.grew=castle()>was;beginAudio();Chip.fx(back.grew?'record':'buy');shop(back);panel.querySelector('[data-ware="'+b.dataset.ware+'"]').classList.add('bought')}})}
  function hall(back){state='menu';const row=(pic,name,text,ok)=>'<div class="ware'+(ok?' won':'')+'">'+pic+'<span><b>'+name+'</b></span><small>'+text+'</small></div>';
-  overlay.classList.remove('menuPanel');panel.innerHTML='<h2>Trofeos</h2><div class="beasts">'+trophies.filter(t=>'toy' in t).map(t=>'<div class="beast'+(done[t.id]?' won':'')+'">'+figure('b:'+t.id,{still:!done[t.id],trim:8,flat:1})+'<em>'+(done[t.id]?t.name:tile('coin')+t.pay)+'</em></div>').join('')+'</div><div class="shop hall">'+unlocks.map(u=>row(tile(totalKills>=u.at?'trophy':'skull'),u.name,totalKills>=u.at?'Conseguido':totalKills+'/'+u.at+' bajas',totalKills>=u.at)).join('')+trophies.filter(t=>t.icon).map(t=>row(t.icon?tile(done[t.id]?'trophy':t.icon):'<i class="toy" style="background-position:'+(t.toy/7*100)+'% '+(5/8*100)+'%"></i>',t.name,done[t.id]?'Conseguido':(t.count?Math.min(plenos,t.count)+'/'+t.count+' ':'')+t.text+'<em>'+tile('coin')+t.pay+'</em>',done[t.id])).join('')+'</div><button class="secondary" id="back">Volver</button>';panel.querySelector('#back').onclick=back}
+  overlay.classList.remove('menuPanel');panel.innerHTML='<h2>Trofeos</h2><div class="beasts">'+trophies.filter(t=>'toy' in t).map(t=>'<div class="beast'+(done[t.id]?' won':'')+'">'+figure('b:'+t.id,{still:!done[t.id],trim:8,flat:1})+'<em>'+(done[t.id]?t.name:tile('coin')+t.pay)+'</em></div>').join('')+'</div><div class="shop hall">'+unlocks.map(u=>{const ok=!!Saga.done[u.id==='impact'?'arthur':'eleanor'];return row(tile(ok?'trophy':'skull'),u.name,ok?'Conseguido':Math.min(Saga.count(),Saga.NEED[u.id])+'/'+Saga.NEED[u.id]+' jefes',ok)}).join('')+trophies.filter(t=>t.icon).map(t=>row(t.icon?tile(done[t.id]?'trophy':t.icon):'<i class="toy" style="background-position:'+(t.toy/7*100)+'% '+(5/8*100)+'%"></i>',t.name,done[t.id]?'Conseguido':(t.count?Math.min(plenos,t.count)+'/'+t.count+' ':'')+t.text+'<em>'+tile('coin')+t.pay+'</em>',done[t.id])).join('')+'</div><button class="secondary" id="back">Volver</button>';panel.querySelector('#back').onclick=back}
  const affordable=()=>shown().some(can);
  const button=()=>'<button class="secondary shopBtn" id="shopBtn">'+tile('metal')+'Taller '+tile('coin')+bank+(affordable()?'<span class="new">!</span>':'')+'</button>';
  let freeRerolls=0;
  return {items,trophies,gift,has:id=>!!done[id],get castle(){return castle()},steps,begin,ready,deposit,buy,refund,wipe,spent,shop,hall,button,award,price,level,
   damage:()=>1+.1*level('fuerza'),rate:()=>1/(1+.06*level('ritmo')),charge:()=>1+.12*level('poder'),boss:()=>1+.15*level('cazador'),
   pleno(){plenos++;if(plenos>=25)award('pleno')},get bank(){return bank},get earned(){return earned()},get fresh(){return fresh},get free(){return freeRerolls},useFree(){freeRerolls--},
-  get won(){return trophies.filter(t=>done[t.id]).length+unlocks.filter(u=>totalKills>=u.at).length},get total(){return trophies.length+unlocks.length}};
+  get won(){return trophies.filter(t=>done[t.id]).length+unlocks.filter(u=>Saga.done[u.id==='impact'?'arthur':'eleanor']).length},get total(){return trophies.length+unlocks.length}};
 })();

@@ -16,6 +16,9 @@ const Chip=(()=>{
    lead:'E5-2 E5-2 r-2 E5-2 G5-2 F5-2 E5-4|F5-2 F5-2 r-2 A5-2 C6-2 A5-2 F5-4|E5-2 E5-2 r-2 G5-2 B5-2 G5-2 E5-4|D5-2 F5-2 A5-4 G5-2 F5-2 D5-4|E5-2 E5-2 r-2 E5-2 G5-2 F5-2 E5-4|F5-2 A5-2 C6-4 A5-4 F5-4|G5-2 B5-2 D6-4 B5-4 G5-4|F5-4 A5-4 C6-4 r-4|C6-6 B5-2 A5-4 E5-4|B5-6 A5-2 G5-4 D5-4|A5-6 G5-2 F5-4 C5-4|G5-4 F5-4 E5-8|A5-2 C6-2 E6-4 C6-4 A5-4|G5-2 B5-2 D6-4 B5-4 G5-4|F5-2 A5-2 C6-4 A5-4 F5-4|D#5-4 F#5-4 B5-4 r-4'},
   cumbre:{bpm:108,duty:.5,ch:'D A Bm G D A G A Bm F#m G D G A D A',bass:'0.......7.......',arp:'0123212301232123',drum:'k.....h.s.....h.',
    lead:'F#5-8 A5-4 D6-4|C#6-8 A5-4 E5-4|D6-6 C#6-2 B5-4 F#5-4|G5-8 B5-4 r-4|A5-8 F#5-4 D5-4|E5-8 A5-4 C#6-4|B5-4 D6-4 G5-4 B5-4|A5-12 r-4|B5-4 D6-4 F#6-8|C#6-4 A5-4 F#5-8|B5-4 G5-4 D5-4 G5-4|F#5-8 A5-4 D6-4|D6-4 B5-4 G5-4 B5-4|C#6-4 A5-4 E5-4 A5-4|F#5-4 A5-4 D6-8|E5-8 C#6-4 r-4'},
+  // Caja de música del desenlace.
+  recuerdo:{bpm:72,duty:.5,ch:'G Em C D G Em Am D C G Am Em C D G G',bass:'0.......7.......',arp:'0.1.2.1.3.1.2.1.',drum:'................',
+   lead:'D5-6 G5-2 B5-8|A5-6 G5-2 E5-8|C5-4 E5-4 G5-8|F#5-12 r-4|D5-6 G5-2 B5-8|D6-6 B5-2 G5-8|A5-4 C6-4 E5-8|D5-12 r-4|E5-6 G5-2 C6-8|B5-6 A5-2 G5-8|A5-4 G5-4 E5-8|G5-12 r-4|C5-4 E5-4 G5-4 A5-4|F#5-8 D5-8|G5-16|r-16'},
   jefe:{bpm:164,duty:.25,ch:'Dm Dm Eb Dm Dm Bb Eb A Gm Gm Dm Dm Bb C A A',bass:'0.00.00.0.00.07.',arp:'0.1.2.1.0.1.2.1.',drum:'k.hks.h.k.kks.ss',
    lead:'D5-2 r-2 D5-2 F5-2 G#5-4 A5-4|D5-2 r-2 D5-2 F5-2 A5-4 D6-4|Eb5-2 r-2 Eb5-2 G5-2 Bb5-4 G5-4|A5-4 F5-4 D5-4 r-4|D5-2 r-2 D5-2 F5-2 G#5-4 A5-4|Bb5-4 F5-4 D5-4 F5-4|G5-4 Bb5-4 Eb6-4 Bb5-4|C#6-4 A5-4 E5-4 r-4|D6-6 Bb5-2 G5-4 D5-4|G5-2 A5-2 Bb5-4 D6-4 G5-4|A5-6 F5-2 D5-4 A4-4|D5-2 E5-2 F5-4 A5-4 D5-4|D6-4 Bb5-4 F5-4 Bb5-4|E5-4 G5-4 C6-4 E6-4|C#6-2 A5-2 E5-2 A5-2 C#6-2 E6-2 A5-4|C#5-4 E5-4 A5-4 r-4'}};
  // Avisos cortos: [nota, inicio y duración en ms]. Bajan la música un momento.
@@ -37,7 +40,7 @@ const Chip=(()=>{
   if(s.bass[i]!=='.'){let e=1;while(i+e<16&&s.bass[i+e]==='.'&&e<4)e++;voice(R,R.music,t,dt*e*.85,hz(chord[0]-12+(+s.bass[i])),.34)}
   const d=s.drum[i];if(d==='k')voice(R,R.music,t,.09,150,.4,null,45);else if(d==='s')hiss(R,R.music,t,.1,.13,.8);else if(d==='h')hiss(R,R.music,t,.03,.05,2.6)}
  // Qué toca ahora: cada mundo tiene su tema y los jefes el suyo.
- function wanted(){if(state==='menu')return 'menu';if(state==='end'||state==='splash')return null;if(Bosses.intro>0||enemies.some(e=>e.type==='boss'&&!e.dead))return 'jefe';return ['bosque','cripta','volcan','cumbre'][roomIndex()]}
+ function wanted(){if(state==='scene')return Scene.song;if(state==='menu')return 'menu';if(state==='end'||state==='splash')return null;if(Bosses.intro>0||enemies.some(e=>e.type==='boss'&&!e.dead))return 'jefe';return ['bosque','cripta','volcan','cumbre'][roomIndex()]}
  const level=()=>mode?0:state==='pause'?.18:state==='upgrade'||state==='relic'||state==='path'?.28:.5;
  function tick(){if(!ac||ac.state!=='running')return;const t=ac.currentTime,w=mode?null:wanted();
   O.music.gain.setTargetAtTime(level()*duckTo,t,.05);
