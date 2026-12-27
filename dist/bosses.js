@@ -14,29 +14,34 @@ const Bosses=(()=>{
  function next(){const own=HOME[roomIndex()],left=own.filter(k=>!seen.includes(k)),need=(left.length?left:own).filter(Saga.wanted),pool=need.length?need:left.length?left:own,k=pool[Math.floor(Math.random()*pool.length)];if(!left.length)seen=seen.filter(q=>!own.includes(q));seen.push(k);return k}
  function rune(p){for(const e of enemies)if(e.type==='boss'&&!e.dead)own(e)?.rune?.(e,p)}
  // Multiplicador de daño según la guardia.
- function guard(e,b,direct){if(!e.arrived)return .05;const n=own(e).guard(e,direct);if(n<.5&&n>0&&time-(e.clink||0)>.3){e.clink=time;sound(1500,.02,.05)}return n}
+ function guard(e,b,direct){if(!e.arrived)return .05;const n=own(e).guard(e,direct);if(b&&n<.5)e.clang=(e.clang||0)+1;if(n<.5&&n>0&&time-(e.clink||0)>.3){e.clink=time;sound(1500,.02,.05)}return n}
  function struck(e,n){own(e).struck(e,n)}
  // Los duelos tienen tres actos: una vida de más (puerta «Guarida») repite el primero desde cero.
  function again(e){const {lives,max}=e;for(const a of enemies)if(a.owner===e)a.dead=true;own(e).setup(e);Object.assign(e,{lives,max,hp:max});return '¡LE QUEDAN '+lives+' VIDAS!'}
  // Cada vida es una barra entera. Al perder una se rehace, cierra la guardia, llama a los suyos y pelea más deprisa.
  function revive(e){if(!(e.lives>1))return false;e.lives--;Object.assign(e,{hp:e.max,low:1.2,open:0,gulp:0,marks:0,grace:1.3,bossWind:0,bossPhase:e.bossPhase+1,phased:false,mode:'walk',step:2,back:42});
   for(const a of minions(e))a.dead=true;for(const lane of [1,4])Troops.fit(laneEnemy(Troops.door(),Math.min(FLOOR-16,e.y+62),lane,true));for(let i=-1;i<2;i++)dropCrystal(clamp(e.x+i*30,30,390),e.y-10,2);
-  shake=.45;rings.push({x:e.x,y:e.y,r:150,t:.7,max:.7,c:'#ffe08a'});announce=e.lives>2?again(e):own(e).turn(e);hordeAlert=2.1;sound(135,.06,.25);sound(66,.1,.5);return true}
+  shake=.45;rings.push({x:e.x,y:e.y,r:150,t:.7,max:.7,c:'#ffe08a'});announce=e.lives>2?again(e):own(e).turn(e);Narrative.emit('boss:turn');hordeAlert=2.1;sound(135,.06,.25);sound(66,.1,.5);return true}
  // El poder del héroe abre la guardia.
  function crack(e){own(e).crack(e)}
  function minion(e,dt){const o=e.owner;if(e.half||e.fruit){if(o.dead)e.dead=true;return}if(o.dead){e.dead=true;particle(e.x,e.y,'#d8f0a0',8);return}
   e.age+=dt;const slow=e.frozen>0?.4:1;if(e.age<.8){e.x=clamp(e.x+e.side*105*dt*slow,24,396);e.y=Math.max(DANGER+30,e.y-85*dt*slow);return}
   const dx=o.x-e.x,dy=o.y-e.y,d=Math.hypot(dx,dy)||1;e.x+=dx/d*24*dt*slow;e.y+=dy/d*24*dt*slow;
   if(d<o.r+4){e.dead=true;o.hp=Math.min(o.max,o.hp+o.max*.04);particle(e.x,e.y,'#b7e778',10);addLabel(o.x,o.y-o.r-14,'','heal');sound(240,.05,.2)}}
+ const first=e=>Duel.act(e)===1,shut=e=>first(e)&&e.clang>2&&!isOpen(e);
+ const clue={tar:shut,tree:shut,split:shut,lich:e=>e.m==='mix'||e.m==='pick',breaker:e=>e.m==='aim',lava:e=>e.heat>=4,frost:e=>e.m==='gulp',yeti:e=>e.m==='hold'};
  function motion(e,dt){
   if(!e.mode)setup(e);const stop=bossStopY();e.grace=Math.max(0,(e.grace||0)-dt);
   // Aplasta los pivotes que pisa: nada queda escondido detrás.
   for(const p of pegs)if(p.fixed&&!p.broken&&p.y<FLOOR&&Math.hypot(p.x-e.x,p.y-e.y)<e.r+p.r)breakPeg(p);
   // Entra a pisotones: tiembla la máquina y las tropas se apartan.
   if(!e.arrived){e.y=Math.max(stop,e.y-70*dt);e.stomp=(e.stomp||0)-dt;if(e.stomp<=0){e.stomp=.42;shake=.2;sound(62,.12,.22);for(const d of [-1,1])smoke(e.x+d*34,e.y+e.r,13)}if(e.y<=stop+.01){e.arrived=true;shake=.55;sound(48,.16,.6);rings.push({x:e.x,y:e.y,r:190,t:.6,max:.6,c:'#ffe08a'});for(const a of enemies)if(a!==e&&!a.dead&&!a.owner&&Math.hypot(a.x-e.x,a.y-e.y)<150)a.ky=(a.ky||0)+130;}return}
-  own(e).motion(e,dt)}
+  own(e).motion(e,dt);if(state!=='play'||e.dead)return;
+  // Oliver cae en la cuenta del truco cuando lo ve, no antes; y se anima cuando se abre.
+  if(!e.hint&&clue[e.bossKind]?.(e)){e.hint=1;Narrative.emit('boss:weakness',e.bossKind)}
+  const o=isOpen(e);if(o&&!e.wasOpen&&e.hint)Narrative.emit('boss:open');e.wasOpen=o}
  // Premio: cristales y, si falta, una vida.
- function reward(e){Chip.fx('win');if(Practice.on)return Practice.beat();if(e.bossKind==='forgotten')return Saga.win();Saga.record(e.bossKind);Learn.win();if(Learn.relics)Relics.drop(e.bossKind);Goals.add('jefe');if(Wound.count===hurt0)Goals.add('limpio');Paths.open();Progress.award(e.bossKind);for(let i=-2;i<3;i++)dropCrystal(clamp(e.x+i*26,30,390),e.y-10,3);if(life<MAX_LIFE){life++;addLabel(e.x,e.y-30,'+1','heart')}}
+ function reward(e){Chip.fx('win');if(Practice.on)return Practice.beat();if(e.bossKind==='forgotten')return Saga.win();Saga.record(e.bossKind);Narrative.emit('boss:beat',e.bossKind);Learn.win();if(Learn.relics)Relics.drop(e.bossKind);Goals.add('jefe');if(Wound.count===hurt0)Goals.add('limpio');Paths.open();Progress.award(e.bossKind);for(let i=-2;i<3;i++)dropCrystal(clamp(e.x+i*26,30,390),e.y-10,3);if(life<MAX_LIFE){life++;addLabel(e.x,e.y-30,'+1','heart')}}
  const INK='#102c20',ink=c=>Pocket.on?c:null;
  function under(){for(const e of enemies)if(e.type==='boss'&&!e.dead)own(e).under(e)}
  // Los jefes altos llevan sus marcas más arriba, para no taparles la cara. Alto de la lámina, en sus píxeles.

@@ -1,8 +1,33 @@
-# Pocket Siege — V0.99
+# Pocket Siege — V1.00
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.00 · Oliver juega contigo
+
+Solo cambian los diálogos: ni el juego, ni los jefes, ni el orden de la historia, ni los desbloqueos.
+
+- **269 frases** en `story-texts.js` (antes unas 50), más las de los recuerdos y las escenas. Cuatro categorías (`cats`):
+
+| Categoría | Para qué | Pausa entre frases | Se repite |
+|---|---|---|---|
+| `reveal` | la historia; paran la partida | por acontecimientos | no |
+| `tutorial` | Oliver descubre cómo se juega | 5-10 s | no |
+| `memory` | recuerdos de su vida | 40-60 s | no |
+| `reaction` | bromas y sorpresas | 15-25 s (menos en las 3 primeras partidas; más según avanza la historia) | con variantes y descansos |
+
+- **Prioridad:** revelación, tutorial, recuerdo, reacción. Las victorias contra jefes pasan por delante del tutorial. Los recuerdos y revelaciones esperan en una cola guardada; lo demás es del momento y, si no puede salir enseguida, se olvida. Ya no hay tope de frases por partida.
+- **Oliver es el tutorial.** `coach.js` conserva pasos, condiciones, iconos y flechas; el texto lo dice Oliver (`coach:show:<paso>`). Con «Diálogos: no» vuelve el cartel escrito. Quien ya sabe jugar no recibe explicaciones.
+- **Habla desde el encendido**, en los menús (héroes, Taller, misiones, Libro, tumbas, trofeos), con las 19 piezas, las 20 familias de enemigos, las 8 sorpresas y en las pantallas de premio, siempre sobre la carcasa y sin recibir toques.
+- **Jefes:** sorpresa al llegar, el truco cuando se ve de verdad en el combate (`boss:weakness`) y frase al vencer (`boss:beat`, desde la derrota real en `Bosses.reward`). El recuerdo espera a que acabe la frase.
+- **Tono:** la partida que sigue a un capítulo va sin bromas; tras las tres lápidas, casi silencio. Con Oliver dentro contesta su familia, en el LCD.
+- La práctica no habla ni cuenta para la historia.
+- **Guardado** compatible con `toy-attack-story-v1`: mismos ids; `shown` cuenta ahora cuántas veces ha salido cada frase y `last` en qué partida.
+
+Para añadir una frase basta una fila en su bloque de `story-texts.js`; la cabecera explica campos y sucesos. Los sucesos se lanzan con `Narrative.emit(nombre, detalle)` donde pasa cada cosa, y los menús con `Narrative.visit`.
+
+**Propuestas que no venían en el documento:** las segundas variantes, las piezas Doblón, Elemento, Guante y Flecha, todas las de la familia (`k-`), las de después del final (`z-`) y la segunda parte de cada presentación de jefe.
 
 ## V0.99 · El niño guía la historia
 

@@ -48,16 +48,16 @@ const Troops=(()=>{
   if(e.tuck>0)e.tuck-=dt;
   if(e.type==='wolf'&&e.ability<=0){for(const a of enemies)if(a.type==='wolf'&&!a.dead&&a.block===e.block){a.dash=.6;a.ability=rnd(3.4,4.2)}}
   else if(e.type==='eye'&&e.ability<=0){const b=balls.find(b=>!b.captured&&b.vy>0&&Math.abs(b.x-e.x)<e.r+b.r&&e.y-b.y>20&&e.y-b.y<95);if(b){e.homeX=clamp(e.x+(b.x>e.x?-1:1)*48,Divide.lo(e),Divide.hi(e));e.ability=2.4;particle(e.x,e.y,'#d8cbff',4)}}
-  else if(e.type==='snowman'&&e.ability<=0){e.ability=1;if((e.grown=(e.grown||0)+1)<=8){e.hp+=e.max*.05;e.max*=1.05;e.r=Math.min(24,e.r+.45)}}}
+  else if(e.type==='snowman'&&e.ability<=0){e.ability=1;if((e.grown=(e.grown||0)+1)<=8){if(e.grown===3)Narrative.emit('enemy:act','snowman');e.hp+=e.max*.05;e.max*=1.05;e.r=Math.min(24,e.r+.45)}}}
  // Vaivén propio: devuelve el destino o null.
  function sway(e,t,dt){if(e.type==='bee')return e.homeX+Math.sin(t*3.1+e.phase)*24;if(e.type==='eye')return e.homeX;
-  if(e.type==='penguin'){e.homeX+=(e.dashDir||1)*62*dt;if(e.homeX<Divide.lo(e))e.dashDir=1;if(e.homeX>Divide.hi(e))e.dashDir=-1;return e.homeX}
+  if(e.type==='penguin'){e.homeX+=(e.dashDir||1)*62*dt;if(e.homeX<Divide.lo(e)){if(e.y<(DANGER+FLOOR)/2)Narrative.emit('enemy:act','penguin');e.dashDir=1}if(e.homeX>Divide.hi(e))e.dashDir=-1;return e.homeX}
   if(gliders.has(e.type)&&e.block)return e.homeX+Math.sin(time*.9+e.block)*24;return null}
  // Tortuga: tras un golpe se mete en el caparazón un momento.
- function shield(e,b){if(e.type!=='turtle')return 1;if(e.tuck>0)return .2;if(b&&time-(e.tucked??-9)>3.2){e.tucked=time;e.tuck=1.1}return 1}
+ function shield(e,b){if(e.type!=='turtle')return 1;if(e.tuck>0)return .2;if(b&&time-(e.tucked??-9)>3.2){e.tucked=time;e.tuck=1.1;Narrative.emit('enemy:act','turtle')}return 1}
  // Momia: se levanta una vez.
- function rise(e){if(e.type!=='mummy'||e.risen)return false;e.risen=true;e.hp=e.max*.35;e.frozen=Math.max(e.frozen,1.2);particle(e.x,e.y,'#fff3c4',12);addLabel(e.x,e.y-e.r,'','redo');return true}
+ function rise(e){if(e.type!=='mummy'||e.risen)return false;e.risen=true;Narrative.emit('enemy:act','mummy');e.hp=e.max*.35;e.frozen=Math.max(e.frozen,1.2);particle(e.x,e.y,'#fff3c4',12);addLabel(e.x,e.y-e.r,'','redo');return true}
  // Salamandra: al caer enciende la pieza más cercana.
- function die(e){if(e.type!=='lizard')return;const p=pegs.filter(p=>p.slot&&!p.broken&&!['normal','multiball','teleport'].includes(p.kind)&&Math.hypot(p.x-e.x,p.y-e.y)<130).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];if(p){p.ember=2;arcs.push({x:e.x,y:e.y,x2:p.x,y2:p.y,t:.3})}}
+ function die(e){if(e.type!=='lizard')return;const p=pegs.filter(p=>p.slot&&!p.broken&&!['normal','multiball','teleport'].includes(p.kind)&&Math.hypot(p.x-e.x,p.y-e.y)<130).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];if(p){Narrative.emit('enemy:act','lizard');p.ember=2;arcs.push({x:e.x,y:e.y,x2:p.x,y2:p.y,t:.3})}}
  return {types,squads,shapes,GRAVE,fit,lift,landed,enter,choose,send,door,march,act,sway,shield,rise,die,reset(){last=''}};
 })();

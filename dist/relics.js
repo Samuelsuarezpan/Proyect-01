@@ -22,14 +22,14 @@ const Relics=(()=>{
   lucky=offer.length===2&&own.size<=SLOTS-2&&(Paths.twice||Math.random()<DOUBLE);wait=after}
  const icons=()=>[...own].map(id=>{const r=list.find(r=>r.id===id);return '<span class="relic">'+tile(r.icon,'Reliquia '+r.name)+'</span>'}).join('');
 // Dos rodillos: se paran solos o al tocar. Lo que sale ya está sorteado; tocar solo adelanta la parada.
- function show(){if(state!=='play'||!offer.length)return false;dragging=false;dragId=null;state='relic';overlay.classList.remove('hidden');Chip.fx('relic');
+ function show(){if(state!=='play'||!offer.length)return false;dragging=false;dragId=null;state='relic';Narrative.emit('relic:see');overlay.classList.remove('hidden');Chip.fx('relic');
   const free=list.filter(r=>!has(r.id)).map(r=>list.indexOf(r));
   panel.innerHTML='<h2>Reliquia</h2><p id="spinTip">¡Toca para parar!</p><div class="altars wait">'+offer.map((id,i)=>{const n=list.findIndex(r=>r.id===id),r=list[n];return '<button class="altar" data-relic="'+id+'">'+Moments.canvas('altar',104,104,i+','+n)+'<strong>'+r.name+'</strong><small>'+r.text+'</small></button>'}).join('')+'</div><div class="loadout">'+icons()+Array.from({length:SLOTS-own.size},()=>'<span class="relic slot"></span>').join('')+'</div>';
   const mine=offer,row=panel.querySelector('.altars'),cards=[...panel.querySelectorAll('[data-relic]')],tip=panel.querySelector('#spinTip'),born=performance.now(),now=()=>(performance.now()-born)/1000,stops=calmMotion?[0,0]:[2.4,3.8],alive=()=>state==='relic'&&offer===mine&&row.isConnected;let set=0,timer;
   Moments.spin(free,stops);Moments.open('mReliquia');
   const next=()=>{clearTimeout(timer);timer=setTimeout(()=>{if(!alive())return;cards[set].classList.add('set');Chip.fx('pick');if(++set<cards.length)next();else setTimeout(done,calmMotion?0:450)},Math.max(0,stops[set]-now())*1000)};
   const done=()=>{if(!alive())return;if(!lucky){tip.textContent='Elige una';return row.classList.remove('wait')}
-   panel.querySelector('h2').textContent='¡Las dos!';tip.textContent='Premio doble';row.classList.add('both');cards.forEach(c=>c.classList.add('won'));Chip.fx('record');setTimeout(()=>{if(alive())pick(mine[0])},2000)};
+   Narrative.emit('relic:both');panel.querySelector('h2').textContent='¡Las dos!';tip.textContent='Premio doble';row.classList.add('both');cards.forEach(c=>c.classList.add('won'));Chip.fx('record');setTimeout(()=>{if(alive())pick(mine[0])},2000)};
   // Un toque frena el rodillo que sigue girando.
   row.parentElement.onpointerdown=()=>{if(!alive()||set>=cards.length||now()<.5)return;const t=now()+.35;if(t<stops[set]){const cut=stops[set]-t;for(let i=set;i<stops.length;i++)stops[i]=Math.max(t+(i-set)*.7,stops[i]-cut);next()}};
   next();cards.forEach(b=>b.onclick=()=>choose(b));return true}

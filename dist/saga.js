@@ -55,7 +55,7 @@ const Saga=(()=>{
  function update(dt){Kin.update(dt);if(Practice.on)return;
   if(won>0){spawnTimer=doorTimer=9;Loot.wait=0;for(const e of enemies)if(e.type!=='boss'&&!e.dead){e.dead=true;particle(e.x,e.y,'#d8f0a0',6)}won-=dt;if(won<=0){leave();Scene.fade(()=>{if(!gate(showBoards))showBoards()})}return}
   // El recuerdo sale solo, ya sin jefe, premios ni avisos.
-  if(todo.length&&!busy()&&!(hordeAlert>0)&&!cast&&(calm-=dt)<=0){Scene.play(steps(todo[0]),()=>{calm=.8});return}
+  if(todo.length&&!Narrative.busy&&!busy()&&!(hordeAlert>0)&&!cast&&(calm-=dt)<=0){Scene.play(steps(todo[0]),()=>{calm=.8});return}
   if(todo.length||wait<0||starter!=='oliver')return;if(wait>0)wait=Math.max(0,wait-dt);if(wait>0||busy())return;
   if(!Narrative.seen(['a5-olvidar'])&&Narrative.now||Narrative.tell('a5-olvidar'))return;
   wait=-1;bossRoom=stage();spawnBoss('forgotten');lastBoss=1;hordeAlert=2.1;announce='¡JEFE: THE FORGOTTEN!'}

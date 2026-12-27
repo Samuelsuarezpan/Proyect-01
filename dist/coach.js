@@ -24,18 +24,19 @@ const Coach=(()=>{
  function update(dt){
   if(lastX!==null&&hasDragged)walked+=Math.abs(gunX-lastX);lastX=gunX;
   if(balls.some(b=>(b.chainHits||0)>=3))seenChain=true;
-  if(now){if(!busy())shown+=dt;if(now.ok()||shown>now.max){done[now.id]=1;save();now=null;rest=5;sound(990,.03,.12)}return}
+  if(now){if(!busy())shown+=dt;if(now.ok()||shown>now.max){done[now.id]=1;save();Narrative.emit('coach:complete',now.id);now=null;rest=5;sound(990,.03,.12)}return}
   if((rest-=dt)>0||busy())return;
-  now=steps.find(s=>!done[s.id]&&s.when())||null;if(now){shown=0;kills0=kills;taken0=Loot.taken;seenChain=false}}
+  now=steps.find(s=>!done[s.id]&&s.when())||null;if(now){Narrative.emit('coach:show',now.id);shown=0;kills0=kills;taken0=Loot.taken;seenChain=false}}
  const arrowMap=['..00000..','..03330..','..03330..','000333000','033333330','.0333330.','..03330..','...030...','....0....'];
  // Cartel de una fila de píxeles reales, bajo la muralla.
  function draw(){
   if(!now||state!=='play'||busy())return;const n=canvas.width/W,w=canvas.width,box=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,a,b)};
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
-  const pop=calmMotion?1:Math.min(1,shown*6),tw=Math.max(now.a.length,now.b.length)*8,pw=tw+36,x=Math.round((w-pw)/2),y=Math.round((DANGER+20)*n-(1-pop)*8);
+  // Si lo cuenta Oliver, aquí queda solo el icono con su flecha; con los diálogos apagados vuelve el texto.
+  const told=Narrative.guides(now.id),pop=calmMotion?1:Math.min(1,shown*6),tw=Math.max(now.a.length,now.b.length)*8,pw=told?28:tw+36,x=Math.round((w-pw)/2),y=Math.round((DANGER+20)*n-(1-pop)*8);
   box(x-1,y-2,pw+2,30,D);box(x-2,y-1,pw+4,28,D);box(x,y,pw,26,L);box(x+2,y+2,24,22,D);
   Pocket.mini(ctx,window.cartoonArt,'i:'+(typeof now.icon==='function'?now.icon():now.icon),x+14,y+13,1,20);
-  Pocket.text(ctx,now.a,x+30,y+8,8,D,'left',1);Pocket.text(ctx,now.b,x+30,y+19,8,'#35603b','left',1);
+  if(!told){Pocket.text(ctx,now.a,x+30,y+8,8,D,'left',1);Pocket.text(ctx,now.b,x+30,y+19,8,'#35603b','left',1)}
   const p=now.at?.();if(p){const bob=calmMotion?0:Math.round(Math.sin(time*7)*2),ay=Math.round((p.y-(p.r||0)-(p.type?18:4))*n)-6+bob;if(ay>y+34)Pocket.bitmap(ctx,'coach-arrow',()=>arrowMap,Math.round(p.x*n),ay,1)}
   if(now.id==='move'&&!calmMotion){const s=Math.round(Math.sin(time*4)*3),hx=Math.round(gunX*n),hy=Math.round(92*n);for(const d of [-1,1])for(let i=0;i<5;i++)box(hx+d*(30+s+4-i)-(d<0?1:0),hy-i,2,i*2+1,L)}
   ctx.restore()}
@@ -73,7 +74,7 @@ const Coach=(()=>{
   state='menu';page=from;overlay.classList.remove('hidden','menuPanel');const sc=scenes[page],own=pieces.slice((page-scenes.length)*5,(page-scenes.length)*5+5);
   panel.innerHTML='<h2>'+(sc?sc.t:'Piezas')+'</h2>'+(sc?'<canvas class="scene" width="'+SW+'" height="'+SH+'" data-scene="'+page+'"></canvas><p class="lesson">'+sc.s+'</p>':'<div class="bits">'+own.map(([k,n,s])=>'<div class="bit"><canvas width="50" height="40" data-piece="'+k+'"></canvas><span><b>'+n+'</b><small>'+s+'</small></span></div>').join('')+'</div>')
    +'<div class="dots">'+Array.from({length:total},(_,i)=>'<i class="'+(i===page?'on':'')+'"></i>').join('')+'</div><div class="btnRow turn"><button class="secondary" id="prev" aria-label="Anterior"'+(page?'':' disabled')+'>&lt;</button><button class="secondary" id="back">Volver</button><button class="secondary" id="next" aria-label="Siguiente"'+(page<total-1?'':' disabled')+'>&gt;</button></div>';
-  panel.querySelector('#prev').onclick=()=>guide(back,page-1);panel.querySelector('#next').onclick=()=>guide(back,page+1);panel.querySelector('#back').onclick=back;tick(performance.now()/1000)}
+  Narrative.visit('guide');panel.querySelector('#prev').onclick=()=>guide(back,page-1);panel.querySelector('#next').onclick=()=>guide(back,page+1);panel.querySelector('#back').onclick=back;tick(performance.now()/1000)}
  // Anima la página abierta.
  function tick(t){if(calmMotion)t=.9;for(const c of panel.querySelectorAll('canvas[data-scene]')){const g=c.getContext('2d');bx(g,0,0,SW,SH,M);for(let y=0;y<SH;y+=16)for(let x=(y/16%2)*16;x<SW;x+=32)bx(g,x+7,y+7,2,2,'#c7d98b');Pocket.free(()=>scenes[c.dataset.scene].d(g,t))}
   for(const c of panel.querySelectorAll('canvas[data-piece]')){const g=c.getContext('2d'),p=fake(c.dataset.piece,25,20);g.clearRect(0,0,50,40);p.lamp=t%2>1;Pocket.free(()=>peg(g,p,t))}}

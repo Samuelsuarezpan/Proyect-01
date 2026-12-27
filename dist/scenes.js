@@ -32,7 +32,7 @@ const Scene=(()=>{
  // Fundido a negro al acabar la partida final.
  function fade(then){play([{art:'cierra',wait:2.4}],then)}
  // Recuerdos: volver a ver lo descubierto.
- function album(back){state='menu';Moments.reset();overlay.classList.remove('menuPanel');panel.innerHTML='<h2>Recuerdos</h2>'+Saga.album().map(([id,name])=>'<button class="secondary guideBtn" data-scene="'+id+'">'+tile(({arthur:'ghost',photo:'amulet',family:'ghost',end:'home'})[id])+name+'</button>').join('')+'<button class="secondary" id="back">Volver</button>';
+ function album(back){state='menu';Narrative.visit('album');Moments.reset();overlay.classList.remove('menuPanel');panel.innerHTML='<h2>Recuerdos</h2>'+Saga.album().map(([id,name])=>'<button class="secondary guideBtn" data-scene="'+id+'">'+tile(({arthur:'ghost',photo:'amulet',family:'ghost',end:'home'})[id])+name+'</button>').join('')+'<button class="secondary" id="back">Volver</button>';
   panel.querySelector('#back').onclick=back;panel.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{const id=b.dataset.scene;play(StoryTexts.scenes[id].filter(s=>!/^heroe/.test(s.art||'')),()=>album(back),{song:id==='end'?'recuerdo':null})})}
  window.addEventListener('resize',()=>{if(on)setTimeout(()=>{if(on)fit()},60)});
  return {play,fade,album,tap,lines,get on(){return on},get song(){return song},get art(){return art},get step(){return step},get size(){return [W,H]}};

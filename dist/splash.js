@@ -78,7 +78,7 @@ const Splash=(()=>{
   raf=requestAnimationFrame(paint);
   const t=performance.now();while(!window.cartoonArt&&performance.now()-t<12000&&!done)await wait(60);
   await wait(Math.max(0,(calmMotion?0:1150)-(performance.now()-t)));if(done)return;
-  ready=true;loading.hidden=true;el.classList.add('ready');el.onclick=()=>{if(done||stop)return;stop=true;cancelAnimationFrame(raf);el.classList.add('go');beginAudio();Chip.fx('start');setTimeout(leave,calmMotion?0:220)};el.focus({preventScroll:true});
+  ready=true;Narrative.emit('console:boot');loading.hidden=true;el.classList.add('ready');el.onclick=()=>{if(done||stop)return;stop=true;cancelAnimationFrame(raf);el.classList.add('go');beginAudio();Chip.fx('start');setTimeout(leave,calmMotion?0:220)};el.focus({preventScroll:true});
  }
  function leave(){if(done)return;done=true;cancelAnimationFrame(raf);overlay.classList.remove('splashOn');showBoards()}
  return {show,get done(){return done}}

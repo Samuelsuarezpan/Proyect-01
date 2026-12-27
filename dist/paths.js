@@ -11,10 +11,10 @@ const Paths=(()=>{
  const reset=()=>{now=null;wait=0;offer=[];picked=-1};
  const open=()=>{if(Learn.points>=3)wait=4.2;now=null};
  function show(){const any=h=>{const p=list.filter(r=>!!r.hard===h&&(!r.ok||r.ok()));return p[Math.floor(Math.random()*p.length)]};offer=[any(false),any(true)];if(Math.random()<.5)offer.reverse();picked=-1;
-  dragging=false;dragId=null;state='path';overlay.classList.remove('hidden');Chip.fx('door');
+  dragging=false;dragId=null;state='path';Narrative.emit('path:see');overlay.classList.remove('hidden');Chip.fx('door');
   panel.innerHTML='<h2>¡Elige!</h2><p>Hasta el próximo jefe</p><div class="altars">'+offer.map((r,i)=>'<button class="altar set gate" data-path="'+r.id+'">'+Moments.canvas('puerta',104,128,i+','+list.indexOf(r))+'<strong>'+r.name+'</strong><small>'+r.text+'</small><span class="risk">'+(r.risk?tile('skull','Peligro')+r.risk:'Tranquilo')+'</span></button>').join('')+'</div>';
   Moments.open('mReliquia');panel.querySelectorAll('[data-path]').forEach((b,i)=>b.onclick=()=>{if(picked>=0)return;picked=i;at=performance.now();panel.querySelector('.altars').classList.add('done');b.classList.add('won');sound(70,.12,.5);setTimeout(()=>pick(b.dataset.path),calmMotion?200:1000)});return true}
- function pick(id){const r=offer.find(r=>r.id===id);if(state!=='path'||!r)return false;Moments.close();offer=[];now=r.id;state='play';overlay.classList.add('hidden');if(id==='fuente'&&life<MAX_LIFE)life++;if(r.hard)Goals.add('puerta');delete comboSeen[r.name];combo(r.name,r.icon);return true}
+ function pick(id){const r=offer.find(r=>r.id===id);if(state!=='path'||!r)return false;Moments.close();offer=[];now=r.id;state='play';overlay.classList.add('hidden');if(id==='fuente'&&life<MAX_LIFE)life++;if(r.hard)Goals.add('puerta');Narrative.emit('path:pick',r.hard?'hard':'safe');delete comboSeen[r.name];combo(r.name,r.icon);return true}
  function update(dt){if(wait>0&&!Relics.pending&&!Loot.pending&&(wait-=dt)<=0)show()}
  // Arco de piedra: hiedra en la tranquila, pinchos y calavera en la otra. Al elegirla se abre.
  function draw(g,t,w,h,i,n){const r=list[n],T=['#102c20','#35603b','#8bac50','#c7d98b'],B=(c,x,y,a,b)=>{g.fillStyle=T[c];g.fillRect(Math.round(x),Math.round(y),Math.round(a),Math.round(b))},cx=w/2,f=h-8,L=picked===i?Math.min(1,(performance.now()-at)/650):0,half=(R,y0,y)=>y-y0>=R?R:Math.round(Math.sqrt(Math.max(0,R*R-(R-(y-y0))**2)));

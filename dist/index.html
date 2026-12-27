@@ -474,7 +474,7 @@ let goldFrom=null;
 function showCannonUpgrade(){
  if(state!=='play'||xp<need||Saga.ending)return false;
  dragging=false;dragId=null;state='upgrade';overlay.classList.remove('hidden');
- if(!cannonOffer.length){Chip.fx('level');
+ if(!cannonOffer.length){Chip.fx('level');Narrative.emit('level:up',upgradeCount?'more':'first');
   let eligible=cannonUpgrades.filter(u=>Learn.card(u.id)&&Loot.allowed(u)&&cannonLevels[u.id]<u.max&&upgradeCount>=(u.unlock||0)&&totalKills>=(u.meta||0)&&!(u.id==='heavy'&&cannonLevels.light)&&!(u.id==='light'&&cannonLevels.heavy));
   for(let i=eligible.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[eligible[i],eligible[j]]=[eligible[j],eligible[i]]}
   let available=f=>eligible.filter(u=>f.ids.includes(u.id)), ranked=[...builds].sort((a,b)=>buildRanks(b)-buildRanks(a)), lead=ranked[0];
@@ -509,7 +509,7 @@ function showCannonUpgrade(){
 }
 function chooseCannonUpgrade(id){Coach.learn('level');
  if(state!=='upgrade'||id!=='skip'&&!cannonOffer.includes(id))return false;
- let ok=id==='skip'?(Loot.gold(10),true):Loot.fillers.some(f=>f.id===id)?Loot.filler(id):id==='damage'?buyBall():buyCannon(id);if(!ok)return false;xp-=need;upgradeCount++;Goals.add('nivel');setDamage();need=xpNeed();cannonOffer=[];state='play';overlay.classList.add('hidden');Moments.close();
+ const had=cannonLevels[id];let ok=id==='skip'?(Loot.gold(10),true):Loot.fillers.some(f=>f.id===id)?Loot.filler(id):id==='damage'?buyBall():buyCannon(id);if(!ok)return false;Narrative.emit('upgrade:pick',id==='gold'||id==='skip'?'gold':had===0?'new':'more');xp-=need;upgradeCount++;Goals.add('nivel');setDamage();need=xpNeed();cannonOffer=[];state='play';overlay.classList.add('hidden');Moments.close();
  // De vuelta en la muralla, el héroe estalla en luz.
  for(const [r,t] of [[34,.35],[62,.5],[96,.7]])rings.push({x:gunX,y:DANGER-14,r,t,max:t,c:'#ffe08a'});particle(gunX,DANGER-18,'#ffe08a',22);addLabel(gunX,DANGER+22,'+'+Math.round(LEVEL_STEP*100-100)+'%','damage');upgradePulse=1;return true
 }
@@ -536,13 +536,13 @@ function resize(){
 window.addEventListener('resize',resize);if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(game);
 function sound(f,vol,len){Chip.tone(f,vol,len)}
 function beginAudio(){Chip.start()}
-function menu(title,body,button,action){overlay.classList.remove('hidden');panel.innerHTML='<div class="eyebrow">PLINKO · V0.99</div><h1>'+title+'</h1><p>'+body+'</p><button id="go">'+button+'</button><div class="tip">Control táctil · Arrastra a izquierda y derecha</div>';panel.querySelector('#go').onclick=action}
+function menu(title,body,button,action){overlay.classList.remove('hidden');panel.innerHTML='<div class="eyebrow">PLINKO · V1.00</div><h1>'+title+'</h1><p>'+body+'</p><button id="go">'+button+'</button><div class="tip">Control táctil · Arrastra a izquierda y derecha</div>';panel.querySelector('#go').onclick=action}
 new MutationObserver(()=>{if(!panel.querySelector('.logo'))overlay.classList.remove('home')}).observe(panel,{childList:true});
 function showBoards(){if(Saga.gate(showBoards))return;Moments.reset();
  state='menu';overlay.classList.remove('hidden');
  panel.innerHTML=Pocket.logo()+'<p>¡Defiende la muralla!</p><div class="chips" style="grid-template-columns:1fr 1fr"><div class="chip">'+tile('clock','Récord')+'<b>'+clock(bestTime)+'</b></div><div class="chip">'+tile('skull','Bajas')+'<b>'+totalKills+'</b></div></div><button class="go" id="go">'+tile('play')+'Jugar</button>'+Progress.button()+'<div class="trio"><button class="secondary" id="goalBtn">'+tile('scroll')+'Misiones</button><button class="secondary" id="bookBtn">'+tile('skull')+'Libro</button><button class="secondary" id="graveBtn">'+tile('ghost')+'Tumbas</button></div><div class="duo">'+(Saga.album().length?'<button class="secondary guideBtn" id="albumBtn">'+tile('amulet')+'Recuerdos</button>':'')+'<button class="secondary guideBtn" id="guideBtn">'+tile('swipe')+(Saga.album().length?'Guía':'Cómo jugar')+'</button><button class="secondary guideBtn" id="resetBtn">'+tile('redo')+'Resetear</button></div><div class="btnRow"><button class="secondary" id="arsenal">'+tile('face-'+starter)+starters.find(x=>x.id===starter).name+'</button><button class="secondary" id="unlockMenu">'+tile('trophy')+Progress.won+'/'+Progress.total+'</button>'+optionButtons()+'</div><div class="tip">V0.99</div>';
  overlay.classList.add('menuPanel','home');panel.querySelector('.btnRow').classList.add('menuRow');panel.querySelector('#go').onclick=start;panel.querySelector('#guideBtn').onclick=()=>Coach.guide(showBoards);panel.querySelector('#resetBtn').onclick=askReset;const mem=panel.querySelector('#albumBtn');if(mem){mem.parentElement.classList.replace('duo','trio');mem.parentElement.querySelectorAll('.guideBtn').forEach(b=>b.classList.remove('guideBtn'));mem.onclick=()=>Scene.album(showBoards)}panel.querySelector('#goalBtn').onclick=()=>Goals.show(showBoards);panel.querySelector('#bookBtn').onclick=()=>Book.show(0);panel.querySelector('#graveBtn').onclick=()=>Graves.show(showBoards);bindOptions();
- panel.querySelector('#arsenal').onclick=showArsenal;panel.querySelector('#unlockMenu').onclick=()=>Progress.hall(showBoards);panel.querySelector('#shopBtn').onclick=()=>Progress.shop(showBoards);
+ Narrative.visit('home');panel.querySelector('#arsenal').onclick=showArsenal;panel.querySelector('#unlockMenu').onclick=()=>Progress.hall(showBoards);panel.querySelector('#shopBtn').onclick=()=>Progress.shop(showBoards);
 }
 // Resetear: deja el juego como recién instalado. El sonido y la velocidad del control se quedan.
 function askReset(){
@@ -563,7 +563,7 @@ function showArsenal(){
    (lock?'<small>'+lock.text+'</small>'+(lock.k===undefined?'':'<span class="unlockBar"><i style="width:'+Math.floor(lock.k*100)+'%"></i></span>')+'<span class="pow">'+tile('lock','Bloqueado')+'</span>':dark||no?'':'<small>'+style+'</small><span class="pow">'+tile(heroPowers[x.id].icon)+'<small>'+shot+'</small></span>')+'</span></button>'}).join('')+'</div><button class="secondary" id="back">Volver</button>';
  // Con cuatro tarjetas se recortan las caras hasta que quepa todo.
  const box=panel.querySelector('.heroes');for(let n=88;n>=40&&panel.scrollHeight>panel.clientHeight+1;n-=4)box.style.setProperty('--faceRows',n);
- panel.querySelectorAll('[data-starter]').forEach(b=>b.onclick=()=>{const id=b.dataset.starter;if(!Saga.open(id))return;const go=()=>{starter=id;saveMeta();showArsenal()};id==='oliver'?Saga.pick(go):go()});panel.querySelector('#back').onclick=showBoards;
+ panel.querySelectorAll('[data-starter]').forEach(b=>b.onclick=()=>{const id=b.dataset.starter;if(!Saga.open(id))return;const go=()=>{starter=id;saveMeta();showArsenal()};id==='oliver'?Saga.pick(go):go()});panel.querySelector('#back').onclick=showBoards;Narrative.visit('heroes');
 }
 function initPegs(){pegs=[];Board.reset()}
 // Vertical base speed is 20% lower and does not increase with survival time.
@@ -667,8 +667,8 @@ function pinballImpact(b,p,nx,ny,fresh){
   b.vx=clamp(b.vx*1.25+nx*90,-390,390);b.vy=clamp(b.vy*1.18+ny*110,-500,490);
   if(fresh&&(b.bumperCharges||0)<3){b.bumperCharges=(b.bumperCharges||0)+1;b.power*=1.08;addLabel(p.x,p.y-23,'+8%','damage');if(b.explosive)pinArea(p,b,'#ffb18b',53,.22)}
  }
- if(p.kind==='blastpeg'&&p.cooldown<=0){p.cooldown=.8;pinArea(p,b,'#ffb07b',64,.48);if(--p.hits<=0)breakPeg(p)}
- if(p.kind==='icepeg'&&p.cooldown<=0){p.cooldown=3;pinArea(p,b,'#afeaff',73,.08,true);for(let e of enemies)if(!e.dead&&e.type!=='boss'&&Math.hypot(e.x-p.x,e.y-p.y)<73)e.frozen=Math.max(e.frozen,2.1)}
+ if(p.kind==='blastpeg'&&p.cooldown<=0){p.cooldown=.8;pinArea(p,b,'#ffb07b',64,.48);Narrative.emit('peg','blastpeg');if(--p.hits<=0)breakPeg(p)}
+ if(p.kind==='icepeg'&&p.cooldown<=0){p.cooldown=3;pinArea(p,b,'#afeaff',73,.08,true);for(let e of enemies)if(!e.dead&&e.type!=='boss'&&Math.hypot(e.x-p.x,e.y-p.y)<73){e.frozen=Math.max(e.frozen,2.1);if(e.y-e.r<FLOOR)Narrative.emit('peg','icepeg')}}
  if(p.kind==='bankpeg'){let side=p.x<210?1:-1;b.vx=side*Math.max(120,Math.abs(b.vx));b.vy=Math.max(110,Math.abs(b.vy)*.85)}
  if(p.kind==='triangle'){b.vx=p.dir*Math.max(235,Math.abs(b.vx));b.vy=ny<0?-Math.max(95,Math.abs(b.vy)*.55):Math.max(85,Math.abs(b.vy)*.45)}
  if(p.kind==='spinner'){
@@ -676,17 +676,19 @@ function pinballImpact(b,p,nx,ny,fresh){
   if(fresh&&b.electricLevel)pinArea(p,b,'#ffe898',65,.24);
  }
  if(p.kind==='target'&&!p.lit){p.lit=true;targetProgress++;if(targetProgress>=3)dropCrystal(p.x,p.y-15,3);if(b.frost)pinArea(p,b,'#a8eaff',60,0,true);
-  if(targetProgress>=3){targetProgress=0;for(const q of pegs)if(q.kind==='target')q.lit=false;doubleShots=Math.min(5,doubleShots+2);combo('¡3 DIANAS · DOBLE TIRO!')}else addLabel(p.x,p.y-17,targetProgress+'/3','target');
+  if(targetProgress>=3){targetProgress=0;for(const q of pegs)if(q.kind==='target')q.lit=false;doubleShots=Math.min(5,doubleShots+2);combo('¡3 DIANAS · DOBLE TIRO!');Narrative.emit('peg:target','full')}else Narrative.emit('peg','target'),addLabel(p.x,p.y-17,targetProgress+'/3','target');
  }
  if(p.kind==='multiball'&&!b.child&&!b.pinStored&&p.cooldown<=0&&p.y>DANGER+40&&p.y<FLOOR-22){
-  b.pinStored=true;b.captured=true;if(!p.storage.length)p.captureTime=time;p.storage.push(b);addLabel(p.x,p.y-22,p.storage.length+'/3','spread');
+  b.pinStored=true;b.captured=true;if(!p.storage.length)p.captureTime=time;p.storage.push(b);if(p.storage.length<3)Narrative.emit('peg','multiball');addLabel(p.x,p.y-22,p.storage.length+'/3','spread');
   if(p.storage.length===3){
-   const stored=p.storage.splice(0);p.cooldown=5;combo('¡MULTIBALL!');
+   const stored=p.storage.splice(0);p.cooldown=5;combo('¡MULTIBALL!');Narrative.emit('peg:multiball','full');
    stored.forEach((q,i)=>{q.x=clamp(p.x+(i-1)*15,LEFT+q.r,RIGHT-q.r);q.y=p.y-p.r-q.r-4;q.vx=(i-1)*175;q.vy=-310;q.trail=[];q.life=Math.min(q.life,maxBallLife(q)-1.5);pinReleaseQueue.push(q)});
    const q=stored.find(q=>q.split&&q.budget?.left>0);if(q&&balls.length+pinReleaseQueue.length<42){q.budget.left--;pinReleaseQueue.push({...q,x:p.x,y:p.y-p.r-15,vx:110,vy:-370,power:q.power*.40,r:Math.max(4,q.r*.73),child:true,splitDone:true,shardsDone:true,trail:[],contacts:new Map(),captured:true})}
   }
  }
 }
+// Piezas que se notan con solo tocarlas; las demás avisan cuando hacen su efecto.
+const TOUCHY=new Set(['bumper','magnet','spinner','triangle','elastic','boost','multiplier','elemental','bankpeg','deflect','fragile']);
 function hitFixedPeg(b,p){
  if(p.broken||b.captured)return;let contact=pinContact(b,p);if(!contact)return;
  let {nx,ny}=contact;
@@ -701,16 +703,16 @@ function hitFixedPeg(b,p){
  if(b.vx*nx+b.vy*ny<35){const q=35-(b.vx*nx+b.vy*ny);b.vx+=q*nx;b.vy+=q*ny}
  if(Math.abs(b.vx)<44)b.vx=(Math.abs(nx)>.06?Math.sign(nx):Math.random()<.5?-1:1)*85;
  p.pulse=1;Board.hit(p);if(p.kind==='normal')Bosses.rune(p);let fresh=!(b.visited||[]).includes(p);onBounce(b,p);if(p.disabled>0){particle(p.x,p.y,'#c5b7ce',2);return}pinballImpact(b,p,nx,ny,fresh);Worlds.touch(b,p);if(p.broken)return;
- if(p.kind==='crystal'&&--p.hits<=0){dropCrystal(p.x,p.y,1+cannonLevels.miner);breakPeg(p)}
+ if(p.kind==='crystal'&&--p.hits<=0){Narrative.emit('peg','crystal');dropCrystal(p.x,p.y,1+cannonLevels.miner);breakPeg(p)}
  if(p.kind==='multiplier'&&!(b.chargedPegs||[]).includes(p)){(b.chargedPegs||(b.chargedPegs=[])).push(p);if(b.chargedPegs.length<=3){b.power*=1.13;addLabel(p.x,p.y-17,'+13%','damage')}}
  if(p.kind==='elastic'){b.vx*=1.20;b.vy*=1.25}
- if(p.kind==='divider'&&!b.child&&!b.pegDivided){b.pegDivided=true;childBall(b,p,nx,ny,.42,1)}
+ if(p.kind==='divider'&&!b.child&&!b.pegDivided){b.pegDivided=true;if(childBall(b,p,nx,ny,.42,1))Narrative.emit('peg','divider')}
  if(p.kind==='elemental'){b.tempElement=p.element;b.tempHits=2;particle(p.x,p.y,'#e5e3a9',5)}
  if(p.kind==='teleport'&&(b.portalUntil||0)<=b.life){
   const target=pegs.find(q=>q!==p&&!q.broken&&q.kind==='teleport'&&q.y>DANGER+35&&q.y<FLOOR-35&&Math.hypot(q.x-p.x,q.y-p.y)>60&&!enemies.some(e=>!e.dead&&Math.hypot(e.x-q.x,e.y-q.y)<e.r+b.r+30));
-  if(target){b.portalUntil=b.life+1.5;b.x=target.x;b.y=target.y-target.r-b.r-4;b.vy=-Math.max(100,Math.abs(b.vy));target.pulse=1;particle(target.x,target.y,'#d7c3ff',10);particle(p.x,p.y,'#d7c3ff',10)}
+  if(target){Narrative.emit('peg','teleport');b.portalUntil=b.life+1.5;b.x=target.x;b.y=target.y-target.r-b.r-4;b.vy=-Math.max(100,Math.abs(b.vy));target.pulse=1;particle(target.x,target.y,'#d7c3ff',10);particle(p.x,p.y,'#d7c3ff',10)}
  }
- if(p.kind==='fragile'&&--p.hits<=0)breakPeg(p);
+ if(p.kind==='fragile'&&--p.hits<=0){breakPeg(p);Narrative.emit('peg:fragile','broken')}else if(TOUCHY.has(p.kind))Narrative.emit('peg',p.kind);
  particle(p.x,p.y,'#ffe9b0',3);sound([523,587,659,784,880,1047][clamp((b.chainHits||1)-1,0,5)],.014,.07)
 }
 function laneEnemy(type,y,lane,reinforcement=false,row=marchRow){
@@ -763,7 +765,7 @@ function afterEnemyImpact(b,e,nx,ny,killed){
 function onBounce(b,p){
  if(!b.chainContacts)b.chainContacts=[];if(b.chainContacts.includes(p))return;b.chainContacts.push(p);b.chainHits=(b.chainHits||0)+1;if(!b.chainKinds)b.chainKinds=[];let kind=p.disabled>0?'normal':p.kind||'normal';if(!b.chainKinds.includes(kind))b.chainKinds.push(kind);
  if(!b.visited)b.visited=[];let fresh=!b.visited.includes(p);if(fresh){b.visited.push(p);b.bounces=(b.bounces||0)+1}
- bestChain=Math.max(bestChain,b.chainHits);
+ bestChain=Math.max(bestChain,b.chainHits);if(b.chainHits===1||b.chainHits===3)Narrative.emit('bounce',b.chainHits);
  if([4,6].includes(b.chainHits)){addLabel(p.x,p.y-21,'×'+String(Math.round(bounceMultiplier(b)*100)/100).replace('.',','),'rebound');particle(p.x,p.y,'#ffecab',5)}
  if(fresh&&b.echo&&b.bounces%4===0&&b.bounces<=12){let radius=62+10*b.echo,scale=b.rebound?bounceMultiplier(b):1;
   rings.push({x:p.x,y:p.y,r:radius,t:.32,max:.32,c:'#c3e9ff'});for(let e of [...enemies])if(!e.dead&&Math.hypot(e.x-p.x,e.y-p.y)<radius)hurt(e,b.power*.24*scale,null,b);if(b.rebound)combo('¡RESONANCIA!')
@@ -834,7 +836,7 @@ function hurt(e,n,b,credit=b,periodic=false){if(e.dead||e.grave>0)return;n*=Worl
  if(b&&e.type==='shell'&&e.armor>0){e.armor--;n*=b.metal?.68:.36;particle(e.x,e.y,'#f9d79c',9)}
  if(b&&e.type==='cog'&&!e.armorUsed){e.armorUsed=true;n*=b.metal?.76:.48;particle(e.x,e.y,'#f3d9aa',7)}
  if(b&&e.type==='cryo'){b.vx*=.75;b.vy*=.75;particle(e.x,e.y,'#b3edff',7)}
- if(b&&e.type==='shield'&&b.y<e.y&&Math.abs(b.x-e.x)<e.r*.68){n*=b.metal?.45:.10;particle(e.x,e.y-e.r*.6,'#d7e9ff',7)}
+ if(b&&e.type==='shield'&&b.y<e.y&&Math.abs(b.x-e.x)<e.r*.68){Narrative.emit('enemy:act','shield');n*=b.metal?.45:.10;particle(e.x,e.y-e.r*.6,'#d7e9ff',7)}
  if(e.type!=='protector'&&enemies.some(a=>a!==e&&!a.dead&&a.type==='protector'&&a.frozen<=0&&Math.hypot(a.x-e.x,a.y-e.y)<79))n*=.64;
  if(e.type!=='generator'&&e.block&&enemies.some(a=>a.type==='generator'&&!a.dead&&a.frozen<=0&&a.block===e.block&&a.row===e.row))n*=.62;
  if(b&&e.linkMate&&!e.linkMate.dead){let shared=n*.30;n-=shared;hurt(e.linkMate,shared,null,credit);arcs.push({x:e.x,y:e.y,x2:e.linkMate.x,y2:e.linkMate.y,t:.25})}
@@ -911,11 +913,11 @@ function specialEnemy(dt,e){
  e.boostTime=Math.max(0,e.boostTime-dt);e.dash=Math.max(0,e.dash-dt);e.phaseOut=Math.max(0,e.phaseOut-dt);
  if(e.frozen>0){e.phaseOut=0;e.dash=0;return;}
  e.ability-=dt;
- if(e.type==='thief'&&e.ability<=0){let g=gems.filter(g=>!g.gone&&!g.rare&&!g.fly&&g.age>.6&&Math.hypot(g.x-e.x,g.y-e.y)<125&&g.y<e.y+20).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];e.stealTarget=g||null;if(g&&Math.hypot(g.x-e.x,g.y-e.y)<e.r+12){g.gone=true;e.stealTarget=null;e.hp=Math.min(e.max,e.hp+e.max*.12);particle(e.x,e.y,'#9be9c8',6);e.ability=3}else e.ability=.3}
- if(e.type==='saboteur'&&e.ability<=0){let p=pegs.filter(p=>!p.broken&&p.kind!=='normal'&&p.disabled<=0&&Math.hypot(p.x-e.x,p.y-e.y)<84).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];if(p){p.disabled=5;e.ability=7;arcs.push({x:e.x,y:e.y,x2:p.x,y2:p.y,t:.45});particle(p.x,p.y,'#d6b6e8',8)}else e.ability=.6}
+ if(e.type==='thief'&&e.ability<=0){let g=gems.filter(g=>!g.gone&&!g.rare&&!g.fly&&g.age>.6&&Math.hypot(g.x-e.x,g.y-e.y)<125&&g.y<e.y+20).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];e.stealTarget=g||null;if(g&&Math.hypot(g.x-e.x,g.y-e.y)<e.r+12){Narrative.emit('enemy:act','thief');g.gone=true;e.stealTarget=null;e.hp=Math.min(e.max,e.hp+e.max*.12);particle(e.x,e.y,'#9be9c8',6);e.ability=3}else e.ability=.3}
+ if(e.type==='saboteur'&&e.ability<=0){let p=pegs.filter(p=>!p.broken&&p.kind!=='normal'&&p.disabled<=0&&Math.hypot(p.x-e.x,p.y-e.y)<84).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];if(p){Narrative.emit('enemy:act','saboteur');p.disabled=5;e.ability=7;arcs.push({x:e.x,y:e.y,x2:p.x,y2:p.y,t:.45});particle(p.x,p.y,'#d6b6e8',8)}else e.ability=.6}
  if(e.type==='artillery'&&e.y<DANGER+(FLOOR-DANGER)*.78&&e.y>DANGER+130){
   if(e.bossWind>0){e.bossWind-=dt;if(e.bossWind<=0){let dx=e.bossLockedX-e.x,dy=85-e.y,d=Math.hypot(dx,dy)||1;if(bossShots.length<4)bossShots.push({x:e.x,y:e.y,vx:dx/d*200,vy:dy/d*200,target:e.bossLockedX,effect:'jam',duration:1.5,color:'#ffc57e',owner:e});e.ability=12;particle(e.x,e.y,'#ffc57e',6)}}
-  else if(e.ability<=0&&bossShots.length<3&&!enemies.some(a=>a!==e&&a.bossWind>0)){e.bossWind=.95;e.bossLockedX=gunX;}
+  else if(e.ability<=0&&bossShots.length<3&&!enemies.some(a=>a!==e&&a.bossWind>0)){e.bossWind=.95;e.bossLockedX=gunX;Narrative.emit('enemy:act','artillery')}
  }
  if(e.type==='parasite'&&(!e.parasiteHost||e.parasiteHost.dead||Math.hypot(e.parasiteHost.x-e.x,e.parasiteHost.y-e.y)>100)){e.parasiteHost=enemies.filter(a=>a!==e&&!a.dead&&a.type!=='parasite'&&a.type!=='boss'&&Math.hypot(a.x-e.x,a.y-e.y)<85).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0]||null}
  if(e.type==='builder'&&e.ability<=0){e.ability=6.5;if(e.summons<2){const x=PEG_TRACKS.reduce((a,b)=>Math.abs(a-e.x)<Math.abs(b-e.x)?a:b);const y=Math.min(FLOOR+5,e.y+32);if(!pegs.some(p=>p.fixed&&!p.broken&&Math.hypot(p.x-x,p.y-y)<40)){addMovingPeg(x,y,e.block,'fragile');e.summons++;particle(x,y,'#b5e3db',9)}}}
@@ -926,11 +928,11 @@ function specialEnemy(dt,e){
 
  if(e.type==='jumper'&&e.ability<=0){e.ability=4.4;e.dash=.48;particle(e.x,e.y,'#d7f6a0',7)}
  if(e.type==='regen'&&e.ability<=0){e.ability=1;if(time-e.lastHit>2.7&&e.hp<e.max){e.hp=Math.min(e.max,e.hp+e.max*.14);particle(e.x,e.y,'#bdfb88',6)}}
- if(e.type==='ghost'&&e.ability<=0){e.ability=5.1;e.phaseOut=.85;particle(e.x,e.y,'#d8cbff',8)}
+ if(e.type==='ghost'&&e.ability<=0){e.ability=5.1;e.phaseOut=.85;Narrative.emit('enemy:act','ghost');particle(e.x,e.y,'#d8cbff',8)}
  if(e.type==='skater'&&e.ability<=0){e.ability=3.4;e.dash=.64;e.dashDir=e.x<100?1:e.x>320?-1:Math.random()<.5?-1:1;particle(e.x,e.y,'#b7fff8',6)}
  if(e.type==='breeder'&&e.ability<=0){e.ability=6.5;if(e.summons<2&&e.y<FLOOR-30){e.summons++;spawn('mini',Math.min(FLOOR+18,e.y+32),e.x+(e.summons===1?-32:32));particle(e.x,e.y,'#ffc091',10)}}
  Troops.act(e,dt);
- if(e.type==='healer'&&e.ability<=0){e.ability=4.4;let healed=false;for(let a of enemies){if(a===e||a.dead||a.hp>=a.max||Math.hypot(a.x-e.x,a.y-e.y)>82)continue;a.hp=Math.min(a.max,a.hp+Math.max(1.4,a.max*.13));healed=true;particle(a.x,a.y,'#a7f5a0',3)}if(healed)rings.push({x:e.x,y:e.y,r:82,t:.45,max:.45,c:'#a7f5a0'})}
+ if(e.type==='healer'&&e.ability<=0){e.ability=4.4;let healed=false;for(let a of enemies){if(a===e||a.dead||a.hp>=a.max||Math.hypot(a.x-e.x,a.y-e.y)>82)continue;a.hp=Math.min(a.max,a.hp+Math.max(1.4,a.max*.13));healed=true;particle(a.x,a.y,'#a7f5a0',3)}if(healed)Narrative.emit('enemy:act','healer'),rings.push({x:e.x,y:e.y,r:82,t:.45,max:.45,c:'#a7f5a0'})}
 
 }
 function gemArt(x,y,size=8,phase=0){if(Pocket.on){Pocket.gem(ctx,arguments[0],arguments[1],arguments[2]||6);return}
@@ -952,7 +954,7 @@ function upgradeIcon(id,x,y,sz=13){
 }
 function finish(){
  if(state==='end')return;state='end';ended=true;life=0;overlay.classList.add('hidden');if(Practice.on)return Wound.then(()=>Practice.over(false));
- let newly=bankRun();Learn.lose();Graves.add(time);Book.save();Goals.save();let record=time>bestTime;if(record){bestTime=time;try{localStorage.setItem('toy-attack-endless-best-v12',String(bestTime))}catch{}}
+ let newly=bankRun();Learn.lose();Graves.add(time);Book.save();Goals.save();let record=time>bestTime;if(record){if(bestTime)Narrative.emit('record:break');bestTime=time;try{localStorage.setItem('toy-attack-endless-best-v12',String(bestTime))}catch{}}
 
  const chip=(v,i,t)=>'<div class="chip">'+tile(i,t)+'<b>'+v+'</b></div>';
  panel.innerHTML=Tomb.html(time,{record,note:record?'¡Nuevo récord!':'Récord '+clock(bestTime)})+'<div class="chips">'+chip(kills,'skull','Bajas')+chip(hordeCount,'flag','Oleadas')+chip('+'+Progress.earned,'coin','Oro')+'</div>'+(Learn.row()?'<div class="prizes">'+Learn.row()+'</div>':'')+loadout()+((newly=[...newly,...Goals.won.map(d=>'Misión +'+d.pay),...Progress.fresh.map(t=>t.name+' +'+t.pay)]).length?'<p style="display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 14px">'+tile('trophy','Desbloqueado')+'<b>'+newly.join(' · ')+'</b></p>':'')+'<button class="go" id="go">'+tile('play')+'Otra vez</button>'+Progress.button();
@@ -978,13 +980,13 @@ const POWER_KILL=1.5,POWER_SECOND=.6;
 let power=0,cast=null,meteors=[],arrows=[],quake=0,powerUses=0,powerKnown=false;
 try{powerKnown=localStorage.getItem('toy-attack-power-known')==='1'}catch{}
 function resetPower(){power=0;cast=null;meteors=[];arrows=[];quake=0;powerUses=0}
-function addPower(n){if(cast||meteors.length||arrows.length)return;const old=power;power=Math.min(100,power+n*Progress.charge());if(old<100&&power>=100){Chip.fx('ready');if(!powerKnown&&!Coach.pending())combo('¡TOCA EL PODER!',heroPowers[starter].icon)}}
+function addPower(n){if(cast||meteors.length||arrows.length)return;const old=power;power=Math.min(100,power+n*Progress.charge());if(old<100&&power>=100){Chip.fx('ready');Narrative.emit('power:ready');if(!powerKnown&&!Coach.pending())combo('¡TOCA EL PODER!',heroPowers[starter].icon)}}
 function chargePower(e){addPower(POWER_KILL*(e.type==='boss'?10:e.reinforcement?.6:1))}
 function powerHit(e,share){if(e.type==='boss')Bosses.crack(e);hurt(e,e.type==='boss'?e.max*share*.10:e.max*share+damage*.5,null,null,true)}
 const onBoard=e=>!e.dead&&e.y-e.r<FLOOR&&e.y+e.r>DANGER;
 function castPower(){
  if(state!=='play'||power<100||cast)return false;
- power=0;powerUses++;Goals.add('poder');Relics.cast();cast={id:starter,t:0,n:0};flash=.16;hasDragged=true;if(!calmMotion)slowmo=Math.max(slowmo,.18);
+ power=0;powerUses++;Narrative.emit('power:cast',starter);Goals.add('poder');Relics.cast();cast={id:starter,t:0,n:0};flash=.16;hasDragged=true;if(!calmMotion)slowmo=Math.max(slowmo,.18);
  if(!powerKnown){powerKnown=true;try{localStorage.setItem('toy-attack-power-known','1')}catch{}}
  if(starter==='oliver')Kin.all(2.8);rings.push({x:gunX,y:DANGER,r:120,t:.45,max:.45,c:'#ffe08a'});sound(starter==='impact'?120:starter==='rapid'?880:300,.08,.4);return true
 }

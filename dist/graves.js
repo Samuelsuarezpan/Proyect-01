@@ -7,7 +7,7 @@ const Graves=(()=>{
  function starters_ok(h){return ['normal','rapid','impact','oliver'].includes(h)?h:'normal'}
  const blame=id=>by=id;
  function add(t){last={t,hero:starter,by};list.push(last);list.sort((a,b)=>b.t-a.t);list=list.slice(0,MAX);try{localStorage.setItem(KEY,JSON.stringify(list))}catch{}}
- function show(back){state='menu';overlay.classList.remove('menuPanel');const rows=Math.max(1,Math.ceil(list.length/2));
+ function show(back){state='menu';Narrative.visit('graves',list.length?'some':'none');overlay.classList.remove('menuPanel');const rows=Math.max(1,Math.ceil(list.length/2));
   panel.innerHTML='<h2>Cementerio</h2>'+(list.length?Moments.canvas('cementerio',CW*2,CH*rows+TOP_):'<p>Aquí quedarán tus mejores partidas.</p>')+(Saga.done.arthur?'<button class="secondary" id="kin">'+tile('ghost')+'Familia</button>':'')+'<button class="secondary" id="back">Volver</button>';Moments.open('mMuerte');overlay.classList.add('now');panel.querySelector('#back').onclick=()=>{Moments.reset();back()};const kin=panel.querySelector('#kin');if(kin)kin.onclick=()=>{Moments.reset();Scene.play([{art:Saga.done.family?'lapidas:3':'lapidas:1',hold:true}],()=>show(back))};
   panel.querySelector('.stage')?.setAttribute('aria-label',list.map(g=>clock(g.t)).join(', '))}
  const box=(g,c,x,y,w,h)=>{g.fillStyle=T[c];g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};

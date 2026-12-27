@@ -8,12 +8,12 @@ const Events=(()=>{
   tormenta:{icon:'electric',say:'Tormenta: esquiva'},cofre:{icon:'lock',say:'¡Rompe el cofre!'},hada:{icon:'heal',say:'¡Dale al hada!'},
   estampida:{icon:'flag',say:'¡Estampida!'},fiebre:{icon:'coin',say:'¡Fiebre del oro!'}};
  const herd=['wolf','jumper','lizard','penguin'];
- let wait=40,on=null,t=0,cast=[],bolts=[],past=[],deal=null,near=0,drip=0,count=0;
+ let struck=false,wait=40,on=null,t=0,cast=[],bolts=[],past=[],deal=null,near=0,drip=0,count=0;
  const reset=()=>{wait=rnd(22,42);on=null;t=0;cast=[];bolts=[];past=[];count=0};
  const boss=()=>enemies.some(e=>e.type==='boss'&&!e.dead)||Bosses.intro>0;
  const coin=(x,y,o)=>gems.push({x:clamp(x,LEFT+10,RIGHT-10),y:clamp(y,DANGER+15,FLOOR-14),age:0,phase:rnd(0,6.28),gone:false,value:1,...o});
  const say=(s,icon)=>{delete comboSeen[s];combo(s,icon);comboFlash=2.4};
- function done(id,s,icon){count++;addPower(20);if(s)say(s,icon);Goals.add('sorpresa');Goals.add(id);end()}
+ function done(id,s,icon){count++;Narrative.emit(struck?'event:fail':'event:done',id);addPower(20);if(s)say(s,icon);Goals.add('sorpresa');Goals.add(id);end()}
  function end(){on=null;cast=cast.filter(a=>a.leave);bolts=[];deal=null;wait=rnd(14,30)*Paths.calm}
  // Un sitio del campo que no pise ningún muro.
  function spot(){for(let i=0;i<40;i++){const x=rnd(50,370),y=DANGER+rnd(.3,.7)*(FLOOR-DANGER);if(Divide.list.every(q=>{const ax=q.x2-q.x,ay=q.y2-q.y,k=clamp(((x-q.x)*ax+(y-q.y)*ay)/(ax*ax+ay*ay||1),0,1);return Math.hypot(x-q.x-ax*k,y-q.y-ay*k)>q.r+30}))return [x,y]}return [gunX<210?300:120,DANGER+200]}
@@ -21,7 +21,7 @@ const Events=(()=>{
  const ready=id=>id!=='mercader'||goods().length>0;
  function begin(id){
   if(!id){const pool=Object.keys(list).filter(k=>!past.includes(k)&&ready(k));id=pool[Math.floor(Math.random()*pool.length)]}
-  on=id;t=0;past=[id,...past].slice(0,2);say(list[id].say,list[id].icon);sound(880,.03,.1);const d=Math.random()<.5?1:-1,x0=d>0?-20:440,mid=DANGER+(FLOOR-DANGER)*.5;
+  on=id;t=0;struck=false;past=[id,...past].slice(0,2);Narrative.emit('event:start',id);say(list[id].say,list[id].icon);sound(880,.03,.1);const d=Math.random()<.5?1:-1,x0=d>0?-20:440,mid=DANGER+(FLOOR-DANGER)*.5;
   if(id==='duende')cast.push({k:'duende',x:x0,y:mid,r:19,d,hp:4,turn:1.6,hit:0});
   else if(id==='mercader'){const g=goods();deal=g[Math.floor(Math.random()*g.length)];near=0;const x=gunX<210?rnd(290,360):rnd(60,130);cast.push({k:'mercader',x:x>210?440:-20,to:x,y:DANGER+58,r:0,hit:0})}
   else if(id==='lluvia')drip=0;
@@ -36,14 +36,14 @@ const Events=(()=>{
   if(!on){if(Practice.on||Saga.ending||Learn.points<1)return;wait-=dt;const into=roomTime()%ROOM_TIME;if(wait<=0&&!boss()&&!(bossRoom!==stage()&&into>BOSS_AT-16)&&into<ROOM_TIME-8&&into>5&&hordeAlert<=0&&comboFlash<=0&&!Relics.pending&&!Paths.pending&&!Loot.pending)begin();return}
   if(boss()){for(const a of cast)a.leave=a.x<210?-1:1;return end()}
   t+=dt;const a=cast.find(q=>!q.leave);
-  if(on==='duende'&&a){a.x+=a.d*105*dt;a.y=DANGER+(FLOOR-DANGER)*(.52+.2*Math.sin(t*1.3));a.turn-=dt;if(a.x>385&&a.d>0||a.x<35&&a.d<0||a.turn<=0&&a.x>70&&a.x<350){a.d*=-1;a.turn=rnd(.9,2.1)}if(t>17){a.leave=a.d;say('¡Se escapó!','coin');end()}}
+  if(on==='duende'&&a){a.x+=a.d*105*dt;a.y=DANGER+(FLOOR-DANGER)*(.52+.2*Math.sin(t*1.3));a.turn-=dt;if(a.x>385&&a.d>0||a.x<35&&a.d<0||a.turn<=0&&a.x>70&&a.x<350){a.d*=-1;a.turn=rnd(.9,2.1)}if(t>17){Narrative.emit('event:fail',on);a.leave=a.d;say('¡Se escapó!','coin');end()}}
   else if(on==='mercader'&&a){if(Math.abs(a.x-a.to)>2)a.x+=Math.sign(a.to-a.x)*Math.min(95*dt,Math.abs(a.to-a.x));else{near=Math.abs(gunX-a.x)<30&&crystals>=deal.cost?near+dt:0;
-    if(near>1.1){crystals-=deal.cost;deal.give();Chip.fx('buy');particle(a.x,a.y,'#ffe08a',14);addLabel(gunX,DANGER+30,'',deal.icon);a.leave=a.x<210?-1:1;done('mercader','¡Trato hecho!',deal.icon);return}}if(t>14){a.leave=a.x<210?-1:1;end()}}
+    if(near>1.1){crystals-=deal.cost;deal.give();Chip.fx('buy');particle(a.x,a.y,'#ffe08a',14);addLabel(gunX,DANGER+30,'',deal.icon);a.leave=a.x<210?-1:1;done('mercader','¡Trato hecho!',deal.icon);return}}if(t>14){Narrative.emit('event:fail',on);a.leave=a.x<210?-1:1;end()}}
   else if(on==='lluvia'){drip-=dt;if(drip<=0&&t<8){drip=.27;const x=210+Math.sin(t*.95)*150+rnd(-16,16);coin(x,DANGER+18,{fall:250,value:2})}if(t>10)done('lluvia')}
   else if(on==='tormenta'){drip-=dt;if(drip<=0&&t<9.5){drip=1.35;const x=clamp(gunX+rnd(-10,10),40,380),far=clamp(x+(x<210?1:-1)*rnd(110,190),40,380);bolts.push({x,t:-1.05},{x:far,t:-1.05})}
-   for(const b of bolts){const o=b.t;b.t+=dt;if(o<0&&b.t>=0){shake=Math.max(shake,.25);sound(66,.13,.35);sound(1500,.04,.12);for(const e of [...enemies])if(!e.dead&&e.type!=='boss'&&e.y-e.r<FLOOR&&Math.abs(e.x-b.x)<30)hurt(e,e.max*.7,null,null,true);if(Math.abs(gunX-b.x)<26){cannonSlow=1.5;flash=.12;b.got=true}}}bolts=bolts.filter(b=>b.t<.34);if(t>11.6)done('tormenta')}
-  else if(on==='cofre'&&a){if(a.drop>0&&(a.drop-=dt)<=0){shake=Math.max(shake,.2);sound(80,.1,.25)}if(t>20){a.gone=true;particle(a.x,a.y,'#ffe08a',10);end()}}
-  else if(on==='hada'&&a){const k=Math.min(1,t/1.2);a.x+=(210+Math.sin(t*.9+(a.d>0?3:0))*150-a.x)*Math.min(1,dt*2.4*k+dt);a.y=DANGER+(FLOOR-DANGER)*(.45+.16*Math.sin(t*2.1));if(t>11){a.leave=a.d;end()}}
+   for(const b of bolts){const o=b.t;b.t+=dt;if(o<0&&b.t>=0){shake=Math.max(shake,.25);sound(66,.13,.35);sound(1500,.04,.12);for(const e of [...enemies])if(!e.dead&&e.type!=='boss'&&e.y-e.r<FLOOR&&Math.abs(e.x-b.x)<30)hurt(e,e.max*.7,null,null,true);if(Math.abs(gunX-b.x)<26){cannonSlow=1.5;flash=.12;b.got=struck=true}}}bolts=bolts.filter(b=>b.t<.34);if(t>11.6)done('tormenta')}
+  else if(on==='cofre'&&a){if(a.drop>0&&(a.drop-=dt)<=0){shake=Math.max(shake,.2);sound(80,.1,.25)}if(t>20){Narrative.emit('event:fail',on);a.gone=true;particle(a.x,a.y,'#ffe08a',10);end()}}
+  else if(on==='hada'&&a){const k=Math.min(1,t/1.2);a.x+=(210+Math.sin(t*.9+(a.d>0?3:0))*150-a.x)*Math.min(1,dt*2.4*k+dt);a.y=DANGER+(FLOOR-DANGER)*(.45+.16*Math.sin(t*2.1));if(t>11){Narrative.emit('event:fail',on);a.leave=a.d;end()}}
   else if(on==='estampida'){for(const q of cast)if(!q.leave){q.x+=q.d*140*dt;if(q.d>0?q.x>450:q.x<-30)q.gone=true}if(!cast.some(q=>!q.leave&&!q.gone))done('estampida')}
   else if(on==='fiebre'){if(t>12)done('fiebre')}
   else end()}
