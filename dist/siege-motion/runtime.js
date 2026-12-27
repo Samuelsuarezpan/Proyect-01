@@ -1,6 +1,6 @@
 /* Adaptador visual para el motor Pocket Siege V0.89. Nada cambia las reglas. */
 (function(){
- const base=new URL('./',document.currentScript.src),manifest=window.SiegeMotionManifest,sel=window.PocketSiegeStateMotion,images=new Map;let lastWound=0,woundAt=-9;
+ const base=new URL('./siege-motion/',document.baseURI),manifest=window.SiegeMotionManifest,sel=window.PocketSiegeStateMotion,images=new Map;let lastWound=0,woundAt=-9;
  if(!manifest||!sel)return;
  // Láminas compactas (tools/siege-pack.py). Se descodifican fuera del dibujo y se quedan listas en memoria:
  // descodificarlas al pintar paraba el juego. Al pasar del tope se sueltan las que llevan más tiempo sin usarse.

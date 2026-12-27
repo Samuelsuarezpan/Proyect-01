@@ -1,8 +1,13 @@
-# Pocket Siege — V1.00
+# Pocket Siege — V1.01
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.01 · Una sola página en el enlace
+
+- Si el móvil guardaba un archivo de la versión anterior (por ejemplo `story-texts.js`) y recibía los demás nuevos, el juego no pasaba del encendido. El enlace lleva ahora todo el código dentro de la página (`tools/una-pagina.py`); en `dist` sigue por archivos.
+- `siege-motion/runtime.js` busca sus láminas desde la página, no desde su propio archivo.
 
 ## V1.00 · Oliver juega contigo
 
