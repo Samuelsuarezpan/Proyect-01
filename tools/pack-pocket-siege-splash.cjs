@@ -14,13 +14,13 @@ function inPoly(x,y,a){let c=false;for(let i=0,j=a.length-1;i<a.length;j=i++){co
  const isDark=k=>dark.every((v,i)=>v===clean[k+i]);
  function extract(name,rect,mask){let [x,y,w,h]=rect,n=0;for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){if(!mask(i,j))continue;let k=(j*W+i)*3;if(isDark(k))continue;layer.set([...clean.subarray(k,k+3),255],(j*W+i)*4);scene.set(dark,k);n++}if(n<25)throw Error('Empty '+name)}
  // All cutouts are on the dark sky. Keep hard edges, never interpolate.
- const logo=[65,0,190,110],archer=[52,169,85,53],dragon=[135,83,185,123],orb=[185,188,23,27];
+ const logo=[65,0,190,110],archer=[52,175,85,54],dragon=[135,83,185,123],orb=[185,188,23,27];
  extract('logo',logo,()=>true);
  // The mask excludes the castle wall beneath the archer.
- const ap=[[52,169],[91,169],[109,178],[135,197],[135,208],[116,213],[106,217],[92,216],[82,220],[62,216],[52,205]];
+ const ap=[[52,175],[91,175],[112,178],[135,197],[135,208],[122,212],[122,219],[113,227],[110,227],[101,228],[94,226],[83,228],[65,227],[65,222],[58,218],[52,205]];
  extract('archer',archer,(x,y)=>inPoly(x+.5,y+.5,ap));
  // Clip at the area of the flight path and clouds. Wings and claws remain independent.
- const dp=[[135,157],[137,136],[170,117],[188,114],[199,115],[203,109],[216,111],[234,108],[247,112],[254,97],[270,87],[294,86],[320,99],[320,174],[312,185],[299,195],[286,199],[272,200],[259,201],[246,204],[231,204],[225,198],[219,187],[207,181],[197,177],[184,182],[172,184],[164,179],[158,172],[151,169],[145,162]];
+ const dp=[[135,157],[137,136],[170,117],[188,114],[199,115],[203,109],[216,111],[234,108],[247,112],[254,97],[270,87],[294,82],[320,88],[320,174],[312,185],[299,195],[286,199],[272,200],[259,201],[246,204],[231,204],[229,198],[225,186],[207,181],[197,177],[184,182],[172,184],[165,183],[164,179],[158,172],[151,169],[145,162]];
  extract('dragon',dragon,(x,y)=>inPoly(x+.5,y+.5,dp));
  // Circular orb: remove the bright ball only, retaining the static action lines as artwork.
  extract('orb',orb,(x,y)=>((x-197)/11)**2+((y-204)/11)**2<=1);

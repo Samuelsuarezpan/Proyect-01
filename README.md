@@ -1,8 +1,15 @@
-# Pocket Siege — V1.25
+# Pocket Siege — V1.26
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.26 · Portada y láminas aprobadas
+
+- Integra la rama `art/approved-story-review`: portada dinámica (Thomas y el martillo, Arthur, Eleanor y el dragón) y las láminas `entra`, `llega`, `familia`, `alba`, `adios` y `olvido`.
+- La portada vuelve a tener capas que se mueven (arquera, dragón y esfera). Corregido el recorte en `tools/pack-pocket-siege-splash.cjs`: quedaban en el fondo puntos del ala y un trozo del arco.
+- Tras el final, Oliver aparece en la muralla de la portada.
+- No se toman de esa rama los personajes: parte de la V1.18 y habría deshecho a Thomas y a Oliver. Los fotogramas de Eleanor son idénticos a los actuales, y su retrato allí tenía borrados el pelo y la ropa.
 
 ## V1.25 · Las bolas de cada héroe, fijas
 
