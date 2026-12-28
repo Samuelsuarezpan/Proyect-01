@@ -1,8 +1,13 @@
-# Pocket Siege — V1.22
+# Pocket Siege — V1.23
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.23 · Repaso de errores
+
+- Con el móvil tumbado se cortaban la pestaña «Archivo» y las opciones de Sonido y Control: ahí se quedan solo los iconos.
+- Probado sin fallos: 288 duelos contra los nueve jefes con los cuatro héroes, partidas largas, datos guardados estropeados, archivos que no cargan, cerrar y reabrir a mitad, toques al azar y memoria.
 
 ## V1.22 · Arte definitivo de la familia
 
