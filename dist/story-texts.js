@@ -132,7 +132,7 @@ const StoryTexts={
   boot:[{art:'marca',wait:4.1,chime:2.6,skip:true}],
   intro:[{art:'negro',say:'A ver si todavía funciona…',id:'t-boot'},
    // El prólogo es del juego, dentro de la pantalla. La sombra no se nombra: se sabrá quién es más adelante.
-   {art:'prologo:paz',cap:'Hace mucho, este castillo vivía en paz.'},{art:'prologo:sombra',cap:'Una noche, una sombra tapó la luna.'},{art:'prologo:ocho',cap:'Con ella llegaron ocho monstruos.'},{art:'prologo:mago',cap:'Solo un viejo mago guarda la puerta.'},{art:'prologo:reto',cap:'Vence a los ocho. ¡Que no crucen!'},
+   {art:'prologo:paz',cap:'Hace mucho, este castillo vivía en paz.'},{art:'prologo:sombra',cap:'Una noche, una sombra tapó la luna.'},{art:'prologo:ocho',cap:'Con ella llegaron ocho monstruos.'},{art:'prologo:mago',cap:'Solo un viejo mago guarda la puerta.'},{cap:'Vence a los ocho. ¡Que no crucen!'},
    {art:'castillo',say:'¡Hala! ¡Un castillo!'},{say:'¿Y esos de ahí abajo?'},{say:'¡Vienen hacia aquí!'}],
   // El Olvido se lleva a los héroes uno a uno: Arthur, Thomas y Eleanor. El que cae ya no se puede elegir.
   arthur:[{art:'caida:normal',who:'abuelo',say:'Atrás. De este me encargo yo.'},{art:'cae:normal',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'¡No! ¡Levántate!'},{art:'lapidas:1',wait:4.5},{say:'Abuelo…'},{wait:1.8},{say:'¿Por qué está tu lápida aquí?'},{wait:4},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']}],
@@ -370,3 +370,4 @@ const StoryTexts={
   
   ]);
 })();
+

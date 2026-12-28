@@ -9,7 +9,7 @@ const SceneArt=(()=>{
  // --- Láminas (tools/oliver-pack.py) --- Vienen a su tamaño y en cuatro tonos; aquí se ajustan al ancho de la pantalla,
  // punto por punto: cada uno toma el tono que más ocupa, así no hay bordes borrosos ni píxeles de otro tamaño.
  const files={},fits=new Map();
- function warm(names=['llega','familia','alba','adios','castillo','tumba','tumbas','entra','olvido','cinta','puerta','reflejo','pro-sombra','pro-ocho','pro-mago','pro-reto']){for(const n of names)if(!files[n]){const i=files[n]=new Image();i.onerror=()=>{delete files[n]};i.src='./pocket-scene-'+n+'.webp'}}
+ function warm(names=['llega','familia','alba','adios','castillo','tumba','tumbas','entra','olvido','cinta','puerta','reflejo','cine-paz','cine-sombra','cine-ocho','cine-mago']){for(const n of names)if(!files[n]){const i=files[n]=new Image();i.onerror=()=>{delete files[n]};i.src='./pocket-scene-'+n+'.webp'}}
  function fitted(name,w,dim=0){const k=name+w+'-'+dim;if(fits.has(k))return fits.get(k);warm([name]);const i=files[name];if(!i.complete||!i.naturalWidth)return null;const W=i.naturalWidth,H=i.naturalHeight,h=Math.round(H*w/W),s=document.createElement('canvas');s.width=W;s.height=H;const q=s.getContext('2d',{willReadFrequently:true});q.drawImage(i,0,0);
   const d=q.getImageData(0,0,W,H).data,n=new Uint8Array(W*H);for(let j=0;j<n.length;j++){const v=d[j*4+1];n[j]=v<70?0:v<134?1:v<195?2:3}
   const c=document.createElement('canvas');c.width=w;c.height=h;const o=c.getContext('2d'),im=o.createImageData(w,h),r=W/w,v=[0,0,0,0];
@@ -58,8 +58,17 @@ const SceneArt=(()=>{
   amuleto(g,w,h,t){B(g,0,0,0,w,h);const cx=Math.round(w/2),cy=Math.round(h*.44),s=still(t);for(let i=0;i<16;i++){const a=i*Math.PI/8+s*.1;for(let r=62;r<130;r+=9)B(g,r>100?1:2,cx+Math.cos(a)*r,cy+Math.sin(a)*r,3,3)}disc(g,1,cx,cy,56);
    put(g,pic('amuleto',60,72,q=>{for(let i=0;i<=26;i++){const a=Math.PI*(i/26);q.r(30+Math.cos(a)*22-1.5,4+Math.sin(a)*32-1.5,3,3,3)}q.p([[30,34],[43,48],[30,68],[17,48]],3);q.p([[30,40],[38,48],[30,61],[22,48]],1);q.p([[30,40],[34,48],[30,53],[26,48]],2);q.r(27,30,6,6,2)},{s:1.5}),cx,cy+48);
    if(calmMotion||Math.floor(t*2)%3===0){B(g,3,cx+16,cy-6,9,3);B(g,3,cx+19,cy-9,3,9)}},
-  /* PRÓLOGO: la leyenda del cartucho, en cinco láminas quietas (tools/prologo.py), como un cuento. La primera es la del castillo. */
-  prologo(g,w,h,t,page){if(page!=='paz'){photo(g,'pro-'+page,w,h);return}art.castillo(g,w,h,0,'paz');if(h>=360)plate(g,w/2,16,['PRÓLOGO'],150,32)},
+  /* PRÓLOGO: cuatro láminas cinematográficas. La cámara recorre el arte alto, sin deformarlo ni interpolar píxeles.
+     mt es la edad de la página (argBorn), no de todo el prólogo. El texto y el avance por toque siguen a cargo de Scene. */
+  prologo(g,w,h,t,page,mt=0){
+   const plan={paz:[1,.46,5.2,1],sombra:[1,0,5.3,1],ocho:[1,.12,5,1.108],mago:[.33,1,5.2,1]}[page];
+   B(g,0,0,0,w,h);if(!plan)return;
+   const [from,to,duration,zoom]=plan,c=fitted('cine-'+page,Math.max(w,Math.round(w*zoom)));if(!c)return;
+   const vh=Math.min(h,c.height,Math.max(1,Math.round(w*682/460))),maxY=Math.max(0,c.height-vh);
+   const k=calmMotion?1:cl((mt-.35)/(duration-.8)),e=(1-Math.cos(Math.PI*k))/2;
+   const x=Math.max(0,Math.round((c.width-w)/2)),y=Math.round(maxY*(from+(to-from)*e));
+   g.save();g.beginPath();g.rect(0,0,w,vh);g.clip();g.imageSmoothingEnabled=false;g.drawImage(c,-x,-y);g.restore();
+  },
   /* Láminas de arte/oliver. castillo: rodeado de sombras · castillo:paz: ya sin nadie. */
   castillo(g,w,h,t,mode){const y=photo(g,'castillo',w,h);if(mode==='paz')hedge(g,w,h,y*.7);else for(let i=0;i<14;i++){const k=(still(t)*.06+i*.137)%1;B(g,i%3?2:3,(i*.618+k*.3)%1*w,y*(.72-k*.5),2,1)}},
   // Una lápida, o las tres encendiéndose de una en una. Las tres llevan el mismo día.
@@ -119,3 +128,4 @@ const SceneArt=(()=>{
  // Los rayos se pintan con bordes suaves: aquí vuelven a los cuatro tonos.
  return Object.assign(art,{warm});
 })();
+
