@@ -235,7 +235,7 @@ const rooms=[
 ];
 // The display font reads best in sentence case.
 const nice=t=>{const q=String(t).toLowerCase(),i=q.search(/[a-záéíóúñ]/);return i<0?q:q.slice(0,i)+q[i].toUpperCase()+q.slice(i+1)};
-const VERSION='V1.23';
+const VERSION='V1.24';
 // Botón provisional «Probar bolas nuevas» (style.js). En el enlace público va en false.
 const TRY_BALLS=true;
 const calmMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -295,6 +295,9 @@ function compact(n){if(n<100)return String(Math.round(n*10)/10);if(n<1000)return
 // Cada nivel da fuerza sea cual sea la carta (LEVEL_STEP); la carta de Daño suma aparte y tiene tope.
 const LEVEL_STEP=1.16,DAMAGE_CARD=.12,DAMAGE_MAX=8;let TOUGH=1.75,DOUBLING=74;const STEEP_AT=290,STEEP=330;
 function threatScale(t=time){return Math.pow(2,Math.min(86,Math.max(0,t)/DOUBLING+Math.pow(Math.max(0,t-STEEP_AT)/STEEP,2)))}
+// Desde el quinto mundo la vida de los jefes crece mucho más despacio que la de las tropas (el doble por mundo):
+// cuenta el mundo y no el reloj, para que tardar con uno no endurezca al siguiente. Una pelea debe durar uno o dos minutos y ser difícil por sus ataques, no por aguantar golpes.
+const BOSS_EASE=1.95;function bossEase(t=time){const from=3*ROOM_TIME+BOSS_AT;return t<=from?1:Math.min(1,threatScale(from)*Math.pow(BOSS_EASE,Math.max(0,stage()-3))/threatScale(t))}
 // Cada nivel cuesta más que el anterior: matar más ayuda, pero no se dispara.
 function xpNeed(n=upgradeCount){return Math.ceil(17+10*n)}
 function setDamage(){const old=damage;damage=damageBase()*Math.pow(LEVEL_STEP,upgradeCount)*(1+DAMAGE_CARD*(ballLevel-1));for(const b of balls)b.power*=damage/old}
@@ -868,7 +871,7 @@ function callBoss(){
  bossRoom=n;const kind=Bosses.next();spawnBoss(kind);lastBoss=1;hordeAlert=2.1;announce='¡JEFE: '+bossSpecs[kind].name+'!'
 }
 function spawnBoss(kind){
- const e=spawn('boss',FLOOR+8,210);e.bossKind=kind;e.max*=1.08*1.15/TOUGH*Math.pow(100/Math.max(100,time),.65);e.hp=e.max;e.ability=3;e.bossAttack=2.5;e.bossWind=0;e.bossLockedX=210;e.bossPatrol=0;e.arrived=false;Bosses.setup(e);window.SiegeMotion?.warm(kind);
+ const e=spawn('boss',FLOOR+8,210);e.bossKind=kind;e.max*=1.08*1.15/TOUGH*Math.pow(100/Math.max(100,time),.65)*bossEase();e.hp=e.max;e.ability=3;e.bossAttack=2.5;e.bossWind=0;e.bossLockedX=210;e.bossPatrol=0;e.arrived=false;Bosses.setup(e);window.SiegeMotion?.warm(kind);
  if(kind==='guard'){for(let j of [1,2,3,4]){const a=laneEnemy(j===1||j===4?'tank':'shield',FLOOR-48,j);a.guardOf=e}}
  return e
 }

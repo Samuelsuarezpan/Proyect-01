@@ -1,8 +1,12 @@
-# Pocket Siege — V1.23
+# Pocket Siege — V1.24
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.24 · Jefes tardíos más cortos
+
+- Desde el quinto mundo la vida de los jefes sube menos del doble por mundo (`bossEase` en `index.html`), sin depender de lo que se tardara antes. Los cuatro primeros mundos y las tropas no cambian.
 
 ## V1.23 · Repaso de errores
 
