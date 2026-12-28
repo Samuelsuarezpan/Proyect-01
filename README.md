@@ -1,8 +1,15 @@
-# Pocket Siege — V1.28
+# Pocket Siege — V1.29
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.29 · El reflejo es el niño real
+
+- En la pantalla apagada del final ya no sale Oliver vestido de cuento: es un niño corriente, con pelo corto y jersey de rayas.
+- Se le ve desde abajo, como lo ve la propia consola: barbilla y nariz cerca, el techo de la habitación detrás y los pulgares sobre los mandos.
+- Corregido: en el combate final, si se jugaba muy rápido, Arthur o Eleanor podían no llegar a aparecer. Ahora vienen siempre.
+- Lámina `pocket-scene-reflejo.webp`, dibujada entera por `tools/reflejo.py`.
 
 ## V1.28 · El Olvido se lleva a los héroes
 

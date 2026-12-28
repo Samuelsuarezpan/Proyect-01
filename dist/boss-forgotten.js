@@ -9,13 +9,15 @@ const Forgotten=(()=>{
  const clear=()=>{for(const a of bits)a.dead=true;bits=[];kin=null};
  function enter(e,n){clear();e.m='';e.age0=0;e.helped=false;e.q=n===1?2.2:1.4;e.n=0;e.gap=0;e.push=0;if(n===1)for(let i=0;i<3;i++)bits.push(puppet(e,e.x,e.y,17,damage*(3.6+2.4*hard()),frameArt,{memo:i}))}
  // Llega un familiar, hace lo suyo y se despide al irse.
+ // Si se va muy rápido, llega antes: la fase no se abre hasta que ha venido, o nos perderíamos el reencuentro.
+ const early=(e,after)=>{if(e.helped)return true;e.age0=Math.max(e.age0,after);return false};
  function visit(e,dt,after,id,line,ttl,act){e.age0+=dt;if(e.helped||e.age0<after)return;if(!kin){const x=gunX>210?gunX-74:gunX+74;kin=Kin.call(id,x,ttl);kin.guard=id==='impact';kin.k=0;Chip.fx('ready')}act(kin,dt);if(kin.t>=ttl-.05){e.helped=true;kin=null;Narrative.tell(line)}}
  // ---- 1 ----
  const shade=e=>puppet(e,clamp(e.x+rnd(-90,90),40,380),e.y+20,14,damage*1.5,shadeArt,{climb:1});
  function forget(e,dt,v){if(Duel.climb(e,dt,34,.8)&&state==='end')return;
   const left=bits.filter(a=>a.memo!==undefined&&!a.dead);left.forEach(a=>{const k=(calmMotion?0:time*.9)+a.memo*2.094;a.hx=clamp(e.x+Math.cos(k)*92,34,386);a.hy=e.y-6+Math.sin(k)*40;pin(a)});
   for(const a of bits)if(a.climb&&!a.dead){a.y-=(26+10*hard())*v;a.x+=Math.sin(time*3+a.phase)*18*v;a.kx=a.ky=0;if(a.y-a.r<DANGER){a.dead=true;Duel.pain();if(state==='end')return}}bits=bits.filter(a=>!a.dead);
-  if(!left.length)return Forgotten.unlock(e,6-hard(),'¡Recuperados!');
+  if(!left.length&&early(e,9))return Forgotten.unlock(e,6-hard(),'¡Recuperados!');
   if((e.q-=v)<=0){e.q=4.2-1.2*hard();if(e.n++%2&&bits.filter(a=>a.climb).length<3){const a=shade(e);bits.push(a)}else strike({x:clamp(gunX,36,384),w:30,t:1.7-.4*hard(),stay:.25,kind:'skull',sx:e.x,sy:e.y-e.r,r:11,arc:50})}
   visit(e,dt,9,'normal','fin-abuelo',3.6,k=>{while(k.k<4&&k.t>k.k*.55+.5){k.k++;const c=bits.filter(a=>!a.dead),a=c.find(a=>a.climb)||c[0],m=a?{x:a.x,y:a.y}:{x:e.x+rnd(-60,60),y:e.y};meteors.push({...m,t:.55,max:.55,spin:rnd(0,6)})}})}
  // ---- 2 ----
@@ -27,7 +29,7 @@ const Forgotten=(()=>{
   const far=gunX>210?rnd(56,Math.max(70,gunX-90)):rnd(Math.min(350,gunX+90),364),t=2.7-.7*hard();e.hole={x:clamp(far,56,364),w:30-4*hard()};e.gap=0;e.zone=[1,2].map(()=>strike({x:210,w:50,t,kind:'skull',stay:.25,soft:true}));e.n++;e.q=t+.9;sound(90,.1,.5)}
  // ---- 3 ----
  function bye(e,dt,v){fog=clamp(fog+dt*.5,0,1);if(!(e.open>0))e.rise+=(9+4*hard())*v;if(Duel.climb(e,dt,26,0)&&state==='end')return;
-  if(e.push>=PUSH){e.push=0;return Forgotten.unlock(e,6-hard(),'¡Ahora!')}
+  if(e.push>=PUSH&&early(e,7)){e.push=0;return Forgotten.unlock(e,6-hard(),'¡Ahora!')}
   if((e.q-=v)<=0){e.q=3.4-hard();strike({x:clamp(gunX,36,384),w:30,t:1.5-.3*hard(),stay:.25,kind:'skull',sx:e.x,sy:e.y-e.r,r:11,arc:44})}
   visit(e,dt,7,'rapid','fin-madre',4,k=>{while(k.k<14&&k.t>.5+k.k*.2){k.k++;arrows.push({x:clamp(e.x+rnd(-34,34),LEFT+5,RIGHT-5),y:TOP+6,hit:new Set([e])});if(k.k%2)back(e,1)}})}
  const back=(e,n)=>{e.push+=n;e.rise=Math.max(0,e.rise-7*n);sound(260+e.push*30,.025,.07)};
