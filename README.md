@@ -1,8 +1,15 @@
-# Pocket Siege — V1.26
+# Pocket Siege — V1.27
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.27 · El final: la consola se apaga
+
+- Tras el rótulo final, la pantalla se apaga (`apaga`), calla la música y el cristal negro refleja a Oliver mientras caen lágrimas encima (`reflejo`, en `scenes-art.js`). La lámina sale de su hoja de modelo con `tools/reflejo.py`. Es la única vez que se ve al niño real.
+- La historia cuadra en el tiempo: Oliver ya no «estrena» la consola, la vuelve a encender («A ver si todavía funciona…»). El final añade «Nevaba mucho.» y «No la había vuelto a encender hasta ahora.».
+- Las tres pistas del viaje salen siempre antes de las tres lápidas (`clues.family`).
+- El Olvido se ve a tamaño real: primero Oliver y, al responder Arthur, la cámara va hasta el monstruo (`olvido:mira`).
 
 ## V1.26 · Portada y láminas aprobadas
 

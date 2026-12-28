@@ -9,7 +9,7 @@ const SceneArt=(()=>{
  // --- Láminas (tools/oliver-pack.py) --- Vienen a su tamaño y en cuatro tonos; aquí se ajustan al ancho de la pantalla,
  // punto por punto: cada uno toma el tono que más ocupa, así no hay bordes borrosos ni píxeles de otro tamaño.
  const files={},fits=new Map();
- function warm(names=['llega','familia','alba','adios','castillo','tumba','tumbas','entra','olvido','cinta','puerta']){for(const n of names)if(!files[n]){const i=files[n]=new Image();i.onerror=()=>{delete files[n]};i.src='./pocket-scene-'+n+'.webp'}}
+ function warm(names=['llega','familia','alba','adios','castillo','tumba','tumbas','entra','olvido','cinta','puerta','reflejo']){for(const n of names)if(!files[n]){const i=files[n]=new Image();i.onerror=()=>{delete files[n]};i.src='./pocket-scene-'+n+'.webp'}}
  function fitted(name,w,dim=0){const k=name+w+'-'+dim;if(fits.has(k))return fits.get(k);warm([name]);const i=files[name];if(!i.complete||!i.naturalWidth)return null;const W=i.naturalWidth,H=i.naturalHeight,h=Math.round(H*w/W),s=document.createElement('canvas');s.width=W;s.height=H;const q=s.getContext('2d',{willReadFrequently:true});q.drawImage(i,0,0);
   const d=q.getImageData(0,0,W,H).data,n=new Uint8Array(W*H);for(let j=0;j<n.length;j++){const v=d[j*4+1];n[j]=v<70?0:v<134?1:v<195?2:3}
   const c=document.createElement('canvas');c.width=w;c.height=h;const o=c.getContext('2d'),im=o.createImageData(w,h),r=W/w,v=[0,0,0,0];
@@ -23,6 +23,15 @@ const SceneArt=(()=>{
  const plate=(g,x,y,L,w,z)=>{const s=z>8?17:11,h=L.length*s+9;x=Math.round(x-w/2);y=Math.round(y);B(g,3,x+2,y,w-4,h);B(g,3,x,y+2,w,h-4);B(g,0,x+2,y+2,w-4,h-4);L.forEach((q,i)=>txt(g,q,x+w/2,y+5+Math.round(s/2)+i*s,z,3))};
  // «Echo Systems» en puntos, como el rótulo de una consola al encenderse.
  const LOGO=['######.......##.................#####..........................................','##...........##................##...................##.........................','##...........##................##...................##.........................','#####...####.#####...####.......####..##..##..####.####..####..#########...####','##.....##....##..##.##..##.........##.##..##.##.....##..##..##.##..##..##.##...','##.....##....##..##.##..##.........##.##..##..###...##..######.##..##..##..###.','##.....##....##..##.##..##.........##.##..##....##..##..##.....##..##..##....##','######..####.##..##..####......#####...#####.####....##..#####.##..##..##.####.','..........................................##...................................','......................................#####....................................'];
+ // Gota sobre el cristal: achatada mientras se posa y con cola cuando resbala; luz arriba a la izquierda y brillo en el borde de abajo.
+ const bead=(g,x,y,r,tail=0)=>{x=Math.round(x);y=Math.round(y);const up=tail?Math.round(r*1.5):Math.round(r*.8),dn=tail?r:Math.round(r*.85);
+  for(let j=-up;j<=dn;j++){const k=j<0?tail?(1+j/up)**.8:Math.sqrt(1-(j/up)**2):Math.sqrt(Math.max(0,1-(j/dn)**2)),q=Math.round(r*k);B(g,2,x-q,y+j,q*2+1,1);if(j<0&&q>2)B(g,1,x-q+2,y+j,Math.max(1,q),1);if(j>dn*.35&&q>2)B(g,3,x-(q>>1),y+j,q,1)}
+  B(g,3,x-Math.round(r*.45),y-Math.round(r*.35),Math.max(2,Math.round(r*.35)),Math.max(2,Math.round(r*.3)))};
+ // El reflejo guarda cuatro niveles; aquí pasan a los tonos del cristal oscuro, con el pelo en trama.
+ let glass=null;const mirror=w=>{if(glass?.width===w)return glass;const c=fitted('reflejo',w);if(!c)return null;const o=document.createElement('canvas');o.width=w;o.height=c.height;const q=o.getContext('2d'),d=c.getContext('2d').getImageData(0,0,w,c.height),a=d.data;for(let i=0;i<w*c.height;i++){const v=a[i*4+1],n=v>200?2:v>150?1:v>80&&(i%w+(i/w|0))%2===0?1:0;a[i*4]=RGB[n][0];a[i*4+1]=RGB[n][1];a[i*4+2]=RGB[n][2]}q.putImageData(d,0,0);return glass=o};
+ const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+ // Lágrimas que caen en la pantalla: [segundo, x, y, tamaño]. Sus sonidos están en `scenes.end` de story-texts.js.
+ const TEARS=[[5.6,.72,.27,10],[7.1,.27,.17,7],[10.2,.50,.12,11],[11.3,.83,.46,8]];
  const art={
   negro(g,w,h){B(g,0,0,0,w,h)},
   // Encendido de la consola: pantalla clara y vacía; el nombre de la compañía baja despacio desde arriba, en puntos gordos,
@@ -48,8 +57,28 @@ const SceneArt=(()=>{
   muralla(g,w,h){photo(g,'familia',w,h)},
   // Oliver cruza la puerta, y Arthur le tiende la mano.
   entra(g,w,h){photo(g,'entra',w,h)},llega(g,w,h){photo(g,'llega',w,h)},
-  // La sombra que queda: tira apaisada, a su tamaño.
-  olvido(g,w,h,t){B(g,0,0,0,w,h);const c=fitted('olvido',w);if(!c)return;const y=Math.max(6,Math.round(h*.4-c.height/2));g.drawImage(c,0,y);B(g,2,0,y-3,w,2);B(g,2,0,y+c.height+1,w,2)},
+  // La sombra que queda. Lámina apaisada a tamaño real: primero Oliver; con «mira», la cámara va hasta el monstruo.
+  olvido(g,w,h,t,mode,mt){B(g,0,0,0,w,h);const W=740,c=fitted('olvido',W);if(!c)return;const y=Math.max(6,Math.round(h*.4-c.height/2)),k=mode==='mira'?calmMotion?1:cl((mt-.15)/2.2):0,to=Math.max(0,Math.min(W-w,476-w/2));
+   g.drawImage(c,-Math.round(to*k*k*(3-2*k)),y);B(g,2,0,y-3,w,2);B(g,2,0,y+c.height+1,w,2)},
+  // La consola se apaga: la luz se encoge a una raya, a un punto, y nada.
+  apaga(g,w,h,t){B(g,0,0,0,w,h);if(calmMotion)return;const cy=h>>1,cx=w>>1;if(t<.09)return B(g,2,0,0,w,h);
+   if(t<.34){const q=Math.max(2,Math.round(h*(1-cl((t-.09)/.25))/2)*2);B(g,2,0,cy-(q>>1),w,q);B(g,3,0,cy-1,w,2)}
+   else if(t<.62){const q=Math.max(4,Math.round(w*(1-cl((t-.34)/.28))/2)*2);B(g,3,cx-(q>>1),cy-1,q,2)}
+   else if(t<1)B(g,t<.8?3:2,cx-1,cy-1,2,2)},
+  /* Con la pantalla negra, el cristal refleja a Oliver. Una lágrima le baja por la cara y las demás caen sobre el cristal:
+     salpican, se quedan un momento y resbalan. */
+  reflejo(g,w,h,t){const c=mirror(w);B(g,0,0,0,w,h);if(!c)return;const y0=Math.min(0,h-c.height)+Math.max(0,h-c.height),u=w/460;
+   // Aparece por trama, como cuando la vista se acostumbra a la oscuridad.
+   const seen=calmMotion?1:cl((t-.6)/2.6),n=Math.floor(seen*8);if(n<=0)return;g.drawImage(c,0,y0);
+   if(n<8)for(let y=Math.max(0,y0);y<h;y+=2)for(let x=0;x<w;x+=2)if(BAYER[(y>>1)%4*4+(x>>1)%4]>=n*2)B(g,0,x,y,2,2);
+   if(calmMotion){for(const [x,y] of [[.72,.27],[.27,.17]])bead(g,w*x,h*y,9);return}
+   const ex=Math.round(232*u),ey=y0+Math.round(498*u),run=Math.round(62*u);
+   for(const at of [3.6,8.2]){const q=t-at;if(q>0&&q<1.7){const d=Math.round(run*cl(q/1.6)**1.6),x=ex-Math.round(d*.12);B(g,2,x,ey,1,d);B(g,3,x-1,ey+d,3,4);B(g,3,x,ey+d-2,1,2)}}
+   TEARS.forEach(([at,x,y,r])=>{const q=t-at;if(q<0)return;x=Math.round(w*x);y=Math.round(h*y);
+    if(q<.34){const R=r+q*46;for(let i=0;i<10;i++){const a=i*Math.PI/5+.3;B(g,q<.2?3:2,x+Math.cos(a)*R,y+Math.sin(a)*R*.8,2,2)}}
+    const s=Math.max(0,q-1.5),d=Math.round(Math.min(s*s*7,h));if(y+d>h+20)return;
+    if(d>4)for(let i=Math.max(0,d-46);i<d-r;i+=3)B(g,1,x+Math.round(Math.sin((y+i)*.09)*2),y+i,1,2);
+    bead(g,x+Math.round(Math.sin((y+d)*.09)*2),y+d,q<.08?r+3:r,d>2)})},
   // NUEVO HÉROE DESBLOQUEADO: cinta arriba, rayos, la figura en grande sobre el muro y su nombre.
   heroe(g,w,h,t,id){const tall=h>=470,gate=tall&&fitted('puerta',w),base=h-(gate?gate.height:0)-62,top=fitted('cinta',w),cx=w>>1,cy=base-78,a0=still(t)*.12;B(g,0,0,0,w,h);const y0=top?Math.round(top.height*.8):60;
    for(let y=y0;y<base;y+=2)for(let x=0;x<w;x+=2){const k=((Math.atan2(y-cy,x-cx)+a0)/6.2832*14+28)%1;B(g,k<.42?3:2,x,y,2,2)}

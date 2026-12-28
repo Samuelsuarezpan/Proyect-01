@@ -18,7 +18,7 @@ const Saga=(()=>{
   if(starter==='rapid'&&count('rapid')>mom)add('e'+count('rapid'));if(starter==='oliver'&&count('oliver')>kid)add('o'+count('oliver'));calm=1.1;if(starter==='oliver'&&count('oliver')>=8)wait=8;save()}
  // --- Escenas tras un jefe (beats) --- Salen en cuanto termina el combate.
  const add=k=>{if(StoryTexts.beats[k]&&!done[k]&&!todo.includes(k))todo.push(k)};
- const steps=k=>{const b=StoryTexts.beats[k];return b.text.map((t,i)=>({art:i?undefined:b.art,...(Array.isArray(t)?{who:t[0],say:t[1]}:{say:t}),beat:i===b.text.length-1?k:undefined}))};
+ const steps=k=>{const b=StoryTexts.beats[k];return b.text.map((t,i)=>({art:Array.isArray(t)&&t[2]||(i?undefined:b.art),...(Array.isArray(t)?{who:t[0],say:t[1]}:{say:t}),beat:i===b.text.length-1?k:undefined}))};
  const tell=k=>{done[k]=1;todo=todo.filter(q=>q!==k);save()};
  // Lo que toca ahora, en palabras del niño.
  function aim(menu){const a=act(),T=StoryTexts.aims,c=count(),r=count('rapid'),n=8-count('oliver'),k=a===1&&!c?'start':a===3&&starter!=='rapid'?'mom':a===5&&n<=0?'shadow':a;if(a===5&&menu)return null;

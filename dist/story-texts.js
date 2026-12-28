@@ -70,10 +70,10 @@ const StoryTexts={
   e2:{art:'amuleto',text:['Mamá tiene un colgante parecido.']},
   o3:{art:'pantalla',text:[['padre','¡Bien parado, escudero!'],['nene','¿Lo habéis visto?']]},
   o6:{art:'pantalla',text:[['madre','Ya casi no nos necesitas.'],['nene','Sí que os necesito.']]},
-  o8:{art:'olvido',text:[['nene','Ya no quedan monstruos.'],['abuelo','Queda uno.']]}
+  o8:{art:'olvido',text:[['nene','Ya no quedan monstruos.'],['abuelo','Queda uno.','olvido:mira']]}
  },
  // Frases que se dicen justo antes del capítulo si no habían salido.
- clues:{arthur:['m-arthur'],end:['fin-abuelo','fin-padre','fin-madre']},
+ clues:{arthur:['m-arthur'],family:['a2-nevaba','a3-detras','a3-jugar'],end:['fin-abuelo','fin-padre','fin-madre']},
  // Lo que toca hacer. Lo dice el niño en el menú y al empezar cada partida, si no tiene nada nuevo que contar.
  // c: recuerdos del castillo · r: los de Eleanor · n: monstruos que le faltan a Oliver
  aims:{
@@ -87,7 +87,7 @@ const StoryTexts={
   shadow:'Falta uno. No sé quién es.',
   6:'¿Jugamos una?'},
  lines:[
-  // ---- 1. Un niño con su consola nueva. De su familia, solo quién se la regaló y tres parecidos sueltos. ----
+  // ---- 1. Un niño que vuelve a encender su consola. De su familia, solo quién se la regaló y tres parecidos sueltos. ----
   {id:'w1-regalo',act:1,on:['screen:home@1'],text:'Esta consola me la regaló mi abuelo.',where:['menu'],free:true,pri:9,late:true},
 
   // ---- Jefes: lo que dice la primera vez que ve a cada uno, mientras entra. No para el juego. ----
@@ -130,20 +130,22 @@ const StoryTexts={
  scenes:{
   // Al encender: boot (la compañía) → splash → menú. La intro sale la primera vez que se pulsa JUGAR.
   boot:[{art:'marca',wait:4.1,chime:2.6,skip:true}],
-  intro:[{art:'negro',say:'¡Por fin puedo estrenar mi consola!',id:'t-boot'},{art:'castillo',say:'¡Hala! ¡Un castillo!'},{say:'¿Y esos de ahí abajo?'},{say:'¡Vienen hacia aquí!'}],
+  intro:[{art:'negro',say:'A ver si todavía funciona…',id:'t-boot'},{art:'castillo',say:'¡Hala! ¡Un castillo!'},{say:'¿Y esos de ahí abajo?'},{say:'¡Vienen hacia aquí!'}],
   arthur:[{art:'lapidas:1',wait:4.5},{say:'Abuelo…'},{wait:1.8},{say:'¿Por qué está tu lápida aquí?'},{wait:4},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']}],
   eleanor:[{art:'heroe:rapid',title:['Nuevo héroe','desbloqueado','{madre}']},{say:'{madre}…'},{say:'Se llama como mamá.'}],
   family:[{art:'lapidas:3',wait:9},{say:'Mamá…'},{say:'Papá…'},{wait:4},{say:'¿Podemos seguir jugando?'}],
   oliver:[{art:'nada',wait:1.2},{say:'¿Hay otro personaje?'},{light:true,wait:1.6},{say:'Espera…'},{say:'Ese soy yo.'},{art:'heroe:oliver',title:['Nuevo héroe','desbloqueado','{nene}']}],
   me:[{art:'nada',say:'Ahora me toca a mí.'},{art:'entra',wait:3.4},{art:'llega',who:'abuelo',say:'Te estábamos esperando.'}],
-  // El final entero ocurre en el castillo y bajo el árbol: lo que pasó de verdad solo se oye.
+  // El final ocurre en el castillo y bajo el árbol: lo que pasó de verdad solo se oye. Al niño real solo se le ve en el reflejo.
   end:[
-   {art:'castillo:paz',wait:3.6},{cap:'El abuelo me regaló esta consola en Navidad.'},{cap:'Al día siguiente nos fuimos todos de viaje.'},
+   {art:'castillo:paz',wait:3.6},{cap:'El abuelo me regaló esta consola en Navidad.'},{cap:'Al día siguiente nos fuimos todos de viaje. Nevaba mucho.'},
    {art:'arbol:noche',wait:2.4},{cap:'Mamá me pidió que mirara por la ventana.'},{cap:'Le dije que esperara un poco.'},{cap:'Quería terminar la partida.'},{wait:3},{cap:'Después, ya no pude volver a hablar con ellos.'},{wait:2},
-   {art:'muralla',wait:2.4},{cap:'Pensaba que si seguía jugando podríamos estar juntos.'},
+   {art:'muralla',wait:2.4},{cap:'No la había vuelto a encender hasta ahora.'},{cap:'Pensaba que si seguía jugando podríamos estar juntos.'},
    {art:'arbol:alba',wait:4},{cap:'Ahora sé que no tengo que olvidarlos.'},{wait:1.6},
    {art:'arbol',who:'abuelo',say:'¿Una última partida?'},{who:'nene',say:'Hoy no, abuelo.'},{art:'arbol:adios',wait:6},
-   {art:'negro',wait:1.8},{art:'fin',wait:3},{art:'fin',hold:true}]
+   {art:'negro',wait:1.8},{art:'fin',wait:6.5},
+   // Se apaga la consola: queda el cristal negro, con Oliver reflejado y sus lágrimas cayendo encima.
+   {art:'apaga',mute:true,wait:1.7,fx:[['off',.02]]},{art:'reflejo',wait:14,fx:[['tear',5.6],['tear',7.1],['tear',10.2],['tear',11.3]]},{art:'reflejo',hold:true}]
  }
 };
 
@@ -154,7 +156,7 @@ const StoryTexts={
 
  // ---- TUTORIAL: Oliver aprende con quien juega. Las `coach:show` acompañan a la flecha de coach.js. ----
  pack({cat:'tutorial',novice:true},[
-  ['t-boot','console:boot','¡Por fin puedo estrenar mi consola!',{where:['splash'],free:true,wait:9,ms:7}],
+  ['t-boot','console:boot','A ver si todavía funciona…',{where:['splash'],free:true,wait:9,ms:7}],
   ['t-menu','screen:home','A ver qué hay aquí dentro.',{where:['menu'],free:true,wait:5,pri:9}],
   ['a1-fin','run:start','¡Tengo que defender un castillo!',{free:true,pri:9}],
   ['t-solo','coach:complete:move','¡Dispara él solo!',{free:true,wait:5,pri:8}],
