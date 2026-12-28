@@ -1,8 +1,15 @@
-# Pocket Siege — V1.24
+# Pocket Siege — V1.25
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.25 · Las bolas de cada héroe, fijas
+
+- Las cuatro bolas en prueba desde la V1.18 pasan a ser las del juego: Mago (se carga y estalla), Guerrero (aplasta), Arquera (se parte en dos) y Oliver (pequeña y saltarina, con sus padres disparando a los lados).
+- Fuera el botón «Probar bolas nuevas», su pantalla y la partida de prueba. La tarjeta de cada héroe dice qué hace su bola.
+
+- Arranque nuevo (`marca` en `scenes-art.js`): pantalla clara, el nombre de la compañía baja en puntos gordos, se para en el centro y suena la campanilla (`ding` en `audio.js`). Un toque mientras baja no lo salta: permite que el móvil suene.
 
 ## V1.24 · Jefes tardíos más cortos
 

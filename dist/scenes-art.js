@@ -21,14 +21,14 @@ const SceneArt=(()=>{
  const hedge=(g,w,h,y)=>{for(let x=0;x<w;x+=2){const q=Math.round(y+Math.sin(x*.045)*7+Math.abs(Math.sin(x*.21))*-6);B(g,0,x,q,2,h-q);if(x%6===0)B(g,1,x,q+3,2,2)}};
  // Cartel con marco, como los de los menús.
  const plate=(g,x,y,L,w,z)=>{const s=z>8?17:11,h=L.length*s+9;x=Math.round(x-w/2);y=Math.round(y);B(g,3,x+2,y,w-4,h);B(g,3,x,y+2,w,h-4);B(g,0,x+2,y+2,w-4,h-4);L.forEach((q,i)=>txt(g,q,x+w/2,y+5+Math.round(s/2)+i*s,z,3))};
+ // «Echo Systems» en puntos, como el rótulo de una consola al encenderse.
+ const LOGO=['######.......##.................#####..........................................','##...........##................##...................##.........................','##...........##................##...................##.........................','#####...####.#####...####.......####..##..##..####.####..####..#########...####','##.....##....##..##.##..##.........##.##..##.##.....##..##..##.##..##..##.##...','##.....##....##..##.##..##.........##.##..##..###...##..######.##..##..##..###.','##.....##....##..##.##..##.........##.##..##....##..##..##.....##..##..##....##','######..####.##..##..####......#####...#####.####....##..#####.##..##..##.####.','..........................................##...................................','......................................#####....................................'];
  const art={
   negro(g,w,h){B(g,0,0,0,w,h)},
-  // Encendido de la consola: baja el nombre de la compañía y, al llegar, suelta su eco.
-  marca(g,w,h,t){B(g,2,0,0,w,h);const cx=w/2,cy=Math.round(h*.44),k=calmMotion?1:cl(t/1.1),y=Math.round(-30+(cy+30)*k),[a,b]=StoryTexts.console.maker.split(' '),e=t-1.1;
-   if(k>=1&&!calmMotion)for(let i=0;i<3;i++){const r=(e-i*.22)*150+40;if(r>95&&r<230)for(let j=0;j<72;j++){const q=j*Math.PI/36;B(g,r<150?0:1,cx+Math.cos(q)*r,cy+10+Math.sin(q)*r*.7,2,2)}}
-   // Letras de bloque, dibujadas a mano: trazo de 9 puntos.
-   const L={E:[[0,0,9,46],[0,0,34,9],[0,18,28,9],[0,37,34,9]],C:[[4,0,30,9],[0,4,9,38],[4,37,30,9]],H:[[0,0,9,46],[25,0,9,46],[0,18,34,9]],O:[[4,0,26,9],[4,37,26,9],[0,4,9,38],[25,4,9,38]]},x0=Math.round(cx-(a.length*42-8)/2);
-   [...a].forEach((c,i)=>(L[c]||[]).forEach(([X,Y,W,H])=>B(g,0,x0+i*42+X,y-23+Y,W,H)));if(k>=1){B(g,0,cx-80,cy+31,160,2);txt(g,b.split('').join(' '),cx,cy+50,32,0)}},
+  // Encendido de la consola: pantalla clara y vacía; el nombre de la compañía baja despacio desde arriba, en puntos gordos,
+  // y se para en seco en el centro. El sonido lo pone scenes.js al llegar (`chime`).
+  marca(g,w,h,t){B(g,3,0,0,w,h);const rows=LOGO,n=rows[0].length,d=Math.max(2,Math.floor((w-24)/n)),H=rows.length*d,to=Math.round(h*.46-H/2),k=calmMotion?1:cl((t-.35)/2.25),y=Math.round((-H+(to+H)*k)/d)*d+to%d;
+   if(t<.35&&!calmMotion)return;rows.forEach((r,j)=>{for(let i=0;i<n;i++)if(r[i]==='#'){let e=i;while(r[e+1]==='#')e++;B(g,0,Math.round((w-n*d)/2)+i*d,y+j*d,(e-i+1)*d,d);i=e}})},
   // El tablero se apaga de arriba abajo y queda en negro.
   cierra(g,w,h,t){if(calmMotion||t>1.3)return B(g,0,0,0,w,h);const k=Math.floor(h*cl(t/1.3)/8)*8;B(g,0,0,0,w,k);for(let y=k;y<k+24;y+=2)for(let x=(y/2%2)*2;x<w;x+=4)B(g,0,x,y,2,2)},
   // Amuleto mágico, como los de las reliquias.

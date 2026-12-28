@@ -79,7 +79,9 @@ const Chip=(()=>{
  const hitAt=[0,0,0];
  function smack(R,w,t){const r=1+(Math.random()-.5)*.12;if(!w)return voice(R,R.fx,t,.08,430*r,.05,R.p25,250);if(w===1){hiss(R,R.fx,t,.05,.07,1.1*r);return voice(R,R.fx,t,.09,250*r,.17,null,105)}hiss(R,R.fx,t,.15,.16,.42*r);voice(R,R.fx,t,.24,165*r,.42,null,40);voice(R,R.fx,t,.05,760*r,.07,R.p25,190)}
  function hit(w){if(mode===2||!ac||ac.state!=='running')return;const t=ac.currentTime;if(t-hitAt[w]<[.07,.09,.16][w]||w<2&&t-hitAt[2]<.09)return;hitAt[w]=t;smack(O,w,t)}
- function jingle(R,name,t){let end=0;for(const q of jingles[name].split('|')){const [n,a,l]=q.split(' ');voice(R,R.fx,t+a/1000,l/1000,hz(midi(n)),.2,R.p25);voice(R,R.fx,t+a/1000,l/1000,hz(midi(n)-12),.14);end=Math.max(end,+a+ +l)}return end}
+ // Campanilla: arranca de golpe y se apaga sola, como el pulso de una consola al encenderse.
+ function bell(R,t,len,f,vol){const o=R.c.createOscillator(),g=R.c.createGain();o.setPeriodicWave(R.p50);o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.002);for(let i=1;i<16;i++)g.gain.setValueAtTime(vol*(1-i/15),t+len*i/15);o.connect(g);g.connect(R.fx);o.start(t);o.stop(t+len+.02)}
+ function jingle(R,name,t){let end=0;if(name==='ding'){bell(R,t,.075,hz(midi('C6')),.17);bell(R,t+.075,1.1,hz(midi('C7')),.17);return 1200}for(const q of jingles[name].split('|')){const [n,a,l]=q.split(' ');voice(R,R.fx,t+a/1000,l/1000,hz(midi(n)),.2,R.p25);voice(R,R.fx,t+a/1000,l/1000,hz(midi(n)-12),.14);end=Math.max(end,+a+ +l)}return end}
  let duck=0,low=false,ease=0;
  // Mientras Oliver para la partida para hablar, la música baja poco a poco y luego vuelve igual.
  const soft=v=>{if(low&&!v&&ac)ease=ac.currentTime+1.2;low=v};

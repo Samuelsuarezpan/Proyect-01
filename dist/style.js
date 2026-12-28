@@ -1,16 +1,15 @@
-/* Una bola distinta para cada héroe. EN PRUEBA: solo actúa en las partidas de «Probar bolas» (menú), que no guardan nada.
+/* Una bola distinta para cada héroe.
    Mago: se carga en los pivotes y estalla. Guerrero: pesada, aplasta a los débiles y empuja al resto. Arquera: cae y
-   rebota como siempre, pero se parte en dos en un pivote y cada mitad otra vez en el siguiente. Oliver: bola pequeña, rápida y muy saltarina, floja, pero sus padres disparan cruzado con él.
-   Para dejarlas fijas: `on` siempre cierto y quitar show/go/end, el botón del menú (index.html) y Practice.free. */
+   rebota como siempre, pero se parte en dos en un pivote y cada mitad otra vez en el siguiente. Oliver: bola pequeña, rápida y muy saltarina, floja, pero sus padres disparan cruzado con él. */
 const Style=(()=>{
- let trial=false,neu=true,home=null,turn=0;
- const on=()=>trial&&neu,FULL=5,SIDES=[['impact',54],['rapid',366]];
+ let turn=0;
+ const FULL=5,SIDES=[['impact',54],['rapid',366]];
  // Fuerza y espera entre tiros respecto a los de siempre.
  const TUNE={normal:[.92,1],impact:[1.5,1.3],rapid:[.97,1],oliver:[.67,1]};
- const force=()=>on()?TUNE[starter][0]:1,wait=()=>on()?TUNE[starter][1]:1;
+ const force=()=>TUNE[starter][0],wait=()=>TUNE[starter][1];
  // Lo llama launch() con cada bola recién disparada.
- function dress(b,kin){if(!on())return b;b.style=starter;b.grow=starter==='impact'?4:starter==='oliver'?(kin?-1:-2.6):starter==='rapid'?.6:0;b.r=Math.max(4,b.r+b.grow);if(starter==='oliver'&&!kin){b.vy=300;b.quick=1}return b}
- const near=x=>Math.abs(gunX-x)<62,here=()=>on()&&starter==='oliver'&&!cast?SIDES.filter(q=>!near(q[1])):[];
+ function dress(b,kin){b.style=starter;b.grow=starter==='impact'?4:starter==='oliver'?(kin?-1:-2.6):starter==='rapid'?.6:0;b.r=Math.max(4,b.r+b.grow);if(starter==='oliver'&&!kin){b.vy=300;b.quick=1}return b}
+ const near=x=>Math.abs(gunX-x)<62,here=()=>starter==='oliver'&&!cast?SIDES.filter(q=>!near(q[1])):[];
  function family(){if(!here().length||balls.length>=40)return;const s=SIDES[turn++%2];if(near(s[1]))return;const b=dress(newBall(s[1],TOP+10,clamp((gunX-s[1])/.72,-270,270),95,shotPower(1)*.8),1);b.kin=1;balls.push(b)}
  // La de Oliver rebota una vez en el suelo y vuelve a subir.
  function floor(b){if(!b.quick||b.child||b.landed||b.y<FLOOR-b.r||b.vy<=0)return;b.landed=1;b.y=FLOOR-b.r;b.vy=-560;b.vx=clamp(b.vx*1.2+(b.vx<0?-40:40),-300,300);resetChain(b);b.visited=[];particle(b.x,b.y,'#fff0a0',3)}
@@ -40,7 +39,7 @@ const Style=(()=>{
  // --- Dibujo ---
  const DIAMOND=['....0....','...030...','..03330..','.0333330.','033323330','.0332330.','..03230..','...030...','....0....'],SPARK=['.3.','333','.3.'],DOT=['000','030','000'];
  const iron=n=>()=>Array.from({length:n},(_,y)=>Array.from({length:n},(_,x)=>{const R=n/2,a=x+.5-R,c=y+.5-R,d=Math.hypot(a,c);return d>R?'.':d>R-1.4?0:Math.hypot(a+R*.35,c+R*.35)<R*.24?3:Math.abs(a-c)<1.2&&d>R*.35?0:a+c>R*.45?0:1}).join(''));
- function draw(b){const mine=on()&&starter==='oliver'&&!b.kin;if(!b.style&&!mine)return false;const k=canvas.width/W,bit=(id,g,x,y)=>Pocket.bitmap(ctx,'st:'+id,g,x,y,k);
+ function draw(b){const mine=starter==='oliver'&&!b.kin;if(!b.style&&!mine)return false;const k=canvas.width/W,bit=(id,g,x,y)=>Pocket.bitmap(ctx,'st:'+id,g,x,y,k);
   // Bola con dos plumas, que apuntan al revés de donde va.
   if(b.style==='rapid'){const v=Math.hypot(b.vx,b.vy)||1,x=-b.vx/v,y=-b.vy/v,n=Math.max(1,2-(b.gen||0));Pocket.ball(ctx,b,k);ctx.fillStyle=Pocket.tones[0];for(const s of [-1,1])for(let i=1;i<=3+n;i++){const u=b.r+i*1.4,w=s*(1.5+i*.9);ctx.fillRect(Math.round((b.x+x*u-y*w)*k)/k,Math.round((b.y+y*u+x*w)*k)/k,2/k,2/k)}return true}
   if(b.style==='impact'){const n=Math.max(11,Math.round(b.r*2*k)+2);bit('iron'+n,iron(n),b.x,b.y);return true}
@@ -52,13 +51,5 @@ const Style=(()=>{
   return false}
  function drawKin(){const k=canvas.width/W;
   for(const [id,x] of here()){Pocket.shade(ctx,x,HERO_Y-3,26,k);const o={t:time,rate:fireRate,fireTimer,fired:true,active:state==='play',cast:null,calm:calmMotion};SiegeMotion.hero(ctx,id,o,x,HERO_Y,k)||Pocket.sprite(ctx,cartoonArt,'h:'+id,30,x,HERO_Y,k)}}
- // --- Pantalla de prueba ---
- const SAY={normal:'Rebota y estalla',impact:'Aplasta a su paso',rapid:'Se parte en dos',oliver:'Tiros en familia'};
- const row=()=>'<button class="fRow" id="ballBtn" aria-pressed="'+neu+'">'+Fort.icon('caliber')+'<b>Bolas</b><em>'+(neu?'Nuevas':'De antes')+'</em></button>';
- function flip(){neu=!neu;if(trial){for(const b of balls){b.style='';b.kin=0}setDamage();fireRate=effectiveRate();fireTimer=Math.min(fireTimer,fireRate)}}
- function end(){if(home!==null)starter=home;home=null;trial=false}
- function show(){end();state='menu';Fort.open('trial',{title:'PRUEBA',back:showBoards,html:row()+'<p class="fTip">Elige héroe. No guarda nada.</p>'+starters.map(s=>'<button class="fBtn fHero" data-try="'+s.id+'">'+Fort.face(s.id,52)+'<span><b>'+s.name+'</b><small>'+SAY[s.id]+'</small></span>'+Fort.bit('right')+'</button>').join('')});
-  panel.querySelector('#ballBtn').onclick=()=>{Fort.tick();flip();show()};panel.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{Fort.tick();go(b.dataset.try)})}
- function go(id=starter){home??=starter;starter=id;trial=true;turn=0;Practice.free()}
- return {TUNE,floor,spring,force,wait,dress,family,fall,peg,crush,mult,impact,draw,drawKin,row,flip,end,show,go,get trial(){return trial},get on(){return on()}};
+ return {TUNE,floor,spring,force,wait,dress,family,fall,peg,crush,mult,impact,draw,drawKin};
 })();

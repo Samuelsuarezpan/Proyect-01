@@ -9,13 +9,11 @@ const Practice=(()=>{
  function fight(kind){if(kind==='forgotten'&&starter!=='oliver'){starter='oliver';saveMeta()}next=kind;start();const room=list.find(q=>q[0]===kind)[2];time=room*ROOM_TIME+BOSS_AT;born=time;nextHorde=time+rnd(27,40);
   for(let i=0,n=Math.round(time/60*1.7);i<n;i++){const o=cannonUpgrades.filter(u=>Loot.allowed(u)&&cannonLevels[u.id]<u.max);if(i%3===2||!o.length)grantBall();else grantCannon(o[Math.floor(Math.random()*o.length)].id);upgradeCount++}
   need=xpNeed(upgradeCount);xp=0;setDamage();spawnBoss(kind);lastBoss=1;hordeAlert=2.1;announce='¡JEFE: '+bossSpecs[kind].name+'!'}
- // Partida de prueba con las bolas nuevas (style.js): normal, con sus jefes, pero sin guardar nada.
- function free(){next='libre';start();time=born=25}
  // «Otro jefe» lleva a la página del libro donde está el último.
- function menu(){if(on==='libre')return Style.show();const q=list.find(q=>q[0]===on);Book.show(q?q[2]:0)}
+ function menu(){const q=list.find(q=>q[0]===on);Book.show(q?q[2]:0)}
  function update(dt){if(won>0&&(won-=dt)<=0)over(true)}
  function over(win){state='end';ended=true;const kind=on;Moments.reset();overlay.classList.remove('hidden','menuPanel');
-  Fort.stage(win?'vencido':'final',{title:win?'¡VENCIDO!':'',html:(win?'<div class="foe">'+figure('b:'+kind)+'</div>':Tomb.html(time-born,{note:kind==='libre'?'Prueba':list.find(q=>q[0]===kind)[1]})),foot:'<button class="fGo" id="go">Otra vez</button><div class="fGrid two">'+'<button class="fBtn wide" id="others">'+Fort.icon('skull',{small:true})+(kind==='libre'?'Otro héroe':'Otro jefe')+'</button>'+'<button class="fBtn wide" id="boardAgain">Ir al menú</button></div>'});
-  panel.querySelector('#go').onclick=()=>kind==='libre'?Style.go():fight(kind);panel.querySelector('#others').onclick=menu;panel.querySelector('#boardAgain').onclick=showBoards;if(!win)Tomb.open()}
- return {get queued(){return next},begin,fight,free,menu,update,over,list,beat(k){Relics.drop(on==='libre'?k:on,1.6);if(on!=='libre')won=2.4},again(){on==='libre'?Style.go():fight(on)},get on(){return on}};
+  Fort.stage(win?'vencido':'final',{title:win?'¡VENCIDO!':'',html:(win?'<div class="foe">'+figure('b:'+kind)+'</div>':Tomb.html(time-born,{note:list.find(q=>q[0]===kind)[1]})),foot:'<button class="fGo" id="go">Otra vez</button><div class="fGrid two">'+'<button class="fBtn wide" id="others">'+Fort.icon('skull',{small:true})+'Otro jefe'+'</button>'+'<button class="fBtn wide" id="boardAgain">Ir al menú</button></div>'});
+  panel.querySelector('#go').onclick=()=>fight(kind);panel.querySelector('#others').onclick=menu;panel.querySelector('#boardAgain').onclick=showBoards;if(!win)Tomb.open()}
+ return {get queued(){return next},begin,fight,menu,update,over,list,beat(){Relics.drop(on,1.6);won=2.4},again(){fight(on)},get on(){return on}};
 })();
