@@ -1,8 +1,17 @@
-# Pocket Siege — V1.27
+# Pocket Siege — V1.28
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.28 · El Olvido se lleva a los héroes
+
+- Tres escenas nuevas (`caida` y `cae` en `scenes-art.js`): el jefe final mata a Arthur a los 3 jefes, a Thomas a los 8 y a Eleanor cuando ella vence a los 8. Del que cae queda su escudo: los tres que se le quitan luego en el combate final.
+- El que cae ya no se puede elegir (`Saga.open`, `Saga.heir`): Arthur → Thomas → Eleanor → Oliver. Después del final vuelven los cuatro.
+- Las tres lápidas salen ahora al caer Eleanor, y Oliver aparece justo después.
+- Corregido: la entrada de Oliver al castillo (`me`) no salía, porque el juego ya lo dejaba elegido. Ahora sale al tocar su tarjeta o al pulsar JUGAR.
+- Textos a juego: «Tú te los llevaste.» y «Falta uno. El que se los llevó.».
+- Botón provisional «Ver escenas» en el menú, para verlas sin jugar. No guarda nada. Se quita con `TRY_END` en `index.html` y `preview` en `scenes.js`.
 
 ## V1.27 · El final: la consola se apaga
 

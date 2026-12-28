@@ -10,9 +10,11 @@ const Saga=(()=>{
  const has=(k,h)=>h?!!by[h]?.[k]:Progress.has(k)||Object.values(by).some(b=>b[k]),count=h=>FOES.filter(k=>has(k,h)).length;
  // --- Héroes ---
  const alone=()=>!!done.oliver&&!done.end;
- const open=id=>alone()?id==='oliver':({normal:true,impact:!!done.arthur,rapid:!!done.eleanor,oliver:!!done.oliver})[id]||false;
+ const open=id=>alone()?id==='oliver':done.end?true:({normal:!done.arthur,impact:!!done.arthur&&!done.eleanor,rapid:!!done.eleanor,oliver:!!done.oliver})[id]||false;
+ // A quién le toca: El Olvido se los va llevando y no se puede volver con los que ya no están, hasta el final.
+ const heir=()=>done.oliver?'oliver':done.eleanor?'rapid':done.arthur?'impact':'normal';
  // Lo que se enseña en una tarjeta cerrada.
- const lock=id=>alone()?{text:'Te espera'}:{text:Math.min(count(),NEED[id])+'/'+NEED[id]+' jefes',k:Math.min(1,count()/NEED[id])};
+ const lock=id=>alone()?{text:'Te espera'}:id==='normal'||id==='impact'&&done.eleanor?{text:'Caído'}:{text:Math.min(count(),NEED[id])+'/'+NEED[id]+' jefes',k:Math.min(1,count()/NEED[id])};
  const act=()=>done.end?6:done.oliver?5:done.family?4:done.eleanor?3:done.arthur?2:1;
  function record(kind){if(Practice.on||!FOES.includes(kind))return;const mom=count('rapid'),kid=count('oliver');(by[starter]??={})[kind]=1;
   if(starter==='rapid'&&count('rapid')>mom)add('e'+count('rapid'));if(starter==='oliver'&&count('oliver')>kid)add('o'+count('oliver'));calm=1.1;if(starter==='oliver'&&count('oliver')>=8)wait=8;save()}
@@ -31,16 +33,19 @@ const Saga=(()=>{
   ['end',()=>done.won],
   ['arthur',()=>count()>=3],
   ['eleanor',()=>done.arthur&&count()>=8],
-  // Las tres lápidas salen a mitad del camino con Eleanor, cuando ya se han oído las pistas del viaje; con los ocho, siempre.
-  ['family',()=>done.eleanor&&(count('rapid')>=8||count('rapid')>=5&&Narrative.seen(['a2-nevaba','a3-detras']))],
+  // Al vencer Eleanor a los ocho cae ella también, y las tres lápidas dan paso a Oliver sin partida de por medio.
+  ['family',()=>done.eleanor&&count('rapid')>=8],
   ['oliver',()=>done.family&&count('rapid')>=8]];
  // Uno por partida: así cada revelación tiene su sitio aunque se cumplan varias a la vez.
- const due=()=>{const c=chapters.find(([id,ok])=>!done[id]&&ok());return c&&(c[0]==='end'||c[0]==='intro'||Narrative.runs>at)?c[0]:null};
+ const due=()=>{const c=chapters.find(([id,ok])=>!done[id]&&ok());return c&&(['end','intro','oliver'].includes(c[0])||Narrative.runs>at)?c[0]:null};
  // La historia empieza al pulsar JUGAR por primera vez: hasta entonces, ni escenas ni frases en los menús.
  const fresh=()=>!done.intro&&due()==='intro';
- function gate(next){if(Practice.queued||!Splash.done||!window.cartoonArt?.pocket)return false;const id=due();if(id==='intro'&&next!==start)return false;if(!id){if(!todo.length)return false;Scene.play(todo.flatMap(k=>steps(k).map(s=>s.art==='pantalla'?{...s,art:'negro'}:s)),next);return true}play(id,next);return true}
+ function gate(next){if(Practice.queued||!Splash.done||!window.cartoonArt?.pocket)return false;const id=due();if(id==='intro'&&next!==start)return false;
+  // La primera partida de Oliver empieza cruzando la puerta, aunque se pulse JUGAR sin pasar por su tarjeta.
+  if(!id&&!todo.length&&next===start&&starter==='oliver'&&alone()&&!done.me){pick(start);return true}
+  if(!id){if(!todo.length)return false;Scene.play(todo.flatMap(k=>steps(k).map(s=>s.art==='pantalla'?{...s,art:'negro'}:s)),next);return true}play(id,next);return true}
  function play(id,next){for(const h of ['normal','rapid','impact'])window.SiegeMotion?.warm(h);
-  const end=()=>{done[id]=1;if(id!=='intro')at=Narrative.runs;if(!open(starter)){starter=alone()?'oliver':'normal';saveMeta()}save();if(id==='oliver')return showArsenal();next()};
+  const end=()=>{done[id]=1;if(id!=='intro')at=Narrative.runs;if(!open(starter)){starter=heir();saveMeta()}save();if(id==='oliver')return showArsenal();next()};
   // Las pistas que falten se cuentan antes: ninguna revelación llega sin ellas.
   const lost=Narrative.missing(StoryTexts.clues[id]||[]).flatMap(l=>(Array.isArray(l.text)?l.text:[l.text]).map((t,i)=>({art:l.kind==='in'?'negro':'pantalla',who:l.who,say:t,...(Array.isArray(t)?{who:t[0],say:t[1]}:{}),id:i?undefined:l.id})));
   if(id==='oliver'){starter='rapid';peek=1;showArsenal()}
@@ -61,10 +66,10 @@ const Saga=(()=>{
  function win(){done.won=1;won=2.6;save()}
  // La primera vez que se elige a Oliver.
  function pick(then){if(done.me)return then();done.me=1;save();Scene.play(StoryTexts.scenes.me,then)}
- const album=()=>[['arthur','La lápida'],['family','Tres lápidas'],['end','Una última partida']].filter(([id])=>done[id]);
+ const album=()=>[['arthur','Cae Arthur'],['eleanor','Cae Thomas'],['family','Cae Eleanor'],['end','Una última partida']].filter(([id])=>done[id]);
  function wipe(){by={};done={};todo=[];calm=0;at=-1;wait=-1;won=0;peek=0;try{localStorage.removeItem(KEY)}catch{}}
  // Música de cada capítulo (audio.js); los que no están suenan en silencio.
- const songs={intro:'aventura',me:'aventura',arthur:'lapidas',family:'lapidas',end:'recuerdo'};
- return {songs,fresh,FOES,NEED,tell,steps,aim,get todo(){return todo},has,count,open,lock,act,record,wanted,due,gate,play,begin,update,win,pick,album,wipe,save,
+ const songs={intro:'aventura',me:'aventura',arthur:'lapidas',eleanor:'lapidas',family:'lapidas',end:'recuerdo'};
+ return {songs,fresh,FOES,NEED,tell,steps,aim,get todo(){return todo},has,count,open,heir,lock,act,record,wanted,due,gate,play,begin,update,win,pick,album,wipe,save,
   get done(){return done},get by(){return by},get peek(){return peek},set peek(v){peek=v},get alone(){return alone()},get waiting(){return wait>=0||won>0},get ending(){return won>0},set wait(v){wait=v},get at(){return at},set at(v){at=v}};
 })();

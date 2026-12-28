@@ -29,6 +29,20 @@ const SceneArt=(()=>{
   B(g,3,x-Math.round(r*.45),y-Math.round(r*.35),Math.max(2,Math.round(r*.35)),Math.max(2,Math.round(r*.3)))};
  // El reflejo guarda cuatro niveles; aquí pasan a los tonos del cristal oscuro, con el pelo en trama.
  let glass=null;const mirror=w=>{if(glass?.width===w)return glass;const c=fitted('reflejo',w);if(!c)return null;const o=document.createElement('canvas');o.width=w;o.height=c.height;const q=o.getContext('2d'),d=c.getContext('2d').getImageData(0,0,w,c.height),a=d.data;for(let i=0;i<w*c.height;i++){const v=a[i*4+1],n=v>200?2:v>150?1:v>80&&(i%w+(i/w|0))%2===0?1:0;a[i*4]=RGB[n][0];a[i*4+1]=RGB[n][1];a[i*4+2]=RGB[n][2]}q.putImageData(d,0,0);return glass=o};
+ // --- El Olvido se lleva a un héroe ---
+ // Campo de noche con la muralla. dim: cuánto se ha ido apagando.
+ const night=(g,w,h,dim)=>{const base=Math.round(Math.min(h-104,h*.70)),c=n=>Math.max(0,n-dim);B(g,c(2),0,0,w,h);for(let y=0;y<base;y+=10){const k=1-y/base;for(let x=(y/10%2)*8;x<w;x+=16)B(g,c(1),x,y,Math.round(16*k*k)+1,Math.round(8*k)+1)}
+  for(let x=0;x<w;x+=2){const u=Math.round(base-26-Math.sin(x*.03)*9-Math.sin(x*.011+1)*12);B(g,c(1),x,u,2,base-u)}
+  B(g,0,0,base,w,h-base);B(g,c(3),0,base,w,3);for(let y=base+5,r=0;y<h;y+=12,r++)for(let x=-(r%2)*13;x<w;x+=26)B(g,c(1),x,y,24,10);return {base,sky:Math.round(Math.max(76,base*.36))}};
+ const shadow=(g,w,y,t,open=false)=>Forgotten.body(g,w>>1,y,calmMotion?0:t,1.25,{open,blink:!calmMotion&&t%3.1<.12,look:0});
+ // La lámina de derrota de Arthur sigue de pie: aquí se le doblan las piernas y quedan en el suelo el sombrero y la barba.
+ const slump=(g,id,x,base,p)=>{if(id!=='normal')return SiegeMotion.heroFall(g,id,x,base,2/3,p);g.save();g.beginPath();g.rect(x-70,base-120,140,120);g.clip();const ok=SiegeMotion.heroFall(g,id,x+(p>0&&p<.3?Math.round(Math.sin(p*60)*2):0),base+Math.round(38*cl((p-.25)/.55)**2),2/3,p);g.restore();return ok};
+ // El héroe tendido, en granos de 3 puntos: [x, y, tono, turno], medidos desde sus pies.
+ const grains={};const crumbs=id=>{if(grains[id]?.length)return grains[id];const c=document.createElement('canvas');c.width=c.height=140;const q=c.getContext('2d',{willReadFrequently:true});if(!slump(q,id,70,120,1))return [];const d=q.getImageData(0,0,140,140).data,o=[];
+  for(let y=1;y<140;y+=3)for(let x=1;x<140;x+=3){const i=(y*140+x)*4;if(d[i+3]<128)continue;const v=d[i+1],n=v<70?0:v<134?1:v<195?2:3;o.push([x-71,y-121,n,(x*7+y*13)%17/17*.6+(120-y<30?.4-(120-y)/75:0)])}return grains[id]=o};
+ // Escudo de cada uno, igual que en el combate final: estrella, martillo y arco.
+ const crest=(g,x,y,n)=>{const E=(c,k)=>{for(let i=0;i<34-k*2;i++){const w=Math.round((i<18-k?17:17*Math.sqrt(Math.max(0,1-((i-18+k)/(17-k))**2)))-k);if(w>0)B(g,c,x-w,y-17+k+i,w*2,1)}};E(0,-1);E(3,0);E(0,2);E(2,5);
+  if(n===0){B(g,0,x-1,y-11,3,17);B(g,0,x-8,y-4,17,3);B(g,0,x-4,y-6,8,8);B(g,3,x-1,y-4,3,3)}else if(n===1){B(g,0,x-9,y-10,18,8);B(g,3,x-7,y-8,5,2);B(g,0,x-2,y-2,4,11)}else{B(g,0,x-10,y-3,20,2);B(g,0,x+7,y-5,2,6);for(let i=-8;i<9;i++)B(g,0,x-1+Math.round(Math.sqrt(81-i*i)*.7)-2,y-2+i,3,1);B(g,0,x-3,y-11,1,18)}};
  const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
  // Lágrimas que caen en la pantalla: [segundo, x, y, tamaño]. Sus sonidos están en `scenes.end` de story-texts.js.
  const TEARS=[[5.6,.72,.27,10],[7.1,.27,.17,7],[10.2,.50,.12,11],[11.3,.83,.46,8]];
@@ -60,6 +74,17 @@ const SceneArt=(()=>{
   // La sombra que queda. Lámina apaisada a tamaño real: primero Oliver; con «mira», la cámara va hasta el monstruo.
   olvido(g,w,h,t,mode,mt){B(g,0,0,0,w,h);const W=740,c=fitted('olvido',W);if(!c)return;const y=Math.max(6,Math.round(h*.4-c.height/2)),k=mode==='mira'?calmMotion?1:cl((mt-.15)/2.2):0,to=Math.max(0,Math.min(W-w,476-w/2));
    g.drawImage(c,-Math.round(to*k*k*(3-2*k)),y);B(g,2,0,y-3,w,2);B(g,2,0,y+c.height+1,w,2)},
+  /* EL OLVIDO SE LLEVA A UN HÉROE. caida: baja del cielo y se planta ante él, mientras hablan · cae: el golpe, la caída, y
+     el héroe que se deshace en puntos hacia la sombra. Solo queda su escudo: son los tres que luego se le quitan en el combate. */
+  caida(g,w,h,t,id){const s=calmMotion?2:t,k=cl(s/1.7),e=1-(1-k)**3,q=night(g,w,h,0);shadow(g,w,Math.round(-90+(q.sky+90)*e)+(calmMotion?0:Math.round(Math.sin(t*2)*3)),s);
+   SiegeMotion.hero(g,id,{t:s,calm:calmMotion},w>>1,q.base,2/3)},
+  cae(g,w,h,t,id){const s=calmMotion?9:t,q0=night(g,w,h,s<3.4?0:s<3.8?1:2),cx=w>>1,base=q0.base,HIT=.55,fall=cl((s-HIT)/1),gone=(s-1.9)/1.7,dive=s<HIT?cl((s-.15)/(HIT-.15))**2:Math.max(0,1-(s-HIT)/.7);
+   const y=Math.round(q0.sky+(base-96-q0.sky)*dive+(calmMotion?0:Math.sin(s*2)*3)),up=s>3.6?Math.round((s-3.6)**2*190):0;
+   if(gone<=0)s<HIT?SiegeMotion.hero(g,id,{t:s},cx,base,2/3):slump(g,id,cx,base,fall);
+   if(s>2.6)crest(g,cx,base-17,({normal:0,impact:1,rapid:2})[id]);
+   if(y-up>-160)shadow(g,w,y-up,s,gone>0&&gone<1);
+   if(gone>0&&gone<1.25)for(const [x,yy,c,d] of crumbs(id)){const z=(gone-d*.45)/.7;if(z>=1)continue;const f=z<=0?0:z*z,X=cx+x+(0-x*.55)*f+Math.sin(d*40+z*6)*9*cl(z*3)*(1-f),Y=base+yy+(y+14-base-yy)*f;B(g,c,X,Y,3,3)}
+   if(!calmMotion&&s>HIT&&s<HIT+.09)B(g,3,0,0,w,h)},
   // La consola se apaga: la luz se encoge a una raya, a un punto, y nada.
   apaga(g,w,h,t){B(g,0,0,0,w,h);if(calmMotion)return;const cy=h>>1,cx=w>>1;if(t<.09)return B(g,2,0,0,w,h);
    if(t<.34){const q=Math.max(2,Math.round(h*(1-cl((t-.09)/.25))/2)*2);B(g,2,0,cy-(q>>1),w,q);B(g,3,0,cy-1,w,2)}

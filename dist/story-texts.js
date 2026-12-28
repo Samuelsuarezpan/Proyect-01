@@ -84,7 +84,7 @@ const StoryTexts={
   3:'Con {madre} llevo {r} de 8.',
   4:'{r} de 8. Una más.',
   5:'Me quedan {n}. Puedo hacerlo.',
-  shadow:'Falta uno. No sé quién es.',
+  shadow:'Falta uno. El que se los llevó.',
   6:'¿Jugamos una?'},
  lines:[
   // ---- 1. Un niño que vuelve a encender su consola. De su familia, solo quién se la regaló y tres parecidos sueltos. ----
@@ -100,8 +100,8 @@ const StoryTexts={
   {id:'b-frost',act:1,must:true,now:true,on:['boss:new:frost'],text:'¡Un dragón! Me recuerda a una historia.',pri:9},
   {id:'b-yeti',act:1,must:true,now:true,on:['boss:new:yeti'],text:'¡Un monstruo de nieve!',pri:9},
 
-  // ---- 2. Thomas. Vuelven las bromas; el abuelo, una sola vez. ----
-  {id:'a2-hola',act:2,on:['run:start'],text:'Hola, abuelo.',pri:8,hero:'normal'},
+  // ---- 2. Thomas, ya sin Arthur. Vuelven las bromas. «Hola, abuelo» es de después del final, al volver a elegirlo. ----
+  {id:'a2-hola',act:6,on:['run:start'],text:'Hola, abuelo.',pri:8,hero:'normal'},
   {id:'a2-papa',act:2,on:['power:cast:impact','boss:beat'],text:'Papá tiene un martillo parecido.',pri:8,hero:'impact',after:['a2-fuerte'],late:true},
   {id:'a2-solo',act:2,on:['run:lost'],text:'Solo una más.',pri:4,where:['end'],late:true},
 
@@ -110,16 +110,16 @@ const StoryTexts={
   {id:'a3-detras',act:[3,4],on:['boss:beat','run:start'],text:'Yo iba sentado detrás.',pri:7,hero:'rapid',where:['play'],after:['a2-nevaba']},
   {id:'a3-jugar',act:[3,4],on:['run:start','run:lost'],text:'No quería dejar de jugar.',pri:6,hero:'rapid',where:['play','end'],after:['a3-detras']},
 
-  // ---- 4. Tras las tres lápidas casi no habla. ----
-  {id:'a4-perder',act:4,on:['heart:lost'],text:'Esta vez no voy a perder.',pri:5,where:['play']},
-  {id:'w4-quedaos',act:4,on:['run:lost'],text:'Un poco más.',pri:6,where:['end']},
+  // ---- 4. Con Eleanor, cuando ya han caído los otros dos. ----
+  {id:'a4-perder',act:[3,4],on:['heart:lost'],text:'Esta vez no voy a perder.',pri:5,where:['play']},
+  {id:'w4-quedaos',act:[3,4],on:['run:lost'],text:'Un poco más.',pri:6,where:['end']},
 
   // ---- 5. Oliver dentro del juego: todo se oye dentro de la pantalla. (Propuestas, salvo las de The Forgotten.) ----
   {id:'a5-bosque',act:5,kind:'in',who:'abuelo',on:['world:enter:0','run:start'],text:'Tú delante, escudero.',world:0,pri:7},
   {id:'a5-cripta',act:5,kind:'in',who:'padre',on:['world:enter:1'],text:'Está oscuro, pero vamos contigo.',world:1,pri:7},
   {id:'a5-volcan',act:5,kind:'in',who:'madre',on:['world:enter:2'],text:'Cuidado, cariño. Quema.',world:2,pri:7},
   {id:'a5-cumbre',act:5,kind:'in',who:'nene',on:['world:enter:3'],text:'Otra vez la nieve.',world:3,pri:7},
-  {id:'a5-olvidar',act:5,kind:'in',who:'nene',stop:true,on:[],text:'¿Quién eres tú?'},
+  {id:'a5-olvidar',act:5,kind:'in',who:'nene',stop:true,on:[],text:'Tú te los llevaste.'},
   // Durante el combate contra The Forgotten.
   {id:'fin-abuelo',act:5,kind:'in',who:'abuelo',stop:true,on:[],text:'Los valientes también tienen miedo.'},
   {id:'fin-padre',act:5,kind:'in',who:'padre',stop:true,on:[],text:'Si te caes, puedes volver a levantarte.'},
@@ -131,9 +131,10 @@ const StoryTexts={
   // Al encender: boot (la compañía) → splash → menú. La intro sale la primera vez que se pulsa JUGAR.
   boot:[{art:'marca',wait:4.1,chime:2.6,skip:true}],
   intro:[{art:'negro',say:'A ver si todavía funciona…',id:'t-boot'},{art:'castillo',say:'¡Hala! ¡Un castillo!'},{say:'¿Y esos de ahí abajo?'},{say:'¡Vienen hacia aquí!'}],
-  arthur:[{art:'lapidas:1',wait:4.5},{say:'Abuelo…'},{wait:1.8},{say:'¿Por qué está tu lápida aquí?'},{wait:4},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']}],
-  eleanor:[{art:'heroe:rapid',title:['Nuevo héroe','desbloqueado','{madre}']},{say:'{madre}…'},{say:'Se llama como mamá.'}],
-  family:[{art:'lapidas:3',wait:9},{say:'Mamá…'},{say:'Papá…'},{wait:4},{say:'¿Podemos seguir jugando?'}],
+  // El Olvido se lleva a los héroes uno a uno: Arthur, Thomas y Eleanor. El que cae ya no se puede elegir.
+  arthur:[{art:'caida:normal',who:'abuelo',say:'Atrás. De este me encargo yo.'},{art:'cae:normal',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'¡No! ¡Levántate!'},{art:'lapidas:1',wait:4.5},{say:'Abuelo…'},{wait:1.8},{say:'¿Por qué está tu lápida aquí?'},{wait:4},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']}],
+  eleanor:[{art:'caida:impact',who:'padre',say:'¡Tú otra vez! ¡Por el viejo mago!'},{art:'cae:impact',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'Otra vez no…'},{art:'heroe:rapid',title:['Nuevo héroe','desbloqueado','{madre}']},{say:'{madre}…'},{say:'Se llama como mamá.'}],
+  family:[{art:'caida:rapid',who:'madre',say:'No tengas miedo.'},{art:'cae:rapid',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'¡Devuélvemelos!'},{art:'lapidas:3',wait:9},{say:'Mamá…'},{say:'Papá…'},{wait:4},{say:'¿Podemos seguir jugando?'}],
   oliver:[{art:'nada',wait:1.2},{say:'¿Hay otro personaje?'},{light:true,wait:1.6},{say:'Espera…'},{say:'Ese soy yo.'},{art:'heroe:oliver',title:['Nuevo héroe','desbloqueado','{nene}']}],
   me:[{art:'nada',say:'Ahora me toca a mí.'},{art:'entra',wait:3.4},{art:'llega',who:'abuelo',say:'Te estábamos esperando.'}],
   // El final ocurre en el castillo y bajo el árbol: lo que pasó de verdad solo se oye. Al niño real solo se le ve en el reflejo.
