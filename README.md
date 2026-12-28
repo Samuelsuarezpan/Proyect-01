@@ -1,8 +1,12 @@
-# Pocket Siege — V1.32
+# Pocket Siege — V1.33
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.33 · El Olvido de un solo ojo
+
+- Lámina nueva del encuentro de Oliver con El Olvido (`pocket-scene-olvido.webp`), con un solo ojo, como en el prólogo.
 
 ## V1.32 · Prólogo cinematográfico
 
