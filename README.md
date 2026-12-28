@@ -1,8 +1,12 @@
-# Pocket Siege — V1.30
+# Pocket Siege — V1.31
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.31 · Prólogo ilustrado
+
+- El prólogo son cinco ilustraciones quietas, sin animación. Cuatro son nuevas (`pocket-scene-pro-*.webp`), montadas por `tools/prologo.py` con el arte aprobado: la sombra sobre el castillo, los ocho jefes, Arthur ante la puerta y Arthur de espaldas ante la horda.
 
 ## V1.30 · Prólogo, logo oscuro y lágrimas antes del reflejo
 
