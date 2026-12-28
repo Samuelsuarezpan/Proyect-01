@@ -61,7 +61,7 @@ const SceneArt=(()=>{
   /* PRÓLOGO: cuatro láminas cinematográficas. La cámara recorre el arte alto, sin deformarlo ni interpolar píxeles.
      mt es la edad de la página (argBorn), no de todo el prólogo. El texto y el avance por toque siguen a cargo de Scene. */
   prologo(g,w,h,t,page,mt=0){
-   const plan={paz:[1,.46,5.2,1],sombra:[1,0,5.3,1],ocho:[1,.12,5,1.108],mago:[.33,1,5.2,1]}[page];
+   const plan={paz:[1,.46,5.2,1],sombra:[1,0,5.3,1],ocho:[1,.12,5,1.108],mago:[.12,.80,5.2,1]}[page];
    B(g,0,0,0,w,h);if(!plan)return;
    const [from,to,duration,zoom]=plan,c=fitted('cine-'+page,Math.max(w,Math.round(w*zoom)));if(!c)return;
    const vh=Math.min(h,c.height,Math.max(1,Math.round(w*682/460))),maxY=Math.max(0,c.height-vh);
