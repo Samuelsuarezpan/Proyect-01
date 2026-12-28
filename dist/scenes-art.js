@@ -29,9 +29,14 @@ const SceneArt=(()=>{
   B(g,3,x-Math.round(r*.45),y-Math.round(r*.35),Math.max(2,Math.round(r*.35)),Math.max(2,Math.round(r*.3)))};
  // El reflejo guarda cuatro niveles; aquí pasan a los tonos del cristal oscuro, con el pelo en trama.
  let glass=null;const mirror=w=>{if(glass?.width===w)return glass;const c=fitted('reflejo',w);if(!c)return null;const o=document.createElement('canvas');o.width=w;o.height=c.height;const q=o.getContext('2d'),d=c.getContext('2d').getImageData(0,0,w,c.height),a=d.data;for(let i=0;i<w*c.height;i++){const v=a[i*4+1],n=v>200?2:v>150?1:v>80&&(i%w+(i/w|0))%2===0?1:0;a[i*4]=RGB[n][0];a[i*4+1]=RGB[n][1];a[i*4+2]=RGB[n][2]}q.putImageData(d,0,0);return glass=o};
+ // Silueta de un jefe para el prólogo, recortada a su dibujo: aún no se sabe cómo son.
+ const EIGHT=['tar','tree','split','lich','breaker','lava','frost','yeti'],sil={};
+ const silhouette=id=>{if(sil[id])return sil[id];const a=window.cartoonArt;if(!a?.cast)return null;const c=document.createElement('canvas');c.width=c.height=320;const q=c.getContext('2d',{willReadFrequently:true}),k=a.enemies54?.index['b:'+id]?1/a.enemies54.scale:1;if(!Pocket.sprite(q,a,'b:'+id,0,160,300,k))return null;
+  q.globalCompositeOperation='source-in';q.fillStyle=T[0];q.fillRect(0,0,320,320);const d=q.getImageData(0,0,320,320).data;let l=320,r=0,u=320,b=0;for(let y=0;y<320;y++)for(let x=0;x<320;x++)if(d[(y*320+x)*4+3]>127){l=Math.min(l,x);r=Math.max(r,x);u=Math.min(u,y);b=Math.max(b,y)}if(r<l)return null;
+  const o=document.createElement('canvas');o.width=r-l+1;o.height=b-u+1;o.getContext('2d').drawImage(c,-l,-u);return sil[id]=o};
  // --- El Olvido se lleva a un héroe ---
  // Campo de noche con la muralla. dim: cuánto se ha ido apagando.
- const night=(g,w,h,dim)=>{const base=Math.round(Math.min(h-104,h*.70)),c=n=>Math.max(0,n-dim);B(g,c(2),0,0,w,h);for(let y=0;y<base;y+=10){const k=1-y/base;for(let x=(y/10%2)*8;x<w;x+=16)B(g,c(1),x,y,Math.round(16*k*k)+1,Math.round(8*k)+1)}
+ const night=(g,w,h,dim,at=.70)=>{const base=Math.round(Math.min(h-104,h*at)),c=n=>Math.max(0,n-dim);B(g,c(2),0,0,w,h);for(let y=0;y<base;y+=10){const k=1-y/base;for(let x=(y/10%2)*8;x<w;x+=16)B(g,c(1),x,y,Math.round(16*k*k)+1,Math.round(8*k)+1)}
   for(let x=0;x<w;x+=2){const u=Math.round(base-26-Math.sin(x*.03)*9-Math.sin(x*.011+1)*12);B(g,c(1),x,u,2,base-u)}
   B(g,0,0,base,w,h-base);B(g,c(3),0,base,w,3);for(let y=base+5,r=0;y<h;y+=12,r++)for(let x=-(r%2)*13;x<w;x+=26)B(g,c(1),x,y,24,10);return {base,sky:Math.round(Math.max(76,base*.36))}};
  const shadow=(g,w,y,t,open=false)=>Forgotten.body(g,w>>1,y,calmMotion?0:t,1.25,{open,blink:!calmMotion&&t%3.1<.12,look:0});
@@ -45,19 +50,36 @@ const SceneArt=(()=>{
   if(n===0){B(g,0,x-1,y-11,3,17);B(g,0,x-8,y-4,17,3);B(g,0,x-4,y-6,8,8);B(g,3,x-1,y-4,3,3)}else if(n===1){B(g,0,x-9,y-10,18,8);B(g,3,x-7,y-8,5,2);B(g,0,x-2,y-2,4,11)}else{B(g,0,x-10,y-3,20,2);B(g,0,x+7,y-5,2,6);for(let i=-8;i<9;i++)B(g,0,x-1+Math.round(Math.sqrt(81-i*i)*.7)-2,y-2+i,3,1);B(g,0,x-3,y-11,1,18)}};
  const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
  // Lágrimas que caen en la pantalla: [segundo, x, y, tamaño]. Sus sonidos están en `scenes.end` de story-texts.js.
- const TEARS=[[5.6,.72,.27,10],[7.1,.27,.17,7],[10.2,.50,.12,11],[11.3,.83,.46,8]];
+ const TEARS=[[1.2,.74,.30,10],[3,.20,.20,7],[4.4,.36,.13,11],[5.3,.86,.44,8]],SEEN=6.4;
  const art={
   negro(g,w,h){B(g,0,0,0,w,h)},
-  // Encendido de la consola: pantalla clara y vacía; el nombre de la compañía baja despacio desde arriba, en puntos gordos,
+  // Encendido de la consola: pantalla oscura y vacía, letras claras; el nombre de la compañía baja despacio desde arriba, en puntos gordos,
   // y se para en seco en el centro. El sonido lo pone scenes.js al llegar (`chime`).
-  marca(g,w,h,t){B(g,3,0,0,w,h);const rows=LOGO,n=rows[0].length,d=Math.max(2,Math.floor((w-24)/n)),H=rows.length*d,to=Math.round(h*.46-H/2),k=calmMotion?1:cl((t-.35)/2.25),y=Math.round((-H+(to+H)*k)/d)*d+to%d;
-   if(t<.35&&!calmMotion)return;rows.forEach((r,j)=>{for(let i=0;i<n;i++)if(r[i]==='#'){let e=i;while(r[e+1]==='#')e++;B(g,0,Math.round((w-n*d)/2)+i*d,y+j*d,(e-i+1)*d,d);i=e}})},
+  marca(g,w,h,t){B(g,0,0,0,w,h);const rows=LOGO,n=rows[0].length,d=Math.max(2,Math.floor((w-24)/n)),H=rows.length*d,to=Math.round(h*.46-H/2),k=calmMotion?1:cl((t-.35)/2.25),y=Math.round((-H+(to+H)*k)/d)*d+to%d;
+   if(t<.35&&!calmMotion)return;rows.forEach((r,j)=>{for(let i=0;i<n;i++)if(r[i]==='#'){let e=i;while(r[e+1]==='#')e++;B(g,3,Math.round((w-n*d)/2)+i*d,y+j*d,(e-i+1)*d,d);i=e}})},
   // El tablero se apaga de arriba abajo y queda en negro.
   cierra(g,w,h,t){if(calmMotion||t>1.3)return B(g,0,0,0,w,h);const k=Math.floor(h*cl(t/1.3)/8)*8;B(g,0,0,0,w,k);for(let y=k;y<k+24;y+=2)for(let x=(y/2%2)*2;x<w;x+=4)B(g,0,x,y,2,2)},
   // Amuleto mágico, como los de las reliquias.
   amuleto(g,w,h,t){B(g,0,0,0,w,h);const cx=Math.round(w/2),cy=Math.round(h*.44),s=still(t);for(let i=0;i<16;i++){const a=i*Math.PI/8+s*.1;for(let r=62;r<130;r+=9)B(g,r>100?1:2,cx+Math.cos(a)*r,cy+Math.sin(a)*r,3,3)}disc(g,1,cx,cy,56);
    put(g,pic('amuleto',60,72,q=>{for(let i=0;i<=26;i++){const a=Math.PI*(i/26);q.r(30+Math.cos(a)*22-1.5,4+Math.sin(a)*32-1.5,3,3,3)}q.p([[30,34],[43,48],[30,68],[17,48]],3);q.p([[30,40],[38,48],[30,61],[22,48]],1);q.p([[30,40],[34,48],[30,53],[26,48]],2);q.r(27,30,6,6,2)},{s:1.5}),cx,cy+48);
    if(calmMotion||Math.floor(t*2)%3===0){B(g,3,cx+16,cy-6,9,3);B(g,3,cx+19,cy-9,3,9)}},
+  /* PRÓLOGO: la leyenda del cartucho, en cinco páginas, antes de que el niño empiece a jugar.
+     paz: el castillo · sombra: algo tapa la luna y abre los ojos · ocho: siluetas de los jefes · mago y reto: Arthur en la muralla. */
+  prologo(g,w,h,t,page,q){if(page==='paz'||page==='sombra'){art.castillo(g,w,h,t,'paz');if(page==='paz'){if(h>=360)plate(g,w/2,16,['PRÓLOGO'],150,32);return}
+     const s=calmMotion?9:q,k=cl(s/2.4),edge=h*1.15*k;for(let y=0;y<Math.min(h,edge);y+=2){const d=cl((edge-y)/(h*.45))*(y<h*.5?1:1-(y/h-.5)*.9);for(let x=0;x<w;x+=2)if(BAYER[(y>>1)%4*4+(x>>1)%4]<d*17)B(g,0,x,y,2,2)}
+     if(s>2.3&&(calmMotion||s%3.4>.12||s<2.6)){const n=Math.min(12,Math.round((s-2.3)*40)),y=Math.round(h*.27);for(const d of [-1,1]){const x=(w>>1)+d*26;B(g,3,x-11,y-n,22,n*2);B(g,3,x-8,y-Math.round(n*1.3),16,Math.round(n*2.6));if(n>8)B(g,0,x-4,y-5,8,12)}}return}
+   if(page==='ocho'){B(g,2,0,0,w,h);for(let y=0;y<h;y+=8)for(let x=(y/8%2)*8;x<w;x+=16)B(g,1,x,y,3,3);const top=12,rows=h>=400?4:2,cols=8/rows,ch=(h-86-top)/rows,cw=w/cols;
+     EIGHT.forEach((id,i)=>{const s=calmMotion?9:q-.15-i*.16;if(s<0)return;const c=silhouette(id);if(!c)return;const z=Math.max(1,Math.min(2,Math.floor(Math.min(ch*.94/c.height,cw*.94/c.width)))),cx=Math.round(cw*(i%cols+.5)),feet=Math.round(top+ch*(Math.floor(i/cols)+1)-4),up=Math.round(Math.max(0,1-s/.22)**2*18);
+      B(g,1,cx-Math.round(c.width*z*.4),feet-2,Math.round(c.width*z*.8),4);g.drawImage(c,cx-Math.round(c.width*z/2),feet-c.height*z-up,c.width*z,c.height*z)});return}
+   const n=night(g,w,h,1,page==='reto'?.46:.66),cx=w>>1,s=still(t);
+   for(let y=n.base+5,r=0;y<h;y+=12,r++)for(let x=-(r%2)*13;x<w;x+=26)B(g,1,x,y,24,10);
+   // Noche sin luna: unas estrellas y la luz del bastón alrededor del mago.
+   for(let i=0;i<22;i++)if((i+Math.floor(s*1.5))%7)B(g,i%3?2:3,(i*.618%1)*w,(i*.377%1)*n.base*.62,2,2);
+   const R=72+Math.round(Math.sin(s*2.2)*3),ly=n.base-40;for(let y=ly-R;y<n.base;y+=2)for(let x=cx-R;x<cx+R;x+=2){const d=Math.hypot(x-cx,y-ly)/R;if(d<1&&BAYER[(y>>1&3)*4+(x>>1&3)]<(1.25-d)*17)B(g,2,x,y,2,2)}
+   // Los enemigos trepan por la muralla, como en la partida.
+   if(page==='reto'){const a=window.cartoonArt;if(a?.cast)[['e:runner',-.37],['e:shell',-.13],['e:splitter',.13],['e:runner',.37]].forEach(([id,d],i)=>{const k=a.enemies54?.index[id]?1/a.enemies54.scale:1,s=calmMotion?3:Math.max(0,q-i*.18),y=Math.round((n.base+h-84)/2)+(i%2?34:14)+Math.round(120*(1-cl(s/1.1))**2)-(calmMotion?0:Math.round(Math.abs(Math.sin(t*3+i))*5));
+     g.save();g.beginPath();g.rect(0,n.base+6,w,h);g.clip();Pocket.sprite(g,a,id,calmMotion?0:Math.floor((t*.9+i*.2)%1*24),cx+d*w,y,k);g.restore()})}
+   SiegeMotion.hero(g,'normal',{t:still(t),calm:calmMotion},cx,n.base,2/3)},
   /* Láminas de arte/oliver. castillo: rodeado de sombras · castillo:paz: ya sin nadie. */
   castillo(g,w,h,t,mode){const y=photo(g,'castillo',w,h);if(mode==='paz')hedge(g,w,h,y*.7);else for(let i=0;i<14;i++){const k=(still(t)*.06+i*.137)%1;B(g,i%3?2:3,(i*.618+k*.3)%1*w,y*(.72-k*.5),2,1)}},
   // Una lápida, o las tres encendiéndose de una en una. Las tres llevan el mismo día.
@@ -90,15 +112,15 @@ const SceneArt=(()=>{
    if(t<.34){const q=Math.max(2,Math.round(h*(1-cl((t-.09)/.25))/2)*2);B(g,2,0,cy-(q>>1),w,q);B(g,3,0,cy-1,w,2)}
    else if(t<.62){const q=Math.max(4,Math.round(w*(1-cl((t-.34)/.28))/2)*2);B(g,3,cx-(q>>1),cy-1,q,2)}
    else if(t<1)B(g,t<.8?3:2,cx-1,cy-1,2,2)},
-  /* Con la pantalla negra, el cristal refleja a Oliver. Una lágrima le baja por la cara y las demás caen sobre el cristal:
-     salpican, se quedan un momento y resbalan. */
+  /* Con la pantalla negra, primero caen las lágrimas sobre el cristal: salpican, se quedan un momento y resbalan. Nadie sabe
+     aún de quién son. Después aparece el reflejo, y se ve que es el niño: la última le baja ya por la cara. */
   reflejo(g,w,h,t){const c=mirror(w);B(g,0,0,0,w,h);if(!c)return;const y0=Math.min(0,h-c.height)+Math.max(0,h-c.height),u=w/460;
    // Aparece por trama, como cuando la vista se acostumbra a la oscuridad.
-   const seen=calmMotion?1:cl((t-.6)/2.6),n=Math.floor(seen*8);if(n<=0)return;g.drawImage(c,0,y0);
-   if(n<8)for(let y=Math.max(0,y0);y<h;y+=2)for(let x=0;x<w;x+=2)if(BAYER[(y>>1)%4*4+(x>>1)%4]>=n*2)B(g,0,x,y,2,2);
+   const seen=calmMotion?1:cl((t-SEEN)/3),n=Math.floor(seen*8);if(n>0)g.drawImage(c,0,y0);
+   if(n>0&&n<8)for(let y=Math.max(0,y0);y<h;y+=2)for(let x=0;x<w;x+=2)if(BAYER[(y>>1)%4*4+(x>>1)%4]>=n*2)B(g,0,x,y,2,2);
    if(calmMotion){for(const [x,y] of [[.72,.27],[.27,.17]])bead(g,w*x,h*y,9);return}
-   const ex=Math.round(232*u),ey=y0+Math.round(498*u),run=Math.round(62*u);
-   for(const at of [3.6,8.2]){const q=t-at;if(q>0&&q<1.7){const d=Math.round(run*cl(q/1.6)**1.6),x=ex-Math.round(d*.12);B(g,2,x,ey,1,d);B(g,3,x-1,ey+d,3,4);B(g,3,x,ey+d-2,1,2)}}
+   const ey=y0+Math.round(324*u),run=Math.round(74*u);
+   for(const [at,side] of [[SEEN+3.8,-1],[SEEN+5.6,1]]){const q=t-at;if(q>0&&q<2.6){const d=Math.round(run*cl(q/2.4)**1.6),x=Math.round((230+side*56)*u)+side*Math.round(d*.1);B(g,2,x-1,ey,2,d);B(g,3,x-2,ey+d,4,5);B(g,3,x-1,ey+d-2,2,2)}}
    TEARS.forEach(([at,x,y,r])=>{const q=t-at;if(q<0)return;x=Math.round(w*x);y=Math.round(h*y);
     if(q<.34){const R=r+q*46;for(let i=0;i<10;i++){const a=i*Math.PI/5+.3;B(g,q<.2?3:2,x+Math.cos(a)*R,y+Math.sin(a)*R*.8,2,2)}}
     const s=Math.max(0,q-1.5),d=Math.round(Math.min(s*s*7,h));if(y+d>h+20)return;

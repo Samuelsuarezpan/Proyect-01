@@ -66,7 +66,7 @@ const Saga=(()=>{
  function win(){done.won=1;won=2.6;save()}
  // La primera vez que se elige a Oliver.
  function pick(then){if(done.me)return then();done.me=1;save();Scene.play(StoryTexts.scenes.me,then)}
- const album=()=>[['arthur','Cae Arthur'],['eleanor','Cae Thomas'],['family','Cae Eleanor'],['end','Una última partida']].filter(([id])=>done[id]);
+ const album=()=>[['intro','Prólogo'],['arthur','Cae Arthur'],['eleanor','Cae Thomas'],['family','Cae Eleanor'],['end','Una última partida']].filter(([id])=>done[id]);
  function wipe(){by={};done={};todo=[];calm=0;at=-1;wait=-1;won=0;peek=0;try{localStorage.removeItem(KEY)}catch{}}
  // Música de cada capítulo (audio.js); los que no están suenan en silencio.
  const songs={intro:'aventura',me:'aventura',arthur:'lapidas',eleanor:'lapidas',family:'lapidas',end:'recuerdo'};

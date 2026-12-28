@@ -1,8 +1,14 @@
-# Pocket Siege — V1.29
+# Pocket Siege — V1.30
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.30 · Prólogo, logo oscuro y lágrimas antes del reflejo
+
+- El logo de la compañía sale en letras claras sobre fondo oscuro.
+- Prólogo de cinco páginas al empezar la aventura (`prologo` en `scenes-art.js`): el castillo, la sombra, los ocho monstruos, el mago y lo que hay que hacer. Se vuelve a ver en Archivo → Recuerdos.
+- Final: con la pantalla apagada caen primero las lágrimas y después aparece el reflejo. Las que bajan por la cara salen ya de los ojos.
 
 ## V1.29 · El reflejo es el niño real
 

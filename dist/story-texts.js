@@ -130,7 +130,10 @@ const StoryTexts={
  scenes:{
   // Al encender: boot (la compañía) → splash → menú. La intro sale la primera vez que se pulsa JUGAR.
   boot:[{art:'marca',wait:4.1,chime:2.6,skip:true}],
-  intro:[{art:'negro',say:'A ver si todavía funciona…',id:'t-boot'},{art:'castillo',say:'¡Hala! ¡Un castillo!'},{say:'¿Y esos de ahí abajo?'},{say:'¡Vienen hacia aquí!'}],
+  intro:[{art:'negro',say:'A ver si todavía funciona…',id:'t-boot'},
+   // El prólogo es del juego, dentro de la pantalla. La sombra no se nombra: se sabrá quién es más adelante.
+   {art:'prologo:paz',cap:'Hace mucho, este castillo vivía en paz.'},{art:'prologo:sombra',cap:'Una noche, una sombra tapó la luna.'},{art:'prologo:ocho',cap:'Con ella llegaron ocho monstruos.'},{art:'prologo:mago',cap:'Solo un viejo mago sigue en la muralla.'},{art:'prologo:reto',cap:'Vence a los ocho. ¡Que no crucen!'},
+   {art:'castillo',say:'¡Hala! ¡Un castillo!'},{say:'¿Y esos de ahí abajo?'},{say:'¡Vienen hacia aquí!'}],
   // El Olvido se lleva a los héroes uno a uno: Arthur, Thomas y Eleanor. El que cae ya no se puede elegir.
   arthur:[{art:'caida:normal',who:'abuelo',say:'Atrás. De este me encargo yo.'},{art:'cae:normal',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'¡No! ¡Levántate!'},{art:'lapidas:1',wait:4.5},{say:'Abuelo…'},{wait:1.8},{say:'¿Por qué está tu lápida aquí?'},{wait:4},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']}],
   eleanor:[{art:'caida:impact',who:'padre',say:'¡Tú otra vez! ¡Por el viejo mago!'},{art:'cae:impact',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'Otra vez no…'},{art:'heroe:rapid',title:['Nuevo héroe','desbloqueado','{madre}']},{say:'{madre}…'},{say:'Se llama como mamá.'}],
@@ -145,8 +148,8 @@ const StoryTexts={
    {art:'arbol:alba',wait:4},{cap:'Ahora sé que no tengo que olvidarlos.'},{wait:1.6},
    {art:'arbol',who:'abuelo',say:'¿Una última partida?'},{who:'nene',say:'Hoy no, abuelo.'},{art:'arbol:adios',wait:6},
    {art:'negro',wait:1.8},{art:'fin',wait:6.5},
-   // Se apaga la consola: queda el cristal negro, con Oliver reflejado y sus lágrimas cayendo encima.
-   {art:'apaga',mute:true,wait:1.7,fx:[['off',.02]]},{art:'reflejo',wait:14,fx:[['tear',5.6],['tear',7.1],['tear',10.2],['tear',11.3]]},{art:'reflejo',hold:true}]
+   // Se apaga la consola: queda el cristal negro, caen las lágrimas y después aparece el reflejo.
+   {art:'apaga',mute:true,wait:1.7,fx:[['off',.02]]},{art:'reflejo',wait:15.2,fx:[['tear',1.2],['tear',3],['tear',4.4],['tear',5.3]]},{art:'reflejo',hold:true}]
  }
 };
 

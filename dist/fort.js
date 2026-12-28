@@ -125,7 +125,7 @@ const Fort=(()=>{
  // --- Archivo ---
  function archive(){state='menu';const done=Progress.won+'/'+Progress.total,ready=Saga.album().length;
   const card=(id,ic,name,note)=>'<button class="fCard" id="'+id+'">'+icon(ic)+'<b>'+name+'</b><small>'+note+'</small></button>';
-  open('archive',{title:'ARCHIVO',tab:'archive',html:'<div class="fGrid two big">'+card('goalBtn','flag','Misiones','3 activas')+card('bookBtn','skull','Bestiario',Book.seen+'/'+Book.total)+card('unlockMenu','trophy','Trofeos',done)+card('graveBtn','ghost','Tumbas',Graves.list.length+' de 6')+'</div>'+row({id:'diaryBtn',icon:'clock',text:'Partidas',note:'dónde caes'})+(ready?row({id:'albumBtn',icon:'amulet',text:'Recuerdos',note:ready+'/3'}):'')});
+  open('archive',{title:'ARCHIVO',tab:'archive',html:'<div class="fGrid two big">'+card('goalBtn','flag','Misiones','3 activas')+card('bookBtn','skull','Bestiario',Book.seen+'/'+Book.total)+card('unlockMenu','trophy','Trofeos',done)+card('graveBtn','ghost','Tumbas',Graves.list.length+' de 6')+'</div>'+row({id:'diaryBtn',icon:'clock',text:'Partidas',note:'dónde caes'})+(ready?row({id:'albumBtn',icon:'amulet',text:'Recuerdos',note:ready+'/5'}):'')});
   const q=(id,f)=>{const e=panel.querySelector('#'+id);if(e)e.onclick=()=>{tick_();f()}};q('goalBtn',()=>Goals.show(archive));q('bookBtn',()=>Book.show(0));q('unlockMenu',()=>Progress.hall(archive));q('graveBtn',()=>Graves.show(archive));q('diaryBtn',()=>Diary.show(archive));q('albumBtn',()=>Scene.album(archive))}
 
  // --- Ajustes ---
