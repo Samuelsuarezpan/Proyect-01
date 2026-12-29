@@ -21,7 +21,7 @@ const Coach=(()=>{
  const busy=()=>Bosses.intro>0||hordeAlert>0||comboFlash>0||(Worlds.note>0&&done.move);
  function wipe(){done={};now=null;try{localStorage.removeItem(KEY)}catch{}}
  function begin(){now=null;shown=rest=walked=0;lastX=null}
- function update(dt){
+ function update(dt){if(Lesson.on)return;
   if(lastX!==null&&hasDragged)walked+=Math.abs(gunX-lastX);lastX=gunX;
   if(balls.some(b=>(b.chainHits||0)>=3))seenChain=true;
   if(now){if(!busy())shown+=dt;if(now.ok()||shown>now.max){done[now.id]=1;save();Narrative.emit('coach:complete',now.id);now=null;rest=5;sound(990,.03,.12)}return}
@@ -32,16 +32,16 @@ const Coach=(()=>{
  function draw(){
   if(!now||state!=='play'||busy())return;const n=canvas.width/W,w=canvas.width,box=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,a,b)};
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
-  // Si lo cuenta Oliver, aquí queda solo el icono con su flecha; con los diálogos apagados vuelve el texto.
-  const told=Narrative.guides(now.id),pop=calmMotion?1:Math.min(1,shown*6),tw=Math.max(now.a.length,now.b.length)*8,pw=told?28:tw+36,x=Math.round((w-pw)/2),y=Math.round((DANGER+20)*n-(1-pop)*8);
+  // Siempre con su texto: la frase de Oliver acompaña, pero no explica qué hay que hacer.
+  const pop=calmMotion?1:Math.min(1,shown*6),tw=Math.max(now.a.length,now.b.length)*8,pw=tw+36,x=Math.round((w-pw)/2),y=Math.round((DANGER+20)*n-(1-pop)*8);
   box(x-1,y-2,pw+2,30,D);box(x-2,y-1,pw+4,28,D);box(x,y,pw,26,L);box(x+2,y+2,24,22,D);
   Pocket.mini(ctx,window.cartoonArt,'i:'+(typeof now.icon==='function'?now.icon():now.icon),x+14,y+13,1,20);
-  if(!told){Pocket.text(ctx,now.a,x+30,y+8,8,D,'left',1);Pocket.text(ctx,now.b,x+30,y+19,8,'#35603b','left',1)}
+  Pocket.text(ctx,now.a,x+30,y+8,8,D,'left',1);Pocket.text(ctx,now.b,x+30,y+19,8,'#35603b','left',1);
   const p=now.at?.();if(p){const bob=calmMotion?0:Math.round(Math.sin(time*7)*2),ay=Math.round((p.y-(p.r||0)-(p.type?18:4))*n)-6+bob;if(ay>y+34)Pocket.bitmap(ctx,'coach-arrow',()=>arrowMap,Math.round(p.x*n),ay,1)}
   if(now.id==='move'&&!calmMotion){const s=Math.round(Math.sin(time*4)*3),hx=Math.round(gunX*n),hy=Math.round(92*n);for(const d of [-1,1])for(let i=0;i<5;i++)box(hx+d*(30+s+4-i)-(d<0?1:0),hy-i,2,i*2+1,L)}
   ctx.restore()}
- const pending=()=>steps.some(s=>!done[s.id]);
- function skip(){for(const s of steps)done[s.id]=1;now=null;save()}
+ const pending=()=>Lesson.on||steps.some(s=>!done[s.id]);
+ function skip(){for(const s of steps)done[s.id]=1;now=null;save();Lesson.stop()}
 
  // --- Cómo jugar ---
  const SW=176,SH=92;
@@ -73,11 +73,12 @@ const Coach=(()=>{
  function guide(back,from=0){
   state='menu';page=from;const sc=scenes[page],own=pieces.slice((page-scenes.length)*5,(page-scenes.length)*5+5);
   Fort.open('guide',{title:(sc?sc.t:'Piezas').toUpperCase(),back,html:(sc?'<canvas class="scene" width="'+SW+'" height="'+SH+'" data-scene="'+page+'"></canvas><p class="lesson">'+sc.s+'</p>':'<div class="bits">'+own.map(([k,n,s])=>'<div class="bit"><canvas width="50" height="40" data-piece="'+k+'"></canvas><span><b>'+n+'</b><small>'+s+'</small></span></div>').join('')+'</div>')
-   +'<div class="dots">'+Array.from({length:total},(_,i)=>'<i class="'+(i===page?'on':'')+'"></i>').join('')+'</div><div class="fGrid two"><button class="fBtn wide" id="prev" aria-label="Anterior"'+(page?'':' disabled')+'>'+Fort.bit('left')+'</button><button class="fBtn wide" id="next" aria-label="Siguiente"'+(page<total-1?'':' disabled')+'>'+Fort.bit('right')+'</button></div>'});
+   +'<div class="dots">'+Array.from({length:total},(_,i)=>'<i class="'+(i===page?'on':'')+'"></i>').join('')+'</div><div class="fGrid two"><button class="fBtn wide" id="prev" aria-label="Anterior"'+(page?'':' disabled')+'>'+Fort.bit('left')+'</button><button class="fBtn wide" id="next" aria-label="Siguiente"'+(page<total-1?'':' disabled')+'>'+Fort.bit('right')+'</button></div>'+(page||Resume.has()?'':'<button class="fBtn wide" id="practise">Practicar</button>')});
+  const again=panel.querySelector('#practise');if(again)again.onclick=()=>{Fort.tick();Lesson.repeat()};
   Narrative.visit('guide');panel.querySelector('#prev').onclick=()=>{Fort.tick();guide(back,page-1)};panel.querySelector('#next').onclick=()=>{Fort.tick();guide(back,page+1)};tick(performance.now()/1000)}
  // Anima la página abierta.
  function tick(t){if(calmMotion)t=.9;for(const c of panel.querySelectorAll('canvas[data-scene]')){const g=c.getContext('2d');bx(g,0,0,SW,SH,M);for(let y=0;y<SH;y+=16)for(let x=(y/16%2)*16;x<SW;x+=32)bx(g,x+7,y+7,2,2,'#c7d98b');Pocket.free(()=>scenes[c.dataset.scene].d(g,t))}
   for(const c of panel.querySelectorAll('canvas[data-piece]')){const g=c.getContext('2d'),p=fake(c.dataset.piece,25,20);g.clearRect(0,0,50,40);p.lamp=t%2>1;Pocket.free(()=>peg(g,p,t))}}
  const learn=id=>{if(!done[id]){done[id]=1;save()}};
- return {learn,wipe,begin,update,draw,guide,tick,skip,pending,get now(){return now?.id},get done(){return done},steps,total}
+ return {learn,wipe,begin,update,draw,guide,tick,skip,pending,get now(){return Lesson.on?'lesson':now?.id},get done(){return done},steps,total}
 })();

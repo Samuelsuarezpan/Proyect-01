@@ -8,7 +8,7 @@ const Resume=(()=>{
  const store=()=>{try{run?localStorage.setItem(KEY,JSON.stringify(run)):localStorage.removeItem(KEY)}catch{}};
  const chief=()=>enemies.find(e=>e.type==='boss'&&!e.dead);
  // Lo llaman update(), la pausa y la salida del juego.
- function save(){if(Practice.on||ended||life<=0||Saga.ending||Depart.played<5||!['play','talk','scene','pause','upgrade','relic','chest'].includes(state))return;const b=chief();
+ function save(){if(Practice.on||Lesson.on||ended||life<=0||Saga.ending||Depart.played<5||!['play','talk','scene','pause','upgrade','relic','chest'].includes(state))return;const b=chief();
   run={v:1,hero:starter,time,held,room:Depart.room,bossRoom,boss:b?.bossKind||(act?run?.boss:'')||'',lives:act||b?.lives||0,life,score,kills,xp,wave,waveTime,crystals,crystalTotal,charge:crystalCharge,burst:crystalBurst,power,powerUses,ups:upgradeCount,ball:ballLevel,cards:cannonLevels,
    hordes:hordeCount,horde:nextHorde-time,rerolls,free:Progress.free,saved:Progress.saved,owed:Math.max(0,Progress.earned-Progress.saved),relics:Relics.list.filter(r=>Relics.has(r.id)).map(r=>r.id),reborn:Relics.reborn,relic:Relics.pending,chest:Loot.pending,evolved:[...Loot.evolved],won:Learn.won,goals:Goals.now.map(q=>[q.id,q.n])};store()}
  // Descartarla, sin cobrar nada: la partida acabó y ya se cobró.

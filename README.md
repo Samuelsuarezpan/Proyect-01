@@ -1,8 +1,14 @@
-# Pocket Siege — V1.42
+# Pocket Siege — V1.43
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.43 · Primera partida guiada
+
+- La primera vez, cinco pasos en el propio tablero (`lesson.js`): deslizar, ponerse encima, coger la gema, defender y botón rojo. Cada uno espera a que se haga y no quita corazones. Después la partida empieza de cero, con la carta elegida en la práctica.
+- Se repite en **Cómo jugar › Practicar** (sin partida a medias) y se quita en la pausa con «Quitar consejos».
+- Los consejos posteriores muestran siempre su texto. Antes se quedaban en un icono cuando hablaba Oliver.
 
 ## V1.42 · El Olvido llega jugando
 
