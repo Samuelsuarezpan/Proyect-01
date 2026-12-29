@@ -137,7 +137,8 @@ const Narrative=(()=>{
  const settled=()=>read()&&(!now.slow||calmMotion||performance.now()-now.readAt>=750);
  function make(){if(!box){box=document.createElement('div');box.id='story';box.setAttribute('role','status');game.append(box)}}
  // Burbuja de las escenas (scenes.js): sin reloj ni cola.
- function bubble(t,slow=false){make();hot=null;if(now&&!now.scene&&now.real>.8)close(true);veil?.classList.remove('on');if(!t){if(now?.scene)now=null;clearInterval(typing);box.classList.remove('on','stop');return}now={id:null,scene:true,stop:true,pages:[t],real:0,t:0,ms:9e9,at:state,slow};box.classList.add('stop','on');put(t)}
+ // `aside`: se dice sola, sin flecha de seguir.
+ function bubble(t,slow=false,aside=false){make();box.classList.toggle('aside',aside);hot=null;if(now&&!now.scene&&now.real>.8)close(true);veil?.classList.remove('on');if(!t){if(now?.scene)now=null;clearInterval(typing);box.classList.remove('on','stop');return}now={id:null,scene:true,stop:true,pages:[t],real:0,t:0,ms:9e9,at:state,slow};box.classList.add('stop','on');put(t)}
  function open(l,stop=!!l.stop){make();
   const pages=[].concat(l.text).map(q=>Array.isArray(q)?q:say(q)),t=pages[0],str=Array.isArray(t)?say(t[1]):t,step=l.on?.find(k=>k.startsWith('coach:show:'));
   const ms=Math.max(l.ms||clamp((live(l)?1.5:1.8)+str.length*.06,live(l)?2.2:2.8,6.5),StoryTiming.timeline(str,!!l.slow,stop).duration+1.4);

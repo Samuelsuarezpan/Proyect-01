@@ -63,7 +63,7 @@ const StoryTexts={
  pace:{stay:1.3,stops:{1:2,2:2,3:2,4:3,5:3},first:3,breath:1.6,menu:[5,8],mood:{1:1,2:1.45,3:2,4:3,5:1.3,6:2},lulls:3,lull:30,silence:30,
   runs:{first:{all:6,tutorial:3,memory:2,reaction:2,boss:1},normal:{all:4,tutorial:1,memory:2,reaction:1,boss:1},parents:{all:6,tutorial:1,memory:2,reaction:3,boss:2,silence:22},inside:{all:5,memory:3,reaction:2,boss:1}},chatty:{runs:3,k:.65},novice:5,queue:8},
  /* DOS MUNDOS. El real solo existe en las burbujas de Oliver, fuera de la pantalla. Dentro del LCD todo es fantasía medieval:
-    ni coches, ni fotos, ni habitaciones, ni consolas, ni imágenes del accidente. Oliver vuelve a jugar tras el accidente en el que murieron sus padres y Arthur. ANTES DE LAS TRES LÁPIDAS: nostalgia lúdica sin duelo explícito; la primera lápida inquieta, pero no explica la fecha. Las tres tumbas revelan la pérdida real. El accidente se explica al final. El juego es fantasía, no una resurrección.
+    ni coches, ni fotos, ni habitaciones, ni consolas, ni imágenes del accidente. Oliver vuelve a jugar tras el accidente en el que murieron sus padres y Arthur. ANTES DE LAS TRES LÁPIDAS: nostalgia lúdica sin duelo explícito; la primera lápida inquieta, pero no explica la fecha. Ante las tres tumbas Oliver lo niega: la fecha tiene que ser un error. Lo que pasó solo se dice en el final (escena end); hasta ahí, ninguna frase lo confirma. El juego es fantasía, no una resurrección.
     ESCENAS TRAS UN JEFE: a1-a3: Arthur · t1-t5: Thomas · e1-e8: Eleanor · o1-o8: Oliver. Solo las necesarias.
     art: dibujo (scenes-art.js) · text: lo que dice Oliver, tocando para pasar; [quién, frase] = cuadro dentro de la pantalla. */
  beats:{
@@ -74,7 +74,7 @@ const StoryTexts={
   e1:{art:'pantalla',text:[['madre','Respira. Poco a poco, las cosas salen mejor.'],'Esa frase es muy de mamá.']},
   e2:{art:'amuleto',text:['Ese colgante se parece al de mamá.']},
   e5:{art:'pantalla',text:[['madre','Mientras quede una luz en el castillo, hay esperanza.']]},
-  o3:{art:'pantalla',text:[['padre','¡Bien parado, escudero!'],'Ojalá hubieras visto eso, papá.']},
+  o3:{art:'pantalla',text:[['padre','¡Bien parado, escudero!'],'Eso es justo lo que diría papá.']},
   o6:{art:'pantalla',text:[['madre','El escudero ya sabe defender la muralla.'],'Qué extraño… Antes no podía llegar tan lejos.']},
   o8:{art:'olvido',text:['Nunca había llegado tan lejos… ¿Qué es eso?',['abuelo','Queda una última amenaza.','olvido:mira'],'Esos escudos… los reconozco.']}
  },
@@ -120,8 +120,8 @@ const StoryTexts={
   {id:'a3-detras',act:5,on:['boss:beat','run:start'],text:'Me gustaba mirar por la ventanilla del coche.',pri:7,hero:'oliver',where:['play'],after:['a2-nevaba']},
   {id:'a3-jugar',act:5,on:['run:start','run:lost'],text:'Siempre pedía una partida más.',pri:6,hero:'oliver',where:['play','end'],after:['a3-detras']},
 
-  // ---- Tras las tres lápidas: el duelo ya puede hacerse explícito. ----
-  {id:'a4-perder',act:5,on:['heart:lost'],text:'No quiero que vuelva a pasar…',pri:5,where:['play']},
+  // ---- Tras las tres lápidas: lo niega. Nada confirma aún lo que pasó. ----
+  {id:'a4-perder',act:5,on:['heart:lost'],text:'No. Otra vez no.',pri:5,where:['play']},
   {id:'w4-quedaos',act:5,on:['run:lost'],text:'Un poco más.',pri:6,where:['end']},
 
   // ---- 5. El escudero es el avatar; Oliver sigue hablando fuera del LCD. ----
@@ -140,14 +140,15 @@ const StoryTexts={
  scenes:{
   // Al encender: boot (la compañía) → splash → menú. La intro sale la primera vez que se pulsa JUGAR.
   boot:[{art:'marca',wait:4.1,chime:2.6,skip:true}],
-  intro:[{art:'negro',wait:1.8},{say:'Hace mucho que no la enciendo.',slow:true},{say:'A ver si todavía funciona…',id:'t-boot',slow:true},{wait:1.3},{say:'Me la regaló el abuelo.',id:'w1-regalo',slow:true},
+  // La primera vez que enciende la consola: lo dice mientras baja el logo, sin esperar toque.
+  boot1:[{art:'marca',wait:5.2,chime:2.6,skip:true,aside:'A ver si todavía funciona…',slow:true,id:'t-boot'}],
+  intro:[{art:'negro',wait:1.2},{say:'Esta consola me la regaló el abuelo.',id:'w1-regalo',slow:true},{say:'Hacía mucho que no la encendía.',slow:true},
    // Prólogo del cartucho: no explica aún la pérdida real.
-   {art:'prologo:paz',cap:'Hace mucho, este castillo vivía en paz.'},{art:'prologo:sombra',cap:'Una noche, una sombra tapó la luna.'},{art:'prologo:ocho',cap:'Con ella llegaron ocho monstruos.'},{art:'prologo:mago',cap:'Solo un viejo mago guarda la puerta.'},{cap:'Vence a los ocho. ¡Que no crucen!'},
-   {art:'castillo',say:'No recordaba que la música fuera tan buena.'},{say:'Me acuerdo de este castillo…'},{say:'A ver si todavía sé jugar.'}],
+   {art:'prologo:paz',cap:'Hace mucho, este castillo vivía en paz.'},{art:'prologo:sombra',cap:'Una noche, una sombra tapó la luna.'},{art:'prologo:ocho',cap:'Con ella llegaron ocho monstruos.'},{art:'prologo:mago',cap:'Solo un viejo mago guarda la puerta.'},{cap:'Vence a los ocho. ¡Que no crucen!'}],
   // Los personajes caen en la ficción; las lápidas despiertan recuerdos reales en Oliver.
   arthur:[{art:'caida:normal',who:'abuelo',say:'No tocarás este castillo.'},{art:'cae:normal',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',wait:1.5},{say:'No…',slow:true},{art:'lapidas:1',wait:3.2},{say:'No… Esto no puede estar pasando…',slow:true},{wait:1.8},{say:'¿26 de diciembre? Qué raro…',slow:true},{wait:1.3},{say:'Esa fecha…',slow:true},{wait:3},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']},{who:'padre',say:'He venido a salvar este castillo. Pase lo que pase.',id:'thomas-arrival'},{say:'Ese nombre… También es el de papá.',slow:true}],
   eleanor:[{art:'caida:impact',who:'padre',say:'¡Devuélveme al viejo mago!'},{who:'padre',say:'No pienso dejarlo atrás.'},{art:'cae:impact',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',wait:1.6},{say:'¡No! También se lo ha llevado…',slow:true},{wait:2},{art:'heroe:rapid',title:['Nuevo héroe','desbloqueado','{madre}']},{who:'madre',say:'Salvaré este castillo. Pase lo que pase, no me rendiré.',id:'eleanor-arrival'},{say:'{madre}…',slow:true},{say:'¿Por qué también está el nombre de mamá?',slow:true}],
-  family:[{art:'caida:rapid',who:'madre',say:'Aún queda una luz en el castillo.'},{who:'madre',say:'No dejaré que la apagues.'},{art:'cae:rapid',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',wait:2},{say:'¿También ella…?',slow:true},{art:'lapidas:3',wait:7.2},{say:'Arthur… Thomas… Eleanor…',slow:true},{wait:1.6},{say:'Las tres tienen la misma fecha.',slow:true},{wait:2},{say:'El día que murieron…',slow:true},{wait:2.5},{say:'Abuelo… Papá… Mamá…',slow:true},{wait:2},{say:'No quiero apagarla todavía.',slow:true},{wait:3}],
+  family:[{art:'caida:rapid',who:'madre',say:'Aún queda una luz en el castillo.'},{who:'madre',say:'No dejaré que la apagues.'},{art:'cae:rapid',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',wait:2},{say:'¿También ella…?',slow:true},{art:'lapidas:3',wait:7.2},{say:'Arthur… Thomas… Eleanor…',slow:true},{wait:1.6},{say:'Las tres tienen la misma fecha.',slow:true},{wait:2},{say:'No… No puede ser esa fecha.',slow:true},{wait:1.6},{say:'Esto no puede estar pasando…',slow:true},{wait:2},{say:'Tiene que ser un error.',slow:true},{wait:3}],
   oliver:[{art:'nada',wait:1.2},{say:'¿Había otro personaje?'},{light:true,wait:1.6},{say:'Espera…',slow:true},{say:'Se parece a mí.',slow:true},{art:'heroe:oliver',title:['Nuevo héroe','desbloqueado','{nene}']}],
   me:[{art:'nada',say:'Voy a intentarlo con el escudero.'},{art:'entra',wait:3.4},{art:'llega',who:'abuelo',say:'Te estábamos esperando, escudero.'},{say:'Es extraño… Casi parece que los oigo.',slow:true},{who:'abuelo',say:'Aún queda una aventura por terminar.'}],
   // El accidente y la aceptación se cuentan desde la carcasa; nunca se representan dentro del castillo.
@@ -416,7 +417,7 @@ const StoryTexts={
   ['w1-pilas',3,'Que no se acaben las pilas, que no se acaben…',{late:true}],
   ['w1-cama',4,'Antes me dejaban una partida más antes de dormir.',{late:true}],
   ['w1-ensenar',5,'¡Voy a intentar superar mi récord!']]);
- calmly(5,[['w5-aqui',2,'Me gusta acordarme de ellos sin sentir miedo.']],{kind:'out'});
+ calmly(5,[['w5-aqui',2,'Aquí se está bien.']],{kind:'out'});
  // ---- Thomas: la primera vez que juega con él. ----
  pack({cat:'reaction',act:[2,3],hero:'impact',once:true,free:true,wait:12,pri:9},[
   ['a2-fuerte',['bounce:3','kills:3'],'Este es mucho más fuerte.'],

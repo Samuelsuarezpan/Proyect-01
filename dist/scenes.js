@@ -27,7 +27,7 @@ const Scene=(()=>{
   if(step.mute)song=null;
   if(step.light)Saga.peek=2,showArsenal(),state='scene',Chip.fx('relic');if(step.title&&!step.quiet)Chip.fx('record');
   if(step.id)Narrative.mark(step.id);if(step.beat)Saga.tell(step.beat);
-  if(outside())Narrative.bubble(say(step.say),!!step.slow);else Narrative.bubble(null);
+  if(outside())Narrative.bubble(say(step.say),!!step.slow);else Narrative.bubble(step.aside&&Narrative.on?say(step.aside):null,!!step.slow,!!step.aside);
   root.focus({preventScroll:true});if(!raf)draw();
   bells.forEach(clearTimeout);bells=[...(step.chime?[['ding',step.chime]]:[]),...(step.fx||[])].map(([name,s])=>setTimeout(()=>Chip.fx(name),s*1000*(calmMotion?.1:1)));
   clearTimeout(timer);if(step.wait&&!step.say)timer=setTimeout(go,step.wait*1000*(calmMotion?.6:1))}

@@ -10,7 +10,7 @@ const Splash=(()=>{
  // Encendido: el logo de la compañía y después el splash. La historia empieza al jugar (saga.js, capítulo 'intro').
  async function opening(){if(document.readyState==='loading')await new Promise(r=>document.addEventListener('DOMContentLoaded',r,{once:true}));
   await Promise.race([Promise.all([8,16,32].map(n=>document.fonts?.load(n+'px "Toy Pixel '+n+'"'))),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
-  await new Promise(r=>Scene.play(StoryTexts.scenes.boot,r));state='splash'}
+  await new Promise(r=>Scene.play(StoryTexts.scenes[Narrative.on&&Saga.fresh()&&!Narrative.seen(['t-boot'])?'boot1':'boot'],r));state='splash'}
  async function show(){
   state='splash';overlay.classList.remove('hidden');overlay.classList.add('splashOn');
   // Los archivos del splash se piden ya, mientras sale la compañía.

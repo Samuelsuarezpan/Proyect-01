@@ -202,7 +202,7 @@ html.pocket .loadout{align-items:center}html.pocket .loadout .slots{display:flex
 #story.above{transform-origin:50% 0}#story.above:not(.stop){padding:.1em .8em .16em;line-height:1.16;border-radius:.7em;box-shadow:0 2px 0 #4b443450}#story.above::before,#story.above::after{display:none}
 #story u{text-decoration:none;opacity:0}#story.stop{font-weight:700;border-width:3px;padding:.55em .8em 1em;text-align:left}#story.stop.on{border-color:#a63a62}#story.stop::before{border-top-color:#a63a62}
 /* Señal de «toca»: aparece cuando el texto está entero. */
-#story.stop.full span::after{content:'▶';position:absolute;right:.75em;bottom:.45em;font-size:.72em;color:#a63a62;animation:storyGo .8s steps(2) infinite}@keyframes storyGo{50%{transform:translateX(5px)}}#storyVeil b{display:none}
+#story.stop.full:not(.aside) span::after{content:'▶';position:absolute;right:.75em;bottom:.45em;font-size:.72em;color:#a63a62;animation:storyGo .8s steps(2) infinite}@keyframes storyGo{50%{transform:translateX(5px)}}#storyVeil b{display:none}
 @media (prefers-reduced-motion:reduce){#story.stop.full span::after{animation:none}}
 /* Escenas de la historia (scenes.js) y cuadro de diálogo de dentro del LCD. */
 #sceneView{position:absolute;z-index:6;display:none;image-rendering:pixelated;border-radius:3px}#sceneView.on{display:block}
@@ -235,7 +235,7 @@ const rooms=[
 ];
 // The display font reads best in sentence case.
 const nice=t=>{const q=String(t).toLowerCase(),i=q.search(/[a-záéíóúñ]/);return i<0?q:q.slice(0,i)+q[i].toUpperCase()+q.slice(i+1)};
-const VERSION='V1.38';
+const VERSION='V1.39';
 // Botón provisional «Ver escenas» del menú. No guarda nada. En el enlace público va en false.
 const TRY_END=true;
 const calmMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

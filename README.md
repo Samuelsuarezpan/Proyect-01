@@ -1,8 +1,14 @@
-# Pocket Siege — V1.38
+# Pocket Siege — V1.39
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.39 · Oliver lo niega hasta el final
+
+- «A ver si todavía funciona…» sale la primera vez que se enciende la consola, mientras baja el logo (`boot1`).
+- El prólogo termina en «¡Que no crucen!» y empieza la partida.
+- Ante las tres tumbas Oliver niega la fecha. Lo que pasó solo se cuenta en la escena final; la prueba de textos lo vigila.
 
 ## V1.38 · Un juego que Oliver ya conocía
 

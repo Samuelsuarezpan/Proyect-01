@@ -18,15 +18,20 @@ assert(S.lines.filter(l=>l.id.startsWith('mem-')).length>=20);
 for(const l of S.lines){for(const id of l.after||[])assert(ids.includes(id),l.id+' '+id);if(l.kind==='in')assert(l.who!=='nene',l.id)}
 for(const [chapter,ls] of Object.entries(S.scenes)){for(const q of ls){assert(q.who!=='nene',chapter);if(chapter==='end')assert(!q.cap,'real child cannot narrate via LCD')}}assert(S.scenes.end.some(s=>s.say?.includes('ocurrió el accidente')));assert(S.scenes.end.some(s=>s.say==='Pero no fue culpa mía.'));
 assert(S.scenes.arthur.some(s=>s.say==='No… Esto no puede estar pasando…'&&s.slow));
-// The central twist may not leak before the three graves, in any dialogue channel.
+// What happened is only told in the final scene. At the graves Oliver denies it.
 const spoilers=/murieron|murió|accidente|ya no est[aá]n|no fue culpa|miedo de olvidarlos|echo de menos|ojalá pudiera|aquel día|ventanilla del coche/i;
 const externalPages=text=>[].concat(text||[]).map(t=>Array.isArray(t)?t[1]:t);
 for(const chapter of ['intro','arthur','eleanor'])for(const q of S.scenes[chapter])assert(!spoilers.test(q.say||q.cap||''),chapter+': '+q.say);
-const family=S.scenes.family,graves=family.findIndex(x=>x.art==='lapidas:3'),reveal=family.findIndex(x=>x.say==='El día que murieron…');
-assert(graves>=0&&reveal>graves&&family[graves].wait>=6,'wait until all names are visible');
-assert(!family.slice(0,graves).some(x=>spoilers.test(x.say||'')));
+const family=S.scenes.family,graves=family.findIndex(x=>x.art==='lapidas:3'),denial=family.findIndex(x=>x.say==='Tiene que ser un error.');
+assert(graves>=0&&denial>graves&&family[graves].wait>=6,'wait until all names are visible');
+assert(!family.some(x=>spoilers.test(x.say||'')));
+const told=/murieron|murió|muert[oa]s?\b|accidente|perdí a|no fue culpa|ya no est[aá]n/i;
+for(const [chapter,ls] of Object.entries(S.scenes))if(chapter!=='end')for(const q of ls)assert(!told.test(q.say||q.cap||''),chapter+': '+q.say);
+for(const k in S.beats)for(const t of externalPages(S.beats[k].text))assert(!told.test(t),k+': '+t);
+assert(S.scenes.end.some(q=>/Perdí a papá/.test(q.say||'')));
 for(const l of S.lines){
  const c=S.cats[l.cat],acts=l.act===undefined?c.acts:[].concat(l.act);
+ if(!acts.every(a=>a===6))for(const t of externalPages(l.text))assert(!told.test(t),l.id+': '+t);
  if(l.must||acts.some(a=>a<=3))for(const t of externalPages(l.text))assert(!spoilers.test(t),l.id+': '+t);
 }
 assert(!S.clues.family?.includes('a2-nevaba'));
