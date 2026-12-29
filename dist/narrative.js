@@ -5,7 +5,7 @@
    Si coinciden manda el `rank`: revelación, tutorial, recuerdo, reacción. Nunca hay dos burbujas a la vez.
    Jugando, la burbuja va en la franja de encima de la pantalla, con tope de frases por partida (`spare`); en menús, abajo.
    No recibe toques. Las frases con `stop` paran la partida (state 'talk') hasta tocar.
-   Thomas y Eleanor tienen su propia voz (en el LCD); cuando Oliver entra (fase 5) todas las voces de juego son internas. localStorage 'toy-attack-story-v1'. */
+   Los héroes del cartucho hablan dentro del LCD; Oliver, el jugador real, siempre en bocadillos externos. localStorage 'toy-attack-story-v1'. */
 const Narrative=(()=>{
  const KEY='toy-attack-story-v1',T=StoryTexts;
  // Cada frase completa lo que no diga con lo de su categoría. `own`: fases propias; sin ellas valen las de la categoría.
@@ -33,7 +33,7 @@ const Narrative=(()=>{
  const due=l=>spare(l)&&(l.free||clock>=(next[lane(l)]||0))&&(state!=='play'||l.duel||!bossNow())&&l.where.includes(place_());
  /* Tope de frases mientras se juega (pace.run): distraen. No cuentan las que paran la partida ni las que explican un paso
     de Coach, que sin ellas no se entiende. Entre dos frases hay además un silencio largo (pace.silence). */
- const kind=l=>l.on.some(k=>k.startsWith('boss:'))?'boss':l.cat;
+ const kind=l=>l.cat==='memory'?'memory':l.on.some(k=>k.startsWith('boss:'))?'boss':l.cat;
  const spare=l=>{if(state!=='play'||l.stop||l.must||l.on.some(k=>k.startsWith('coach:show')))return true;const P=T.pace,k=kind(l),a=act(),parent=(a===2&&starter==='impact'||a===3&&starter==='rapid'||a===6&&['impact','rapid'].includes(starter));const R=a===5?P.runs.inside:parent?P.runs.parents:novice()?P.runs.first:P.runs.normal,silence=R.silence??P.silence;
   return (said.all||0)<R.all&&(said[k]||0)<(R[k]??R.all)&&(!said.all||clock-spoke>=(k==='boss'||k==='tutorial'?silence/3:silence))};
  const beats=(a,b)=>{const x=due(a),y=due(b);return x!==y?x:rank(a)!==rank(b)?rank(a)>rank(b):pri(a)>pri(b)};
@@ -117,16 +117,30 @@ const Narrative=(()=>{
  function inside(){box.classList.add('lcd');box.classList.remove('small');const s=overlay.style,c=canvas.getBoundingClientRect(),g=game.getBoundingClientRect(),lp=parseFloat(getComputedStyle(game).getPropertyValue('--lp'))||1;box.style.minHeight='';box.style.fontSize='';box.style.maxWidth='none';box.style.width=parseFloat(s.width)-lp*20+'px';box.style.left=parseFloat(s.left)+lp*10+'px';if(box.offsetHeight>c.height*.3)box.classList.add('small');box.style.top=Math.round(c.top-g.top+FLOOR*c.width/W-box.offsetHeight-lp*8)+'px'}
  // El texto se escribe letra a letra, con un pitido suave; un toque lo termina. El hueco se reserva entero desde el principio.
  let typed=0,typing=0,ink=null;
- function put(t){if(Array.isArray(t)){now.who=T.names[t[0]];t=say(t[1])}box.textContent='';if(now.in&&now.who){const b=document.createElement('b');b.textContent=now.who;box.append(b)}
-  const a=document.createElement('span'),b=document.createElement('u');box.append(a,b);b.textContent=t;ink=[a,b,t];typed=0;box.classList.remove('full');clearInterval(typing);place();
-  if(calmMotion||document.hidden)return finish();typing=setInterval(()=>{typed+=1;const e=typed>=t.length;a.textContent=t.slice(0,typed);b.textContent=t.slice(typed);if(typed%3===1&&t[typed-1]!==' ')sound(now?.in?300:560+typed%4*30,.012,.035);if(e)finish()},now.stop?28:18)}
+ const internal=who=>!!who&&who!=='nene';
+ function route(who,kind){return kind==='in'&&internal(who)}
+ function put(page){
+  const who=Array.isArray(page)?page[0]:now.l?.who,t=Array.isArray(page)?say(page[1]):page;
+  now.in=!now.scene&&route(who,Array.isArray(page)?'in':now.l?.kind);
+  now.who=now.in?T.names[who]:'';
+  now.up=!now.scene&&now.at==='play'&&!now.in;
+  box.classList.toggle('lcd',now.in);box.classList.remove('above','small');
+  box.textContent='';if(now.in&&now.who){const b=document.createElement('b');b.textContent=now.who;box.append(b)}
+  const a=document.createElement('span'),b=document.createElement('u');box.append(a,b);b.textContent=t;ink=[a,b,t];typed=0;now.readAt=0;box.classList.remove('full');clearInterval(typing);place();
+  if(calmMotion||document.hidden)return finish();
+  const began=performance.now();typing=setInterval(()=>{if(!now||!ink)return clearInterval(typing);const n=StoryTiming.shown(t,(performance.now()-began)/1000,!!now.slow,now.stop);
+   if(n===typed)return;typed=n;a.textContent=t.slice(0,typed);b.textContent=t.slice(typed);if(typed%3===1&&t[typed-1]!==' ')sound(now.in?300:560+typed%4*30,.012,.035);if(typed>=t.length)finish()},20)}
  // Devuelve true si aún quedaba texto por escribir.
- function finish(){clearInterval(typing);if(!ink)return false;const had=ink[1].textContent!=='';ink[0].textContent=ink[2];ink[1].textContent='';box.classList.add('full');return had}
+ function finish(){clearInterval(typing);if(!ink)return false;const had=ink[1].textContent!=='';ink[0].textContent=ink[2];ink[1].textContent='';box.classList.add('full');if(now&&!now.readAt)now.readAt=performance.now();return had}
+ const read=()=>!!now?.readAt;
+ const settled=()=>read()&&(!now.slow||calmMotion||performance.now()-now.readAt>=750);
  function make(){if(!box){box=document.createElement('div');box.id='story';box.setAttribute('role','status');game.append(box)}}
  // Burbuja de las escenas (scenes.js): sin reloj ni cola.
- function bubble(t){make();hot=null;if(now&&!now.scene&&now.real>.8)close(true);veil?.classList.remove('on');if(!t){if(now?.scene)now=null;clearInterval(typing);box.classList.remove('on','stop');return}now={id:null,scene:true,stop:true,pages:[t],real:0,t:0,ms:9e9,at:state};box.classList.add('stop','on');put(t)}
+ function bubble(t,slow=false){make();hot=null;if(now&&!now.scene&&now.real>.8)close(true);veil?.classList.remove('on');if(!t){if(now?.scene)now=null;clearInterval(typing);box.classList.remove('on','stop');return}now={id:null,scene:true,stop:true,pages:[t],real:0,t:0,ms:9e9,at:state,slow};box.classList.add('stop','on');put(t)}
  function open(l,stop=!!l.stop){make();
-  const pages=[].concat(l.text).map(q=>Array.isArray(q)?q:say(q)),t=pages[0];const kid=l.kind==='in'||act()===5&&state==='play'&&l.kind!=='out',step=l.on?.find(k=>k.startsWith('coach:show:'));now={id:l.id,l,t:0,ms:(l.ms||clamp((live(l)?1.5:1.8)+t.length*.06,live(l)?2.2:2.8,6.5))+(state==='play'?T.pace.stay:0),real:0,stop,pages,in:kid,who:kid?T.names[l.who||'nene']:'',now:l.now,guide:step?.slice(11),at:state,up:state==='play'};if(state==='play'&&!stop&&l.id!=='_aim'&&!step&&!l.must){const k=kind(l);said.all=(said.all||0)+1;said[k]=(said[k]||0)+1}if(now.guide)guided=now.guide;
+  const pages=[].concat(l.text).map(q=>Array.isArray(q)?q:say(q)),t=pages[0],str=Array.isArray(t)?say(t[1]):t,step=l.on?.find(k=>k.startsWith('coach:show:'));
+  const ms=Math.max(l.ms||clamp((live(l)?1.5:1.8)+str.length*.06,live(l)?2.2:2.8,6.5),StoryTiming.timeline(str,!!l.slow,stop).duration+1.4);
+  now={id:l.id,l,t:0,ms:ms+(state==='play'?T.pace.stay:0),real:0,stop,pages,slow:!!l.slow,in:false,who:'',now:l.now,guide:step?.slice(11),at:state,up:state==='play'};if(state==='play'&&!stop&&l.id!=='_aim'&&!step&&!l.must){const k=kind(l);said.all=(said.all||0)+1;said[k]=(said[k]||0)+1}if(now.guide)guided=now.guide;
   box.classList.toggle('stop',now.stop);box.classList.add('on');put(t);if(now.stop)hold()}
  // Dice una frase en el acto (despedidas del jefe final). Para el juego solo la primera vez.
  function tell(id){const l=byId[id];if(!l||now&&!now.now&&!(now.l&&live(now.l))||state!=='play')return false;if(now)close(true);const first=!shown[id];if(!first&&!/^fin-/.test(id))return false;open(l,first);return true}
@@ -138,9 +152,9 @@ const Narrative=(()=>{
   if(state==='play'){state='talk';dragging=false;dragId=null;if(!now.l?.must)stops++}
   now.at=state;Chip.soft(true);veil.classList.add('on');veil.focus({preventScroll:true})}
  // Un instante sin hacer caso al dedo, para no saltársela sin querer.
- function tap(){if(now?.scene){veil?.classList.remove('on');return Scene.tap()}if(!now?.stop||now.real<.6)return;if(finish())return;now.pages.shift();if(now.pages.length){now.real=0;put(now.pages[0]);return}close(true)}
+ function tap(){if(now?.scene){veil?.classList.remove('on');return Scene.tap()}if(!now?.stop||now.real<.6)return;if(finish()||!settled())return;now.pages.shift();if(now.pages.length){now.real=0;put(now.pages[0]);return}close(true)}
  function free(){Chip.soft(false);veil?.classList.remove('on');veil?.blur();if(state==='talk')state='play'}
- function close(done){const l=now;now=null;if(l?.stop)free();box?.classList.remove('on');if(!l)return;
+ function close(done){const l=now;now=null;clearInterval(typing);ink=null;if(l?.stop)free();box?.classList.remove('on');if(!l)return;
   spoke=clock;breath=T.pace.breath;if(l.id==='_aim'){next.memory=Math.max(next.memory||0,clock+8);next.reaction=Math.max(next.reaction||0,clock+3);return}
   if(!byId[l.id])return;if(done){mark(l.id);at[l.id]=at['#'+topic(l.l)]=clock;space(l.l)}else if(!live(l.l))next.memory=clock+4;save()}
  // Con el dedo encima de la burbuja el tiempo de lectura espera (con un tope).
@@ -169,7 +183,7 @@ const Narrative=(()=>{
   if(!hot&&state==='play'&&act()===5&&lulls<T.pace.lulls&&time>25&&clock-spoke>T.pace.lull&&clock>=(next.memory||0)&&calm()&&emit('lull'))lulls++;
   // Al acabar la partida no se distrae a nadie: ahí salen los recuerdos.
   if(!hot&&state==='end'&&!lulls&&!queue.some(id=>byId[id].where.includes('end'))&&calm()&&emit('lull'))lulls++;
-  if(queue.length&&calm()){const l=story(),first=hot?.l.free&&ripe(hot.l)&&l&&rank(l)<4;if(l&&!first)return open(l)}
+  if(queue.length&&calm()){const l=story(),first=hot?.l.free&&ripe(hot.l)&&l&&rank(hot.l)>rank(l);if(l&&!first)return open(l)}
   // (la sorpresa del momento va antes que el recuerdo que despierta)
   if(hot&&ripe(hot.l))return say_();
   if(aim&&!hot&&clock>=(next.memory||0)&&calm()){const a=aim;aim=null;open({id:'_aim',ms:state==='menu'?9:4.5,...a})}}
@@ -181,7 +195,8 @@ const Narrative=(()=>{
  // --- Ajustes ---
  function toggle(){on=!on;if(!on){if(now)close(false);queue=[];hot=null}save();return on}
  function wipe(){runs=stops=breath=0;shown={};last={};at={};next={};hot=null;aim=null;screen='';met.clear();guided='';queue=[];snap=null;if(now){now=null;free();box.classList.remove('on')}save()}
- return {tap,emit,visit,guides:id=>on&&!Practice.on&&(index.get('coach:show:'+id)||[]).some(([l])=>fits(l)),toggle,wipe,step,say,act,calm,seen,missing,mark,bubble,finish,tell,hero:id=>say(T.heroes[id]||''),label:()=>'Diálogos: '+(on?'sí':'no'),
+ return {tap,emit,visit,guides:id=>on&&!Practice.on&&(index.get('coach:show:'+id)||[]).some(([l])=>fits(l)),toggle,wipe,step,say,act,calm,seen,missing,mark,bubble,finish,read,settled,tell,hero:id=>say(T.heroes[id]||''),label:()=>'Diálogos: '+(on?'sí':'no'),
   get on(){return on},get runs(){return runs},set runs(v){runs=v},get shown(){return shown},get queue(){return queue},get now(){return now?.id||null},get hot(){return hot?.l.id||null},get busy(){return !!now&&!now.scene},get clock(){return clock},get novice(){return novice()}};
 })();
+
 

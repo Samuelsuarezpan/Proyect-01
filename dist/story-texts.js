@@ -2,7 +2,7 @@
    saga.js (capítulos y héroes) y scenes.js (escenas). {nene} {abuelo} {padre} {madre} se cambian por los nombres de abajo.
 
    HAY CUATRO TIPOS DE FRASE (`cat`):
-    tutorial  Oliver descubre cómo se juega. Una vez cada una, y solo mientras aún se está aprendiendo
+    tutorial  Oliver recupera los controles de un juego que ya conocía. Una vez cada una, y solo mientras aún se está aprendiendo
     reaction  bromas y sorpresas del momento. Se repiten con variantes y descansos
     memory    recuerdos de su vida. Una vez; esperan en cola a un momento tranquilo
     reveal    lo importante de la historia. Una vez; paran la partida
@@ -14,8 +14,8 @@
            Puede ser una lista: [1,2]. Sin poner nada, las de su categoría (`cats`)
     on     qué la despierta: 'evento', 'evento:detalle' o 'evento@N' (solo desde la partida N). Vale con uno
     text   lo que dice (hasta unas 62 letras). Si para el juego, puede ser una lista: ['una','otra'] y se pasa tocando
-    who    quién habla, en los cuadros de dentro: nene, abuelo, padre o madre
-    kind   'out' burbuja sobre la carcasa (sin poner nada) · 'in' cuadro dentro de la pantalla
+    who    quién habla en el LCD: abuelo, padre o madre. Oliver (nene) habla siempre fuera.
+    kind   'out' bocadillo sobre la carcasa (por defecto) · 'in' cuadro del LCD solo para los héroes
     where  dónde vale: play, menu, end, splash, upgrade, relic, chest
     stop   true = para el juego hasta que se toca la pantalla
     pri    prioridad dentro de su tipo, de 1 a 9; sin poner nada, 5
@@ -29,7 +29,7 @@
     group  tema: no salen dos del mismo tema seguidas · calm: segundos de descanso del tema
     once / max / cool / rest   si se repite: una vez · veces como mucho · segundos y partidas de descanso
     fresh  segundos que un recuerdo espera su momento; después se olvida hasta la próxima vez que ocurra
-    ms     segundos en pantalla; sin poner nada, según el largo
+    ms     segundos en pantalla; sin poner nada, según el largo · slow: lectura emotiva con pausas
 
    Eventos: console:boot · screen:<home|heroes|shop|goals|book|graves|trophies|guide|album>[:detalle] · hero:pick:<héroe> · shop:buy:<mejora> · castle:grow:<nivel>
     lull (rato tranquilo) · run:start · run:again · run:lost · record:break · coach:show:<paso> · coach:complete:<paso> · shot · bounce:<1|3> · combo · danger · horde · door
@@ -52,8 +52,8 @@ const StoryTexts={
  cats:{
   reveal:{rank:4,gap:[20,30],acts:[1,2,3,4,5],where:['play','menu','end'],once:true},
   tutorial:{rank:3,gap:[5,10],acts:[1,2,3,4,5,6],where:['play'],once:true,wait:3},
-  memory:{rank:2,gap:[40,60],acts:[1],where:['play','menu','end'],once:true},
-  reaction:{rank:1,gap:[60,90],acts:[1,2,3,6],where:['play'],wait:2.5,cool:90,rest:3,max:6}},
+  memory:{rank:2,gap:[25,40],acts:[1],where:['play','menu','end'],once:true},
+  reaction:{rank:1,gap:[50,75],acts:[1,2,3,5,6],where:['play'],wait:2.5,cool:90,rest:3,max:6}},
  // stops: cuántas revelaciones pueden parar una partida (por fase) · first: silencio al empezar · breath: pausa tras cualquier frase
  // menu: espera entre comentarios de menú · mood: cuánto se espacian las reacciones en cada fase (más alto = más silencio)
  // lulls: frases de rato tranquilo por partida con Oliver (en las demás fases salen al acabar la partida) · lull: segundos de silencio que hacen falta antes de uno
@@ -61,50 +61,50 @@ const StoryTexts={
  // runs: frases como mucho mientras se juega, en total y por tipo: al aprender, normal y con Oliver · silence: segundos callado entre dos
  // chatty: en las primeras `runs` partidas habla más · novice: hasta qué partida se explican las cosas básicas
  pace:{stay:1.3,stops:{1:2,2:2,3:2,4:3,5:3},first:3,breath:1.6,menu:[5,8],mood:{1:1,2:1.45,3:2,4:3,5:1.3,6:2},lulls:3,lull:30,silence:30,
-  runs:{first:{all:5,tutorial:3,memory:1,reaction:2,boss:1},normal:{all:3,tutorial:1,memory:1,reaction:1,boss:1},parents:{all:6,tutorial:1,memory:1,reaction:4,boss:2,silence:22},inside:{all:5,memory:3,reaction:1,boss:1}},chatty:{runs:3,k:.65},novice:5,queue:8},
+  runs:{first:{all:6,tutorial:3,memory:2,reaction:2,boss:1},normal:{all:4,tutorial:1,memory:2,reaction:1,boss:1},parents:{all:6,tutorial:1,memory:2,reaction:3,boss:2,silence:22},inside:{all:5,memory:3,reaction:2,boss:1}},chatty:{runs:3,k:.65},novice:5,queue:8},
  /* DOS MUNDOS. El real solo existe en las burbujas de Oliver, fuera de la pantalla. Dentro del LCD todo es fantasía medieval:
-    ni coches, ni fotos, ni habitaciones, ni consolas, ni imágenes del accidente. Oliver nota parecidos; nunca los explica.
+    ni coches, ni fotos, ni habitaciones, ni consolas, ni imágenes del accidente. Oliver vuelve a jugar tras el accidente en el que murieron sus padres y Arthur. Recuerda y duda; el juego es fantasía, no una resurrección.
     ESCENAS TRAS UN JEFE: a1-a3: Arthur · t1-t5: Thomas · e1-e8: Eleanor · o1-o8: Oliver. Solo las necesarias.
     art: dibujo (scenes-art.js) · text: lo que dice Oliver, tocando para pasar; [quién, frase] = cuadro dentro de la pantalla. */
  beats:{
-  a1:{art:'pantalla',text:[['abuelo','¡Más viejo que estas piedras y aún doy guerra!'],'Me hace gracia este mago.']},
+  a1:{art:'pantalla',text:[['abuelo','¡Más viejo que estas piedras y aún doy guerra!'],'El abuelo siempre decía cosas así…']},
   a2:{art:'pantalla',text:[['abuelo','Hasta los valientes tiemblan. ¡Pero la puerta sigue en pie!']]},
-  t1:{art:'pantalla',text:[['padre','¡Muralla de hierro! Bueno… de piedra.'],'Papá también hace esos chistes.']},
+  t1:{art:'pantalla',text:[['padre','¡Muralla de hierro! Bueno… de piedra.'],'Papá hacía chistes igual de malos.']},
   t3:{art:'pantalla',text:[['padre','Aún resiste la puerta. No voy a dejarla caer.']]},
-  e1:{art:'pantalla',text:[['madre','Respira. Poco a poco, las cosas salen mejor.'],'Mamá siempre me dice eso.']},
-  e2:{art:'amuleto',text:['Mamá tiene un colgante parecido.']},
+  e1:{art:'pantalla',text:[['madre','Respira. Poco a poco, las cosas salen mejor.'],'Mamá siempre me decía eso…']},
+  e2:{art:'amuleto',text:['Mamá llevaba un colgante así.']},
   e5:{art:'pantalla',text:[['madre','Mientras quede una luz en el castillo, hay esperanza.']]},
-  o3:{art:'pantalla',text:[['padre','¡Bien parado, escudero!'],['nene','¿Lo habéis visto?']]},
-  o6:{art:'pantalla',text:[['madre','Ya casi no nos necesitas.'],['nene','Sí que os necesito.']]},
-  o8:{art:'olvido',text:[['nene','Ya no quedan monstruos.'],['abuelo','Queda uno.','olvido:mira'],['nene','Esos escudos… son los vuestros.']]}
+  o3:{art:'pantalla',text:[['padre','¡Bien parado, escudero!'],'Ojalá hubieras visto eso, papá.']},
+  o6:{art:'pantalla',text:[['madre','El escudero ya sabe defender la muralla.'],'Qué extraño… Antes no podía llegar tan lejos.']},
+  o8:{art:'olvido',text:['No recuerdo este monstruo…',['abuelo','Queda una última amenaza.','olvido:mira'],'Esos escudos… los reconozco.']}
  },
  // Frases que se dicen justo antes del capítulo si no habían salido.
  clues:{arthur:['m-arthur'],family:['a2-nevaba'],end:['fin-abuelo','fin-padre','fin-madre']},
  // Lo que toca hacer. Lo dice el niño en el menú y al empezar cada partida, si no tiene nada nuevo que contar.
  // c: recuerdos del castillo · r: los de Eleanor · n: monstruos que le faltan a Oliver
  aims:{
-  start:'¡A por el primer jefe!',
-  1:'Llevo {c} de 8 jefes. ¡A por otro!',
-  2:'Llevo {c} de 8 jefes. ¡A por otro!',
+  start:'A ver si consigo llegar al primer jefe.',
+  1:'Llevo {c} de 8 jefes. A ver hasta dónde llego.',
+  2:'Llevo {c} de 8 jefes. A ver hasta dónde llego.',
   mom:'Voy a probar con {madre}.',
   3:'Con {madre} llevo {r} de 8.',
   4:'{r} de 8. Una más.',
   5:'Me quedan {n}. Puedo hacerlo.',
-  shadow:'Falta uno. El que se los llevó.',
+  shadow:'Ese monstruo no estaba antes… ¿verdad?',
   6:'¿Jugamos una?'},
  lines:[
   // ---- 1. Un niño que vuelve a encender su consola. De su familia, solo quién se la regaló y tres parecidos sueltos. ----
-  {id:'w1-regalo',act:1,on:['screen:home@1'],text:'Esta consola me la regaló mi abuelo.',where:['menu'],free:true,pri:9,late:true},
+  {id:'w1-regalo',act:1,on:['screen:home@1'],text:'Esta consola me la regaló el abuelo.',where:['menu'],free:true,pri:9,late:true},
 
   // ---- Jefes: lo que dice la primera vez que ve a cada uno, mientras entra. No para el juego. ----
-  {id:'b-tar',act:1,must:true,now:true,on:['boss:new:tar'],text:'¡Qué gelatina más grande!',pri:9},
+  {id:'b-tar',act:1,must:true,now:true,on:['boss:new:tar'],text:'¡Ah, la gelatina gigante! Me acuerdo.',pri:9},
   {id:'b-tree',act:1,must:true,now:true,on:['boss:new:tree'],text:'Ese árbol me suena.',pri:9},
-  {id:'b-split',act:1,must:true,now:true,on:['boss:new:split'],text:'¡Puaj! ¡Es gigante!',pri:9},
-  {id:'b-lich',act:1,must:true,now:true,on:['boss:new:lich'],text:'¡Un esqueleto mago!',pri:9},
+  {id:'b-split',act:1,must:true,now:true,on:['boss:new:split'],text:'¿Siempre fue tan grande?',pri:9},
+  {id:'b-lich',act:1,must:true,now:true,on:['boss:new:lich'],text:'No recordaba a ese esqueleto…',pri:9},
   {id:'b-breaker',act:1,must:true,now:true,on:['boss:new:breaker'],text:'¡Qué cuernos!',pri:9},
   {id:'b-lava',act:1,must:true,now:true,on:['boss:new:lava'],text:'¡Es una montaña que anda!',pri:9},
   {id:'b-frost',act:1,must:true,now:true,on:['boss:new:frost'],text:'¡Un dragón! Me recuerda a una historia.',pri:9},
-  {id:'b-yeti',act:1,must:true,now:true,on:['boss:new:yeti'],text:'¡Un monstruo de nieve!',pri:9},
+  {id:'b-yeti',act:1,must:true,now:true,on:['boss:new:yeti'],text:'No recordaba ese monstruo de nieve.',pri:9},
 
   // Las promesas se oyen al desbloquear al héroe; run:start es el respaldo para partidas guardadas anteriores.
   {id:'thomas-arrival',cat:'reaction',act:[2,6],hero:'impact',kind:'in',who:'padre',on:['run:start'],text:'He venido a salvar este castillo. Pase lo que pase.',once:true,free:true,rank:3.8,pri:9,wait:18},
@@ -112,55 +112,55 @@ const StoryTexts={
 
   // ---- 2. Thomas, ya sin Arthur. Vuelven las bromas. «Hola, abuelo» es de después del final, al volver a elegirlo. ----
   {id:'a2-hola',act:6,on:['run:start'],text:'Hola, abuelo.',pri:8,hero:'normal'},
-  {id:'a2-papa',act:2,on:['power:cast:impact','boss:beat'],text:'Papá tiene un martillo parecido.',pri:8,hero:'impact',after:['a2-fuerte'],late:true},
+  {id:'a2-papa',act:2,on:['power:cast:impact','boss:beat'],text:'Papá tenía herramientas igual de pesadas.',pri:8,hero:'impact',after:['a2-fuerte'],late:true},
   {id:'a2-solo',act:2,on:['run:lost'],text:'Solo una más.',pri:4,where:['end'],late:true},
 
   // ---- 3. Eleanor. Tres cosas sueltas de un viaje, cada una en su momento y en este orden. ----
-  {id:'a2-nevaba',act:3,stop:true,on:['world:enter:3'],text:'Aquel día también nevaba.',pri:8,world:3,hero:'rapid'},
-  {id:'a3-detras',act:[3,4],on:['boss:beat','run:start'],text:'Me gustaba mirar por la ventanilla.',pri:7,hero:'rapid',where:['play'],after:['a2-nevaba']},
+  {id:'a2-nevaba',act:3,stop:true,on:['world:enter:3'],text:'Aquel día… también nevaba.',slow:true,pri:8,world:3,hero:'rapid'},
+  {id:'a3-detras',act:[3,4],on:['boss:beat','run:start'],text:'Me gustaba mirar por la ventanilla del coche.',pri:7,hero:'rapid',where:['play'],after:['a2-nevaba']},
   {id:'a3-jugar',act:[3,4],on:['run:start','run:lost'],text:'Siempre pedía una partida más.',pri:6,hero:'rapid',where:['play','end'],after:['a3-detras']},
 
   // ---- 4. Con Eleanor, cuando ya han caído los otros dos. ----
-  {id:'a4-perder',act:[3,4],on:['heart:lost'],text:'Esta vez no voy a perder.',pri:5,where:['play']},
+  {id:'a4-perder',act:[3,4],on:['heart:lost'],text:'No quiero que vuelva a pasar…',pri:5,where:['play']},
   {id:'w4-quedaos',act:[3,4],on:['run:lost'],text:'Un poco más.',pri:6,where:['end']},
 
-  // ---- 5. Oliver dentro del juego: todo se oye dentro de la pantalla. (Propuestas, salvo las de The Forgotten.) ----
+  // ---- 5. El escudero es el avatar; Oliver sigue hablando fuera del LCD. ----
   {id:'a5-bosque',act:5,kind:'in',who:'abuelo',on:['world:enter:0','run:start'],text:'Tú delante, escudero.',world:0,pri:7},
   {id:'a5-cripta',act:5,kind:'in',who:'padre',on:['world:enter:1'],text:'Está oscuro, pero vamos contigo.',world:1,pri:7},
   {id:'a5-volcan',act:5,kind:'in',who:'madre',on:['world:enter:2'],text:'Cuidado, cariño. Quema.',world:2,pri:7},
-  {id:'a5-cumbre',act:5,kind:'in',who:'nene',on:['world:enter:3'],text:'Otra vez la nieve.',world:3,pri:7},
-  {id:'a5-olvidar',act:5,kind:'in',who:'nene',stop:true,on:[],text:'Tú te los llevaste.'},
+  {id:'a5-cumbre',act:5,kind:'out',on:['world:enter:3'],text:'Otra vez la nieve.',world:3,pri:7},
+  {id:'a5-olvidar',act:5,kind:'out',stop:true,slow:true,on:[],text:['¿Qué es eso…?','No. Esta vez voy a llegar hasta el final.']},
   // Durante el combate contra The Forgotten.
-  {id:'fin-abuelo',act:5,kind:'in',who:'abuelo',stop:true,on:[],text:'Los valientes también tienen miedo.'},
-  {id:'fin-padre',act:5,kind:'in',who:'padre',stop:true,on:[],text:'Si te caes, puedes volver a levantarte.'},
-  {id:'fin-madre',act:5,kind:'in',who:'madre',stop:true,on:[],text:[['madre','No tienes que salvarnos, cariño.'],['nene','Pero no quiero olvidaros.'],['madre','No vas a hacerlo.']]}
+  {id:'fin-abuelo',act:5,kind:'in',who:'abuelo',stop:true,on:[],slow:true,text:'Los valientes también tienen miedo.'},
+  {id:'fin-padre',act:5,kind:'in',who:'padre',stop:true,on:[],slow:true,text:'Si te caes, puedes volver a levantarte.'},
+  {id:'fin-madre',act:5,kind:'in',who:'madre',stop:true,on:[],slow:true,text:[['madre','No tienes que salvar a todos para ser valiente.'],['nene','Pero… no quiero olvidaros.'],['madre','Los recuerdos también dan fuerza.']]}
  ],
  /* CAPÍTULOS: pasos en orden. art: ilustración (scenes-art.js), se queda hasta la siguiente · wait: segundos en silencio
     say: burbuja de Oliver fuera de la pantalla · who+say: cuadro dentro · cap: texto narrado · title: rótulo grande */
  scenes:{
   // Al encender: boot (la compañía) → splash → menú. La intro sale la primera vez que se pulsa JUGAR.
   boot:[{art:'marca',wait:4.1,chime:2.6,skip:true}],
-  intro:[{art:'negro',say:'A ver si todavía funciona…',id:'t-boot'},{say:'Me la regaló el abuelo.',id:'w1-regalo'},
-   // El prólogo es del juego, dentro de la pantalla. La sombra no se nombra: se sabrá quién es más adelante.
+  intro:[{art:'negro',wait:1.8},{say:'Hace mucho que no la enciendo.',slow:true},{say:'A ver si todavía funciona…',id:'t-boot',slow:true},{wait:1.3},{say:'Me la regaló el abuelo.',id:'w1-regalo',slow:true},
+   // Prólogo del cartucho: no explica aún la pérdida real.
    {art:'prologo:paz',cap:'Hace mucho, este castillo vivía en paz.'},{art:'prologo:sombra',cap:'Una noche, una sombra tapó la luna.'},{art:'prologo:ocho',cap:'Con ella llegaron ocho monstruos.'},{art:'prologo:mago',cap:'Solo un viejo mago guarda la puerta.'},{cap:'Vence a los ocho. ¡Que no crucen!'},
-   {art:'castillo',say:'¡Hala! ¡Un castillo!'},{say:'¿Y esos de ahí abajo?'},{say:'¡Vienen hacia aquí!'}],
-  // El Olvido se lleva a los héroes uno a uno: Arthur, Thomas y Eleanor. El que cae ya no se puede elegir.
-  arthur:[{art:'caida:normal',who:'abuelo',say:'No tocarás este castillo.'},{art:'cae:normal',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'¡No! ¡Levántate!'},{art:'lapidas:1',wait:4.5},{say:'Abuelo…'},{wait:1.8},{say:'¿Por qué está tu lápida aquí?'},{wait:4},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']},{who:'padre',say:'He venido a salvar este castillo. Pase lo que pase.',id:'thomas-arrival'}],
-  eleanor:[{art:'caida:impact',who:'padre',say:'¡Devuélveme al viejo mago!'},{who:'padre',say:'No pienso dejarlo atrás.'},{art:'cae:impact',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'Otra vez no…'},{art:'heroe:rapid',title:['Nuevo héroe','desbloqueado','{madre}']},{who:'madre',say:'Salvaré este castillo. Pase lo que pase, no me rendiré.',id:'eleanor-arrival'},{say:'{madre}…'},{say:'Se llama como mamá.'}],
-  family:[{art:'caida:rapid',who:'madre',say:'Aún queda una luz en el castillo.'},{who:'madre',say:'No dejaré que la apagues.'},{art:'cae:rapid',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'¡Devuélvemelos!'},{art:'lapidas:3',wait:9},{say:'Mamá…'},{say:'Papá…'},{wait:4},{say:'¿Podemos seguir jugando?'}],
-  oliver:[{art:'nada',wait:1.2},{say:'¿Hay otro personaje?'},{light:true,wait:1.6},{say:'Espera…'},{say:'Ese soy yo.'},{art:'heroe:oliver',title:['Nuevo héroe','desbloqueado','{nene}']}],
-  me:[{art:'nada',say:'Ahora me toca a mí.'},{art:'entra',wait:3.4},{art:'llega',who:'abuelo',say:'Te estábamos esperando.'},{who:'nene',say:'Creía que os había perdido.'},{who:'abuelo',say:'Aún nos queda una aventura juntos.'}],
-  // El final ocurre en el castillo y bajo el árbol: lo que pasó de verdad solo se oye. Al niño real solo se le ve en el reflejo.
+   {art:'castillo',say:'No recordaba que la música fuera tan buena.'},{say:'Me acuerdo de este castillo…'},{say:'A ver si todavía sé jugar.'}],
+  // Los personajes caen en la ficción; las lápidas despiertan recuerdos reales en Oliver.
+  arthur:[{art:'caida:normal',who:'abuelo',say:'No tocarás este castillo.'},{art:'cae:normal',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',wait:1.5},{say:'No…',slow:true},{art:'lapidas:1',wait:3.2},{say:'No… Esto no puede estar pasando…',slow:true},{wait:1.8},{say:'No recuerdo que hubiera una tumba aquí.',slow:true},{wait:1.3},{say:'Abuelo…',slow:true},{wait:3},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']},{who:'padre',say:'He venido a salvar este castillo. Pase lo que pase.',id:'thomas-arrival'},{say:'Ese nombre… También es el de papá.',slow:true}],
+  eleanor:[{art:'caida:impact',who:'padre',say:'¡Devuélveme al viejo mago!'},{who:'padre',say:'No pienso dejarlo atrás.'},{art:'cae:impact',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',wait:1.6},{say:'Otra vez no…',slow:true},{wait:2},{art:'heroe:rapid',title:['Nuevo héroe','desbloqueado','{madre}']},{who:'madre',say:'Salvaré este castillo. Pase lo que pase, no me rendiré.',id:'eleanor-arrival'},{say:'{madre}…',slow:true},{say:'¿Por qué también está el nombre de mamá?',slow:true}],
+  family:[{art:'caida:rapid',who:'madre',say:'Aún queda una luz en el castillo.'},{who:'madre',say:'No dejaré que la apagues.'},{art:'cae:rapid',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',wait:2},{say:'Por favor… no otra vez.',slow:true},{art:'lapidas:3',wait:5},{say:'Abuelo… Papá… Mamá…',slow:true},{wait:2},{say:'No quiero apagarla todavía.',slow:true},{wait:3}],
+  oliver:[{art:'nada',wait:1.2},{say:'¿Había otro personaje?'},{light:true,wait:1.6},{say:'Espera…',slow:true},{say:'Se parece a mí.',slow:true},{art:'heroe:oliver',title:['Nuevo héroe','desbloqueado','{nene}']}],
+  me:[{art:'nada',say:'Voy a intentarlo con el escudero.'},{art:'entra',wait:3.4},{art:'llega',who:'abuelo',say:'Te estábamos esperando, escudero.'},{say:'Es extraño… Casi parece que los oigo.',slow:true},{who:'abuelo',say:'Aún queda una aventura por terminar.'}],
+  // El accidente y la aceptación se cuentan desde la carcasa; nunca se representan dentro del castillo.
   end:[
-   {art:'castillo:paz',wait:3.6},{cap:'El abuelo me regaló esta consola en Navidad.'},{cap:'Al día siguiente nos fuimos todos de viaje. Nevaba mucho.'},
-   {art:'arbol:noche',wait:2.4},{cap:'Mamá me pidió que mirara por la ventana.'},{cap:'Le dije que esperara un poco.'},{cap:'Quería terminar la partida.'},{wait:3},{cap:'Después, ya no pude volver a hablar con ellos.'},{wait:2},{cap:'Durante mucho tiempo pensé en aquel «espera».'},{cap:'Pero lo que pasó no fue por eso.'},
-   {art:'muralla',wait:2.4},{cap:'No la había vuelto a encender hasta ahora.'},{cap:'Pensaba que si seguía jugando podríamos estar juntos.'},
-   {art:'arbol:alba',wait:4},{cap:'Ahora sé que no necesito jugar para recordarlos.'},{wait:1.6},
-   {art:'arbol',who:'nene',say:'Si me voy… ¿desapareceréis?'},
-   {who:'abuelo',say:'¿Y dónde crees que estamos cuando no estás aquí?'},
-   {who:'padre',say:'No hace falta ganar otra partida, campeón.'},
-   {who:'madre',say:'Puedes irte, cariño.'},{who:'madre',say:'Nosotros no nos vamos a ninguna parte.'},
-   {who:'abuelo',say:'¿Una última partida?'},{who:'nene',say:'Hoy no, abuelo.'},{art:'arbol:adios',wait:6},
+   {art:'castillo:paz',wait:3.6},{say:'El abuelo me regaló esta consola en Navidad.',slow:true},{say:'Al día siguiente nos fuimos todos de viaje.',slow:true},
+   {art:'arbol:noche',wait:2.4},{say:'Nevaba mucho.',slow:true},{say:'Mamá me pidió que mirara por la ventana.',slow:true},{say:'Le dije que esperara un poco.',slow:true},{say:'Quería terminar la partida.',slow:true},{wait:2.8},{say:'Entonces… ocurrió el accidente.',slow:true},{wait:2.5},{say:'Papá, mamá y el abuelo murieron aquel día.',slow:true},{wait:3},{say:'Durante mucho tiempo pensé en aquel «espera».',slow:true},{say:'Si hubiera dejado de jugar…',slow:true},{wait:2},{say:'Pero no fue culpa mía.',slow:true},
+   {art:'muralla',wait:2.4},{say:'No había vuelto a encenderla hasta hoy.',slow:true},{say:'Me daba miedo recordar aquel día.',slow:true},{say:'También tenía miedo de olvidarlos.',slow:true},
+   {art:'arbol:alba',wait:3.2},{say:'Hoy me he acordado de otras cosas.',slow:true},{say:'De sus risas. De cómo me cuidaban.',slow:true},{wait:1.6},
+   {art:'arbol',who:'abuelo',say:'Hasta los valientes necesitan descansar.'},
+   {who:'padre',say:'Ya has hecho suficiente, campeón.'},
+   {who:'madre',say:'Puedes seguir tu camino. No tengas miedo.'},{wait:2},
+   {say:'Sé que no estáis aquí de verdad.',slow:true},{say:'Pero siempre llevaré conmigo lo que me enseñasteis.',slow:true},{wait:2},
+   {who:'abuelo',say:'¿Una última partida?'},{say:'Hoy no, abuelo.',slow:true},{wait:1.8},{say:'Buenas noches.',slow:true},{art:'arbol:adios',wait:6},
    {art:'negro',wait:1.8},{art:'fin',wait:6.5},
    // Se apaga la consola: queda el cristal negro, caen las lágrimas y después aparece el reflejo.
    {art:'apaga',mute:true,wait:1.7,fx:[['off',.02]]},{art:'reflejo',wait:15.2,fx:[['tear',1.2],['tear',3],['tear',4.4],['tear',5.3]]},{art:'reflejo',hold:true}]
@@ -175,25 +175,25 @@ const StoryTexts={
  // ---- TUTORIAL: Oliver aprende con quien juega. Las `coach:show` acompañan a la flecha de coach.js. ----
  pack({cat:'tutorial',novice:true},[
   ['t-boot','console:boot','A ver si todavía funciona…',{where:['splash'],free:true,wait:9,ms:7}],
-  ['t-menu','screen:home','A ver qué hay aquí dentro.',{where:['menu'],free:true,wait:5,pri:9}],
-  ['a1-fin','run:start','¡Tengo que defender un castillo!',{free:true,pri:9}],
-  ['t-solo','coach:complete:move','¡Dispara él solo!',{free:true,wait:5,pri:8}],
-  ['t-rebote','bounce:1','¡Las bolas rebotan!',{after:['t-solo']}],
-  ['t-tres','bounce:3','¡He golpeado a tres de una vez!',{after:['t-rebote']}],
+  ['t-menu','screen:home','A ver… ¿seguirá todo igual?',{where:['menu'],free:true,wait:5,pri:9}],
+  ['a1-fin','run:start','Ya me acuerdo. Había que defender la puerta.',{free:true,pri:9}],
+  ['t-solo','coach:complete:move','¡Ah, sí! Disparaba él solo.',{free:true,wait:5,pri:8}],
+  ['t-rebote','bounce:1','Había olvidado cómo rebotaban las bolas.',{after:['t-solo']}],
+  ['t-tres','bounce:3','¡Eso! Así hacía las carambolas.',{after:['t-rebote']}],
   ['t-carta','level:up:first','Mmm… ¿Cuál elijo?',{where:['upgrade'],free:true,wait:6}],
   ['t-runa','rune:lit','¡Se ha encendido!',{after:['t-rebote']}],
   ['t-pleno','rune:all','¡Las he encendido todas!',{free:true,pri:7}],
-  ['t-poder','power:cast','¡Hala! ¡Menuda explosión!',{duel:true,free:true,pri:8}],
+  ['t-poder','power:cast','¡Ahora recuerdo ese ataque!',{duel:true,free:true,pri:8}],
   ['t-ay','heart:lost','¡Ay! Tengo que tener más cuidado.',{free:true,pri:9,wait:4,duel:true}],
   ['t-cura','heart:gain','¡Justo lo que necesitaba!',{duel:true,free:true}],
   ['t-casi','run:lost','¡Jo! ¡Casi!',{where:['end'],free:true,wait:12,pri:9}],
   ['t-otra','run:again','Ahora sé cómo hacerlo.',{free:true,pri:8}],
-  ['t-oro','gold:get','¡Una moneda! Me la guardo.'],
-  ['t-horda','horde','¡Hala, cuántos vienen!',{free:true}],
+  ['t-oro','gold:get','Me acuerdo de las monedas.'],
+  ['t-horda','horde','¿Siempre salían tantos juntos?',{free:true}],
   ['t-puerta','door','¡Eh! ¡También entran por los lados!',{free:true}]]);
  pack({cat:'tutorial',novice:false,once:false,rest:0,cool:0,max:99,free:true,duel:true,wait:14,pri:7},[
-  ['t-mover','coach:show:move','¡Ah! Puedo moverlo con el dedo.'],
-  ['t-apuntar','coach:show:aim','Tengo que ponerme encima de los monstruos.'],
+  ['t-mover','coach:show:move','Ah, sí… se movía así.'],
+  ['t-apuntar','coach:show:aim','Recuerdo que había que ponerse encima de ellos.'],
   ['t-muro','coach:show:side','¡Por aquí no pasan las bolas! Voy al otro lado.'],
   ['t-gemas','coach:show:gems','Tengo que recoger esas gemas.'],
   ['t-cadena','coach:show:chain','Cuantos más botes, más duele.'],
@@ -203,15 +203,15 @@ const StoryTexts={
 
  // ---- MENÚS ----
  pack({cat:'reaction',where:['menu'],group:'menu',calm:4,cool:60,rest:0,max:4,wait:5},[
-  ['m-boot','console:boot','¡Venga, empieza ya!',{where:['splash'],act:1,after:['t-boot'],wait:9,free:true}],
-  ['m-boot2','console:boot','Me encanta cuando suena la música.',{where:['splash'],act:[1,2],after:['t-boot'],wait:9,free:true}],
-  ['m-otros','screen:heroes','¿Quiénes serán los otros dos?',{act:1,max:2,pri:8}],
-  ['a1-sombrero',['hero:pick:normal','screen:heroes@2'],'¡Mira qué sombrero!',{act:1,max:2,pri:6}],
+  ['m-boot','console:boot','Qué raro volver a oír ese sonido…',{where:['splash'],act:1,after:['t-boot'],wait:9,free:true}],
+  ['m-boot2','console:boot','No recordaba que la música fuera tan buena.',{where:['splash'],act:[1,2],after:['t-boot'],wait:9,free:true}],
+  ['m-otros','screen:heroes','¿Siempre había tres personajes?',{act:1,max:2,pri:8}],
+  ['a1-sombrero',['hero:pick:normal','screen:heroes@2'],'Me acuerdo de ese sombrero.',{act:1,max:2,pri:6}],
   ['m-ganas','screen:heroes','¡Tengo ganas de probar ese!',{act:[1,2],max:2,pri:4}],
   ['m-favorito','hero:pick','Creo que este es mi favorito.',{act:[1,2,3,6],max:3,pri:4}],
-  ['m-martillo','hero:pick:impact','¡Menudo martillo!',{act:[2,3,6],max:2}],
-  ['m-arco','hero:pick:rapid','¡Qué puntería tiene!',{act:[3,6],max:2}],
-  ['m-castillo','screen:shop','¿Puedo mejorar mi castillo?',{act:[1,2]}],
+  ['m-martillo','hero:pick:impact','Ese martillo me resulta familiar.',{act:[2,3,6],max:2}],
+  ['m-arco','hero:pick:rapid','Me acuerdo de las flechas.',{act:[3,6],max:2}],
+  ['m-castillo','screen:shop','¿Esto de mejorar el castillo estaba antes?',{act:[1,2]}],
   ['m-ahorrar','screen:shop:poor','Voy a ahorrar para comprar esto.',{after:['m-castillo']}],
   ['m-entren','shop:buy','¡Ahora será más difícil que entren!',{where:['menu','end']}],
   ['m-gastar','shop:buy','Ya me he quedado sin paga.',{where:['menu','end'],max:2}],
@@ -222,16 +222,16 @@ const StoryTexts={
   ['m-casi','screen:goals:near','¡Ya casi está!',{pri:6}],
   ['m-logre','screen:goals:done','¡Lo conseguí!',{pri:8}],
   ['m-todos','screen:book','Quiero descubrirlos todos.'],
-  ['m-cuantos','screen:book','¿Cuántos monstruos habrá?'],
+  ['m-cuantos','screen:book','¿Habrá monstruos que no recuerdo?'],
   ['m-nuevo','book:page:new','Este todavía no lo he visto.',{max:3}],
   ['m-ese','book:page:known','¡Me acuerdo de ese!',{max:3}],
   ['m-triste','screen:graves:some','Qué sitio más triste.',{max:2}],
-  ['m-perdidos','screen:graves:some','Aquí están los que he perdido.',{act:[1,2],max:2}],
+  ['m-perdidos','screen:graves:some','No me gusta volver a ver esas lápidas.',{act:[1,2],max:2}],
   ['m-aguantar','screen:graves:some','Esta vez intentaré aguantar más.'],
   ['m-vacio','screen:graves:none','Aquí no hay nadie. Mejor.',{max:2}],
   ['m-premios','screen:trophies','Voy a conseguir todos.'],
   ['m-costado','screen:trophies:some','¡Este me ha costado mucho!',{after:['m-premios']}],
-  ['m-guia','screen:guide','Las instrucciones son para los mayores.',{act:1,max:1}]]);
+  ['m-guia','screen:guide','El abuelo me enseñó a jugar sin instrucciones.',{act:1,max:1}]]);
  pack({cat:'memory',where:['menu']},[
   ['m-arthur',['hero:pick:normal','screen:heroes','screen:home@3'],'{abuelo}… Se llama como mi abuelo.',{act:1,pri:8,after:['w1-regalo'],free:true}],
   ]);
@@ -240,7 +240,7 @@ const StoryTexts={
  pack({cat:'reaction',group:'peg',calm:35,cool:240,rest:3,pri:3,max:4},[
   ['p-tambor','peg:bumper','¡Vaya rebote!'],['p-tambor2','peg:bumper','¡Boing!'],
   ['p-portal','peg:teleport','¿Dónde ha ido mi bola?',{pri:5}],['p-portal2','peg:teleport','¡Ha salido por el otro lado!',{pri:5}],
-  ['p-bomba','peg:see:blastpeg','A ver qué pasa si le doy…',{pri:7,max:1,wait:12}],['p-bomba2','peg:blastpeg','¡Pum! ¡Otra vez, otra vez!',{pri:5}],
+  ['p-bomba','peg:see:blastpeg','A ver qué pasa si le doy…',{pri:7,max:1,wait:12}],['p-bomba2','peg:blastpeg','¡Ah! Me acuerdo de esa explosión.',{pri:5}],
   ['p-iman','peg:magnet','¡Las bolas van hacia ahí!'],
   ['p-divisor','peg:divider','¡Ahora tengo dos!',{pri:5}],
   ['p-traga','peg:multiball','¡Devuélveme mis bolas!',{pri:5}],['p-traga2','peg:multiball:full','¡Me las ha devuelto todas a la vez!',{pri:6}],
@@ -260,7 +260,7 @@ const StoryTexts={
 
  // ---- ENEMIGOS: por familia al llegar, y por lo que hacen ----
  pack({cat:'reaction',group:'enemy',calm:40,cool:300,rest:3,max:4},[
-  ['e-slime','enemy:new:SLIMES','¡Parece una gelatina!'],['e-slime2','enemy:new:SLIMES','¿De qué sabor será el verde?'],
+  ['e-slime','enemy:new:SLIMES','Siempre me hacía gracia esa gelatina.'],['e-slime2','enemy:new:SLIMES','¿De qué sabor será el verde?'],
   ['e-goblin','enemy:new:GOBLINS','¡Es rapidísimo!'],['e-goblin2','enemy:new:GOBLINS','¡Eh, sin correr por los pasillos!'],
   ['e-lobo','enemy:new:LOBOS','¡Vienen todos juntos!'],['e-lobo2','enemy:new:LOBOS','Perrito bueno… ¡Vale, no!'],
   ['e-abeja','enemy:new:ABEJAS','¡Que no me pique!'],['e-abeja2','enemy:new:ABEJAS','¡Bzzz tú también!'],
@@ -286,7 +286,7 @@ const StoryTexts={
   ['e-cerca','danger','¡Fuera de mi castillo!',{pri:7,after:['t-muralla']}],
   ['e-cerca2','danger','¡Que llegan, que llegan!',{pri:7,after:['t-muralla']}],
   ['a1-toma','kills:3','¡Toma!',{pri:4}],['e-tres','kills:3','¡Tres de golpe!',{pri:4}],
-  ['a1-combo','combo','¡Eso ha sido increíble!',{pri:4}]]);
+  ['a1-combo','combo','Eso le habría hecho reír a papá.',{pri:4}]]);
 
  // ---- SORPRESAS (events.js) ----
  pack({cat:'reaction',group:'event',calm:6,cool:120,rest:2,max:5,pri:7,free:true,wait:5},[
@@ -305,20 +305,20 @@ const StoryTexts={
   ['r-nivel','level:up:more','¡Cada vez soy más fuerte!',{where:['upgrade'],calm:80}],['r-nivel2','level:up:more','Esta vez elijo sin mirar. Es broma.',{where:['upgrade'],calm:80,max:1}],
   ['r-pinta','upgrade:pick:more','Esta tiene buena pinta.',{calm:80}],['r-probar','upgrade:pick:new','¡Quiero probarlo!',{calm:60}],
   ['r-mejor','upgrade:pick:more','¡Eso está mucho mejor!',{calm:60}],['r-bote','upgrade:pick:gold','¡A la hucha!',{calm:60}],
-  ['r-evo','power:evolve','¡No sabía que podía hacer eso!',{group:'loot',calm:4,where:['chest'],pri:9}],
-  ['r-cofre','chest:open','¡Algo bueno, por favor!',{group:'loot',calm:4,where:['chest'],pri:6}],['r-cofre2','chest:open','¡Me encanta cómo suena!',{group:'loot',calm:4,where:['chest'],pri:6}],
+  ['r-evo','power:evolve','¿Esto se podía hacer antes?',{group:'loot',calm:4,where:['chest'],pri:9}],
+  ['r-cofre','chest:open','¡Algo bueno, por favor!',{group:'loot',calm:4,where:['chest'],pri:6}],['r-cofre2','chest:open','Me había olvidado de ese sonido.',{group:'loot',calm:4,where:['chest'],pri:6}],
   ['r-altar','relic:see','¡Que salga algo chulo!',{group:'loot',calm:4,where:['relic'],pri:6}],['r-quedar','relic:get','Me la voy a quedar.',{group:'loot',calm:4,pri:6}],['r-dos','relic:both','¡Dos! ¡Qué suerte!',{group:'loot',calm:4,where:['relic','play'],pri:9}],
   ['r-mision','mission:complete','¡Una menos!',{group:'loot',calm:4,pri:6,wait:4}],
   ['r-trofeo','trophy:get','¡Me han dado un premio!',{group:'loot',calm:4,pri:6,wait:8,where:['play','menu','end','chest']}],
   ['r-brilla','power:ready','¡Ya brilla otra vez!',{group:'power',calm:70,after:['t-poder'],wait:2}]]);
  pack({cat:'reaction',group:'power',calm:50,cool:120,rest:1,max:5,pri:7,wait:4,after:['t-poder'],duel:true,free:true},[
-  ['r-bum','power:cast:normal','¡Lluvia de estrellas!'],['r-martillo','power:cast:impact','¡Menudo martillazo!'],['r-flechas','power:cast:rapid','¡Dales, dales, dales!'],
+  ['r-bum','power:cast:normal','El abuelo siempre elegía ese ataque.'],['r-martillo','power:cast:impact','Ese golpe hacía reír a papá.'],['r-flechas','power:cast:rapid','Mamá siempre me decía que apuntara con calma.'],
   ['r-pleno','rune:all','¡Toma! ¡Todas encendidas!',{group:'peg',after:['t-pleno'],duel:false,pri:6}]]);
  pack({cat:'reaction',group:'heart',calm:20,cool:60,rest:1,max:6,duel:true,free:true,wait:4,pri:7},[
-  ['r-duele','heart:lost','¡Eh, eso duele!',{act:1,after:['t-ay']}],['r-vale','heart:lost','¡No me lo esperaba!',{after:['t-ay']}],['r-cura','heart:gain','¡Uf! Mucho mejor.',{after:['t-cura']}]]);
+  ['r-duele','heart:lost','¡Eh, eso duele!',{act:1,after:['t-ay']}],['r-vale','heart:lost','No recordaba que hiciera eso.',{after:['t-ay']}],['r-cura','heart:gain','¡Uf! Mucho mejor.',{after:['t-cura']}]]);
  pack({cat:'reaction',group:'end',where:['end'],calm:0,cool:20,rest:2,max:6,free:true,wait:12},[
-  ['r-record','record:break','¡Nuevo récord!',{pri:9,rest:1}],
-  ['a1-jo','run:lost','¡Jo! Otra vez.',{act:1,after:['t-casi']}],['a1-una','run:lost','Una más.',{act:[1,2],after:['a1-jo']}],['r-listo','run:lost','Creo que estoy mejorando.',{after:['t-casi']}]]);
+  ['r-record','record:break','Antes se lo habría enseñado al abuelo.',{pri:9,rest:1}],
+  ['a1-jo','run:lost','Uf… Antes no me rendía tan rápido.',{act:1,after:['t-casi']}],['a1-una','run:lost','Una más.',{act:[1,2],after:['a1-jo']}],['r-listo','run:lost','Creo que estoy mejorando.',{after:['t-casi']}]]);
 
  // ---- JEFES: llegada, truco (cuando pasa de verdad en el combate) y victoria ----
  pack({cat:'reaction',group:'boss',calm:0,cool:40,rest:2,max:5,duel:true,free:true,wait:8,pri:8},[
@@ -326,9 +326,9 @@ const StoryTexts={
   ['b-split2','boss:weakness:split','¡Primero los huevos!'],['b-lich2','boss:weakness:lich','¿Cuál será el verdadero?'],
   ['b-breaker2','boss:weakness:breaker','¡Tengo que apartarme!'],['b-lava2','boss:weakness:lava','¡Su armadura se está rompiendo!'],
   ['b-frost2','boss:weakness:frost','¡Tengo que darle en la boca!'],['b-yeti2','boss:weakness:yeti','¡Tengo que romper su bola!'],
-  ['a1-enorme','boss:enter','¡Es enorme!',{pri:5}],['b-otra','boss:enter','¡Otra vez tú!',{pri:5}],['b-listo','boss:enter','Este ya me lo sé.',{pri:5}],
+  ['a1-enorme','boss:enter','¿Siempre era así de grande?',{pri:5}],['b-otra','boss:enter','¡Otra vez tú!',{pri:5}],['b-listo','boss:enter','Este ya me lo sé.',{pri:5}],
   ['b-ahora','boss:open','¡Ahora, ahora!',{calm:35,pri:5}],['b-dale','boss:open','¡Dale fuerte!',{calm:35,pri:5}],
-  ['b-segunda','boss:turn','¡Pero si ya le había ganado!',{calm:10}],['b-queda','boss:turn','¿Todavía le queda más?',{calm:10}]]);
+  ['b-segunda','boss:turn','No recordaba que tuviera otra fase.',{calm:10}],['b-queda','boss:turn','¿Todavía le queda más?',{calm:10}]]);
  pack({cat:'reaction',group:'beat',calm:0,cool:0,rest:0,max:4,duel:true,free:true,wait:8,rank:3.5,pri:9,where:['play','relic','chest','upgrade']},[
   ['b-tar3','boss:beat:tar','¡Le he convertido en puré!'],['b-tree3','boss:beat:tree','Adiós, señor árbol.'],['b-split3','boss:beat:split','Espero que no tenga más hijos.'],
   ['b-lich3','boss:beat:lich','¡Ya no puedes esconderte!'],['b-breaker3','boss:beat:breaker','¡Menudo cabezazo!'],['b-lava3','boss:beat:lava','Uf… Qué calor.'],
@@ -381,19 +381,19 @@ const StoryTexts={
   ['el-v-lose','run:lost','Descansa un momento. Aún queda esperanza.',{where:['end'],wait:12,pri:9}]
  ]);
 
- // ---- 5. Oliver dentro: ahora le contesta su familia, siempre en el LCD. (Propuestas.) ----
+ // ---- 5. Los héroes hablan en el LCD; el niño comenta desde fuera. ----
  pack({cat:'reaction',act:5,kind:'in',group:'kin',calm:14,cool:200,rest:1,max:3},[
   ['k-listo','run:start','¿Listo, {nene}?',{who:'abuelo',free:true,after:['a5-bosque']}],
   
   ['k-cuidado','heart:lost','¡Cuidado, cariño!',{who:'madre',duel:true,free:true,wait:4,pri:8}],
   ['k-arriba','heart:lost','Arriba, campeón. No pasa nada.',{who:'padre',duel:true,free:true,wait:4,pri:7}],
   ['k-mejor','heart:gain','Así me gusta.',{who:'madre'}],
-  ['k-lista','power:ready','¿Estáis preparados?',{who:'nene'}],
+  ['k-lista','power:ready','¿Estáis preparados?',{kind:'out',who:'nene'}],
   ['k-juntos','power:cast','¡Ahora, todos a la vez!',{who:'padre',free:true,duel:true,pri:7}],
   
   ['k-cuento','boss:enter','Este ya te lo sabes.',{who:'abuelo',free:true,duel:true,pri:7}],
   ['k-detras','boss:enter','¡Quédate detrás de mí! Bueno, delante.',{who:'padre',free:true,duel:true,pri:7}],
-  ['k-miedo','boss:enter','Ya no me da miedo.',{who:'nene',free:true,duel:true,pri:7}],
+  ['k-miedo','boss:enter','Ya no me da miedo.',{kind:'out',who:'nene',free:true,duel:true,pri:7}],
   ['k-chico','boss:beat','¡Así se hace!',{who:'padre',free:true,duel:true,wait:5,pri:9,calm:0}],
   
   ['k-solo','boss:beat','¡Lo has hecho tú solo!',{who:'madre',free:true,duel:true,wait:5,pri:9,calm:0}],
@@ -404,7 +404,7 @@ const StoryTexts={
   
   
   ['k-oro','event:start:lluvia','¡Coge, coge, que es gratis!',{who:'padre',free:true}],
-  ['k-duende','event:start:duende','¡Ese es mío!',{who:'nene',free:true}],
+  ['k-duende','event:start:duende','¡Ese es mío!',{kind:'out',who:'nene',free:true}],
   ['k-runas','rune:all','¡Las has encendido todas!',{who:'abuelo'}],
   ['k-punto','bounce:3','¡Vaya puntería, hijo!',{who:'padre'}]]);
 
@@ -414,23 +414,63 @@ const StoryTexts={
  calmly(1,[
   ['w1-nueve',2,'Tengo nueve años. Bueno, casi diez.',{late:true}],
   ['w1-pilas',3,'Que no se acaben las pilas, que no se acaben…',{late:true}],
-  ['w1-cama',4,'Ya debería estar en la cama. Un ratito más.',{late:true}],
-  ['w1-ensenar',5,'Cuando gane, se lo enseño a todos.']]);
- calmly(5,[['w5-aqui',2,'Aquí se está bien.',{who:'nene'}]],{kind:'in'});
+  ['w1-cama',4,'Antes me dejaban una partida más antes de dormir.',{late:true}],
+  ['w1-ensenar',5,'Antes corría a enseñarles mis récords.']]);
+ calmly(5,[['w5-aqui',2,'Me gusta acordarme de ellos sin sentir miedo.']],{kind:'out'});
  // ---- Thomas: la primera vez que juega con él. ----
  pack({cat:'reaction',act:[2,3],hero:'impact',once:true,free:true,wait:12,pri:9},[
   ['a2-fuerte',['bounce:3','kills:3'],'Este es mucho más fuerte.'],
-  ['a2-gusta',['combo','boss:beat'],'¡Me gusta este personaje!',{after:['a2-fuerte']}]]);
+  ['a2-gusta',['combo','boss:beat'],'Papá solía celebrar así mis victorias.',{after:['a2-fuerte']}]]);
  // ---- Lo suyo de siempre: frases de jugar. ----
  pack({cat:'reaction',group:'enemy',calm:40,cool:300,rest:2,max:5,pri:3},[
-  ['e-bien','kills:3','¡Qué bien se me da!'],['e-yaesta','combo','¡Toma, toma y toma!'],['e-otra','bounce:3','¡Otra carambola!',{after:['t-tres']}]]);
+  ['e-bien','kills:3','Le enseñaba al abuelo estos trucos.'],['e-yaesta','combo','Antes me reía mucho con esto.'],['e-otra','bounce:3','No se me ha olvidado del todo.',{after:['t-tres']}]]);
+
+ // ---- Recuerdos y dudas del jugador real: se despiertan por lo que ve y oye. ----
+ pack({cat:'memory',kind:'out',where:['play'],once:true,pri:8,fresh:100},[
+  ['mem-melodia','run:start','Hacía mucho que no tarareaba esta canción.',{act:1,after:['w1-regalo'],pri:9}],
+  ['mem-vuelta','run:again','Antes podía pasarme horas con este juego.',{act:1}],
+  ['mem-tablero',['peg:see:teleport','peg:see:magnet'],'¿Esto estaba en el juego antes?',{act:[1,2,3,5],pri:9}],
+  ['mem-castle','world:enter:0','Creo que el castillo era así… sí.',{act:1}],
+  ['mem-crypt','world:enter:1','Esta parte me daba miedo de pequeño.',{act:[1,2]}],
+  ['mem-abuelo','power:cast:normal','El abuelo me decía: despacio, no corras.',{act:1}],
+  ['mem-abuelo-win','boss:beat','Cuando ganaba, el abuelo aplaudía.',{act:1}],
+  ['mem-arthur-2','run:again','Echo de menos jugar sentado a su lado.',{act:2}],
+  ['mem-padre-start','run:start','Papá se reía cuando me ponía nervioso jugando.',{act:2,hero:'impact'}],
+  ['mem-padre-hurt','heart:lost','Papá decía que perder también era aprender.',{act:2,hero:'impact'}],
+  ['mem-padre-joke','combo','Ahí papá habría soltado uno de sus chistes.',{act:2,hero:'impact'}],
+  ['mem-padre-win','boss:beat','Ojalá pudiera enseñarle esta partida.',{act:2,hero:'impact'}],
+  ['mem-lava','world:enter:2','¿Este sitio siempre era tan distinto?',{act:[2,3]}],
+  ['mem-madre-start','run:start','Mamá solía mirarme jugar aunque no entendiera nada.',{act:3,hero:'rapid'}],
+  ['mem-madre-power','power:cast:rapid','Mamá tenía mucha más paciencia que yo.',{act:3,hero:'rapid'}],
+  ['mem-madre-hurt','heart:lost','Respirar… como me enseñó mamá.',{act:3,hero:'rapid'}],
+  ['mem-madre-win','boss:beat','Me habría dicho que estaba orgullosa de mí.',{act:3,hero:'rapid'}],
+  ['mem-new-hero','run:start','No recuerdo haber podido jugar con este niño.',{act:5,hero:'oliver',pri:9}],
+  ['mem-sounds','power:ready','Ese sonido… me trae tantos recuerdos.',{act:[2,3,5]}],
+  ['mem-oliver-win','boss:beat','Antes solo quería ganar. Ahora no sé…',{act:5}],
+  ['mem-last','run:again','Esta vez quiero terminarlo, aunque me dé miedo.',{act:5}],
+  ['mem-after','run:start','Ahora puedo recordarles y disfrutar del juego.',{act:6}]
+ ]);
 
  // ---- 6. Después del final. ----
  pack({cat:'memory',act:6},[
-  ['z-hola','run:start','Hola otra vez.',{where:['play']}],
+  ['z-hola','run:start','Qué bien volver a jugar sin miedo.',{where:['play']}],
   
   ]);
 })();
 
 
 
+
+
+/* El mismo reloj de escritura para el LCD y los bocadillos. Puntuación y silencios no dependen de la tasa de FPS. */
+const StoryTiming=(()=>{
+ const cache=new Map();
+ function timeline(t,slow=false,stop=false){
+  const key=JSON.stringify([t,slow,stop]);if(cache.has(key))return cache.get(key);
+  let at=0;const marks=[];for(let i=0;i<t.length;i++){at+=slow?.055:stop?.029:.018;marks.push(at);const c=t[i];
+   if(c==='…')at+=slow?.66:.24;else if(c==='.'&&t[i+1]!==' ')at+=0;else if('.!?'.includes(c))at+=slow?.36:.12;else if(',;:'.includes(c))at+=slow?.18:.06;}
+  const result={marks,duration:at};if(cache.size>512)cache.clear();cache.set(key,result);return result
+ }
+ function shown(t,elapsed,slow=false,stop=false){const {marks}=timeline(t,slow,stop);let lo=0,hi=marks.length;while(lo<hi){const m=(lo+hi)>>1;if(marks[m]<=elapsed)lo=m+1;else hi=m}return lo}
+ return {timeline,shown};
+})();

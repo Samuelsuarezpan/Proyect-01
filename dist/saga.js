@@ -21,11 +21,11 @@ const Saga=(()=>{
   calm=1.1;if(starter==='oliver'&&gained>=8)wait=8;save()}
  // --- Escenas tras un jefe (beats) --- Salen en cuanto termina el combate.
  const add=k=>{if(StoryTexts.beats[k]&&!done[k]&&!todo.includes(k))todo.push(k)};
- const steps=k=>{const b=StoryTexts.beats[k];return b.text.map((t,i)=>({art:Array.isArray(t)&&t[2]||(i?undefined:b.art),...(Array.isArray(t)?{who:t[0],say:t[1]}:{say:t}),beat:i===b.text.length-1?k:undefined}))};
+ const steps=k=>{const b=StoryTexts.beats[k];return b.text.map((t,i)=>({art:Array.isArray(t)&&t[2]||(i?undefined:b.art),...(Array.isArray(t)?{who:t[0]==='nene'?undefined:t[0],say:t[1]}:{say:t}),slow:k==='o8',beat:i===b.text.length-1?k:undefined}))};
  const tell=k=>{done[k]=1;todo=todo.filter(q=>q!==k);save()};
  // Lo que toca ahora, en palabras del niño.
  function aim(menu){const a=act(),T=StoryTexts.aims,c=count(),r=count('rapid'),n=8-count('oliver'),k=a===1&&!c?'start':a===3&&starter!=='rapid'?'mom':a===5&&n<=0?'shadow':a;if(a===5&&menu)return null;
-  return {text:T[k].replace('{c}',c).replace('{r}',r).replace('{n}',n).replace('Me quedan 1.','Me queda uno.'),kind:a===5?'in':'out',who:'nene'}}
+  return {text:T[k].replace('{c}',c).replace('{r}',r).replace('{n}',n).replace('Me quedan 1.','Me queda uno.'),kind:'out',who:'nene'}}
  // Entre los dos jefes de un mundo sale antes el que aún hace falta.
  const wanted=k=>count()<8?!has(k):['rapid','oliver'].includes(starter)?!has(k,starter):true;
  // --- Capítulos ---
@@ -48,7 +48,7 @@ const Saga=(()=>{
  function play(id,next){for(const h of ['normal','rapid','impact'])window.SiegeMotion?.warm(h);
   const end=()=>{done[id]=1;if(id!=='intro')at=Narrative.runs;if(!open(starter)){starter=heir();saveMeta()}save();if(id==='oliver')return showArsenal();next()};
   // Las pistas que falten se cuentan antes: ninguna revelación llega sin ellas.
-  const lost=Narrative.missing(StoryTexts.clues[id]||[]).flatMap(l=>(Array.isArray(l.text)?l.text:[l.text]).map((t,i)=>({art:l.kind==='in'?'negro':'pantalla',who:l.who,say:t,...(Array.isArray(t)?{who:t[0],say:t[1]}:{}),id:i?undefined:l.id})));
+  const lost=Narrative.missing(StoryTexts.clues[id]||[]).flatMap(l=>(Array.isArray(l.text)?l.text:[l.text]).map((t,i)=>({art:l.kind==='in'?'negro':'pantalla',who:l.kind==='in'&&l.who!=='nene'?l.who:undefined,say:t,slow:!!l.slow,...(Array.isArray(t)?{who:t[0]==='nene'?undefined:t[0],say:t[1]}:{}),id:i?undefined:l.id})));
   if(id==='oliver'){starter='rapid';peek=1;showArsenal()}
   Scene.play([...todo.filter(k=>k[0]!=='o').flatMap(steps),...lost,...StoryTexts.scenes[id]],()=>{peek=0;end()},{song:songs[id]||null})}
  // La silueta que asoma en el selector: 1 oscura, 2 encendida.
@@ -74,4 +74,5 @@ const Saga=(()=>{
  return {songs,fresh,FOES,NEED,tell,steps,aim,get todo(){return todo},has,count,open,heir,lock,act,record,wanted,due,gate,play,begin,update,win,pick,album,wipe,save,
   get done(){return done},get by(){return by},get peek(){return peek},set peek(v){peek=v},get alone(){return alone()},get waiting(){return wait>=0||won>0},get ending(){return won>0},set wait(v){wait=v},get at(){return at},set at(v){at=v}};
 })();
+
 
