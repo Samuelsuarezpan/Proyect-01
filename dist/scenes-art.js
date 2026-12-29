@@ -114,8 +114,9 @@ const SceneArt=(()=>{
    const seen=calmMotion?1:cl((t-SEEN)/3),n=Math.floor(seen*8);if(n>0)g.drawImage(c,0,y0);
    if(n>0&&n<8)for(let y=Math.max(0,y0);y<h;y+=2)for(let x=0;x<w;x+=2)if(BAYER[(y>>1)%4*4+(x>>1)%4]>=n*2)B(g,0,x,y,2,2);
    if(calmMotion){for(const [x,y] of [[.72,.27],[.27,.17]])bead(g,w*x,h*y,9);return}
-   const ey=y0+Math.round(324*u),run=Math.round(74*u);
-   for(const [at,side] of [[SEEN+3.8,-1],[SEEN+5.6,1]]){const q=t-at;if(q>0&&q<2.6){const d=Math.round(run*cl(q/2.4)**1.6),x=Math.round((230+side*56)*u)+side*Math.round(d*.1);B(g,2,x-1,ey,2,d);B(g,3,x-2,ey+d,4,5);B(g,3,x-1,ey+d-2,2,2)}}
+   // Las lágrimas de la cara nacen bajo los ojos de la nueva lámina (460 × 682).
+   const run=Math.round(57*u);
+   for(const [at,px,py,side] of [[SEEN+3.8,182,407,-1],[SEEN+5.6,281,405,1]]){const q=t-at;if(q>0&&q<2.6){const ey=y0+Math.round(py*u),d=Math.round(run*cl(q/2.4)**1.6),x=Math.round(px*u)+side*Math.round(d*.1);B(g,2,x-1,ey,2,d);B(g,3,x-2,ey+d,4,5);B(g,3,x-1,ey+d-2,2,2)}}
    TEARS.forEach(([at,x,y,r])=>{const q=t-at;if(q<0)return;x=Math.round(w*x);y=Math.round(h*y);
     if(q<.34){const R=r+q*46;for(let i=0;i<10;i++){const a=i*Math.PI/5+.3;B(g,q<.2?3:2,x+Math.cos(a)*R,y+Math.sin(a)*R*.8,2,2)}}
     const s=Math.max(0,q-1.5),d=Math.round(Math.min(s*s*7,h));if(y+d>h+20)return;
@@ -134,5 +135,6 @@ const SceneArt=(()=>{
  // Los rayos se pintan con bordes suaves: aquí vuelven a los cuatro tonos.
  return Object.assign(art,{warm});
 })();
+
 
 

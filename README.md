@@ -1,8 +1,12 @@
-# Pocket Siege — V1.36
+# Pocket Siege — V1.37
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.37 · El reflejo de Oliver
+
+- Lámina nueva para el reflejo final (`arte/family-final/reflejo.webp`): Oliver, con ropa normal. Las lágrimas de la cara nacen bajo sus ojos. `tools/reflejo.py` ahora solo copia la lámina.
 
 ## V1.36 · Las voces de Thomas y Eleanor
 
