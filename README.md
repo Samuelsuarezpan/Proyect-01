@@ -1,8 +1,18 @@
-# Pocket Siege — V1.37
+# Pocket Siege — V1.38
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.38 · Un juego que Oliver ya conocía
+
+- Oliver vuelve a encender una consola que hacía mucho que no tocaba. Antes de las tres lápidas solo hay nostalgia y detalles raros; ahí se entiende la pérdida, y el accidente se cuenta al final.
+- Oliver habla siempre en bocadillos fuera de la pantalla; dentro solo hablan los héroes. Jugando, los héroes hablan en la franja de encima, sin tapar la partida.
+- Las frases emotivas (`slow`) se escriben despacio, con pausas en la puntuación, y no se pueden saltar por accidente.
+- 22 recuerdos nuevos (`mem-*`). Tope normal: 4 frases por partida.
+- Las placas de las lápidas suben para que el bocadillo no tape la fecha.
+- El álbum acaba cada caída antes de presentar al héroe siguiente.
+- Prueba de textos: `node tools/test-story-dialogue.cjs`.
 
 ## V1.37 · El reflejo de Oliver
 

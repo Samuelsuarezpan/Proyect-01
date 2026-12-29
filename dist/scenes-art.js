@@ -72,7 +72,8 @@ const SceneArt=(()=>{
   /* Láminas de arte/oliver. castillo: rodeado de sombras · castillo:paz: ya sin nadie. */
   castillo(g,w,h,t,mode){const y=photo(g,'castillo',w,h);if(mode==='paz')hedge(g,w,h,y*.7);else for(let i=0;i<14;i++){const k=(still(t)*.06+i*.137)%1;B(g,i%3?2:3,(i*.618+k*.3)%1*w,y*(.72-k*.5),2,1)}},
   // Una lápida, o las tres encendiéndose de una en una. Las tres llevan el mismo día.
-  lapidas(g,w,h,t,n){n=+n;const y=Math.min(h,photo(g,n>1?'tumbas':'tumba',w,h,n>1?2:0)),on=i=>calmMotion?1:cl((t-1.1-i*2.1)/.7);
+  lapidas(g,w,h,t,n){n=+n;// Las placas quedan por encima del bocadillo de Oliver, que empieza en el suelo del tablero: la fecha tiene que leerse.
+   const y=Math.min(h,photo(g,n>1?'tumbas':'tumba',w,h,n>1?2:0),Math.floor(FLOOR*w/W)),on=i=>calmMotion?1:cl((t-1.1-i*2.1)/.7);
    if(n<2){if(on(0)>=1)plate(g,w/2,y-46,['ARTHUR','26 DICIEMBRE'],Math.min(w-24,214),16);return}
    [['ARTHUR',1],['THOMAS',2],['ELEANOR',0]].forEach(([name,c],i)=>{const k=on(i);if(k<=0)return;const x=Math.round(c*w/3),W=Math.round((c+1)*w/3)-x;g.save();g.beginPath();g.rect(x,0,W,h);g.clip();photo(g,'tumbas',w,h,k<.5?1:0);if(k>=1)plate(g,x+W/2,y-46,[name,'26','DICIEMBRE'],W-6,8);g.restore()})},
   /* El roble, bajo el que acaba todo. noche: nadie, en silencio · alba: amanece · sin nada: los cuatro · adios: los tres se van en luz. */
