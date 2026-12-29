@@ -1,9 +1,9 @@
-/* Punto de partida. Eleanor y Oliver tienen que vencer a los ocho jefes, y repetir todo el camino en cada intento cansa:
-   mientras les falte alguno pueden salir desde cualquier mundo al que ya hayan llegado. Los enemigos y los jefes son los
+/* Punto de partida. Thomas tiene que llegar al mundo 6, y Eleanor y Oliver vencer a los ocho jefes; repetir todo el camino
+   en cada intento cansa: pueden salir desde cualquier mundo al que ya hayan llegado. Los enemigos y los jefes son los
    mismos que yendo a pie; a cambio se sale con lo que se suele llevar a esas alturas (medido con partidas simuladas).
    localStorage 'toy-attack-depart-v1': {héroe: mundo más lejano, de 0 a 3}. */
 const Depart=(()=>{
- const KEY='toy-attack-depart-v1',WHO=['rapid','oliver'],NAMES=['Bosque','Cripta','Volcán','Cumbre'];
+ const KEY='toy-attack-depart-v1',WHO=['impact','rapid','oliver'],NAMES=['Bosque','Cripta','Volcán','Cumbre'];
  // Al llegar a cada mundo: niveles subidos, hordas pasadas y reliquias. Las tres últimas cartas las elige quien juega.
  const LEVELS=[0,3,7,10],HORDES=[0,1,4,8],PICKS=3;
  let far={},room=0,chosen=null,from=0;
@@ -15,8 +15,8 @@ const Depart=(()=>{
  // Antes de empezar: devuelve true si hay que preguntar.
  function ask(next){if(chosen!==null||Practice.queued||!WHO.includes(starter)||starter==='oliver'&&Saga.count(starter)>=8)return false;const last=reach(starter);if(!last)return false;show(last,next);return true}
  function show(last,next){state='menu';overlay.classList.remove('hidden');
-  const gone=i=>foes(i).filter(k=>!Saga.has(k,starter)).map(k=>Practice.list.find(q=>q[0]===k)[1]),all=Array.from({length:last+1},(_,i)=>last-i),top=all.find(i=>gone(i).length)??last;
-  const row=i=>{const g=gone(i);return '<button class="fRow dWorld'+(i===top?' on':'')+'" data-room="'+i+'"><span><b>'+NAMES[i]+'</b><small>'+(g.length?(g.length>1?'Faltan ':'Falta ')+g.join(' y '):'Completo')+'</small></span>'+foes(i).map(k=>Fort.icon(Saga.has(k,starter)?'trophy':'skull',{small:true})).join('')+Fort.bit('right')+'</button>'};
+  const gone=i=>foes(i).filter(k=>!Saga.has(k,starter)).map(k=>Practice.list.find(q=>q[0]===k)[1]),all=Array.from({length:last+1},(_,i)=>last-i),top=starter==='impact'?last:all.find(i=>gone(i).length)??last;
+  const row=i=>{const g=gone(i);return '<button class="fRow dWorld'+(i===top?' on':'')+'" data-room="'+i+'"><span><b>'+NAMES[i]+'</b><small>'+(starter==='impact'?'Mundo '+(i+1):g.length?(g.length>1?'Faltan ':'Falta ')+g.join(' y '):'Completo')+'</small></span>'+foes(i).map(k=>Fort.icon(Saga.has(k,starter)?'trophy':'skull',{small:true})).join('')+Fort.bit('right')+'</button>'};
   Fort.open('depart',{title:'SALIDA',back:showBoards,html:'<h3>Empezar en</h3>'+row(top)+(all.length>1?'<h3>O más atrás</h3>':'')+all.filter(i=>i!==top).map(row).join('')});
   panel.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{Fort.tick();chosen=+b.dataset.room;next()})}
  // Lo llama start() al poner el reloj: hora del camino a la que se sale.

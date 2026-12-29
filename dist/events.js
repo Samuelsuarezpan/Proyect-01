@@ -33,7 +33,7 @@ const Events=(()=>{
   for(const g of gems)if(g.fall&&!g.fly&&!g.gone){g.y+=g.fall*dt;if(g.y>FLOOR-8)g.gone=true}
   for(const a of cast){a.hit=Math.max(0,a.hit-dt);if(a.leave){a.x+=a.leave*150*dt}}
   cast=cast.filter(a=>!a.gone&&!(a.leave&&(a.x<-40||a.x>460)));
-  if(!on){if(Practice.on||Saga.ending||Learn.points<1)return;wait-=dt;const into=roomTime()%ROOM_TIME;if(wait<=0&&!boss()&&!(bossRoom!==stage()&&into>BOSS_AT-16)&&into<ROOM_TIME-8&&into>5&&hordeAlert<=0&&comboFlash<=0&&!Relics.pending&&!Loot.pending)begin();return}
+  if(!on){if(Practice.on||Saga.ending||Learn.points<1)return;wait-=dt;const into=roomTime()%ROOM_TIME;if(wait<=0&&!boss()&&!(bossRoom!==stage()&&(into>BOSS_AT-28||into>MINI_AT-9&&into<MINI_AT+2))&&!Mini.busy()&&into<ROOM_TIME-8&&into>5&&hordeAlert<=0&&comboFlash<=0&&!Relics.pending&&!Loot.pending)begin();return}
   if(boss()){for(const a of cast)a.leave=a.x<210?-1:1;return end()}
   t+=dt;const a=cast.find(q=>!q.leave);
   if(on==='duende'&&a){a.x+=a.d*105*dt;a.y=DANGER+(FLOOR-DANGER)*(.52+.2*Math.sin(t*1.3));a.turn-=dt;if(a.x>385&&a.d>0||a.x<35&&a.d<0||a.turn<=0&&a.x>70&&a.x<350){a.d*=-1;a.turn=rnd(.9,2.1)}if(t>17){Narrative.emit('event:fail',on);a.leave=a.d;say('¡Se escapó!','coin');end()}}

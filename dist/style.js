@@ -22,7 +22,7 @@ const Style=(()=>{
   else if(b.style==='rapid')part(b,p);
   else if(b.style==='normal'&&(b.magic||0)<FULL&&b.lastPeg!==p){b.lastPeg=p;b.magic=(b.magic||0)+1;if(b.magic===FULL)sound(980,.02,.1)}}
  // Guerrero: si el golpe basta para tumbarlo, la bola sigue de largo.
- function crush(b,e){if(b.style!=='impact'||e.type==='boss'||e.owner||b.power*bounceMultiplier(b)<e.hp)return false;b.through=e;ballImpact(e,b);b.power*=.88;b.vy=Math.max(b.vy,240);return true}
+ function crush(b,e){if(b.style!=='impact'||e.type==='boss'||e.mini||e.owner||b.power*bounceMultiplier(b)<e.hp)return false;b.through=e;ballImpact(e,b);b.power*=.88;b.vy=Math.max(b.vy,240);return true}
  function mult(e,b){if(!b.style)return 1;
   if(b.style==='normal')return b.magic?1:.8;
   if(b.style==='oliver'){const me=b.kin?'duoKin':'duoMe',other=b.kin?'duoMe':'duoKin';e[me]=time;if(time-(e[other]??-9)<.9){rings.push({x:e.x,y:e.y,r:e.r+16,t:.24,max:.24,c:'#ffe08a'});return 1.6}}

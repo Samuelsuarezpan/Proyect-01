@@ -1,8 +1,16 @@
-# Pocket Siege — V1.43
+# Pocket Siege — V1.44
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.44 · Minijefes, casillas y paletas
+
+- Cada mundo tiene un minijefe a los 55 s y su jefe llega a los 105 (antes, a los 78). Justo antes del jefe entra una horda. Los 27 s de más por mundo no cuentan para la dificultad (`respite` en `index.html`).
+- `mini.js`: Lobo alfa (corre de lado a lado y llama a su manada), Momia real (hay que rematarla en el suelo; a la tercera no se levanta), Tortuga de roca (solo le duelen las bolas que ya han rebotado) y Caballero de hielo (su escudo sigue al héroe: se le da por los lados). No paran la partida. Si llegan a la muralla quitan un corazón y se van; si caen, dejan dos premios y se coge uno poniéndose encima. La figura es una vez y media la normal, con los puntos del mismo tamaño.
+- `pinball.js`: cinco casillas en el fondo; la encendida da oro, gemas, energía o tiro doble a la bola que cae dentro. Cada cuatro premios salen 12 s las paletas, que devuelven las bolas hacia arriba. Aparecen desde la segunda partida y se recogen con los jefes.
+- El Guerrero también puede salir desde el último mundo al que haya llegado (`depart.js`).
+- Provisional, en Ver escenas: un botón por minijefe. No guarda nada.
 
 ## V1.43 · Primera partida guiada
 

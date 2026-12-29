@@ -54,9 +54,9 @@ const Troops=(()=>{
   if(e.type==='penguin'){e.homeX+=(e.dashDir||1)*62*dt;if(e.homeX<Divide.lo(e)){if(e.y<(DANGER+FLOOR)/2)Narrative.emit('enemy:act','penguin');e.dashDir=1}if(e.homeX>Divide.hi(e))e.dashDir=-1;return e.homeX}
   if(gliders.has(e.type)&&e.block)return e.homeX+Math.sin(time*.9+e.block)*24;return null}
  // Tortuga: tras un golpe se mete en el caparazón un momento.
- function shield(e,b){if(e.type!=='turtle')return 1;if(e.tuck>0)return .2;if(b&&time-(e.tucked??-9)>3.2){e.tucked=time;e.tuck=1.1;Narrative.emit('enemy:act','turtle')}return 1}
+ function shield(e,b){if(e.mini)return Mini.guard(e,b);if(e.type!=='turtle')return 1;if(e.tuck>0)return .2;if(b&&time-(e.tucked??-9)>3.2){e.tucked=time;e.tuck=1.1;Narrative.emit('enemy:act','turtle')}return 1}
  // Momia: se levanta una vez.
- function rise(e){if(e.type!=='mummy'||e.risen)return false;e.risen=true;Narrative.emit('enemy:act','mummy');e.hp=e.max*.35;e.frozen=Math.max(e.frozen,1.2);particle(e.x,e.y,'#fff3c4',12);addLabel(e.x,e.y-e.r,'','redo');return true}
+ function rise(e){if(e.mini)return Mini.rise(e);if(e.type!=='mummy'||e.risen)return false;e.risen=true;Narrative.emit('enemy:act','mummy');e.hp=e.max*.35;e.frozen=Math.max(e.frozen,1.2);particle(e.x,e.y,'#fff3c4',12);addLabel(e.x,e.y-e.r,'','redo');return true}
  // Salamandra: al caer enciende la pieza más cercana.
  function die(e){if(e.type!=='lizard')return;const p=pegs.filter(p=>p.slot&&!p.broken&&!['normal','multiball','teleport'].includes(p.kind)&&Math.hypot(p.x-e.x,p.y-e.y)<130).sort((a,b)=>Math.hypot(a.x-e.x,a.y-e.y)-Math.hypot(b.x-e.x,b.y-e.y))[0];if(p){Narrative.emit('enemy:act','lizard');p.ember=2;arcs.push({x:e.x,y:e.y,x2:p.x,y2:p.y,t:.3})}}
  return {types,squads,shapes,GRAVE,fit,lift,landed,enter,choose,send,door,march,act,sway,shield,rise,die,reset(){last=''}};

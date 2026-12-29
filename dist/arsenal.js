@@ -2,7 +2,7 @@
    Brújula (seek) y Campana (bell), con sus combos y evoluciones. Los identificadores son los de su icono. */
 const Arsenal=(()=>{
  const lv=id=>cannonLevels[id]||0,pair=(a,b)=>lv(a)>0&&lv(b)>0,evo=id=>Loot.evolved.has(id);
- const onField=e=>!e.dead&&!(e.grave>0)&&e.y-e.r<FLOOR,plain=e=>e.type!=='boss'&&!e.half&&!e.twin&&!e.owner;
+ const onField=e=>!e.dead&&!(e.grave>0)&&e.y-e.r<FLOOR,plain=e=>e.type!=='boss'&&!e.mini&&!e.half&&!e.twin&&!e.owner;
  let arrows=[],traps=[],reload=0,laid=0,streak=0,calm=0,hits=0,quiet=0,bars=0,charges=0,drop=9;
  function reset(){arrows=[];traps=[];reload=1.5;laid=streak=calm=hits=quiet=bars=charges=0;drop=9}
  // Golpe que no viene de una bola.
