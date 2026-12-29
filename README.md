@@ -1,8 +1,12 @@
-# Pocket Siege — V1.39
+# Pocket Siege — V1.40
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.40 · Oliver se desbloquea tras las tumbas
+
+- Al caer Eleanor: tres tumbas, «Nuevo héroe desbloqueado: Oliver» y el desconcierto del niño. Sustituye a la silueta del selector.
 
 ## V1.39 · Oliver lo niega hasta el final
 

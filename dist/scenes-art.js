@@ -124,7 +124,8 @@ const SceneArt=(()=>{
     if(d>4)for(let i=Math.max(0,d-46);i<d-r;i+=3)B(g,1,x+Math.round(Math.sin((y+i)*.09)*2),y+i,1,2);
     bead(g,x+Math.round(Math.sin((y+d)*.09)*2),y+d,q<.08?r+3:r,d>2)})},
   // NUEVO HÉROE DESBLOQUEADO: cinta arriba, rayos, la figura en grande sobre el muro y su nombre.
-  heroe(g,w,h,t,id){const tall=h>=470,gate=tall&&fitted('puerta',w),base=h-(gate?gate.height:0)-62,top=fitted('cinta',w),cx=w>>1,cy=base-78,a0=still(t)*.12;B(g,0,0,0,w,h);const y0=top?Math.round(top.height*.8):60;
+  // El rótulo del nombre queda siempre por encima del bocadillo.
+  heroe(g,w,h,t,id){const tall=h>=470,gate=tall&&fitted('puerta',w),base=Math.min(h-(gate?gate.height:0)-62,Math.floor(FLOOR*w/W)-52),top=fitted('cinta',w),cx=w>>1,cy=base-78,a0=still(t)*.12;B(g,0,0,0,w,h);const y0=top?Math.round(top.height*.8):60;
    for(let y=y0;y<base;y+=2)for(let x=0;x<w;x+=2){const k=((Math.atan2(y-cy,x-cx)+a0)/6.2832*14+28)%1;B(g,k<.42?3:2,x,y,2,2)}
    if(top)g.drawImage(top,0,0);const ty=top?Math.round(top.height*.685):30;txt(g,'NUEVO HÉROE',cx,ty-11,32,3);txt(g,'DESBLOQUEADO',cx,ty+10,32,3);
    B(g,0,0,base-1,w,2);B(g,1,0,base+1,w,13);for(let x=0;x<w;x+=18){B(g,2,x,base+1,16,3);B(g,0,x+16,base+1,2,13)}B(g,0,0,base+14,w,2);

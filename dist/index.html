@@ -208,7 +208,7 @@ html.pocket .loadout{align-items:center}html.pocket .loadout .slots{display:flex
 #sceneView{position:absolute;z-index:6;display:none;image-rendering:pixelated;border-radius:3px}#sceneView.on{display:block}
 #sceneTap{all:unset;position:absolute;inset:0;z-index:8;display:none;cursor:pointer;touch-action:none}#sceneTap.on{display:block}
 #story.lcd{box-sizing:border-box;border:calc(var(--lp)*2) solid #102c20;border-radius:0;box-shadow:0 0 0 calc(var(--lp)*2) #c7d98b;background:#102c20;color:#c7d98b;padding:calc(var(--lp)*5) calc(var(--lp)*7);font:400 calc(var(--lp)*8)/calc(var(--lp)*12) "Toy Pixel 8",monospace;transform:none;text-align:left;z-index:9}#story.lcd.stop span,#story.lcd.stop u{font:400 calc(var(--lp)*16)/calc(var(--lp)*20) "Toy Pixel 16",monospace}#story.lcd.stop.small span,#story.lcd.stop.small u{font:inherit}#story.lcd.stop.full span::after{color:#c7d98b;font-size:calc(var(--lp)*10);bottom:calc(var(--lp)*3)}#story.lcd.stop.on{border-color:#102c20}#story.lcd::before,#story.lcd::after{display:none}#story.lcd b{display:block;color:#8bac50;font-weight:400;text-transform:uppercase}#story.lcd.above:not(.stop){padding:calc(var(--lp)*2) calc(var(--lp)*5);line-height:calc(var(--lp)*11);border-radius:0;box-shadow:0 0 0 calc(var(--lp)*1) #c7d98b}#story.lcd.above:not(.stop) b{display:inline;margin-right:calc(var(--lp)*6)}
-html.pocket .heroes.four{gap:calc(var(--lp)*4)}.face.kid{background:var(--kid) 0 0/100% 100%}.heroCard.glow .face{animation:kidGlow .5s steps(2) 3}@keyframes kidGlow{50%{filter:invert(1)}}
+html.pocket .heroes.four{gap:calc(var(--lp)*4)}.face.kid{background:var(--kid) 0 0/100% 100%}
 html.pocket .heroCard .who{color:inherit;opacity:.85}
 </style></head>
 <body><main id="game"><canvas id="canvas" aria-label="Tablero de defensa Plinko: arrastra horizontalmente para apuntar"></canvas><div id="overlay"><div class="panel" id="panel"></div></div></main>
@@ -235,7 +235,7 @@ const rooms=[
 ];
 // The display font reads best in sentence case.
 const nice=t=>{const q=String(t).toLowerCase(),i=q.search(/[a-záéíóúñ]/);return i<0?q:q.slice(0,i)+q[i].toUpperCase()+q.slice(i+1)};
-const VERSION='V1.39';
+const VERSION='V1.40';
 // Botón provisional «Ver escenas» del menú. No guarda nada. En el enlace público va en false.
 const TRY_END=true;
 const calmMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -575,13 +575,13 @@ function resetGame(){
 }
 function showArsenal(){
  state='menu';
- // Oliver no aparece hasta que toca; en su escena sale primero como una silueta (Saga.peek).
- const list=starters.filter(x=>!x.secret||Saga.done.oliver||Saga.peek),lp=parseFloat(getComputedStyle(game).getPropertyValue('--lp'))||1,tap=clamp(Math.ceil(44/lp),30,46);
+ // Oliver no aparece hasta que toca; se desbloquea justo tras las tres tumbas.
+ const list=starters.filter(x=>!x.secret||Saga.done.oliver),lp=parseFloat(getComputedStyle(game).getPropertyValue('--lp'))||1,tap=clamp(Math.ceil(44/lp),30,46);
  // Los retratos ocupan lo que deja libre la pantalla entre el título y la navegación.
  const rows=clamp(Math.floor((panel.clientHeight/lp-tap*2-7-46-12)/list.length)-8,56,112);
- Fort.open('heroes',{title:'HÉROES',tab:'heroes',html:list.map(x=>{const kid=x.secret,dark=kid&&Saga.peek===1,no=!Saga.open(x.id),lock=no&&!kid?Saga.lock(x.id):null,[style,shot]=x.desc.split(' · '),who=!no&&Narrative.hero(x.id),on=x.id===starter&&!no;
-  return '<button class="fRow heroCard'+(on?' on':'')+(kid&&Saga.peek===2?' glow':'')+'" data-starter="'+x.id+'" aria-pressed="'+on+'" '+(no?'disabled':'')+'>'+Fort.face(x.id,rows,{off:no,dark})+'<span><strong>'+(dark?'???':x.name)+'</strong>'+(who?'<small class="who">'+who+'</small>':'')+
-   (lock?'<small>'+lock.text+'</small>'+(lock.k===undefined?'':Fort.bar(lock.k)):dark||no?'':(rows>=72?'<small>'+style+'</small>':'')+'<span class="pow">'+Fort.icon(heroPowers[x.id].icon,{small:true,alt:'Poder'})+'<small>'+shot+'</small></span>')+'</span><i class="fMark">'+(no?Fort.bit('lock',2):on?Fort.bit('check',0):'')+'</i></button>'}).join('')});
+ Fort.open('heroes',{title:'HÉROES',tab:'heroes',html:list.map(x=>{const kid=x.secret,no=!Saga.open(x.id),lock=no&&!kid?Saga.lock(x.id):null,[style,shot]=x.desc.split(' · '),who=!no&&Narrative.hero(x.id),on=x.id===starter&&!no;
+  return '<button class="fRow heroCard'+(on?' on':'')+'" data-starter="'+x.id+'" aria-pressed="'+on+'" '+(no?'disabled':'')+'>'+Fort.face(x.id,rows,{off:no})+'<span><strong>'+x.name+'</strong>'+(who?'<small class="who">'+who+'</small>':'')+
+   (lock?'<small>'+lock.text+'</small>'+(lock.k===undefined?'':Fort.bar(lock.k)):no?'':(rows>=72?'<small>'+style+'</small>':'')+'<span class="pow">'+Fort.icon(heroPowers[x.id].icon,{small:true,alt:'Poder'})+'<small>'+shot+'</small></span>')+'</span><i class="fMark">'+(no?Fort.bit('lock',2):on?Fort.bit('check',0):'')+'</i></button>'}).join('')});
  panel.querySelectorAll('[data-starter]').forEach(b=>b.onclick=()=>{const id=b.dataset.starter;if(!Saga.open(id)||id===starter&&!(id==='oliver'&&Saga.alone&&!Saga.done.me))return;const go=()=>{starter=id;saveMeta();showArsenal();panel.querySelector('[data-starter="'+id+'"]')?.classList.add('picked')};Fort.tick();id==='oliver'?Saga.pick(go):go()});Narrative.visit('heroes');
 }
 function initPegs(){pegs=[];Board.reset()}

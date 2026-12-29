@@ -49,10 +49,8 @@ const Saga=(()=>{
   const end=()=>{done[id]=1;if(id!=='intro')at=Narrative.runs;if(!open(starter)){starter=heir();saveMeta()}save();if(id==='oliver')return showArsenal();next()};
   // Las pistas que falten se cuentan antes: ninguna revelación llega sin ellas.
   const lost=Narrative.missing(StoryTexts.clues[id]||[]).flatMap(l=>(Array.isArray(l.text)?l.text:[l.text]).map((t,i)=>({art:l.kind==='in'?'negro':'pantalla',who:l.kind==='in'&&l.who!=='nene'?l.who:undefined,say:t,slow:!!l.slow,...(Array.isArray(t)?{who:t[0]==='nene'?undefined:t[0],say:t[1]}:{}),id:i?undefined:l.id})));
-  if(id==='oliver'){starter='rapid';peek=1;showArsenal()}
-  Scene.play([...todo.filter(k=>k[0]!=='o').flatMap(steps),...lost,...StoryTexts.scenes[id]],()=>{peek=0;end()},{song:songs[id]||null})}
- // La silueta que asoma en el selector: 1 oscura, 2 encendida.
- let peek=0;
+  if(id==='oliver'){starter='rapid';showArsenal()}
+  Scene.play([...todo.filter(k=>k[0]!=='o').flatMap(steps),...lost,...StoryTexts.scenes[id]],end,{song:songs[id]||null})}
  // --- El jefe secreto ---
  // Tras el octavo jefe de Oliver sale enseguida; en los reintentos, en el sitio del primer jefe.
  function begin(){wait=starter==='oliver'&&count('oliver')>=8&&!done.won?BOSS_AT:-1;won=0;Kin.reset()}
@@ -68,11 +66,11 @@ const Saga=(()=>{
  // La primera vez que se elige a Oliver.
  function pick(then){if(done.me)return then();done.me=1;save();Scene.play(StoryTexts.scenes.me,then)}
  const album=()=>[['intro','Prólogo'],['arthur','Cae Arthur'],['eleanor','Cae Thomas'],['family','Cae Eleanor'],['end','Una última partida']].filter(([id])=>done[id]);
- function wipe(){by={};done={};todo=[];calm=0;at=-1;wait=-1;won=0;peek=0;try{localStorage.removeItem(KEY)}catch{}}
+ function wipe(){by={};done={};todo=[];calm=0;at=-1;wait=-1;won=0;try{localStorage.removeItem(KEY)}catch{}}
  // Música de cada capítulo (audio.js); los que no están suenan en silencio.
  const songs={intro:'aventura',me:'aventura',arthur:'lapidas',eleanor:'lapidas',family:'lapidas',end:'recuerdo'};
  return {songs,fresh,FOES,NEED,tell,steps,aim,get todo(){return todo},has,count,open,heir,lock,act,record,wanted,due,gate,play,begin,update,win,pick,album,wipe,save,
-  get done(){return done},get by(){return by},get peek(){return peek},set peek(v){peek=v},get alone(){return alone()},get waiting(){return wait>=0||won>0},get ending(){return won>0},set wait(v){wait=v},get at(){return at},set at(v){at=v}};
+  get done(){return done},get by(){return by},get alone(){return alone()},get waiting(){return wait>=0||won>0},get ending(){return won>0},set wait(v){wait=v},get at(){return at},set at(v){at=v}};
 })();
 
 

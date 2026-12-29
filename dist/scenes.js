@@ -25,7 +25,7 @@ const Scene=(()=>{
  const settled=()=>outside()?Narrative.settled():!(step?.cap||step?.who&&step.say)||!!readAt&&(!step.slow||calmMotion||now()-readAt>=.75);
  function go(){step=list[++n];if(!step)return finish();born=now();forced=false;readAt=0;if(step.art){const [a,b='']=step.art.split(':');if(a!==art||!artBorn)artBorn=argBorn=born;else if(b!==arg)argBorn=born;art=a;arg=b}
   if(step.mute)song=null;
-  if(step.light)Saga.peek=2,showArsenal(),state='scene',Chip.fx('relic');if(step.title&&!step.quiet)Chip.fx('record');
+  if(step.title&&!step.quiet)Chip.fx('record');
   if(step.id)Narrative.mark(step.id);if(step.beat)Saga.tell(step.beat);
   if(outside())Narrative.bubble(say(step.say),!!step.slow);else Narrative.bubble(step.aside&&Narrative.on?say(step.aside):null,!!step.slow,!!step.aside);
   root.focus({preventScroll:true});if(!raf)draw();
@@ -41,7 +41,7 @@ const Scene=(()=>{
  function album(back){state='menu';Narrative.visit('album');Fort.open('album',{title:'RECUERDOS',back,html:Saga.album().map(([id,name])=>'<button class="fRow" data-scene="'+id+'">'+Fort.icon(({intro:'home',arthur:'ghost',eleanor:'ghost',family:'ghost',end:'home'})[id])+'<b class="slim">'+name+'</b>'+Fort.bit('right',2)+'</button>').join('')});
   panel.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{const id=b.dataset.scene;const S=StoryTexts.scenes[id],h=S.findIndex(s=>/^heroe/.test(s.art||''));play(h<0?S:S.slice(0,h),()=>album(back),{song:Saga.songs[id]||null})})}
  // PROVISIONAL (TRY_END en index.html): ver las escenas nuevas sin jugar. No guarda nada.
- function preview(back){const S=StoryTexts.scenes,only=(...ids)=>ids.flatMap(id=>S[id]).map(({id,beat,light,...s})=>s),list=[['Prólogo','intro',()=>only('intro')],['Cae Arthur','arthur',()=>only('arthur')],['Cae Thomas','eleanor',()=>only('eleanor')],['Cae Eleanor','family',()=>only('family')],['Final','end',()=>[...Saga.steps('o8').map(({beat,...s})=>s),...only('end')]]];
+ function preview(back){const S=StoryTexts.scenes,only=(...ids)=>ids.flatMap(id=>S[id]).map(({id,beat,...s})=>s),list=[['Prólogo','intro',()=>only('intro')],['Cae Arthur','arthur',()=>only('arthur')],['Cae Thomas','eleanor',()=>only('eleanor')],['Cae Eleanor','family',()=>only('family','oliver')],['Final','end',()=>[...Saga.steps('o8').map(({beat,...s})=>s),...only('end')]]];
   state='menu';for(const h of ['normal','rapid','impact'])window.SiegeMotion?.warm(h);Fort.open('album',{title:'ESCENAS',back,html:list.map(([name],i)=>'<button class="fRow" data-scene="'+i+'">'+Fort.icon(i&&i<4?'ghost':'home')+'<b class="slim">'+name+'</b>'+Fort.bit('right',2)+'</button>').join('')});
   panel.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{Fort.tick();const [,id,steps]=list[b.dataset.scene];play(steps(),()=>preview(back),{song:Saga.songs[id]||null})})}
  window.addEventListener('resize',()=>{if(on)setTimeout(()=>{if(on)fit()},60)});

@@ -149,7 +149,7 @@ const StoryTexts={
   arthur:[{art:'caida:normal',who:'abuelo',say:'No tocarás este castillo.'},{art:'cae:normal',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',wait:1.5},{say:'No…',slow:true},{art:'lapidas:1',wait:3.2},{say:'No… Esto no puede estar pasando…',slow:true},{wait:1.8},{say:'¿26 de diciembre? Qué raro…',slow:true},{wait:1.3},{say:'Esa fecha…',slow:true},{wait:3},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']},{who:'padre',say:'He venido a salvar este castillo. Pase lo que pase.',id:'thomas-arrival'},{say:'Ese nombre… También es el de papá.',slow:true}],
   eleanor:[{art:'caida:impact',who:'padre',say:'¡Devuélveme al viejo mago!'},{who:'padre',say:'No pienso dejarlo atrás.'},{art:'cae:impact',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',wait:1.6},{say:'¡No! También se lo ha llevado…',slow:true},{wait:2},{art:'heroe:rapid',title:['Nuevo héroe','desbloqueado','{madre}']},{who:'madre',say:'Salvaré este castillo. Pase lo que pase, no me rendiré.',id:'eleanor-arrival'},{say:'{madre}…',slow:true},{say:'¿Por qué también está el nombre de mamá?',slow:true}],
   family:[{art:'caida:rapid',who:'madre',say:'Aún queda una luz en el castillo.'},{who:'madre',say:'No dejaré que la apagues.'},{art:'cae:rapid',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',wait:2},{say:'¿También ella…?',slow:true},{art:'lapidas:3',wait:7.2},{say:'Arthur… Thomas… Eleanor…',slow:true},{wait:1.6},{say:'Las tres tienen la misma fecha.',slow:true},{wait:2},{say:'No… No puede ser esa fecha.',slow:true},{wait:1.6},{say:'Esto no puede estar pasando…',slow:true},{wait:2},{say:'Tiene que ser un error.',slow:true},{wait:3}],
-  oliver:[{art:'nada',wait:1.2},{say:'¿Había otro personaje?'},{light:true,wait:1.6},{say:'Espera…',slow:true},{say:'Se parece a mí.',slow:true},{art:'heroe:oliver',title:['Nuevo héroe','desbloqueado','{nene}']}],
+  oliver:[{art:'heroe:oliver',title:['Nuevo héroe','desbloqueado','{nene}']},{say:'¿Por qué sale un personaje con mi nombre?',slow:true},{say:'Este no lo había visto nunca…',slow:true},{say:'¿Qué está pasando?',slow:true}],
   me:[{art:'nada',say:'Voy a intentarlo con el escudero.'},{art:'entra',wait:3.4},{art:'llega',who:'abuelo',say:'Te estábamos esperando, escudero.'},{say:'Es extraño… Casi parece que los oigo.',slow:true},{who:'abuelo',say:'Aún queda una aventura por terminar.'}],
   // El accidente y la aceptación se cuentan desde la carcasa; nunca se representan dentro del castillo.
   end:[
@@ -445,7 +445,6 @@ const StoryTexts={
   ['mem-madre-power','power:cast:rapid','Con este personaje hay que tener más paciencia.',{act:3,hero:'rapid'}],
   ['mem-madre-hurt','heart:lost','Respirar… y volver a apuntar.',{act:3,hero:'rapid'}],
   ['mem-madre-win','boss:beat','¡Ya voy pillándole el truco al arco!',{act:3,hero:'rapid'}],
-  ['mem-new-hero','run:start','No recuerdo haber podido jugar con este niño.',{act:5,hero:'oliver',pri:9}],
   ['mem-sounds','power:ready','Ese sonido… me trae tantos recuerdos.',{act:[2,3,5]}],
   ['mem-oliver-win','boss:beat','Antes solo quería ganar. Ahora no sé…',{act:5}],
   ['mem-last','run:again','Esta vez quiero terminarlo, aunque me dé miedo.',{act:5}],
