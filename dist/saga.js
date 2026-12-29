@@ -16,8 +16,9 @@ const Saga=(()=>{
  // Lo que se enseña en una tarjeta cerrada.
  const lock=id=>alone()?{text:'Te espera'}:id==='normal'||id==='impact'&&done.eleanor?{text:'Caído'}:{text:Math.min(count(),NEED[id])+'/'+NEED[id]+' jefes',k:Math.min(1,count()/NEED[id])};
  const act=()=>done.end?6:done.oliver?5:done.family?4:done.eleanor?3:done.arthur?2:1;
- function record(kind){if(Practice.on||!FOES.includes(kind))return;const mom=count('rapid'),kid=count('oliver');(by[starter]??={})[kind]=1;
-  if(starter==='rapid'&&count('rapid')>mom)add('e'+count('rapid'));if(starter==='oliver'&&count('oliver')>kid)add('o'+count('oliver'));calm=1.1;if(starter==='oliver'&&count('oliver')>=8)wait=8;save()}
+ function record(kind){if(Practice.on||!FOES.includes(kind))return;const previous=count(starter);(by[starter]??={})[kind]=1;
+  const gained=count(starter),prefix={normal:'a',impact:'t',rapid:'e',oliver:'o'}[starter];if(!done.end&&prefix&&gained>previous)add(prefix+gained);
+  calm=1.1;if(starter==='oliver'&&gained>=8)wait=8;save()}
  // --- Escenas tras un jefe (beats) --- Salen en cuanto termina el combate.
  const add=k=>{if(StoryTexts.beats[k]&&!done[k]&&!todo.includes(k))todo.push(k)};
  const steps=k=>{const b=StoryTexts.beats[k];return b.text.map((t,i)=>({art:Array.isArray(t)&&t[2]||(i?undefined:b.art),...(Array.isArray(t)?{who:t[0],say:t[1]}:{say:t}),beat:i===b.text.length-1?k:undefined}))};
@@ -73,3 +74,4 @@ const Saga=(()=>{
  return {songs,fresh,FOES,NEED,tell,steps,aim,get todo(){return todo},has,count,open,heir,lock,act,record,wanted,due,gate,play,begin,update,win,pick,album,wipe,save,
   get done(){return done},get by(){return by},get peek(){return peek},set peek(v){peek=v},get alone(){return alone()},get waiting(){return wait>=0||won>0},get ending(){return won>0},set wait(v){wait=v},get at(){return at},set at(v){at=v}};
 })();
+

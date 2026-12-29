@@ -86,16 +86,22 @@ const SceneArt=(()=>{
   olvido(g,w,h,t,mode,mt){B(g,0,0,0,w,h);const W=740,c=fitted('olvido',W);if(!c)return;const y=Math.max(6,Math.round(h*.4-c.height/2)),k=mode==='mira'?calmMotion?1:cl((mt-.15)/2.2):0,to=Math.max(0,Math.min(W-w,476-w/2));
    g.drawImage(c,-Math.round(to*k*k*(3-2*k)),y);B(g,2,0,y-3,w,2);B(g,2,0,y+c.height+1,w,2)},
   /* EL OLVIDO SE LLEVA A UN HÉROE. caida: baja del cielo y se planta ante él, mientras hablan · cae: el golpe, la caída, y
-     el héroe que se deshace en puntos hacia la sombra. Solo queda su escudo: son los tres que luego se le quitan en el combate. */
+     el héroe que se deshace en puntos hacia la sombra. El escudo también asciende y es absorbido: luego Oliver recupera los tres. */
   caida(g,w,h,t,id){const s=calmMotion?2:t,k=cl(s/1.7),e=1-(1-k)**3,q=night(g,w,h,0);shadow(g,w,Math.round(-90+(q.sky+90)*e)+(calmMotion?0:Math.round(Math.sin(t*2)*3)),s);
    SiegeMotion.hero(g,id,{t:s,calm:calmMotion},w>>1,q.base,2/3)},
-  cae(g,w,h,t,id){const s=calmMotion?9:t,q0=night(g,w,h,s<3.4?0:s<3.8?1:2),cx=w>>1,base=q0.base,HIT=.55,fall=cl((s-HIT)/1),gone=(s-1.9)/1.7,dive=s<HIT?cl((s-.15)/(HIT-.15))**2:Math.max(0,1-(s-HIT)/.7);
+  cae(g,w,h,t,id){const emblem=({normal:0,impact:1,rapid:2})[id];
+   if(calmMotion){const q=night(g,w,h,1),cx=w>>1;shadow(g,w,q.sky,0);crest(g,Math.min(w-25,cx+83),q.sky+28,emblem);return}
+   const s=t,q0=night(g,w,h,s<3.4?0:s<3.8?1:2),cx=w>>1,base=q0.base,HIT=.55,fall=cl((s-HIT)/1),gone=(s-1.9)/1.7,dive=s<HIT?cl((s-.15)/(HIT-.15))**2:Math.max(0,1-(s-HIT)/.7);
    const y=Math.round(q0.sky+(base-96-q0.sky)*dive+(calmMotion?0:Math.sin(s*2)*3)),up=s>3.6?Math.round((s-3.6)**2*190):0;
    if(gone<=0)s<HIT?SiegeMotion.hero(g,id,{t:s},cx,base,2/3):slump(g,id,cx,base,fall);
-   if(s>2.6)crest(g,cx,base-17,({normal:0,impact:1,rapid:2})[id]);
    if(y-up>-160)shadow(g,w,y-up,s,gone>0&&gone<1);
+   // El emblema viaja hacia el borde de la sombra y desaparece dentro, no queda abandonado en el suelo.
+   if(s>=2.6&&s<3.75){const k=cl((s-2.6)/1.15),e=k*k*(3-2*k),side=Math.min(70,Math.max(18,w*.2));
+    const X=Math.round(cx+Math.sin(k*Math.PI)*side),Y=Math.round(base-17+(y-up+15-(base-17))*e);
+    if(k<.86||Math.floor(s*24)%2===0)crest(g,X,Y,emblem);
+   }
    if(gone>0&&gone<1.25)for(const [x,yy,c,d] of crumbs(id)){const z=(gone-d*.45)/.7;if(z>=1)continue;const f=z<=0?0:z*z,X=cx+x+(0-x*.55)*f+Math.sin(d*40+z*6)*9*cl(z*3)*(1-f),Y=base+yy+(y+14-base-yy)*f;B(g,c,X,Y,3,3)}
-   if(!calmMotion&&s>HIT&&s<HIT+.09)B(g,3,0,0,w,h)},
+   if(s>HIT&&s<HIT+.09)B(g,3,0,0,w,h)},
   // La consola se apaga: la luz se encoge a una raya, a un punto, y nada.
   apaga(g,w,h,t){B(g,0,0,0,w,h);if(calmMotion)return;const cy=h>>1,cx=w>>1;if(t<.09)return B(g,2,0,0,w,h);
    if(t<.34){const q=Math.max(2,Math.round(h*(1-cl((t-.09)/.25))/2)*2);B(g,2,0,cy-(q>>1),w,q);B(g,3,0,cy-1,w,2)}
@@ -128,4 +134,5 @@ const SceneArt=(()=>{
  // Los rayos se pintan con bordes suaves: aquí vuelven a los cuatro tonos.
  return Object.assign(art,{warm});
 })();
+
 

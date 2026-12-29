@@ -60,20 +60,26 @@ const StoryTexts={
  // stay: segundos de más que se queda cada burbuja mientras se juega
  // runs: frases como mucho mientras se juega, en total y por tipo: al aprender, normal y con Oliver · silence: segundos callado entre dos
  // chatty: en las primeras `runs` partidas habla más · novice: hasta qué partida se explican las cosas básicas
- pace:{stay:1.3,stops:{1:2,2:2,3:2,4:3,5:3},first:3,breath:1.6,menu:[5,8],mood:{1:1,2:1.1,3:1.6,4:3,5:1.3,6:2},lulls:3,lull:30,silence:30,
+ pace:{stay:1.3,stops:{1:2,2:2,3:2,4:3,5:3},first:3,breath:1.6,menu:[5,8],mood:{1:1,2:1.45,3:2,4:3,5:1.3,6:2},lulls:3,lull:30,silence:30,
   runs:{first:{all:5,tutorial:3,memory:1,reaction:2,boss:1},normal:{all:3,tutorial:1,memory:1,reaction:1,boss:1},inside:{all:5,memory:3,reaction:1,boss:1}},chatty:{runs:3,k:.65},novice:5,queue:8},
  /* DOS MUNDOS. El real solo existe en las burbujas de Oliver, fuera de la pantalla. Dentro del LCD todo es fantasía medieval:
     ni coches, ni fotos, ni habitaciones, ni consolas, ni imágenes del accidente. Oliver nota parecidos; nunca los explica.
-    ESCENAS TRAS UN JEFE: solo las que hacen falta. e1-e8: vencidos con Eleanor · o1-o8: con Oliver.
+    ESCENAS TRAS UN JEFE: a1-a3: Arthur · t1-t5: Thomas · e1-e8: Eleanor · o1-o8: Oliver. Solo las necesarias.
     art: dibujo (scenes-art.js) · text: lo que dice Oliver, tocando para pasar; [quién, frase] = cuadro dentro de la pantalla. */
  beats:{
+  a1:{art:'pantalla',text:[['abuelo','¡Más viejo que estas piedras y aún doy guerra!'],'Me hace gracia este mago.']},
+  a2:{art:'pantalla',text:[['abuelo','Hasta los valientes tiemblan. ¡Pero la puerta sigue en pie!']]},
+  t1:{art:'pantalla',text:[['padre','¡Muralla de hierro! Bueno… de piedra.'],'Papá también hace esos chistes.']},
+  t3:{art:'pantalla',text:[['padre','Aún resiste la puerta. No voy a dejarla caer.']]},
+  e1:{art:'pantalla',text:[['madre','Respira. Poco a poco, las cosas salen mejor.'],'Mamá siempre me dice eso.']},
   e2:{art:'amuleto',text:['Mamá tiene un colgante parecido.']},
+  e5:{art:'pantalla',text:[['madre','Mientras quede una luz en el castillo, hay esperanza.']]},
   o3:{art:'pantalla',text:[['padre','¡Bien parado, escudero!'],['nene','¿Lo habéis visto?']]},
   o6:{art:'pantalla',text:[['madre','Ya casi no nos necesitas.'],['nene','Sí que os necesito.']]},
-  o8:{art:'olvido',text:[['nene','Ya no quedan monstruos.'],['abuelo','Queda uno.','olvido:mira']]}
+  o8:{art:'olvido',text:[['nene','Ya no quedan monstruos.'],['abuelo','Queda uno.','olvido:mira'],['nene','Esos escudos… son los vuestros.']]}
  },
  // Frases que se dicen justo antes del capítulo si no habían salido.
- clues:{arthur:['m-arthur'],family:['a2-nevaba','a3-detras','a3-jugar'],end:['fin-abuelo','fin-padre','fin-madre']},
+ clues:{arthur:['m-arthur'],family:['a2-nevaba'],end:['fin-abuelo','fin-padre','fin-madre']},
  // Lo que toca hacer. Lo dice el niño en el menú y al empezar cada partida, si no tiene nada nuevo que contar.
  // c: recuerdos del castillo · r: los de Eleanor · n: monstruos que le faltan a Oliver
  aims:{
@@ -107,8 +113,8 @@ const StoryTexts={
 
   // ---- 3. Eleanor. Tres cosas sueltas de un viaje, cada una en su momento y en este orden. ----
   {id:'a2-nevaba',act:3,stop:true,on:['world:enter:3'],text:'Aquel día también nevaba.',pri:8,world:3,hero:'rapid'},
-  {id:'a3-detras',act:[3,4],on:['boss:beat','run:start'],text:'Yo iba sentado detrás.',pri:7,hero:'rapid',where:['play'],after:['a2-nevaba']},
-  {id:'a3-jugar',act:[3,4],on:['run:start','run:lost'],text:'No quería dejar de jugar.',pri:6,hero:'rapid',where:['play','end'],after:['a3-detras']},
+  {id:'a3-detras',act:[3,4],on:['boss:beat','run:start'],text:'Me gustaba mirar por la ventanilla.',pri:7,hero:'rapid',where:['play'],after:['a2-nevaba']},
+  {id:'a3-jugar',act:[3,4],on:['run:start','run:lost'],text:'Siempre pedía una partida más.',pri:6,hero:'rapid',where:['play','end'],after:['a3-detras']},
 
   // ---- 4. Con Eleanor, cuando ya han caído los otros dos. ----
   {id:'a4-perder',act:[3,4],on:['heart:lost'],text:'Esta vez no voy a perder.',pri:5,where:['play']},
@@ -130,23 +136,27 @@ const StoryTexts={
  scenes:{
   // Al encender: boot (la compañía) → splash → menú. La intro sale la primera vez que se pulsa JUGAR.
   boot:[{art:'marca',wait:4.1,chime:2.6,skip:true}],
-  intro:[{art:'negro',say:'A ver si todavía funciona…',id:'t-boot'},
+  intro:[{art:'negro',say:'A ver si todavía funciona…',id:'t-boot'},{say:'Me la regaló el abuelo.',id:'w1-regalo'},
    // El prólogo es del juego, dentro de la pantalla. La sombra no se nombra: se sabrá quién es más adelante.
    {art:'prologo:paz',cap:'Hace mucho, este castillo vivía en paz.'},{art:'prologo:sombra',cap:'Una noche, una sombra tapó la luna.'},{art:'prologo:ocho',cap:'Con ella llegaron ocho monstruos.'},{art:'prologo:mago',cap:'Solo un viejo mago guarda la puerta.'},{cap:'Vence a los ocho. ¡Que no crucen!'},
    {art:'castillo',say:'¡Hala! ¡Un castillo!'},{say:'¿Y esos de ahí abajo?'},{say:'¡Vienen hacia aquí!'}],
   // El Olvido se lleva a los héroes uno a uno: Arthur, Thomas y Eleanor. El que cae ya no se puede elegir.
-  arthur:[{art:'caida:normal',who:'abuelo',say:'Atrás. De este me encargo yo.'},{art:'cae:normal',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'¡No! ¡Levántate!'},{art:'lapidas:1',wait:4.5},{say:'Abuelo…'},{wait:1.8},{say:'¿Por qué está tu lápida aquí?'},{wait:4},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']}],
-  eleanor:[{art:'caida:impact',who:'padre',say:'¡Tú otra vez! ¡Por el viejo mago!'},{art:'cae:impact',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'Otra vez no…'},{art:'heroe:rapid',title:['Nuevo héroe','desbloqueado','{madre}']},{say:'{madre}…'},{say:'Se llama como mamá.'}],
-  family:[{art:'caida:rapid',who:'madre',say:'No tengas miedo.'},{art:'cae:rapid',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'¡Devuélvemelos!'},{art:'lapidas:3',wait:9},{say:'Mamá…'},{say:'Papá…'},{wait:4},{say:'¿Podemos seguir jugando?'}],
+  arthur:[{art:'caida:normal',who:'abuelo',say:'No tocarás este castillo.'},{art:'cae:normal',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'¡No! ¡Levántate!'},{art:'lapidas:1',wait:4.5},{say:'Abuelo…'},{wait:1.8},{say:'¿Por qué está tu lápida aquí?'},{wait:4},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']}],
+  eleanor:[{art:'caida:impact',who:'padre',say:'¡Devuélveme al viejo mago!'},{who:'padre',say:'No pienso dejarlo atrás.'},{art:'cae:impact',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'Otra vez no…'},{art:'heroe:rapid',title:['Nuevo héroe','desbloqueado','{madre}']},{say:'{madre}…'},{say:'Se llama como mamá.'}],
+  family:[{art:'caida:rapid',who:'madre',say:'Aún queda una luz en el castillo.'},{who:'madre',say:'No dejaré que la apagues.'},{art:'cae:rapid',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'¡Devuélvemelos!'},{art:'lapidas:3',wait:9},{say:'Mamá…'},{say:'Papá…'},{wait:4},{say:'¿Podemos seguir jugando?'}],
   oliver:[{art:'nada',wait:1.2},{say:'¿Hay otro personaje?'},{light:true,wait:1.6},{say:'Espera…'},{say:'Ese soy yo.'},{art:'heroe:oliver',title:['Nuevo héroe','desbloqueado','{nene}']}],
-  me:[{art:'nada',say:'Ahora me toca a mí.'},{art:'entra',wait:3.4},{art:'llega',who:'abuelo',say:'Te estábamos esperando.'}],
+  me:[{art:'nada',say:'Ahora me toca a mí.'},{art:'entra',wait:3.4},{art:'llega',who:'abuelo',say:'Te estábamos esperando.'},{who:'nene',say:'Creía que os había perdido.'},{who:'abuelo',say:'Aún nos queda una aventura juntos.'}],
   // El final ocurre en el castillo y bajo el árbol: lo que pasó de verdad solo se oye. Al niño real solo se le ve en el reflejo.
   end:[
    {art:'castillo:paz',wait:3.6},{cap:'El abuelo me regaló esta consola en Navidad.'},{cap:'Al día siguiente nos fuimos todos de viaje. Nevaba mucho.'},
-   {art:'arbol:noche',wait:2.4},{cap:'Mamá me pidió que mirara por la ventana.'},{cap:'Le dije que esperara un poco.'},{cap:'Quería terminar la partida.'},{wait:3},{cap:'Después, ya no pude volver a hablar con ellos.'},{wait:2},
+   {art:'arbol:noche',wait:2.4},{cap:'Mamá me pidió que mirara por la ventana.'},{cap:'Le dije que esperara un poco.'},{cap:'Quería terminar la partida.'},{wait:3},{cap:'Después, ya no pude volver a hablar con ellos.'},{wait:2},{cap:'Durante mucho tiempo pensé en aquel «espera».'},{cap:'Pero lo que pasó no fue por eso.'},
    {art:'muralla',wait:2.4},{cap:'No la había vuelto a encender hasta ahora.'},{cap:'Pensaba que si seguía jugando podríamos estar juntos.'},
-   {art:'arbol:alba',wait:4},{cap:'Ahora sé que no tengo que olvidarlos.'},{wait:1.6},
-   {art:'arbol',who:'abuelo',say:'¿Una última partida?'},{who:'nene',say:'Hoy no, abuelo.'},{art:'arbol:adios',wait:6},
+   {art:'arbol:alba',wait:4},{cap:'Ahora sé que no necesito jugar para recordarlos.'},{wait:1.6},
+   {art:'arbol',who:'nene',say:'Si me voy… ¿desapareceréis?'},
+   {who:'abuelo',say:'¿Y dónde crees que estamos cuando no estás aquí?'},
+   {who:'padre',say:'No hace falta ganar otra partida, campeón.'},
+   {who:'madre',say:'Puedes irte, cariño.'},{who:'madre',say:'Nosotros no nos vamos a ninguna parte.'},
+   {who:'abuelo',say:'¿Una última partida?'},{who:'nene',say:'Hoy no, abuelo.'},{art:'arbol:adios',wait:6},
    {art:'negro',wait:1.8},{art:'fin',wait:6.5},
    // Se apaga la consola: queda el cristal negro, caen las lágrimas y después aparece el reflejo.
    {art:'apaga',mute:true,wait:1.7,fx:[['off',.02]]},{art:'reflejo',wait:15.2,fx:[['tear',1.2],['tear',3],['tear',4.4],['tear',5.3]]},{art:'reflejo',hold:true}]
@@ -370,4 +380,5 @@ const StoryTexts={
   
   ]);
 })();
+
 

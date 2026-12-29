@@ -1,8 +1,16 @@
-# Pocket Siege — V1.34
+# Pocket Siege — V1.35
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.35 · Una familia más cercana
+
+- Historia de la rama `art/prologo-cinematico`: Arthur y Thomas también hablan tras algunos jefes (`a1`, `a2`, `t1`, `t3` en `StoryTexts.beats`) y Eleanor habla más (`e1`, `e5`).
+- Frases nuevas en las tres caídas, en la llegada de Oliver y en la despedida bajo el árbol.
+- Cuando cae un héroe, su escudo sube y la sombra lo absorbe; son los tres que Oliver recupera en el combate final.
+- La partida también se guarda si se cambia de aplicación mientras habla un personaje.
+- Del ojo único se conserva el dibujo de la V1.34.
 
 ## V1.34 · Un solo ojo en todo el juego
 

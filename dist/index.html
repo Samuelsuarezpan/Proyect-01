@@ -235,7 +235,7 @@ const rooms=[
 ];
 // The display font reads best in sentence case.
 const nice=t=>{const q=String(t).toLowerCase(),i=q.search(/[a-záéíóúñ]/);return i<0?q:q.slice(0,i)+q[i].toUpperCase()+q.slice(i+1)};
-const VERSION='V1.34';
+const VERSION='V1.35';
 // Botón provisional «Ver escenas» del menú. No guarda nada. En el enlace público va en false.
 const TRY_END=true;
 const calmMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -990,7 +990,7 @@ function pause(){if(state!=='play')return;state='pause';dragging=false;overlay.c
  Fort.open('pause',{title:'PAUSA',bare:true,html:loadout()+'<button class="fGo" id="go">Seguir</button>'+Fort.options()+Fort.row({id:'guideBtn',icon:'flag',text:'Cómo jugar'})+('<button class="fRow" id="storyBtn" aria-pressed="'+Narrative.on+'">'+Fort.icon('scroll')+'<b>Diálogos</b><em>'+(Narrative.on?'Sí':'No')+'</em></button>')+(Practice.on?Fort.row({id:'foes',icon:'skull',text:'Otro jefe'}):'')+(Coach.pending()&&!Practice.on?'<button class="fBtn wide" id="skipTips">Quitar consejos</button>':'')+'<div class="fGrid two"><button class="fBtn wide" id="restart">Reiniciar</button><button class="fBtn wide" id="quit">Ir al menú</button></div>'});
  const again=()=>{state='play';pause()},on=(id,f)=>{const e=panel.querySelector('#'+id);if(e)e.onclick=f};Fort.bindOptions(again);
  on('go',()=>{state='play';overlay.classList.add('hidden')});on('guideBtn',()=>Coach.guide(again));on('storyBtn',()=>{Narrative.toggle();again()});on('skipTips',()=>{Coach.skip();again()});on('restart',()=>{if(Practice.on)return Practice.again();leave();start()});on('quit',()=>{if(!Practice.on){Progress.deposit();Book.save();Goals.save();Resume.save()}showBoards()});on('foes',Practice.menu)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(['play','talk','upgrade','pause','relic','chest'].includes(state)){Progress.deposit();Book.save();Goals.save();Resume.save()}pause()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(['play','talk','upgrade','pause','relic','chest'].includes(state)||Scene.within){Progress.deposit();Book.save();Goals.save();Resume.save()}pause()}});
 function bomb(){if(special<100||state!=='play'||cannonLevels.wave===0)return;special=0;usedSpecial++;flash=.32;shake=.35;combo('¡NOVA!');for(let e of [...enemies])if(!e.dead){particle(e.x,e.y,'#ffd392',7);if(cannonLevels.frost&&e.type!=='boss')e.frozen=Math.max(e.frozen,2);hurt(e,5.5*Math.pow(damage/3,.82))}sound(100,.07,.35)}
 // Losing a life shoves the whole machine back, and hits every toy for 35% of its health,
 // so the remaining life is a real second chance.
