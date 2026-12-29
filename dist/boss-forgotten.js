@@ -41,15 +41,19 @@ const Forgotten=(()=>{
   for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const X=i*4,Y=j*4,wob=Math.sin(j*.7+t*2)*4+Math.sin(j*.31-t*1.3)*3,d=Math.hypot((X-wob)*(Y>10?.8:1.02),Y*(Y>0?1.1:.98))/R,h=hash(i*31+j*57);if(d>1.12)continue;
    if(d>.78-lost*.4&&hash(i*13+j*7+q)<(d-.7+lost*.35)*2.3)continue;g.fillStyle=T[d>.95?1:h>.93?1:0];R4(x+X*s,y+Y*s,c,c)}
   for(let i=0;i<16;i++){const k=((t*.45+i*.137)%1+1)%1,a=hash(i+3)*2-1;g.fillStyle=T[k>.6?1:0];const z=(k>.7?3:5)*s;R4(x+a*R*.9*s+Math.sin(t+i)*5*s,y-(R*.5+k*R*.9)*s,z,z)}
-  const open=o.open,b=o.blink;for(const d of [-1,1]){g.fillStyle=T[3];const ex=x+d*19*s,ey=y-10*s;if(b)R4(ex-9*s,ey,18*s,3*s);else{R4(ex-9*s,ey-9*s,18*s,18*s);R4(ex-6*s,ey-12*s,12*s,24*s);g.fillStyle=T[0];R4(ex-3*s+(o.look||0)*3*s,ey-4*s,7*s,10*s)}}
-  g.fillStyle=T[3];if(open){R4(x-13*s,y+17*s,26*s,14*s);g.fillStyle=T[0];R4(x-9*s,y+20*s,18*s,8*s)}else for(let i=-3;i<4;i++)R4(x+i*6*s-2*s,y+(i%2?20:23)*s,4*s,4*s);g.restore()}
+  // Un solo ojo, como en las láminas: puntas altas, ceño en el centro y párpado de abajo recto. Al quedar expuesto se abre de par en par.
+  const open=o.open,L=o.look||0,W=open?36:32;g.fillStyle=T[3];
+  for(let i=-W;i<W;i+=2){const k=Math.abs(i+1)/W,up=(open?-3:3)-Math.round(k*8)*2,low=(open?25:17)-Math.round(Math.max(0,k-.4)*(open?35:24))*2;
+   if(o.blink)R4(x+i*s,y+6*s,2*s,4*s);else if(low>up)R4(x+i*s,y+up*s,2*s,(low-up)*s)}
+  if(!o.blink){const z=open?14:8;g.fillStyle=T[0];R4(x+(L*8-z/2)*s,y+(open?4:6)*s,z*s,z*s);if(open){g.fillStyle=T[3];R4(x+(L*8-5)*s,y+6*s,4*s,4*s)}}
+  g.restore()}
  function paint(e){const t=calmMotion?0:time,j=e.hit>.12&&!calmMotion?Math.sin(time*60)*2:0;Pocket.shade(ctx,e.x,e.y+e.r+4,46,canvas.width/W);body(ctx,e.x+j,e.y,t,1,{lost:e.lives>1?0:.35,open:e.open>0,blink:!calmMotion&&time%3.4<.14,look:clamp((gunX-e.x)/120,-1,1)});return true}
  function frameArt(a){const y=a.y+(calmMotion?0:Math.sin(time*3+a.memo)*2);
   // Tres escudos del castillo, con el emblema de cada familiar: estrella, martillo y arco.
   const E=(c,k)=>{for(let i=0;i<34-k*2;i++){const w=Math.round((i<18-k?17:17*Math.sqrt(Math.max(0,1-((i-18+k)/(17-k))**2)))-k);if(w>0)box(c,a.x-w,y-17+k+i,w*2,1)}};E(3,0);E(0,2);E(2,5);
   if(a.memo===0){box(0,a.x-1.5,y-11,3,17);box(0,a.x-8.5,y-4,17,3);box(0,a.x-4,y-6.5,8,8);box(3,a.x-1.5,y-4,3,3)}else if(a.memo===1){box(0,a.x-9,y-10,18,8);box(3,a.x-7,y-8,5,2);box(0,a.x-2,y-2,4,11)}else{box(0,a.x-10,y-3,20,2);box(0,a.x+7,y-5,2,6);for(let i=-8;i<9;i++)box(0,a.x-1+Math.round(Math.sqrt(Math.max(0,81-i*i))*.7)-2,y-2+i,3,1);box(0,a.x-3,y-11,1,18)}
   if(a.hp<a.max)Duel.bar(a,y+19,34);return true}
- function shadeArt(a){const f=calmMotion?0:Math.floor(time*8);for(let i=-3;i<4;i++)for(let j=-3;j<4;j++){if(Math.hypot(i,j)>3.4||Math.hypot(i,j)>2.6&&hash(i*3+j*11+f)<.4)continue;box(0,a.x+i*4-2,a.y+j*4-2,4,4)}box(3,a.x-7,a.y-4,4,6);box(3,a.x+3,a.y-4,4,6);return true}
+ function shadeArt(a){const f=calmMotion?0:Math.floor(time*8);for(let i=-3;i<4;i++)for(let j=-3;j<4;j++){if(Math.hypot(i,j)>3.4||Math.hypot(i,j)>3&&hash(i*3+j*11+f)<.5)continue;box(0,a.x+i*4-2,a.y+j*4-2,5,5)}box(3,a.x-8,a.y-5,3,3);box(3,a.x+5,a.y-5,3,3);box(3,a.x-6,a.y-3,12,3);box(3,a.x-4,a.y,8,3);box(0,a.x-1.5,a.y-1,3,3);return true}
  function under(e,n){if(n===3&&fog>0){const y=e.y-e.r-16;ctx.fillStyle=T[1];for(let q=y;q<FLOOR;q+=8)for(let x=LEFT+((q/8|0)%2)*8;x<RIGHT;x+=16)if(hash(x*.7+(q|0)*.13)<fog*.8)ctx.fillRect(x,q,4,4)}}
  function top(e,n){if(!e.arrived||e.open>0)return;if(n===1)pips(e.x,e.y+e.r+20,3-bits.filter(a=>a.memo!==undefined&&!a.dead).length,3);if(n===2){pips(e.x,e.y+e.r+20,Math.max(0,e.n-1),WAVES);const c=e.zone?.[0].t>0&&e.hole;if(c){const b=calmMotion?0:Math.floor(time*5)%2*4;for(const [w,k] of [[8,0],[4,3]]){ctx.strokeStyle=T[k];ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(c.x-11,DANGER+26+b);ctx.lineTo(c.x,DANGER+16+b);ctx.lineTo(c.x+11,DANGER+26+b);ctx.stroke()}}}if(n===3)pips(e.x,e.y+e.r+20,Math.min(PUSH,Math.floor(e.push)),PUSH)}
  const boss=make({hp:1,say:['¡BUSCA EL HUECO!','¡HAZLO RETROCEDER!'],enter(e,n){fog=0;e.zone=null;e.paint=paint;enter(e,n)},clear,acts:[forget,fear,bye],under,top,

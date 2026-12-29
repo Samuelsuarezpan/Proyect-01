@@ -1,8 +1,13 @@
-# Pocket Siege — V1.33
+# Pocket Siege — V1.34
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.34 · Un solo ojo en todo el juego
+
+- El Olvido tiene un solo ojo también en el combate final, en las escenas en que se lleva a los héroes, en su presentación y en el álbum (`body()` en `boss-forgotten.js`). Parpadea, sigue a Oliver con la mirada y se abre del todo cuando se le puede hacer daño.
+- Las sombras pequeñas que suelta también tienen un solo ojo.
 
 ## V1.33 · El Olvido de un solo ojo
 
