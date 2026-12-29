@@ -41,8 +41,11 @@ const Forgotten=(()=>{
   for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const X=i*4,Y=j*4,wob=Math.sin(j*.7+t*2)*4+Math.sin(j*.31-t*1.3)*3,d=Math.hypot((X-wob)*(Y>10?.8:1.02),Y*(Y>0?1.1:.98))/R,h=hash(i*31+j*57);if(d>1.12)continue;
    if(d>.78-lost*.4&&hash(i*13+j*7+q)<(d-.7+lost*.35)*2.3)continue;g.fillStyle=T[d>.95?1:h>.93?1:0];R4(x+X*s,y+Y*s,c,c)}
   for(let i=0;i<16;i++){const k=((t*.45+i*.137)%1+1)%1,a=hash(i+3)*2-1;g.fillStyle=T[k>.6?1:0];const z=(k>.7?3:5)*s;R4(x+a*R*.9*s+Math.sin(t+i)*5*s,y-(R*.5+k*R*.9)*s,z,z)}
-  const open=o.open,b=o.blink;for(const d of [-1,1]){g.fillStyle=T[3];const ex=x+d*19*s,ey=y-10*s;if(b)R4(ex-9*s,ey,18*s,3*s);else{R4(ex-9*s,ey-9*s,18*s,18*s);R4(ex-6*s,ey-12*s,12*s,24*s);g.fillStyle=T[0];R4(ex-3*s+(o.look||0)*3*s,ey-4*s,7*s,10*s)}}
-  g.fillStyle=T[3];if(open){R4(x-13*s,y+17*s,26*s,14*s);g.fillStyle=T[0];R4(x-9*s,y+20*s,18*s,8*s)}else for(let i=-3;i<4;i++)R4(x+i*6*s-2*s,y+(i%2?20:23)*s,4*s,4*s);g.restore()}
+  // Ojo único angular, según la ilustración aprobada. Sin boca: al quedar vulnerable, el ojo se abre más.
+  const open=o.open,b=o.blink;g.fillStyle=T[3];
+  for(let i=-7;i<=7;i++){const u=Math.abs(i)/7,top=Math.round((-4-18*u)/4)*4,bottom=Math.round(((open?28:18)-(open?49:39)*u)/4)*4;
+   R4(x+(i*4-2)*s,y+top*s,4*s,(b?3:Math.max(3,bottom-top))*s)}
+  if(!b){g.fillStyle=T[0];const p=open?10:8;R4(x+((o.look||0)*3-p/2)*s,y+(open?5:2)*s,p*s,p*s)}g.restore()}
  function paint(e){const t=calmMotion?0:time,j=e.hit>.12&&!calmMotion?Math.sin(time*60)*2:0;Pocket.shade(ctx,e.x,e.y+e.r+4,46,canvas.width/W);body(ctx,e.x+j,e.y,t,1,{lost:e.lives>1?0:.35,open:e.open>0,blink:!calmMotion&&time%3.4<.14,look:clamp((gunX-e.x)/120,-1,1)});return true}
  function frameArt(a){const y=a.y+(calmMotion?0:Math.sin(time*3+a.memo)*2);
   // Tres escudos del castillo, con el emblema de cada familiar: estrella, martillo y arco.
@@ -58,3 +61,4 @@ const Forgotten=(()=>{
    // Figura para menús, tumbas y la derrota.
    figure(g,x,feet,n=0,s=.8){body(g,Math.round(x),Math.round(feet-50*s),calmMotion?0:n/12,s,{});return true}}});
  return boss})();
+
