@@ -102,7 +102,8 @@ const Narrative=(()=>{
  // --- Burbuja ---
  /* Sobre la carcasa y la franja vacía de debajo del campo: grande, sin tapar el combate. Las que paran ocupan todo el ancho;
     las demás dejan libre el botón rojo. En los menús no se mete en la pantalla. */
- function place(){if(!box||!now)return;box.classList.toggle('above',!!now.up&&!(now.in&&now.stop));if(now.up&&!now.stop)return above();if(now.in)return inside();box.classList.remove('lcd');const c=canvas.getBoundingClientRect(),g=game.getBoundingClientRect(),u=c.width/W,b=powerButton(),big=now.stop,strip=state==='play'||big;
+ // La familia al perder también va arriba: abajo taparía los botones de la tumba.
+ function place(){if(!box||!now)return;const top_=now.up||now.in&&now.at==='end';box.classList.toggle('above',!!top_&&!(now.in&&now.stop));if(top_&&!now.stop)return above();if(now.in)return inside();box.classList.remove('lcd');const c=canvas.getBoundingClientRect(),g=game.getBoundingClientRect(),u=c.width/W,b=powerButton(),big=now.stop,strip=state==='play'||big;
   const x=c.left-g.left+(big?2:0),top=now.up?4:c.top-g.top+(FLOOR+(strip?5:49))*u,right=big?c.right-g.left-2:x+(b.x-b.r-18)*u,room=now.up?c.top-g.top+DANGER*u:g.height-top-(big?16:14);
   let f=big?clamp(g.width*.078,21,46):clamp(g.width*.062,17,36);box.style.left=x+'px';box.style.maxWidth=right-x+'px';box.style.width=big?right-x+'px':'';box.style.minHeight=big?Math.floor(Math.min(room-2,f*3.4))+'px':'';
   do{box.style.fontSize=f+'px';f-=.5}while((box.offsetHeight>room||box.scrollWidth>box.clientWidth+1)&&f>=11);

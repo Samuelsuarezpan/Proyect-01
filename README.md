@@ -1,8 +1,14 @@
-# Pocket Siege — V1.35
+# Pocket Siege — V1.36
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.36 · Las voces de Thomas y Eleanor
+
+- Historia de la rama `story/voices-thomas-eleanor`: cada uno hace una promesa al desbloquearse y tiene 20 frases propias mientras juega (`th-v-*` y `el-v-*` en `story-texts.js`). Salen en la franja de encima de la pantalla.
+- Con ellos caben hasta seis frases por partida (`pace.runs.parents`), con 22 segundos de silencio entre dos; con jefes, unos 7.
+- La frase de la derrota también sale arriba, para no tapar los botones de la tumba.
 
 ## V1.35 · Una familia más cercana
 

@@ -35,7 +35,7 @@ const Scene=(()=>{
  function fade(then){play([{art:'cierra',wait:2.4}],then)}
  // Recuerdos: volver a ver lo descubierto.
  function album(back){state='menu';Narrative.visit('album');Fort.open('album',{title:'RECUERDOS',back,html:Saga.album().map(([id,name])=>'<button class="fRow" data-scene="'+id+'">'+Fort.icon(({intro:'home',arthur:'ghost',eleanor:'ghost',family:'ghost',end:'home'})[id])+'<b class="slim">'+name+'</b>'+Fort.bit('right',2)+'</button>').join('')});
-  panel.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{const id=b.dataset.scene;play(StoryTexts.scenes[id].filter(s=>!/^heroe/.test(s.art||'')),()=>album(back),{song:Saga.songs[id]||null})})}
+  panel.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{const id=b.dataset.scene;play(StoryTexts.scenes[id].filter(s=>!/^heroe/.test(s.art||'')&&!/-arrival$/.test(s.id||'')),()=>album(back),{song:Saga.songs[id]||null})})}
  // PROVISIONAL (TRY_END en index.html): ver las escenas nuevas sin jugar. No guarda nada.
  function preview(back){const S=StoryTexts.scenes,only=(...ids)=>ids.flatMap(id=>S[id]).map(({id,beat,light,...s})=>s),list=[['Prólogo','intro',()=>only('intro')],['Cae Arthur','arthur',()=>only('arthur')],['Cae Thomas','eleanor',()=>only('eleanor')],['Cae Eleanor','family',()=>only('family')],['Final','end',()=>[...StoryTexts.beats.o8.text.map(([who,say,art])=>({art:art||'olvido',who,say})),...only('end')]]];
   state='menu';for(const h of ['normal','rapid','impact'])window.SiegeMotion?.warm(h);Fort.open('album',{title:'ESCENAS',back,html:list.map(([name],i)=>'<button class="fRow" data-scene="'+i+'">'+Fort.icon(i&&i<4?'ghost':'home')+'<b class="slim">'+name+'</b>'+Fort.bit('right',2)+'</button>').join('')});

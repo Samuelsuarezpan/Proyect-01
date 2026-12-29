@@ -108,7 +108,7 @@ const StoryTexts={
 
   // Las promesas se oyen al desbloquear al héroe; run:start es el respaldo para partidas guardadas anteriores.
   {id:'thomas-arrival',cat:'reaction',act:[2,6],hero:'impact',kind:'in',who:'padre',on:['run:start'],text:'He venido a salvar este castillo. Pase lo que pase.',once:true,free:true,rank:3.8,pri:9,wait:18},
-  {id:'eleanor-arrival',cat:'reaction',act:[3,6],hero:'rapid',kind:'in',who:'madre',on:['run:start'],text:'Salvaré este castillo. Pase lo que pase, no me rendiré.',once:true,free:true,rank:3.8,pri:9,wait:18},
+  {id:'eleanor-arrival',cat:'reaction',act:[3,6],hero:'rapid',kind:'in',who:'madre',on:['run:start'],text:'Salvaré este castillo. No me rendiré.',once:true,free:true,rank:3.8,pri:9,wait:18},
 
   // ---- 2. Thomas, ya sin Arthur. Vuelven las bromas. «Hola, abuelo» es de después del final, al volver a elegirlo. ----
   {id:'a2-hola',act:6,on:['run:start'],text:'Hola, abuelo.',pri:8,hero:'normal'},
@@ -337,7 +337,7 @@ const StoryTexts={
  // ---- Thomas y Eleanor: voces propias dentro del mundo fantástico, también al rejugar después del final. ----
  // Reacciones cortas, ligadas a lo que acaba de suceder; no bloquean los controles.
  pack({cat:'reaction',act:[2,6],hero:'impact',kind:'in',who:'padre',group:'voice-thomas',calm:12,cool:110,rest:1,max:4,free:true,wait:7,rank:1.8,pri:7,duel:true},[
-  ['th-v-ready','run:start','¡El castillo sigue en pie. Vamos al lío!'],
+  ['th-v-ready','run:start','¡El castillo sigue en pie! Vamos al lío.'],
   ['th-v-start2','run:again','¡Otra ronda! Esta vez no pasarán.'],
   ['th-v-horde','horde','¡Que vengan! Mi martillo no sabe rendirse.'],
   ['th-v-door','door','¡Por aquí no pasa ni una mosca!'],
