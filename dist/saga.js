@@ -30,7 +30,8 @@ const Saga=(()=>{
  const wanted=k=>count()<8?!has(k):['rapid','oliver'].includes(starter)?!has(k,starter):true;
  // --- Capítulos ---
  const chapters=[
-  ['intro',()=>!Narrative.runs&&!count()],
+  // Con red muy lenta la primera partida puede empezar sin el arte: el prólogo sale entonces en la siguiente.
+  ['intro',()=>Narrative.runs<3&&!count()],
   ['end',()=>done.won],
   ['arthur',()=>count()>=3],
   ['eleanor',()=>done.arthur&&count()>=8],

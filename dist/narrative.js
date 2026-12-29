@@ -105,7 +105,7 @@ const Narrative=(()=>{
  // Los héroes también hablan arriba: abajo taparían a los enemigos al jugar y los botones de la tumba al perder.
  function place(){if(!box||!now)return;const top_=now.up||now.in&&['play','end'].includes(now.at);box.classList.toggle('above',!!top_&&!(now.in&&now.stop));if(top_&&!now.stop)return above();if(now.in)return inside();box.classList.remove('lcd');const c=canvas.getBoundingClientRect(),g=game.getBoundingClientRect(),u=c.width/W,b=powerButton(),big=now.stop,strip=state==='play'||big;
   const x=c.left-g.left+(big?2:0),top=now.up?4:c.top-g.top+(FLOOR+(strip?5:49))*u,right=big?c.right-g.left-2:x+(b.x-b.r-18)*u,room=now.up?c.top-g.top+DANGER*u:g.height-top-(big?16:14);
-  let f=big?clamp(g.width*.078,21,46):clamp(g.width*.062,17,36);box.style.left=x+'px';box.style.maxWidth=right-x+'px';box.style.width=big?right-x+'px':'';box.style.minHeight=big?Math.floor(Math.min(room-2,f*3.4))+'px':'';
+  let f=big?clamp(g.width*.078,21,46):clamp(g.width*.062,17,36);box.style.left=x+'px';box.style.maxWidth=right-x+'px';box.style.width=big?right-x+'px':'';box.style.minHeight=big?Math.floor(Math.min(room,f*3.4))+'px':'';
   do{box.style.fontSize=f+'px';f-=.5}while((box.offsetHeight>room||box.scrollWidth>box.clientWidth+1)&&f>=11);
   box.style.top=Math.round(top+Math.max(0,(room-box.offsetHeight)*(now.up?0:big?.5:strip?0:.5)))+'px'}
  /* Jugando se habla en la franja de encima de la pantalla: ahí no llega el dedo ni tapa el juego. Dos líneas como mucho; la
@@ -138,7 +138,7 @@ const Narrative=(()=>{
  function make(){if(!box){box=document.createElement('div');box.id='story';box.setAttribute('role','status');game.append(box)}}
  // Burbuja de las escenas (scenes.js): sin reloj ni cola.
  // `aside`: se dice sola, sin flecha de seguir.
- function bubble(t,slow=false,aside=false){make();box.classList.toggle('aside',aside);hot=null;if(now&&!now.scene&&now.real>.8)close(true);veil?.classList.remove('on');if(!t){if(now?.scene)now=null;clearInterval(typing);box.classList.remove('on','stop');return}now={id:null,scene:true,stop:true,pages:[t],real:0,t:0,ms:9e9,at:state,slow};box.classList.add('stop','on');put(t)}
+ function bubble(t,slow=false,aside=false){make();if(t)box.classList.toggle('aside',aside);hot=null;if(now&&!now.scene&&now.real>.8)close(true);veil?.classList.remove('on');if(!t){if(now?.scene)now=null;clearInterval(typing);/* 'stop' se queda: si se quita ahora, encoge de golpe mientras se desvanece. */box.classList.remove('on');return}now={id:null,scene:true,stop:true,pages:[t],real:0,t:0,ms:9e9,at:state,slow};box.classList.add('stop','on');put(t)}
  function open(l,stop=!!l.stop){make();
   const pages=[].concat(l.text).map(q=>Array.isArray(q)?q:say(q)),t=pages[0],str=Array.isArray(t)?say(t[1]):t,step=l.on?.find(k=>k.startsWith('coach:show:'));
   const ms=Math.max(l.ms||clamp((live(l)?1.5:1.8)+str.length*.06,live(l)?2.2:2.8,6.5),StoryTiming.timeline(str,!!l.slow,stop).duration+1.4);

@@ -75,7 +75,7 @@ const StoryTexts={
   e2:{art:'amuleto',text:['Ese colgante se parece al de mamá.']},
   e5:{art:'pantalla',text:[['madre','Mientras quede una luz en el castillo, hay esperanza.']]},
   o3:{art:'pantalla',text:[['padre','¡Bien parado, escudero!'],'Eso es justo lo que diría papá.']},
-  o6:{art:'pantalla',text:[['madre','El escudero ya sabe defender la muralla.'],'Qué extraño… Antes no podía llegar tan lejos.']},
+  o6:{art:'pantalla',text:[['madre','El escudero ya sabe defender la muralla.'],'No quiero que se acabe.']},
   o8:{art:'olvido',text:['Nunca había llegado tan lejos… ¿Qué es eso?',['abuelo','Queda una última amenaza.','olvido:mira'],'Esos escudos… los reconozco.']}
  },
  // Frases que se dicen justo antes del capítulo si no habían salido.
@@ -129,7 +129,7 @@ const StoryTexts={
   {id:'a5-cripta',act:5,kind:'in',who:'padre',on:['world:enter:1'],text:'Está oscuro, pero vamos contigo.',world:1,pri:7},
   {id:'a5-volcan',act:5,kind:'in',who:'madre',on:['world:enter:2'],text:'Cuidado, cariño. Quema.',world:2,pri:7},
   {id:'a5-cumbre',act:5,kind:'out',on:['world:enter:3'],text:'Otra vez la nieve.',world:3,pri:7},
-  {id:'a5-olvidar',act:5,kind:'out',stop:true,slow:true,on:[],text:['¿Qué es eso…?','No. Esta vez voy a llegar hasta el final.']},
+  {id:'a5-olvidar',act:5,kind:'out',stop:true,slow:true,on:[],text:'No. Esta vez voy a llegar hasta el final.'},
   // Durante el combate contra The Forgotten.
   {id:'fin-abuelo',act:5,kind:'in',who:'abuelo',stop:true,on:[],slow:true,text:'Los valientes también tienen miedo.'},
   {id:'fin-padre',act:5,kind:'in',who:'padre',stop:true,on:[],slow:true,text:'Si te caes, puedes volver a levantarte.'},
@@ -153,7 +153,7 @@ const StoryTexts={
   me:[{art:'nada',say:'Voy a intentarlo con el escudero.'},{art:'entra',wait:3.4},{art:'llega',who:'abuelo',say:'Te estábamos esperando, escudero.'},{say:'Es extraño… Casi parece que los oigo.',slow:true},{who:'abuelo',say:'Aún queda una aventura por terminar.'}],
   // El accidente y la aceptación se cuentan desde la carcasa; nunca se representan dentro del castillo.
   end:[
-   {art:'castillo:paz',wait:3.6},{say:'El abuelo me regaló esta consola en Navidad.',slow:true},{say:'Al día siguiente nos fuimos todos de viaje.',slow:true},
+   {art:'castillo:paz',wait:3.6},{say:'Jugaba a todas horas con esta consola.',slow:true},{say:'Aquella Navidad nos fuimos todos de viaje.',slow:true},
    {art:'arbol:noche',wait:2.4},{say:'Nevaba mucho.',slow:true},{say:'Mamá me pidió que mirara por la ventana.',slow:true},{say:'Le dije que esperara un poco.',slow:true},{say:'Quería terminar la partida.',slow:true},{wait:2.8},{say:'Entonces… ocurrió el accidente.',slow:true},{wait:2.5},{say:'Perdí a papá, a mamá y al abuelo.',slow:true},{wait:3},{say:'Durante mucho tiempo pensé en aquel «espera».',slow:true},{say:'Si hubiera dejado de jugar…',slow:true},{wait:2},{say:'Pero no fue culpa mía.',slow:true},
    {art:'muralla',wait:2.4},{say:'No había vuelto a encenderla hasta hoy.',slow:true},{say:'Me daba miedo recordar aquel día.',slow:true},{say:'También tenía miedo de olvidarlos.',slow:true},
    {art:'arbol:alba',wait:3.2},{say:'Hoy me he acordado de otras cosas.',slow:true},{say:'De sus risas. De cómo me cuidaban.',slow:true},{wait:1.6},

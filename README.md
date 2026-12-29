@@ -1,8 +1,15 @@
-# Pocket Siege — V1.40
+# Pocket Siege — V1.41
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.41 · Repaso de coherencia
+
+- Oliver tenía la consola de antes: el viaje fue «aquella Navidad», no el día después del regalo. Así encaja con todo lo que recuerda del juego.
+- Fuera frases repetidas antes del jefe secreto.
+- Sin parpadeo al pasar diálogos: fuera el destello táctil de Safari y el salto del bocadillo al cerrarse.
+- Con conexión muy lenta el prólogo ya no se pierde: sale en la partida siguiente.
 
 ## V1.40 · Oliver se desbloquea tras las tumbas
 
