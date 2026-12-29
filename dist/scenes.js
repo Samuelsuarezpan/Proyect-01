@@ -34,7 +34,9 @@ const Scene=(()=>{
  let timer=0,bells=[];
  function tap(){if(!on||!step)return;if(step.wait&&!step.say){/* Un toque mientras baja el rótulo no lo salta: da permiso al móvil para que suene al llegar. */if((step.skip||Saga.done.end)&&ready()&&(calmMotion||now()-born>=(step.chime||0)+.25))go();return}if(!ready())return;const t=step.cap||step.who&&step.who!=='nene'&&step.say;if(t&&shown<say(t).length){forced=true;readAt=now();return}if(outside()&&Narrative.finish())return;if(!settled())return;go()}
  function play(steps,end,o={}){build();if(on)return;SceneArt.warm();on=true;list=steps;n=-1;done=end;artBorn=0;art='negro';song=o.song??null;back=state;state='scene';if(back==='play')Chip.soft(true);view.classList.add('on');root.classList.add('on');go()}
- function finish(){on=false;clearTimeout(timer);bells.forEach(clearTimeout);cancelAnimationFrame(raf);raf=0;Narrative.bubble(null);root.classList.remove('on');root.blur();view.classList.remove('on');dragging=false;dragId=null;state=['end','play'].includes(back)?back:'menu';Chip.soft(false);const f=done;done=null;step=null;f?.()}
+ // El toque que cierra la escena no debe pulsar lo que aparece debajo.
+ let closed=-9;window.addEventListener('click',e=>{if(e.detail&&now()-closed<.35){e.preventDefault();e.stopPropagation()}},true);
+ function finish(){on=false;closed=now();clearTimeout(timer);bells.forEach(clearTimeout);cancelAnimationFrame(raf);raf=0;Narrative.bubble(null);root.classList.remove('on');root.blur();view.classList.remove('on');dragging=false;dragId=null;state=['end','play'].includes(back)?back:'menu';Chip.soft(false);const f=done;done=null;step=null;f?.()}
  // Fundido a negro al acabar la partida final.
  function fade(then){play([{art:'cierra',wait:2.4}],then)}
  // Recuerdos: volver a ver lo descubierto.
@@ -42,7 +44,8 @@ const Scene=(()=>{
   panel.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{const id=b.dataset.scene;const S=StoryTexts.scenes[id],h=S.findIndex(s=>/^heroe/.test(s.art||''));play(h<0?S:S.slice(0,h),()=>album(back),{song:Saga.songs[id]||null})})}
  // PROVISIONAL (TRY_END en index.html): ver las escenas nuevas sin jugar. No guarda nada.
  function preview(back){const S=StoryTexts.scenes,only=(...ids)=>ids.flatMap(id=>S[id]).map(({id,beat,...s})=>s),list=[['Prólogo','intro',()=>only('intro')],['Cae Arthur','arthur',()=>only('arthur')],['Cae Thomas','eleanor',()=>only('eleanor')],['Cae Eleanor','family',()=>only('family','oliver')],['Final','end',()=>[...Saga.steps('o8').map(({beat,...s})=>s),...only('end')]]];
-  state='menu';for(const h of ['normal','rapid','impact'])window.SiegeMotion?.warm(h);Fort.open('album',{title:'ESCENAS',back,html:list.map(([name],i)=>'<button class="fRow" data-scene="'+i+'">'+Fort.icon(i&&i<4?'ghost':'home')+'<b class="slim">'+name+'</b>'+Fort.bit('right',2)+'</button>').join('')});
+  state='menu';for(const h of ['normal','rapid','impact'])window.SiegeMotion?.warm(h);Fort.open('album',{title:'ESCENAS',back,html:list.map(([name],i)=>'<button class="fRow" data-scene="'+i+'">'+Fort.icon(i&&i<4?'ghost':'home')+'<b class="slim">'+name+'</b>'+Fort.bit('right',2)+'</button>').join('')+'<h3>Llega el Olvido</h3>'+[['normal','Con Arthur'],['impact','Con Thomas'],['rapid','Con Eleanor']].map(([id,name])=>'<button class="fRow" data-doom="'+id+'">'+Fort.icon('skull')+'<b class="slim">'+name+'</b>'+Fort.bit('right',2)+'</button>').join('')});
+  panel.querySelectorAll('[data-doom]').forEach(b=>b.onclick=()=>{Fort.tick();Practice.doom(b.dataset.doom)});
   panel.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{Fort.tick();const [,id,steps]=list[b.dataset.scene];play(steps(),()=>preview(back),{song:Saga.songs[id]||null})})}
  window.addEventListener('resize',()=>{if(on)setTimeout(()=>{if(on)fit()},60)});
  return {play,fade,album,preview,tap,lines,get on(){return on},get song(){return song},get within(){return on&&back==='play'},get art(){return art},get step(){return step},get size(){return [W,H]}};

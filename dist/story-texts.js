@@ -86,6 +86,7 @@ const StoryTexts={
   start:'A ver si consigo llegar al primer jefe.',
   1:'Llevo {c} de 8 jefes. A ver hasta dónde llego.',
   2:'Llevo {c} de 8 jefes. A ver hasta dónde llego.',
+  all:'Ya los he vencido a todos. ¿Qué habrá más allá?',
   mom:'Voy a probar con {madre}.',
   3:'Con {madre} llevo {r} de 8.',
   4:'{r} de 8. Una más.',

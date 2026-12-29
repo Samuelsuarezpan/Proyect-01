@@ -13,7 +13,7 @@ const Depart=(()=>{
  const reach=h=>Math.max(far[h]||0,...Saga.FOES.map(k=>Saga.has(k,h)?Practice.list.find(q=>q[0]===k)[2]:0));
  function visit(n){n=Math.min(3,n);if(Practice.on||!WHO.includes(starter)||n<=(far[starter]||0))return;far[starter]=n;try{localStorage.setItem(KEY,JSON.stringify(far))}catch{}}
  // Antes de empezar: devuelve true si hay que preguntar.
- function ask(next){if(chosen!==null||Practice.queued||!WHO.includes(starter)||Saga.count(starter)>=8)return false;const last=reach(starter);if(!last)return false;show(last,next);return true}
+ function ask(next){if(chosen!==null||Practice.queued||!WHO.includes(starter)||starter==='oliver'&&Saga.count(starter)>=8)return false;const last=reach(starter);if(!last)return false;show(last,next);return true}
  function show(last,next){state='menu';overlay.classList.remove('hidden');
   const gone=i=>foes(i).filter(k=>!Saga.has(k,starter)).map(k=>Practice.list.find(q=>q[0]===k)[1]),all=Array.from({length:last+1},(_,i)=>last-i),top=all.find(i=>gone(i).length)??last;
   const row=i=>{const g=gone(i);return '<button class="fRow dWorld'+(i===top?' on':'')+'" data-room="'+i+'"><span><b>'+NAMES[i]+'</b><small>'+(g.length?(g.length>1?'Faltan ':'Falta ')+g.join(' y '):'Completo')+'</small></span>'+foes(i).map(k=>Fort.icon(Saga.has(k,starter)?'trophy':'skull',{small:true})).join('')+Fort.bit('right')+'</button>'};

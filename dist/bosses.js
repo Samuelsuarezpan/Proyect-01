@@ -5,7 +5,7 @@ const Bosses=(()=>{
  const R=50,INTRO=3.7,ART={frost:0,tar:1,breaker:2,split:3,tree:4,lich:5,lava:6,yeti:7},HOME=[['tar','tree'],['split','lich'],['breaker','lava'],['frost','yeti']];
  const info={frost:['Golpea la boca','cuando la abra'],tar:['Cuidado con su sombra','y pégale al caer'],breaker:['Que se estrelle','contra el escudo'],split:['Rompe sus huevos','y no te enredes'],tree:['Acierta sus runas','y huye de las raíces'],lich:['No pierdas de vista','al verdadero'],lava:['Golpes seguidos','para partir su coraza'],yeti:['Rompe la bola','antes de que la lance'],forgotten:['Quiere que lo olvides','todo']};
  const api={intro:0,who:null,lift:e=>lift(e)};
- const solo={tar:SlimeKing,tree:OldTree,split:SpiderQueen,lich:LichKing,breaker:Minotaur,lava:LavaGiant,frost:IceDragon,yeti:SnowYeti,forgotten:Forgotten},own=e=>solo[e.bossKind];
+ const solo={tar:SlimeKing,tree:OldTree,split:SpiderQueen,lich:LichKing,breaker:Minotaur,lava:LavaGiant,frost:IceDragon,yeti:SnowYeti,forgotten:Forgotten},own=e=>e.doom?Doom:solo[e.bossKind];
  const minions=e=>enemies.filter(a=>!a.dead&&a.owner===e);
  const isOpen=e=>own(e).open(e);
  function setup(e){Object.assign(e,{r:R,open:0,step:2.6,mode:'walk',low:1,gulp:0,back:0,rise:0,clink:0,grace:0,lives:3,armorSegments:0});own(e).setup(e);hurt0=Wound.count;api.intro=INTRO;api.who=e;beats=0;dragging=false;dragId=null}
@@ -69,7 +69,7 @@ const Bosses=(()=>{
   if(q>.12&&q<.2&&!calmMotion)box(X,Y,w*px,h*px,lo);
   const y=Y+(h+14)*px,slide=calmMotion?0:Math.max(0,1-(q-.25)*7)*420;
   if(q>.25||calmMotion){box(9-slide,y,402,34,lo);txt(bossSpecs[e.bossKind].name.toLowerCase().replace(/(^| )./g,c=>c.toUpperCase()).replace(' De ',' de '),cx-slide,y+17,24,dk,'center',900)}
-  if(q>.6||calmMotion)info[e.bossKind].forEach((t,i)=>txt(t,cx,y+50+i*19*Math.max(1,px*.9),13,lo,'center',800));
+  if(q>.6||calmMotion)(e.doom?['Nadie ha podido','nunca con él']:info[e.bossKind]).forEach((t,i)=>txt(t,cx,y+50+i*19*Math.max(1,px*.9),13,lo,'center',800));
   ctx.restore()}
  // Bordes de la arena marcados mientras dura el combate.
  function arena(){if(!enemies.some(e=>e.type==='boss'&&!e.dead))return;const a=calmMotion?0:time*14%24;ctx.save();ctx.beginPath();ctx.rect(LEFT-3,DANGER,10,FLOOR-DANGER);ctx.rect(RIGHT-7,DANGER,10,FLOOR-DANGER);ctx.clip();ctx.fillStyle=Pocket.on?'#35603b':'#c8283c';for(let y=DANGER-24+a;y<FLOOR+24;y+=24)for(const x of [LEFT-3,RIGHT-7]){ctx.beginPath();ctx.moveTo(x,y+10);ctx.lineTo(x+10,y);ctx.lineTo(x+10,y+11);ctx.lineTo(x,y+21);ctx.fill()}ctx.restore()}

@@ -1,8 +1,15 @@
-# Pocket Siege — V1.41
+# Pocket Siege — V1.42
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.42 · El Olvido llega jugando
+
+- Tras vencer al jefe del mundo 4 con Arthur, del 6 con Thomas y del 8 con Eleanor, el tablero se vacía y llega The Forgotten (`doom.js`). Nada le hace daño y el hueco de cada oleada se estrecha hasta desaparecer. Al perder el último corazón sigue la escena de la caída.
+- Sustituye a la regla anterior (3 y 8 jefes en total, en una escena entre partidas). Las partidas guardadas conservan a los héroes ya desbloqueados. Si se cierra el juego a mitad, al volver llega otra vez; si ya había caído, sale la escena.
+- **Ver escenas › Llega el Olvido** (provisional): probarlo con cada héroe sin guardar nada.
+- El toque que cierra una escena ya no pulsa el botón que aparece debajo.
 
 ## V1.41 · Repaso de coherencia
 

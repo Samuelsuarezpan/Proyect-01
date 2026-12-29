@@ -58,7 +58,7 @@ const Forgotten=(()=>{
  function top(e,n){if(!e.arrived||e.open>0)return;if(n===1)pips(e.x,e.y+e.r+20,3-bits.filter(a=>a.memo!==undefined&&!a.dead).length,3);if(n===2){pips(e.x,e.y+e.r+20,Math.max(0,e.n-1),WAVES);const c=e.zone?.[0].t>0&&e.hole;if(c){const b=calmMotion?0:Math.floor(time*5)%2*4;for(const [w,k] of [[8,0],[4,3]]){ctx.strokeStyle=T[k];ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(c.x-11,DANGER+26+b);ctx.lineTo(c.x,DANGER+16+b);ctx.lineTo(c.x+11,DANGER+26+b);ctx.stroke()}}}if(n===3)pips(e.x,e.y+e.r+20,Math.min(PUSH,Math.floor(e.push)),PUSH)}
  const boss=make({hp:1,say:['¡BUSCA EL HUECO!','¡HAZLO RETROCEDER!'],enter(e,n){fog=0;e.zone=null;e.paint=paint;enter(e,n)},clear,acts:[forget,fear,bye],under,top,
   hit(e,n){if(n===2)e.gap+=9;if(n===3)back(e,1)},aims:(e,n)=>n===1?[bits.find(a=>a.climb)||bits[0]||e]:[e],
-  extra:{get bits(){return bits},get kin(){return kin},WAVES,PUSH,body,
+  extra:{paint,shade:shadeArt,get bits(){return bits},get kin(){return kin},WAVES,PUSH,body,
    // Figura para menús, tumbas y la derrota.
    figure(g,x,feet,n=0,s=.8){body(g,Math.round(x),Math.round(feet-50*s),calmMotion?0:n/12,s,{});return true}}});
  return boss})();
