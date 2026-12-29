@@ -61,7 +61,7 @@ const StoryTexts={
  // runs: frases como mucho mientras se juega, en total y por tipo: al aprender, normal y con Oliver · silence: segundos callado entre dos
  // chatty: en las primeras `runs` partidas habla más · novice: hasta qué partida se explican las cosas básicas
  pace:{stay:1.3,stops:{1:2,2:2,3:2,4:3,5:3},first:3,breath:1.6,menu:[5,8],mood:{1:1,2:1.45,3:2,4:3,5:1.3,6:2},lulls:3,lull:30,silence:30,
-  runs:{first:{all:5,tutorial:3,memory:1,reaction:2,boss:1},normal:{all:3,tutorial:1,memory:1,reaction:1,boss:1},inside:{all:5,memory:3,reaction:1,boss:1}},chatty:{runs:3,k:.65},novice:5,queue:8},
+  runs:{first:{all:5,tutorial:3,memory:1,reaction:2,boss:1},normal:{all:3,tutorial:1,memory:1,reaction:1,boss:1},parents:{all:6,tutorial:1,memory:1,reaction:4,boss:2,silence:22},inside:{all:5,memory:3,reaction:1,boss:1}},chatty:{runs:3,k:.65},novice:5,queue:8},
  /* DOS MUNDOS. El real solo existe en las burbujas de Oliver, fuera de la pantalla. Dentro del LCD todo es fantasía medieval:
     ni coches, ni fotos, ni habitaciones, ni consolas, ni imágenes del accidente. Oliver nota parecidos; nunca los explica.
     ESCENAS TRAS UN JEFE: a1-a3: Arthur · t1-t5: Thomas · e1-e8: Eleanor · o1-o8: Oliver. Solo las necesarias.
@@ -106,6 +106,10 @@ const StoryTexts={
   {id:'b-frost',act:1,must:true,now:true,on:['boss:new:frost'],text:'¡Un dragón! Me recuerda a una historia.',pri:9},
   {id:'b-yeti',act:1,must:true,now:true,on:['boss:new:yeti'],text:'¡Un monstruo de nieve!',pri:9},
 
+  // Las promesas se oyen al desbloquear al héroe; run:start es el respaldo para partidas guardadas anteriores.
+  {id:'thomas-arrival',cat:'reaction',act:[2,6],hero:'impact',kind:'in',who:'padre',on:['run:start'],text:'He venido a salvar este castillo. Pase lo que pase.',once:true,free:true,rank:3.8,pri:9,wait:18},
+  {id:'eleanor-arrival',cat:'reaction',act:[3,6],hero:'rapid',kind:'in',who:'madre',on:['run:start'],text:'Salvaré este castillo. Pase lo que pase, no me rendiré.',once:true,free:true,rank:3.8,pri:9,wait:18},
+
   // ---- 2. Thomas, ya sin Arthur. Vuelven las bromas. «Hola, abuelo» es de después del final, al volver a elegirlo. ----
   {id:'a2-hola',act:6,on:['run:start'],text:'Hola, abuelo.',pri:8,hero:'normal'},
   {id:'a2-papa',act:2,on:['power:cast:impact','boss:beat'],text:'Papá tiene un martillo parecido.',pri:8,hero:'impact',after:['a2-fuerte'],late:true},
@@ -141,8 +145,8 @@ const StoryTexts={
    {art:'prologo:paz',cap:'Hace mucho, este castillo vivía en paz.'},{art:'prologo:sombra',cap:'Una noche, una sombra tapó la luna.'},{art:'prologo:ocho',cap:'Con ella llegaron ocho monstruos.'},{art:'prologo:mago',cap:'Solo un viejo mago guarda la puerta.'},{cap:'Vence a los ocho. ¡Que no crucen!'},
    {art:'castillo',say:'¡Hala! ¡Un castillo!'},{say:'¿Y esos de ahí abajo?'},{say:'¡Vienen hacia aquí!'}],
   // El Olvido se lleva a los héroes uno a uno: Arthur, Thomas y Eleanor. El que cae ya no se puede elegir.
-  arthur:[{art:'caida:normal',who:'abuelo',say:'No tocarás este castillo.'},{art:'cae:normal',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'¡No! ¡Levántate!'},{art:'lapidas:1',wait:4.5},{say:'Abuelo…'},{wait:1.8},{say:'¿Por qué está tu lápida aquí?'},{wait:4},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']}],
-  eleanor:[{art:'caida:impact',who:'padre',say:'¡Devuélveme al viejo mago!'},{who:'padre',say:'No pienso dejarlo atrás.'},{art:'cae:impact',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'Otra vez no…'},{art:'heroe:rapid',title:['Nuevo héroe','desbloqueado','{madre}']},{say:'{madre}…'},{say:'Se llama como mamá.'}],
+  arthur:[{art:'caida:normal',who:'abuelo',say:'No tocarás este castillo.'},{art:'cae:normal',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'¡No! ¡Levántate!'},{art:'lapidas:1',wait:4.5},{say:'Abuelo…'},{wait:1.8},{say:'¿Por qué está tu lápida aquí?'},{wait:4},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']},{who:'padre',say:'He venido a salvar este castillo. Pase lo que pase.',id:'thomas-arrival'}],
+  eleanor:[{art:'caida:impact',who:'padre',say:'¡Devuélveme al viejo mago!'},{who:'padre',say:'No pienso dejarlo atrás.'},{art:'cae:impact',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'Otra vez no…'},{art:'heroe:rapid',title:['Nuevo héroe','desbloqueado','{madre}']},{who:'madre',say:'Salvaré este castillo. Pase lo que pase, no me rendiré.',id:'eleanor-arrival'},{say:'{madre}…'},{say:'Se llama como mamá.'}],
   family:[{art:'caida:rapid',who:'madre',say:'Aún queda una luz en el castillo.'},{who:'madre',say:'No dejaré que la apagues.'},{art:'cae:rapid',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',say:'¡Devuélvemelos!'},{art:'lapidas:3',wait:9},{say:'Mamá…'},{say:'Papá…'},{wait:4},{say:'¿Podemos seguir jugando?'}],
   oliver:[{art:'nada',wait:1.2},{say:'¿Hay otro personaje?'},{light:true,wait:1.6},{say:'Espera…'},{say:'Ese soy yo.'},{art:'heroe:oliver',title:['Nuevo héroe','desbloqueado','{nene}']}],
   me:[{art:'nada',say:'Ahora me toca a mí.'},{art:'entra',wait:3.4},{art:'llega',who:'abuelo',say:'Te estábamos esperando.'},{who:'nene',say:'Creía que os había perdido.'},{who:'abuelo',say:'Aún nos queda una aventura juntos.'}],
@@ -330,6 +334,53 @@ const StoryTexts={
   ['b-lich3','boss:beat:lich','¡Ya no puedes esconderte!'],['b-breaker3','boss:beat:breaker','¡Menudo cabezazo!'],['b-lava3','boss:beat:lava','Uf… Qué calor.'],
   ['b-frost3','boss:beat:frost','¡He ganado a un dragón!'],['b-yeti3','boss:beat:yeti','¡Guerra de bolas de nieve!']]);
 
+ // ---- Thomas y Eleanor: voces propias dentro del mundo fantástico, también al rejugar después del final. ----
+ // Reacciones cortas, ligadas a lo que acaba de suceder; no bloquean los controles.
+ pack({cat:'reaction',act:[2,6],hero:'impact',kind:'in',who:'padre',group:'voice-thomas',calm:12,cool:110,rest:1,max:4,free:true,wait:7,rank:1.8,pri:7,duel:true},[
+  ['th-v-ready','run:start','¡El castillo sigue en pie. Vamos al lío!'],
+  ['th-v-start2','run:again','¡Otra ronda! Esta vez no pasarán.'],
+  ['th-v-horde','horde','¡Que vengan! Mi martillo no sabe rendirse.'],
+  ['th-v-door','door','¡Por aquí no pasa ni una mosca!'],
+  ['th-v-small','enemy:big','¡Grande, sí! Pero no más que mi martillo.'],
+  ['th-v-rough','danger','¡Atrás! Esta muralla es mi responsabilidad.',{pri:9}],
+  ['th-v-readyhammer','power:ready','Mi viejo martillo pide conversación.'],
+  ['th-v-hammer','power:cast:impact','¡Esto es lo que yo llamo llamar a la puerta!',{pri:9}],
+  ['th-v-combo','combo','¡Ja! Todavía tengo buen brazo.'],
+  ['th-v-kills','kills:3','¡Tres de un golpe! Ahí queda eso.'],
+  ['th-v-hurt','heart:lost','¡Bah! Apenas me ha despeinado la barba.',{pri:9}],
+  ['th-v-heal','heart:gain','¡Como nuevo! Bueno, casi.'],
+  ['th-v-boss','boss:enter','Menuda bestia. Le falta un buen martillazo.'],
+  ['th-v-bossnew','boss:new','¡Tú y yo vamos a hablar de cerca!'],
+  ['th-v-opening','boss:open','¡Ahora sí! Al hierro mientras está caliente.',{pri:9}],
+  ['th-v-win','boss:beat','¡La muralla aguanta! Y mis rodillas también.',{pri:9,rank:3.6}],
+  ['th-v-crypt','world:enter:1','¿Quién ha apagado todas las antorchas?'],
+  ['th-v-lava','world:enter:2','¡Uf! Aquí hasta el martillo suda.'],
+  ['th-v-snow','world:enter:3','¡Se me está congelando la barba!'],
+  ['th-v-lose','run:lost','Caerse no es rendirse. Volveré.',{where:['end'],wait:12,pri:9}]
+ ]);
+ pack({cat:'reaction',act:[3,6],hero:'rapid',kind:'in',who:'madre',group:'voice-eleanor',calm:12,cool:110,rest:1,max:4,free:true,wait:7,rank:1.8,pri:7,duel:true},[
+  ['el-v-ready','run:start','Arco listo. Que nadie se quede atrás.'],
+  ['el-v-start2','run:again','Respira. Siempre se puede empezar de nuevo.'],
+  ['el-v-horde','horde','Uno cada vez. La calma es nuestra aliada.'],
+  ['el-v-door','door','¡Ojo a los flancos! No dejemos pasar a nadie.'],
+  ['el-v-big','enemy:big','Cuanto más grande, más fácil acertar.'],
+  ['el-v-danger','danger','La puerta resistirá. No cederé terreno.',{pri:9}],
+  ['el-v-readybow','power:ready','Una flecha, un respiro. Ahora.'],
+  ['el-v-arrows','power:cast:rapid','¡Que llueva sobre ellos!',{pri:9}],
+  ['el-v-combo','combo','Así me gusta. Cada flecha tiene su destino.'],
+  ['el-v-kills','kills:3','Tres aciertos. La paciencia da fruto.'],
+  ['el-v-hurt','heart:lost','Duele, sí. Pero todavía puedo tensar el arco.',{pri:9}],
+  ['el-v-heal','heart:gain','Qué alivio. Sigamos adelante.'],
+  ['el-v-boss','boss:enter','Todo enemigo tiene un punto débil.'],
+  ['el-v-bossnew','boss:new','No importa lo grande que seas. No pasarás.'],
+  ['el-v-opening','boss:open','Es el momento. Sin prisas, sin miedo.',{pri:9}],
+  ['el-v-win','boss:beat','Una amenaza menos. El castillo sigue a salvo.',{pri:9,rank:3.6}],
+  ['el-v-crypt','world:enter:1','La oscuridad no decide nuestro camino.'],
+  ['el-v-lava','world:enter:2','Con cuidado. Hasta las piedras arden.'],
+  ['el-v-snow','world:enter:3','Qué silencio… Hasta el viento parece esperar.'],
+  ['el-v-lose','run:lost','Descansa un momento. Aún queda esperanza.',{where:['end'],wait:12,pri:9}]
+ ]);
+
  // ---- 5. Oliver dentro: ahora le contesta su familia, siempre en el LCD. (Propuestas.) ----
  pack({cat:'reaction',act:5,kind:'in',group:'kin',calm:14,cool:200,rest:1,max:3},[
   ['k-listo','run:start','¿Listo, {nene}?',{who:'abuelo',free:true,after:['a5-bosque']}],
@@ -380,5 +431,6 @@ const StoryTexts={
   
   ]);
 })();
+
 
 

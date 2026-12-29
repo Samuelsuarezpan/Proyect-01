@@ -5,7 +5,7 @@
    Si coinciden manda el `rank`: revelación, tutorial, recuerdo, reacción. Nunca hay dos burbujas a la vez.
    Jugando, la burbuja va en la franja de encima de la pantalla, con tope de frases por partida (`spare`); en menús, abajo.
    No recibe toques. Las frases con `stop` paran la partida (state 'talk') hasta tocar.
-   Cuando Oliver está dentro del juego (fase 5) todo sale en un cuadro del LCD. localStorage 'toy-attack-story-v1'. */
+   Thomas y Eleanor tienen su propia voz (en el LCD); cuando Oliver entra (fase 5) todas las voces de juego son internas. localStorage 'toy-attack-story-v1'. */
 const Narrative=(()=>{
  const KEY='toy-attack-story-v1',T=StoryTexts;
  // Cada frase completa lo que no diga con lo de su categoría. `own`: fases propias; sin ellas valen las de la categoría.
@@ -34,8 +34,8 @@ const Narrative=(()=>{
  /* Tope de frases mientras se juega (pace.run): distraen. No cuentan las que paran la partida ni las que explican un paso
     de Coach, que sin ellas no se entiende. Entre dos frases hay además un silencio largo (pace.silence). */
  const kind=l=>l.on.some(k=>k.startsWith('boss:'))?'boss':l.cat;
- const spare=l=>{if(state!=='play'||l.stop||l.must||l.on.some(k=>k.startsWith('coach:show')))return true;const P=T.pace,k=kind(l),R=(act()===5?P.runs.inside:novice()?P.runs.first:P.runs.normal);
-  return (said.all||0)<R.all&&(said[k]||0)<(R[k]??R.all)&&(!said.all||clock-spoke>=(k==='boss'||k==='tutorial'?P.silence/3:P.silence))};
+ const spare=l=>{if(state!=='play'||l.stop||l.must||l.on.some(k=>k.startsWith('coach:show')))return true;const P=T.pace,k=kind(l),a=act(),parent=(a===2&&starter==='impact'||a===3&&starter==='rapid'||a===6&&['impact','rapid'].includes(starter));const R=a===5?P.runs.inside:parent?P.runs.parents:novice()?P.runs.first:P.runs.normal,silence=R.silence??P.silence;
+  return (said.all||0)<R.all&&(said[k]||0)<(R[k]??R.all)&&(!said.all||clock-spoke>=(k==='boss'||k==='tutorial'?silence/3:silence))};
  const beats=(a,b)=>{const x=due(a),y=due(b);return x!==y?x:rank(a)!==rank(b)?rank(a)>rank(b):pri(a)>pri(b)};
  /* Un suceso puede dejar una frase de historia en la cola y, aparte, una del momento. De las posibles del momento sale la de
     más categoría y prioridad; entre iguales, la que menos se ha oído. */
@@ -184,3 +184,4 @@ const Narrative=(()=>{
  return {tap,emit,visit,guides:id=>on&&!Practice.on&&(index.get('coach:show:'+id)||[]).some(([l])=>fits(l)),toggle,wipe,step,say,act,calm,seen,missing,mark,bubble,finish,tell,hero:id=>say(T.heroes[id]||''),label:()=>'Diálogos: '+(on?'sí':'no'),
   get on(){return on},get runs(){return runs},set runs(v){runs=v},get shown(){return shown},get queue(){return queue},get now(){return now?.id||null},get hot(){return hot?.l.id||null},get busy(){return !!now&&!now.scene},get clock(){return clock},get novice(){return novice()}};
 })();
+
