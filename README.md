@@ -1,15 +1,13 @@
-# Pocket Siege — V1.48
+# Pocket Siege — V1.50
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
 
-## V1.48 · La leyenda del castillo
+## V1.50 · Historia de la V1.47
 
-- **Trasfondo del cartucho** (`story-texts.js`): El Olvido separó a una familia una noche de nieve. El mago, y después los demás, guardan la puerta con una luz encendida hasta que vuelva el más pequeño: el escudero. Refleja lo que le pasó a Oliver sin contarlo; ninguna frase lo confirma antes del final.
-- Escenas nuevas tras un jefe: `t5` (Thomas) y `e7` (Eleanor), en los tramos que no tenían.
-- **Final con tres láminas** en vez de seis: el farol de noche, los cuatro al amanecer y la despedida. Las láminas quitadas siguen en `dist`.
-- El jefe final se llama «El Olvido» en pantalla.
+- Se retiran la leyenda de la luz (V1.48) y la partida a medias (V1.49): no convencieron. Siguen en el historial.
+- Del final se conserva solo el recorte: tres láminas en vez de seis, con los textos de siempre.
 
 ## V1.47 · Segunda vuelta, reto de hoy y 24 cartas
 
