@@ -17,6 +17,6 @@ const Hints=(()=>{
  function recap(){
   const by=Graves.by,who=Graves.killer({by}),boss=by.startsWith('b:'),fam=boss?'':Book.family(by.slice(2)),how=boss?tip():Learn.traits[fam]||'',near=Progress.nearest(),n=near?.item;
   return (who?'<div class="fNote fEnd'+(boss&&how?' fPrize fresh fClue':'')+'"><i class="fWho'+(boss?' boss':'')+'">'+figure(by,{flat:1})+'</i><span><small>Te venció</small><b>'+who+'</b>'+(how?'<small>'+(boss?how:how[0].toUpperCase()+how.slice(1))+'</small>':'')+'</span></div>':'')+
-   (n?'<div class="fNote fAim">'+Fort.icon(n.icon,{small:true})+'<span>'+(near.left?'Te faltan '+Fort.bit('coin')+near.left+' para ':'Ya puedes comprar ')+n.name+'</span>'+(near.left?Fort.bar(1-near.left/near.price):'')+'</div>':'')}
+   (n?'<div class="fNote fAim">'+Fort.icon(n.icon,{small:true})+'<span>'+(near.left?'Te faltan '+Fort.bit('coin')+near.left+' para ':'Ya puedes comprar ')+(Progress.teach()?'una mejora en el Taller':n.name)+'</span>'+(near.left?Fort.bar(1-near.left/near.price):'')+'</div>':'')}
  return {tips,tip,recap};
 })();

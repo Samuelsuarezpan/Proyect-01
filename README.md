@@ -1,8 +1,13 @@
-# Pocket Siege — V1.50
+# Pocket Siege — V1.51
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.51 · Aprender a mejorar el castillo
+
+- **Primera compra guiada:** cuando el oro alcanza por primera vez, late el botón del Taller (en la lápida y en el menú); dentro se señala qué comprar y, al hacerlo, se explica qué ha cambiado. Sale una sola vez y no obliga (`teach` en `progress.js`).
+- Página «Castillo» en «Cómo jugar».
 
 ## V1.50 · Historia de la V1.47
 
