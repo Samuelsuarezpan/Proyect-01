@@ -46,7 +46,7 @@ const Divide=(()=>{
   if(w!==now||fresh){up-=2*dt;if(up<=0||!list.length){up=0;set(w);for(const e of enemies)if(e.block)e.homeX=clamp(e.homeX,lo(e),hi(e))}}
   else up=clamp(up+(c&&!arena||hold>0||ajar>0?-1.7:1.1)*dt,0,1);place()}
  // Rebote contra las cápsulas. Nunca deja una bola quieta encima.
- function ball(b){if(!solid())return;for(const q of list){if(q.web){web(q,b);continue}const ax=q.x2-q.x,ay=q.y2-q.y,t=clamp(((b.x-q.x)*ax+(b.y-q.y)*ay)/(ax*ax+ay*ay||1),0,1),r=q.r+b.r;let dx=b.x-q.x-ax*t,dy=b.y-q.y-ay*t,d=Math.hypot(dx,dy);if(d>=r)continue;
+ function ball(b){if(!solid()||b.thru)return;for(const q of list){if(q.web){web(q,b);continue}const ax=q.x2-q.x,ay=q.y2-q.y,t=clamp(((b.x-q.x)*ax+(b.y-q.y)*ay)/(ax*ax+ay*ay||1),0,1),r=q.r+b.r;let dx=b.x-q.x-ax*t,dy=b.y-q.y-ay*t,d=Math.hypot(dx,dy);if(d>=r)continue;
    if(d<.01){dx=Math.random()-.5;dy=-.3;d=Math.hypot(dx,dy)}const nx=dx/d,ny=dy/d,v=b.vx*nx+b.vy*ny;b.x=q.x+ax*t+nx*r;b.y=q.y+ay*t+ny*r;
    if(v<0){const k=v*(1+.8*Worlds.wall);b.vx-=k*nx;b.vy-=k*ny;const o=b.vx*nx+b.vy*ny;if(o<70){b.vx+=(70-o)*nx;b.vy+=(70-o)*ny}if(ny<-.6&&Math.abs(b.vx)<60)b.vx=60*(b.vx<0?-1:1)}}}
  // Tela de araña: no para la bola, la frena.

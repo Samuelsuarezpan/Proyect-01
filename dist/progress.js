@@ -43,12 +43,15 @@ const Progress=(()=>{
  /* Primera compra guiada: la primera vez que llega el oro, el botón del Taller llama la atención; dentro se señala qué
     comprar, y al hacerlo se explica qué ha cambiado. No vuelve a salir, ni a quien ya había comprado algo. */
  let bought1=false;
+ // Al caer por primera vez se completa el oro que falte: la lección siempre acaba en una compra.
+ function welcome(){if(Coach.done.shop||spent()>0||Practice.on||Daily.on)return 0;const miss=Math.max(0,Math.min(...shown().map(price))-bank);if(miss)gift(miss);return miss}
  const teach=()=>!Coach.done.shop&&spent()===0&&affordable(),first=()=>shown().find(can)?.id;
  const sign=(icon,b,s)=>'<div class="fNote fPrize fresh fTeach'+(icon==='coin'?' pick':'')+'">'+Fort.icon(icon)+'<span><b>'+b+'</b><small>'+s+'</small></span></div>';
  function shop(back){const after=state==='end',cue=teach()?first():'',just=bought1;bought1=false;if(!after)state='menu';
   const wares=shown().map(i=>{const n=level(i.id),full=n>=i.max;return '<button class="fRow ware'+(i.id===cue?' cue':'')+'" data-ware="'+i.id+'" '+(can(i)?'':'disabled')+(full?' data-full':'')+' aria-label="'+i.name+': '+i.text+'. Nivel '+n+' de '+i.max+(full?', completo':', cuesta '+price(i)+' monedas')+'">'+Fort.icon(i.icon)+'<span><b>'+i.name+'</b><small>'+i.text+'</small>'+Fort.pips(n,i.max)+'</span><em>'+(i.id===cue?Fort.bit('right',0):'')+(full?'MÁX':Fort.bit('coin',can(i)&&(!cue||i.id===cue)?0:can(i)?3:2)+price(i))+'</em></button>'}).join('');
   // Tras una partida se vuelve a la lápida; desde el menú manda la navegación de abajo.
-  const body=Fort.open('shop',{title:back.grew?'¡CRECE!':'TALLER',tab:after?null:'shop',back:after?()=>{back.grew=false;Moments.reset();back()}:null,gold:true,html:Fort.art('castillo',62)+(just?sign('wall','¡Tu castillo crece!','Lo notarás en la próxima partida.'):cue?sign('coin','Gasta aquí tu oro','Cada mejora dura para siempre.'):spent()?'':'<p class="fTip">Consigue oro jugando y mejora tu castillo.</p>')+wares+'<button class="fBtn wide" id="refund" aria-label="Devolver todo: recuperas '+spent()+' monedas"'+(spent()?'':' hidden')+'>Devolver todo · '+Fort.bit('coin')+spent()+'</button>'});
+  const body=Fort.open('shop',{title:back.grew?'¡CRECE!':'TALLER',tab:after?null:'shop',back:after?()=>{back.grew=false;Moments.reset();back()}:null,gold:true,html:Fort.art('castillo',62)+(just?sign('wall','¡Tu castillo crece!','Lo notarás en la próxima partida.'):cue?sign('coin','Gasta aquí tu oro','Cada mejora dura para siempre.'):spent()?'':'<p class="fTip">Consigue oro jugando y mejora tu castillo.</p>')+wares+(just?'<button class="fGo" id="go">Jugar'+Fort.bit('right',0)+'</button>':'')+'<button class="fBtn wide" id="refund" aria-label="Devolver todo: recuperas '+spent()+' monedas"'+(spent()&&!just?'':' hidden')+'>Devolver todo · '+Fort.bit('coin')+spent()+'</button>'});
+  if(just)panel.querySelector('#go').onclick=()=>{back.grew=false;Fort.tick();Moments.reset();start()};
   Narrative.visit('shop',affordable()?'':'poor');
   panel.querySelector('#refund').onclick=()=>Fort.ask({icon:'coin',title:'¿Devolver?',text:'Recuperas '+spent()+' monedas y todas las mejoras del Taller vuelven a cero.',no:'No, volver',yes:'Sí, devolver todo'},()=>{back.grew=false;refund();Chip.fx('buy');shop(back)});
   panel.querySelectorAll('[data-ware]').forEach(b=>b.onclick=()=>{const was=castle(),lesson=!Coach.done.shop;if(buy(b.dataset.ware)){if(lesson){Coach.learn('shop');bought1=spent()>0&&items.reduce((n,i)=>n+level(i.id),0)===1}back.grew=castle()>was;beginAudio();Chip.fx(back.grew?'record':'buy');shop(back);if(back.grew)panel.querySelector('.fBody').scrollTo({top:0,behavior:calmMotion?'auto':'smooth'});panel.querySelector('[data-ware="'+b.dataset.ware+'"]').classList.add('bought')}})}
@@ -61,7 +64,7 @@ const Progress=(()=>{
  const affordable=()=>shown().some(can);
  const button=()=>'<button class="fBtn wide'+(teach()?' cue':'')+'" id="shopBtn">'+Fort.icon('metal',{small:true,dark:teach()})+'Taller'+(teach()?Fort.bit('right',0):affordable()?'<u class="fBang" aria-label="Puedes mejorar algo">!</u>':'')+'</button>';
  let freeRerolls=0;
- return {items,trophies,gift,has:id=>!!done[id],get castle(){return castle()},steps,begin,ready,deposit,buy,refund,wipe,spent,shop,hall,nearest,affordable,teach,button,award,price,level,use,
+ return {items,trophies,gift,has:id=>!!done[id],get castle(){return castle()},steps,begin,ready,deposit,buy,refund,wipe,spent,shop,hall,nearest,affordable,teach,welcome,button,award,price,level,use,
   damage:()=>1+.1*use('fuerza'),rate:()=>1/(1+.06*use('ritmo')),charge:()=>(1+.12*use('poder'))*(Daily.has('poder')?2:1),boss:()=>1+.15*use('cazador'),
   pleno(){plenos++;if(plenos>=25)award('pleno')},get bank(){return bank},get earned(){return earned()},get fresh(){return fresh},get free(){return freeRerolls},get saved(){return saved},resume(s,f){saved=s;freeRerolls=f},useFree(){freeRerolls--},
   get won(){return trophies.filter(t=>done[t.id]).length+unlocks.filter(u=>Saga.done[u.id==='impact'?'arthur':'eleanor']).length},get total(){return trophies.length+unlocks.length}};

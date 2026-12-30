@@ -42,12 +42,6 @@ const Scene=(()=>{
  // Recuerdos: volver a ver lo descubierto.
  function album(back){state='menu';Narrative.visit('album');Fort.open('album',{title:'RECUERDOS',back,html:Saga.album().map(([id,name])=>'<button class="fRow" data-scene="'+id+'">'+Fort.icon(({intro:'home',arthur:'ghost',eleanor:'ghost',family:'ghost',end:'home'})[id])+'<b class="slim">'+name+'</b>'+Fort.bit('right',2)+'</button>').join('')});
   panel.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{const id=b.dataset.scene;const S=StoryTexts.scenes[id],h=S.findIndex(s=>/^heroe/.test(s.art||''));play(h<0?S:S.slice(0,h),()=>album(back),{song:Saga.songs[id]||null})})}
- // PROVISIONAL (TRY_END en index.html): ver las escenas nuevas sin jugar. No guarda nada.
- function preview(back){const S=StoryTexts.scenes,only=(...ids)=>ids.flatMap(id=>S[id]).map(({id,beat,...s})=>s),list=[['Prólogo','intro',()=>only('intro')],['Cae Arthur','arthur',()=>only('arthur')],['Cae Thomas','eleanor',()=>only('eleanor')],['Cae Eleanor','family',()=>only('family','oliver')],['Final','end',()=>[...Saga.steps('o8').map(({beat,...s})=>s),...only('end')]]];
-  state='menu';for(const h of ['normal','rapid','impact'])window.SiegeMotion?.warm(h);Fort.open('album',{title:'ESCENAS',back,html:list.map(([name],i)=>'<button class="fRow" data-scene="'+i+'">'+Fort.icon(i&&i<4?'ghost':'home')+'<b class="slim">'+name+'</b>'+Fort.bit('right',2)+'</button>').join('')+'<h3>Llega el Olvido</h3>'+[['normal','Con Arthur'],['impact','Con Thomas'],['rapid','Con Eleanor']].map(([id,name])=>'<button class="fRow" data-doom="'+id+'">'+Fort.icon('skull')+'<b class="slim">'+name+'</b>'+Fort.bit('right',2)+'</button>').join('')+'<h3>Minijefes</h3>'+Mini.kinds.map((q,i)=>'<button class="fRow" data-mini="'+i+'">'+Fort.icon('skull')+'<b class="slim">'+q.name+'</b>'+Fort.bit('right',2)+'</button>').join('')});
-  panel.querySelectorAll('[data-mini]').forEach(b=>b.onclick=()=>{Fort.tick();Practice.small(+b.dataset.mini)});
-  panel.querySelectorAll('[data-doom]').forEach(b=>b.onclick=()=>{Fort.tick();Practice.doom(b.dataset.doom)});
-  panel.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{Fort.tick();const [,id,steps]=list[b.dataset.scene];play(steps(),()=>preview(back),{song:Saga.songs[id]||null})})}
  window.addEventListener('resize',()=>{if(on)setTimeout(()=>{if(on)fit()},60)});
- return {play,fade,album,preview,tap,lines,get on(){return on},get song(){return song},get within(){return on&&back==='play'},get art(){return art},get step(){return step},get size(){return [W,H]}};
+ return {play,fade,album,tap,lines,get on(){return on},get song(){return song},get within(){return on&&back==='play'},get art(){return art},get step(){return step},get size(){return [W,H]}};
 })();

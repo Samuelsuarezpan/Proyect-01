@@ -87,6 +87,10 @@ const Splash=(()=>{
   await wait(Math.max(0,(calmMotion?0:1150)-(performance.now()-t)));if(done)return;
   ready=true;Narrative.emit('console:boot');loading.hidden=true;el.classList.add('ready');el.onclick=()=>{if(done||stop)return;stop=true;cancelAnimationFrame(raf);el.classList.add('go');beginAudio();Chip.fx('start');setTimeout(leave,calmMotion?0:220)};el.focus({preventScroll:true});
  }
- function leave(){if(done)return;done=true;cancelAnimationFrame(raf);overlay.classList.remove('splashOn');showBoards()}
+ // La primera vez no hay menú: del título al prólogo y a jugar. Si los dibujos aún no han llegado, se les espera un poco.
+ let waited=false;
+ function leave(){if(done)return;const first=Saga.fresh(),art=()=>!!window.cartoonArt?.pocket;
+  if(first&&!art()&&!waited){waited=true;const b=panel.querySelector('.splashLoading');if(b)b.hidden=false;const go=()=>{clearTimeout(t);leave()},t=setTimeout(go,8000);window.addEventListener('cartoon-art-ready',()=>setTimeout(go,0),{once:true});return}
+  done=true;cancelAnimationFrame(raf);overlay.classList.remove('splashOn');if(first&&art()){panel.innerHTML='';start()}else showBoards()}
  return {show,get done(){return done}}
 })();

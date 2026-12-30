@@ -27,7 +27,7 @@ const Daily=(()=>{
  function begin(){if(!on||arming)return false;const p=plan(day);count={};Learn.guest(true);Layout.guest(true);Depart.force(p.room);arming=true;try{same('salida',start)}finally{arming=false}
   if(state!=='play')return true;MAX_LIFE=life=HEARTS;if(p.twist.id==='gigante')for(let i=0;i<3;i++)grantCannon('caliber');
   if(mark.day!==day){mark.streak=mark.day===before(day)?mark.streak+1:1;mark.day=day;mark.best=mark.tries=0}mark.tries++;save();return true}
- function go(){if(Practice.on)Practice.home();stop();on=true;day=today();start()}
+ function go(){stop();on=true;day=today();start()}
  // Al volver al menú o empezar otra cosa.
  function stop(){if(!on)return;on=false;Learn.guest(false);Layout.guest(false)}
  // Lo llama finish(): apunta la marca. Devuelve si es la mejor de hoy.

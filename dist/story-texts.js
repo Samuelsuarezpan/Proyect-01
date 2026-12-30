@@ -177,7 +177,6 @@ const StoryTexts={
  // ---- TUTORIAL: Oliver aprende con quien juega. Las `coach:show` acompañan a la flecha de coach.js. ----
  pack({cat:'tutorial',novice:true},[
   ['t-boot','console:boot','A ver si todavía funciona…',{where:['splash'],free:true,wait:9,ms:7}],
-  ['t-menu','screen:home','A ver… ¿seguirá todo igual?',{where:['menu'],free:true,wait:5,pri:9}],
   ['a1-fin','run:start','Ya me acuerdo. Había que defender la puerta.',{free:true,pri:9}],
   ['t-solo','coach:complete:move','¡Ah, sí! Disparaba él solo.',{free:true,wait:5,pri:8}],
   ['t-rebote','bounce:1','Había olvidado cómo rebotaban las bolas.',{after:['t-solo']}],

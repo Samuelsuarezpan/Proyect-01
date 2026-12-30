@@ -42,11 +42,13 @@ const Layout=(()=>{
  const at=(p,t)=>{const m=p.m,H=band();let x=p.x,y=p.y*H;if(m)if(m.r){const a=m.a+t*m.w;x+=Math.cos(a)*m.r;y+=Math.sin(a)*m.r}else x+=m.dx*Math.sin(t*m.w);return [x,y]};
  const band=()=>(FLOOR-DANGER)*.54;
  const times=Array.from({length:60},(_,i)=>i*.25);
- // Distancia libre para que siempre quepa una bola entre dos piezas o entre pieza y muro.
+ // Distancia libre para que siempre quepa una bola entre dos piezas o entre pieza y muro: depende del tamaño de la bola
+ // del héroe. En el reto de hoy es fija, para que el tablero sea el mismo con todos.
+ let gap=16;const measure=()=>{gap=Daily.on?20:clamp(Math.ceil(Style.size()*2)+3,16,30)};
  function fits(p,done,walls){const r=radius(p.k),H=FLOOR-DANGER;
-  for(let i=0;i<times.length;i++){if(i&&!p.m&&!walls.live&&!done.some(q=>q.m))break;const t=times[i],[x,y]=at(p,t);if(x<LEFT+r+15||x>RIGHT-r-15||y<-12)return false;
-   for(const q of done){if(i&&!p.m&&!q.m)continue;const [u,v]=at(q,t);if(Math.hypot(x-u,y-v)<r+radius(q.k)+14)return false}
-   for(const w of walls[i]){const Y=y+48,ax=w.x2-w.x,ay=(w.y2-w.y)*H,k=clamp(((x-w.x)*ax+(Y-w.y*H)*ay)/(ax*ax+ay*ay||1),0,1);if(Math.hypot(x-w.x-ax*k,Y-w.y*H-ay*k)<r+w.r+14)return false}}
+  for(let i=0;i<times.length;i++){if(i&&!p.m&&!walls.live&&!done.some(q=>q.m))break;const t=times[i],[x,y]=at(p,t);if(x<LEFT+r+gap||x>RIGHT-r-gap||y<-12)return false;
+   for(const q of done){if(i&&!p.m&&!q.m)continue;const [u,v]=at(q,t);if(Math.hypot(x-u,y-v)<r+radius(q.k)+gap)return false}
+   for(const w of walls[i]){const Y=y+48,ax=w.x2-w.x,ay=(w.y2-w.y)*H,k=clamp(((x-w.x)*ax+(Y-w.y*H)*ay)/(ax*ax+ay*ay||1),0,1);if(Math.hypot(x-w.x-ax*k,Y-w.y*H-ay*k)<r+w.r+gap)return false}}
   return true}
  // Si no cabe donde toca, prueba un poco al lado.
  function put(p,done,walls){for(const [dx,dy] of p.m?[[0,0]]:[[0,0],[-18,0],[18,0],[0,-.07],[0,.07],[-34,0],[34,0],[0,.13]]){const q={...p,x:p.x+dx,y:Math.max(0,Math.min(1,p.y+dy))};if(fits(q,done,walls)){done.push(q);return q}}return null}
@@ -64,12 +66,12 @@ const Layout=(()=>{
    if(sided.has(l[0])&&chosen.some(q=>Math.abs(q.x-C)<30))continue;
    const back=done.length,ok=chosen.every(q=>put({k:l[0],x:q.x,y:q.y},done,walls));if(!ok){done.length=back;continue}used.add(l[0]);left=left.filter(q=>!chosen.includes(q))}
   return {done,runes,extra:done.length-runes}}
- function make(shape,wallsAt){const walls=times.map(t=>wallsAt(t)),has=walls[0].length>0;walls.live=JSON.stringify(walls[0])!==JSON.stringify(walls[7]);let best=null;
+ function make(shape,wallsAt){measure();const walls=times.map(t=>wallsAt(t)),has=walls[0].length>0;walls.live=JSON.stringify(walls[0])!==JSON.stringify(walls[7]);let best=null;
   for(const f of forms(shape)){const g=f(),r=build(g,walls,has),score=Math.min(r.runes,6)*3+Math.min(r.extra,5)*2;r.name=g.name;if(!best||score>best.score){best=r;best.score=score}if(r.runes>=5&&r.extra>=4)break}
   if(!shape.zones){memo.forms.push(best.name);memo.forms=memo.forms.slice(-6)}save();
   return {name:best.name,pieces:best.done.sort((a,b)=>a.y-b.y)}}
  // Campo de un jefe: piezas fijas; la que aún no se conoce sale como runa. Las telas no estorban a las piezas.
- function arena(a,wallsAt){const walls=times.map(t=>wallsAt(t).filter(w=>!w.web)),done=[];walls.live=JSON.stringify(walls[0])!==JSON.stringify(walls[7]);for(const [k,x,y,m] of a.pieces)put({k:Learn.piece(k)?k:'n',x,y,m},done,walls);return {name:a.name,pieces:done.sort((p,q)=>p.y-q.y)}}
+ function arena(a,wallsAt){measure();const walls=times.map(t=>wallsAt(t).filter(w=>!w.web)),done=[];walls.live=JSON.stringify(walls[0])!==JSON.stringify(walls[7]);for(const [k,x,y,m] of a.pieces)put({k:Learn.piece(k)?k:'n',x,y,m},done,walls);return {name:a.name,pieces:done.sort((p,q)=>p.y-q.y)}}
  // Primer campo de la partida: uno abierto, distinto del de la última vez. En la primera partida, el Claro.
  function first(ids){if(Learn.points<1)return 'claro';const can=ids.filter(i=>i!==memo.start),id=pick(can.length?can:ids);memo.start=id;save();return id}
  function wipe(){memo={forms:[],start:''};try{localStorage.removeItem(KEY)}catch{}}

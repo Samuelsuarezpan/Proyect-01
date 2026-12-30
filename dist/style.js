@@ -7,14 +7,23 @@ const Style=(()=>{
  // Fuerza y espera entre tiros respecto a los de siempre.
  const TUNE={normal:[.92,1],impact:[1.5,1.3],rapid:[.97,1],oliver:[.67,1]};
  const force=()=>TUNE[starter][0],wait=()=>TUNE[starter][1];
+ const extra=kin=>starter==='impact'?4:starter==='oliver'?(kin?-1:-2.6):starter==='rapid'?.6:0,size=()=>Math.max(4,ballRadius()+extra(1));
  // Lo llama launch() con cada bola recién disparada.
- function dress(b,kin){b.style=starter;b.grow=starter==='impact'?4:starter==='oliver'?(kin?-1:-2.6):starter==='rapid'?.6:0;b.r=Math.max(4,b.r+b.grow);if(starter==='oliver'&&!kin){b.vy=300;b.quick=1}return b}
+ function dress(b,kin){b.style=starter;b.grow=extra(kin);b.r=Math.max(4,b.r+b.grow);if(starter==='oliver'&&!kin){b.vy=300;b.quick=1}return b}
  const near=x=>Math.abs(gunX-x)<62,here=()=>starter==='oliver'&&!cast?SIDES.filter(q=>!near(q[1])):[];
  function family(){if(!here().length||balls.length>=40)return;const s=SIDES[turn++%2];if(near(s[1]))return;const b=dress(newBall(s[1],TOP+10,clamp((gunX-s[1])/.72,-270,270),95,shotPower(1)*.8),1);b.kin=1;balls.push(b)}
  // La de Oliver rebota una vez en el suelo y vuelve a subir.
  function floor(b){if(!b.quick||b.child||b.landed||b.y<FLOOR-b.r||b.vy<=0)return;b.landed=1;b.y=FLOOR-b.r;b.vy=-560;b.vx=clamp(b.vx*1.2+(b.vx<0?-40:40),-300,300);resetChain(b);b.visited=[];particle(b.x,b.y,'#fff0a0',3)}
  // Gravedad propia. Una bola que se atasca vuelve a ser normal.
  function fall(b,dt){if(b.style==='impact'){if(b.life>5)b.style='';return Math.min(b.vy+dt*800,500)}if(b.quick&&!b.child){if(b.life>8)b.quick=0;return Math.min(b.vy+dt*900,620)}return Math.min(b.vy+dt*620,475)}
+ // Encajada entre dos piezas: si en medio segundo no ha salido de su sitio, se cuela en vez de rebotar sin fin.
+ // Dormida sobre un muro plano: un empujón de lado.
+ // Lo mismo si va y viene de lado a lado sin bajar, y si ya se ha dormido dos veces cruza también el muro.
+ function free(b,dt){if(b.slip>0){if((b.slip-=dt)<=0)b.thru=false;return}
+  if(b.hangY===undefined||Math.abs(b.y-b.hangY)>44){b.hangY=b.y;b.hang=b.taps=0}else if((b.hang+=dt)>1.1&&b.taps>3&&b.y>DANGER&&b.y<FLOOR){b.slip=.4;b.hang=b.taps=0;b.vx*=.3;b.vy=Math.max(b.vy,240);return}
+  if(b.still===undefined||Math.hypot(b.x-b.sx,b.y-b.sy)>26){b.sx=b.x;b.sy=b.y;b.still=b.knocks=0;return}
+  b.still+=dt;if(b.y<DANGER||b.y>FLOOR||b.still<.5)return;const side=b.vx<0?-1:1;
+  if(b.knocks>1){b.slip=.4;b.vx=side*90;b.vy=Math.max(b.vy,200)}else if(b.still>.7){if((b.naps=(b.naps||0)+1)>1){b.naps=0;b.slip=.3;b.thru=true;b.vy=220;b.still=0;return}b.vx=side*(b.x<LEFT+b.r+6||b.x>RIGHT-b.r-6?-190:190);b.vy=Math.min(b.vy,-120)}else return;b.still=b.knocks=0}
  // Oliver: bola saltarina, sale de cada pivote con más fuerza de la que trae.
  const spring=b=>b.quick&&!b.child?.22:0;
  function peg(b,p,nx,ny){if(b.quick&&!b.child){const v=Math.hypot(b.vx,b.vy)||1,k=Math.max(1,430/v);b.vx=clamp(b.vx*k,-350,350);b.vy*=k;if(ny<.2&&b.vy>-260)b.vy=-260;return}
@@ -51,5 +60,5 @@ const Style=(()=>{
   return false}
  function drawKin(){const k=canvas.width/W;
   for(const [id,x] of here()){Pocket.shade(ctx,x,HERO_Y-3,26,k);const o={t:time,rate:fireRate,fireTimer,fired:true,active:state==='play',cast:null,calm:calmMotion};SiegeMotion.hero(ctx,id,o,x,HERO_Y,k)||Pocket.sprite(ctx,cartoonArt,'h:'+id,30,x,HERO_Y,k)}}
- return {TUNE,floor,spring,force,wait,dress,family,fall,peg,crush,mult,impact,draw,drawKin};
+ return {TUNE,size,free,floor,spring,force,wait,dress,family,fall,peg,crush,mult,impact,draw,drawKin};
 })();

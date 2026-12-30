@@ -1,8 +1,15 @@
-# Pocket Siege — V1.51
+# Pocket Siege — V1.52
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.52 · Del prólogo a jugar y bolas que no se encajan
+
+- **La primera vez** no hay menú: título, prólogo y partida.
+- **Tras la primera derrota** el botón principal es «Mejora tu castillo»; si falta oro para la primera mejora, se regala.
+- **Bolas encajadas:** el hueco entre piezas depende del tamaño de la bola del héroe (`layout.js`) y, si aun así una no sale de su sitio, se cuela (`Style.free`). Con el Guerrero, del 6-15 % de bolas atascadas más de 1,5 s a menos del 1 %.
+- Fuera el botón «Ver escenas» y el código provisional que colgaba de él.
 
 ## V1.51 · Aprender a mejorar el castillo
 

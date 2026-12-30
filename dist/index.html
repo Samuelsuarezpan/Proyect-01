@@ -235,9 +235,8 @@ const rooms=[
 ];
 // The display font reads best in sentence case.
 const nice=t=>{const q=String(t).toLowerCase(),i=q.search(/[a-záéíóúñ]/);return i<0?q:q.slice(0,i)+q[i].toUpperCase()+q.slice(i+1)};
-const VERSION='V1.51';
+const VERSION='V1.52';
 // Botón provisional «Ver escenas» del menú. No guarda nada. En el enlace público va en false.
-const TRY_END=true;
 const calmMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 let ctx=mainCtx;Pocket.skin(Pocket.lowCtx);
 let FONT='"Germania One",ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold",system-ui,sans-serif';
@@ -566,10 +565,10 @@ function sound(f,vol,len){Chip.tone(f,vol,len)}
 function beginAudio(){Chip.start()}
 function menu(title,body,button,action){overlay.classList.remove('hidden');panel.innerHTML='<div class="eyebrow">PLINKO · V1.10</div><h1>'+title+'</h1><p>'+body+'</p><button id="go">'+button+'</button><div class="tip">Control táctil · Arrastra a izquierda y derecha</div>';panel.querySelector('#go').onclick=action}
 new MutationObserver(()=>{if(!panel.querySelector('.logo'))overlay.classList.remove('home')}).observe(panel,{childList:true});
-function showBoards(){Practice.home();Daily.stop();if(Saga.gate(showBoards))return;Moments.reset();
+function showBoards(){Daily.stop();if(Saga.gate(showBoards))return;Moments.reset();
  state='menu';const me=starters.find(x=>x.id===starter),stat=(ic,name,v)=>'<div class="fCell fStat">'+Fort.icon(ic,{small:true})+'<span><small>'+name+'</small><b>'+v+'</b></span></div>';
- Fort.open('home',{tab:'home',foot:false,html:Fort.art('portada',116,'','grow')+(Resume.has()?'<button class="fGo huge" id="go">SEGUIR'+Fort.bit('right',0)+'</button><button class="fBtn wide" id="fresh" aria-label="Nueva partida. A medias: '+Resume.info()+'"><span>Nueva partida</span><small>Dejar '+Resume.info()+'</small></button>':'<button class="fGo huge" id="go">JUGAR'+Fort.bit('right',0)+'</button>')+(Daily.open()&&TRY_END?'<div class="fGrid two">'+Daily.button()+'<button class="fBtn wide" id="tryEnd">Ver escenas</button></div>':Daily.open()?Daily.button():TRY_END?'<button class="fBtn wide" id="tryEnd">Ver escenas</button>':'')+'<button class="fBtn fHero" id="arsenal" aria-label="Héroe actual: '+me.name+'. Cambiar">'+Fort.face(starter,52)+'<span><small>Héroe</small><b>'+me.name+'</b><small>'+me.desc.split(' · ')[1]+'</small></span>'+Fort.bit('right')+'</button><div class="fGrid two">'+stat('clock','Récord',clock(bestTime))+stat('skull','Bajas',totalKills)+'</div>'});
- panel.querySelector('#go').onclick=()=>Resume.has()?Resume.go():start();const fresh=panel.querySelector('#fresh');if(fresh)fresh.onclick=()=>{Fort.tick();Fort.ask({title:'¿Empezar otra?',text:'Dejas la partida a medias. El oro que llevabas te lo quedas.',no:'No, volver',yes:'Sí, partida nueva'},start)};if(TRY_END)panel.querySelector('#tryEnd').onclick=()=>{Fort.tick();Scene.preview(showBoards)};panel.querySelector('#arsenal').onclick=()=>{Fort.tick();showArsenal()};const day=panel.querySelector('#daily');if(day)day.onclick=()=>{Fort.tick();Daily.show()};Narrative.visit('home');
+ Fort.open('home',{tab:'home',foot:false,html:Fort.art('portada',116,'','grow')+(Resume.has()?'<button class="fGo huge" id="go">SEGUIR'+Fort.bit('right',0)+'</button><button class="fBtn wide" id="fresh" aria-label="Nueva partida. A medias: '+Resume.info()+'"><span>Nueva partida</span><small>Dejar '+Resume.info()+'</small></button>':'<button class="fGo huge" id="go">JUGAR'+Fort.bit('right',0)+'</button>')+(Daily.open()?Daily.button():'')+'<button class="fBtn fHero" id="arsenal" aria-label="Héroe actual: '+me.name+'. Cambiar">'+Fort.face(starter,52)+'<span><small>Héroe</small><b>'+me.name+'</b><small>'+me.desc.split(' · ')[1]+'</small></span>'+Fort.bit('right')+'</button><div class="fGrid two">'+stat('clock','Récord',clock(bestTime))+stat('skull','Bajas',totalKills)+'</div>'});
+ panel.querySelector('#go').onclick=()=>Resume.has()?Resume.go():start();const fresh=panel.querySelector('#fresh');if(fresh)fresh.onclick=()=>{Fort.tick();Fort.ask({title:'¿Empezar otra?',text:'Dejas la partida a medias. El oro que llevabas te lo quedas.',no:'No, volver',yes:'Sí, partida nueva'},start)};panel.querySelector('#arsenal').onclick=()=>{Fort.tick();showArsenal()};const day=panel.querySelector('#daily');if(day)day.onclick=()=>{Fort.tick();Daily.show()};Narrative.visit('home');
 }
 // Resetear: deja el juego como recién instalado. El sonido y la velocidad del control se quedan.
 function resetGame(){
@@ -713,8 +712,9 @@ function pinballImpact(b,p,nx,ny,fresh){
 // Piezas que se notan con solo tocarlas; las demás avisan cuando hacen su efecto.
 const TOUCHY=new Set(['bumper','magnet','spinner','triangle','elastic','boost','multiplier','elemental','bankpeg','deflect','fragile']);
 function hitFixedPeg(b,p){
- if(p.broken||b.captured)return;let contact=pinContact(b,p);if(!contact)return;
+ if(p.broken||b.captured||b.slip>0)return;let contact=pinContact(b,p);if(!contact)return;
  let {nx,ny}=contact;
+ b.knocks=(b.knocks||0)+1;b.taps=(b.taps||0)+1;
  // Correct overlap without counting a second bounce when moving away.
  b.x=contact.x;b.y=contact.y;
  let dot=b.vx*nx+(b.vy+(p.slot?0:marchSpeed()))*ny;if(dot>=0)return;
@@ -982,16 +982,18 @@ function finish(){
  if(taken)return Wound.then(Saga.mourn);
 
  const chip=(v,i,t)=>'<div class="fCell fStat" role="img" aria-label="'+t+': '+v+'">'+Fort.icon(i,{small:true})+'<b>'+v+'</b></div>';newly=[...newly,...Goals.won.map(d=>'Misión +'+d.pay),...Progress.fresh.map(t=>t.name+' +'+t.pay)];
+ const present=Progress.welcome(),lesson=Progress.teach();if(present)newly.push('Regalo +'+present+' de oro');
  Fort.stage('final',{html:Tomb.html(lasted,{record,note:record?'¡Nuevo récord!':'Récord '+clock(daily?Daily.mark.best:bestTime)})+'<div class="fGrid three">'+chip(kills,'skull','Bajas')+chip(hordeCount-Depart.hordes,'flag','Oleadas')+chip('+'+Progress.earned,'coin','Oro')+'</div>'+Hints.recap()+Learn.row()+(newly.length?'<div class="fNote fPrize">'+Fort.icon('trophy',{small:true,alt:'Conseguido'})+'<b>'+newly.join(' · ')+'</b></div>':'')+loadout(),
-  foot:'<button class="fGo" id="go">Otra vez</button><div class="fGrid two">'+Progress.button()+'<button class="fBtn wide" id="boardAgain">Ir al menú</button></div>'});
- panel.querySelector('#go').onclick=start;const keep=()=>[...panel.childNodes];let board;panel.querySelector('#shopBtn').onclick=()=>{board=keep();Moments.reset();Progress.shop(()=>{panel.replaceChildren(...board);Tomb.open(true);const old=panel.querySelector('#shopBtn'),run=old.onclick;old.outerHTML=Progress.button();panel.querySelector('#shopBtn').onclick=run})};
+  // La primera vez, lo principal es mejorar el castillo.
+  foot:lesson?'<button class="fGo" id="shopBtn">Mejora tu castillo'+Fort.bit('right',0)+'</button><div class="fGrid two"><button class="fBtn wide" id="go">Otra vez</button><button class="fBtn wide" id="boardAgain">Ir al menú</button></div>':'<button class="fGo" id="go">Otra vez</button><div class="fGrid two">'+Progress.button()+'<button class="fBtn wide" id="boardAgain">Ir al menú</button></div>'});
+ panel.querySelector('#go').onclick=start;const keep=()=>[...panel.childNodes];let board;panel.querySelector('#shopBtn').onclick=()=>{board=keep();Moments.reset();Progress.shop(()=>{if(lesson)return showBoards();panel.replaceChildren(...board);Tomb.open(true);const old=panel.querySelector('#shopBtn'),run=old.onclick;old.outerHTML=Progress.button();panel.querySelector('#shopBtn').onclick=run})};
  panel.querySelector('#boardAgain').onclick=showBoards;
  Wound.then(()=>{overlay.classList.remove('hidden');Tomb.open();Fort.trim()})
 }
 // Dejar la partida a medias: se guarda lo ganado, pero no cuenta como tumba ni como récord.
 function leave(){if(Practice.on)return;Resume.clear();bankRun();Book.save();Goals.save()}
 function pause(){if(state!=='play')return;state='pause';dragging=false;overlay.classList.remove('hidden');
- Fort.open('pause',{title:'PAUSA',bare:true,html:loadout()+'<button class="fGo" id="go">Seguir</button>'+Fort.options()+Fort.row({id:'guideBtn',icon:'flag',text:'Cómo jugar'})+('<button class="fRow" id="storyBtn" aria-pressed="'+Narrative.on+'">'+Fort.icon('scroll')+'<b>Diálogos</b><em>'+(Narrative.on?'Sí':'No')+'</em></button>')+(Practice.on&&!Practice.doomed&&!Practice.mini?Fort.row({id:'foes',icon:'skull',text:'Otro jefe'}):'')+(Coach.pending()&&!Practice.on?'<button class="fBtn wide" id="skipTips">Quitar consejos</button>':'')+'<div class="fGrid two"><button class="fBtn wide" id="restart">Reiniciar</button><button class="fBtn wide" id="quit">Ir al menú</button></div>'});
+ Fort.open('pause',{title:'PAUSA',bare:true,html:loadout()+'<button class="fGo" id="go">Seguir</button>'+Fort.options()+Fort.row({id:'guideBtn',icon:'flag',text:'Cómo jugar'})+('<button class="fRow" id="storyBtn" aria-pressed="'+Narrative.on+'">'+Fort.icon('scroll')+'<b>Diálogos</b><em>'+(Narrative.on?'Sí':'No')+'</em></button>')+(Practice.on?Fort.row({id:'foes',icon:'skull',text:'Otro jefe'}):'')+(Coach.pending()&&!Practice.on?'<button class="fBtn wide" id="skipTips">Quitar consejos</button>':'')+'<div class="fGrid two"><button class="fBtn wide" id="restart">Reiniciar</button><button class="fBtn wide" id="quit">Ir al menú</button></div>'});
  const again=()=>{state='play';pause()},on=(id,f)=>{const e=panel.querySelector('#'+id);if(e)e.onclick=f};Fort.bindOptions(again);
  on('go',()=>{state='play';overlay.classList.add('hidden')});on('guideBtn',()=>Coach.guide(again));on('storyBtn',()=>{Narrative.toggle();again()});on('skipTips',()=>{Coach.skip();again()});on('restart',()=>{if(Practice.on)return Practice.again();if(Daily.on){bankRun();Goals.save();return start()}leave();start()});on('quit',()=>{if(!Practice.on){Progress.deposit();Book.save();Goals.save();Resume.save()}showBoards()});on('foes',Practice.menu)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(['play','talk','upgrade','pause','relic','chest'].includes(state)||Scene.within){Progress.deposit();Book.save();Goals.save();Resume.save()}pause()}});
@@ -1185,7 +1187,7 @@ function update(dt){
  for(let e of enemies){if(e.type!=='magnetic'||e.dead||e.frozen>0)continue;let dx=e.x-b.x,dy=e.y-b.y,d=Math.hypot(dx,dy);if(d<102&&d>10){b.vx=clamp(b.vx+dx/d*440*(1-d/125)*dt,-340,340);b.vy+=dy/d*160*dt}}
  Arsenal.steer(b,dt);const prevX=b.x,prevY=b.y;b.vx=clamp(b.vx+Worlds.wind*dt,-390,390);b.vy=Style.fall(b,dt);b.x+=b.vx*dt;b.y+=b.vy*dt;solidEnemyHit(b,prevX,prevY);b.hit=Math.max(0,b.hit-dt);if(b.x<LEFT+b.r){b.x=LEFT+b.r;b.vx=Math.abs(b.vx)*Worlds.wall;Relics.wall(b);b.edge=1}if(b.x>RIGHT-b.r){b.x=RIGHT-b.r;b.vx=-Math.abs(b.vx)*Worlds.wall;Relics.wall(b);b.edge=1}Divide.ball(b);Events.ball(b);Relics.floor(b);Style.floor(b);Pinball.ball(b);Second.ball(b);
  if(b.y<TOP+b.r&&b.vy<0){b.y=TOP+b.r;b.vy=Math.abs(b.vy)*.8;b.vx=clamp(b.vx+rnd(-30,30),-260,260)}
- collectGems(b);
+ collectGems(b);Style.free(b,dt);
  if(!enemies.some(e=>!e.dead&&!e.phased&&b.through!==e&&Math.hypot(b.x-e.x,b.y-e.y)<b.r+e.r))for(let p of pegs)if(p.fixed&&p.y-p.r<FLOOR+4&&p.y+p.r>DANGER)hitFixedPeg(b,p);
  if(b.captured)continue;
  for(let root of roots){if(root.hp<=0)continue;let dx=b.x-root.x,dy=b.y-root.y,d=Math.hypot(dx,dy);if(d<b.r+root.r&&d>.01){root.hp-=b.power;let nx=dx/d,ny=dy/d;b.x=root.x+nx*(b.r+root.r+.5);b.y=root.y+ny*(b.r+root.r+.5);let dot=b.vx*nx+b.vy*ny;if(dot<0){b.vx-=1.7*dot*nx;b.vy-=1.7*dot*ny}particle(root.x,root.y,'#b2d990',5)}}

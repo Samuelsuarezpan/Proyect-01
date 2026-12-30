@@ -11,7 +11,7 @@ const Mini=(()=>{
   e.mini=i+1;e.r=R;e.hp=e.max*=k.hp*bossEase()/troopGrit();e.block=0;e.dir=e.x<210?1:-1;e.call=3.2;e.face=-Math.PI/2;e.falls=0;foe=e;result='';
   delete comboSeen[k.name];combo(k.name+': '+k.tip,'skull');comboFlash=2.6;sound(150,.04,.25);return e}
  function update(dt){
-  if(Practice.on&&!Practice.mini)return;
+  if(Practice.on)return;
   const n=stage(),into=roomTime()%ROOM_TIME,duel=enemies.some(e=>e.type==='boss'&&!e.dead);
   if(foe&&!enemies.includes(foe)){if(foe.won)drop(foe);else{result='gone';combo('¡Se escapó!','skull')}foe=null}
   if(alive())nextHorde=Math.max(nextHorde,time+5);
