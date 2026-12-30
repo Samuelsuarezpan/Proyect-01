@@ -1,15 +1,8 @@
-# Pocket Siege — V1.49
+# Pocket Siege — V1.48
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
-
-## V1.49 · La partida a medias
-
-- **Por qué juega Oliver:** es la partida que dejó a medias el día del accidente. El cartucho solo iba de un mago y una muralla; lo demás lo pone él, y lo dice al final.
-- **El Olvido** se vence recordando: cada escudo recuperado trae un recuerdo (`rec-*` en `story-texts.js`) y un tercio del poder.
-- **Final reescrito:** la puerta se abre, el farol, el amanecer y la despedida. Mamá le quita la culpa y Oliver contesta por fin a su «Mira qué bonito».
-- La consola avisa al principio de «Partida a medias» y al final de «Partida terminada».
 
 ## V1.48 · La leyenda del castillo
 

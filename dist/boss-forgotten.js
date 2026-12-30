@@ -1,12 +1,12 @@
-/* EL OLVIDO, el jefe secreto de Oliver: el miedo a olvidar. Sombra de píxeles que se deshacen. Solo sale con él.
-   1 El olvido: lleva tres escudos robados dando vueltas; se recuperan a golpes y cada uno le devuelve un recuerdo y un tercio del poder, mientras suelta sombras que trepan. Ayuda Arthur.
+/* THE FORGOTTEN, el jefe secreto de Oliver: el miedo a olvidar. Sombra de píxeles que se deshacen. Solo sale con él.
+   1 El olvido: lleva tres escudos robados dando vueltas; se recuperan a golpes, mientras suelta sombras que trepan. Ayuda Arthur.
    2 El miedo: tapa casi toda la muralla y hay que meterse en el hueco; cada golpe lo ensancha. Thomas cubre un sitio.
    3 La despedida: se echa encima sin parar y solo los golpes lo hacen retroceder. Eleanor lo frena con flechas.
    Los familiares ayudan con sombras y empujones, pero nunca le quitan vida: el combate lo termina Oliver. */
 const Forgotten=(()=>{
  const {hard,T,box,strike,make,puppet,pin,pips}=Duel,WAVES=4,PUSH=16,hash=n=>{const v=Math.sin(n*127.1)*43758.5453;return v-Math.floor(v)};
- let bits=[],kin=null,fog=0,lost=[];const MEMO=['rec-abuelo','rec-padre','rec-madre'];
- const clear=()=>{for(const a of bits)a.dead=true;bits=[];lost=[];kin=null};
+ let bits=[],kin=null,fog=0;
+ const clear=()=>{for(const a of bits)a.dead=true;bits=[];kin=null};
  function enter(e,n){clear();e.m='';e.age0=0;e.helped=false;e.q=n===1?2.2:1.4;e.n=0;e.gap=0;e.push=0;if(n===1)for(let i=0;i<3;i++)bits.push(puppet(e,e.x,e.y,17,damage*(3.6+2.4*hard()),frameArt,{memo:i}))}
  // Llega un familiar, hace lo suyo y se despide al irse.
  // Si se va muy rápido, llega antes: la fase no se abre hasta que ha venido, o nos perderíamos el reencuentro.
@@ -15,12 +15,9 @@ const Forgotten=(()=>{
  // ---- 1 ----
  const shade=e=>puppet(e,clamp(e.x+rnd(-90,90),40,380),e.y+20,14,damage*1.5,shadeArt,{climb:1});
  function forget(e,dt,v){if(Duel.climb(e,dt,34,.8)&&state==='end')return;
-  for(const a of bits)if(a.memo!==undefined&&a.dead&&!a.told){a.told=true;lost.push(MEMO[a.memo]);addPower(34);combo('¡RECUERDO!','multi');rings.push({x:a.x,y:a.y,r:46,t:.6,max:.6,c:'#ffe08a'})}
-  // De uno en uno; en los reintentos ya no se repiten.
-  if(lost.length&&(Practice.on||Narrative.seen([lost[0]])||!Narrative.on||Narrative.tell(lost[0])))lost.shift();
   const left=bits.filter(a=>a.memo!==undefined&&!a.dead);left.forEach(a=>{const k=(calmMotion?0:time*.9)+a.memo*2.094;a.hx=clamp(e.x+Math.cos(k)*92,34,386);a.hy=e.y-6+Math.sin(k)*40;pin(a)});
   for(const a of bits)if(a.climb&&!a.dead){a.y-=(26+10*hard())*v;a.x+=Math.sin(time*3+a.phase)*18*v;a.kx=a.ky=0;if(a.y-a.r<DANGER){a.dead=true;Duel.pain();if(state==='end')return}}bits=bits.filter(a=>!a.dead);
-  if(!left.length&&!lost.length&&early(e,9))return Forgotten.unlock(e,6-hard(),'¡Recuperados!');
+  if(!left.length&&early(e,9))return Forgotten.unlock(e,6-hard(),'¡Recuperados!');
   if((e.q-=v)<=0){e.q=4.2-1.2*hard();if(e.n++%2&&bits.filter(a=>a.climb).length<3){const a=shade(e);bits.push(a)}else strike({x:clamp(gunX,36,384),w:30,t:1.7-.4*hard(),stay:.25,kind:'skull',sx:e.x,sy:e.y-e.r,r:11,arc:50})}
   visit(e,dt,9,'normal','fin-abuelo',3.6,k=>{while(k.k<4&&k.t>k.k*.55+.5){k.k++;const c=bits.filter(a=>!a.dead),a=c.find(a=>a.climb)||c[0],m=a?{x:a.x,y:a.y}:{x:e.x+rnd(-60,60),y:e.y};meteors.push({...m,t:.55,max:.55,spin:rnd(0,6)})}})}
  // ---- 2 ----
