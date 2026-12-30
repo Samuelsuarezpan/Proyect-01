@@ -22,17 +22,17 @@ const Progress=(()=>{
  let bank=0,lv={},done={},plenos=0,saved=0,fresh=[];
  try{const m=JSON.parse(localStorage.getItem(KEY)||'{}'),n=v=>Math.max(0,Math.floor(Number(v)||0));bank=n(m.bank);plenos=n(m.plenos);for(const i of items)lv[i.id]=Math.min(i.max,n(m.lv?.[i.id]));for(const t of trophies)done[t.id]=!!m.done?.[t.id]}catch{for(const i of items)lv[i.id]=0}
  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({bank,lv,done,plenos}))}catch{}};
- const level=id=>lv[id]||0,price=i=>Math.round(i.cost*Math.pow(i.grow||GROW,level(i.id))/10)*10,can=i=>level(i.id)<i.max&&bank>=price(i);
+ const level=id=>lv[id]||0,use=id=>Daily.on?0:level(id),price=i=>Math.round(i.cost*Math.pow(i.grow||GROW,level(i.id))/10)*10,can=i=>level(i.id)<i.max&&bank>=price(i);
  function gift(n){bank+=n;save()}
  // El castillo crece con lo comprado en el Taller: ocho aspectos, de 0 a 7.
  const steps=[1,4,8,13,19,26,34],castle=()=>{const n=items.reduce((a,i)=>a+level(i.id),0);return steps.filter(s=>n>=s).length};
  function award(id){if(done[id]||Practice.on)return;const t=trophies.find(t=>t.id===id);if(!t)return;done[id]=true;Narrative.emit('trophy:get');bank+=t.pay;fresh.push(t);save();if(state==='play'){combo('¡TROFEO: '+t.name.toUpperCase()+'!','trophy');Chip.fx('buy')}}
  // Guarda lo recogido desde la última vez: también al salir de la app a mitad de partida.
  function deposit(){if(Practice.on)return;const total=earned();if(total>saved){bank+=total-saved;saved=total}for(const t of trophies)if(t.time&&Depart.played>=t.time)award(t.id);save()}
- const earned=()=>Math.round(crystalTotal*(1+.1*level('fortuna')));
- function begin(){overlay.classList.remove('menuPanel');saved=0;fresh=[];MAX_LIFE=2+level('muralla');freeRerolls=level('cambio')}
+ const earned=()=>Math.round(crystalTotal*(1+.1*use('fortuna')));
+ function begin(){overlay.classList.remove('menuPanel');saved=0;fresh=[];MAX_LIFE=2+use('muralla');freeRerolls=use('cambio')}
  // Tras preparar la partida: carga inicial del poder y mejoras de salida.
- function ready(){power=Math.min(100,15*level('poder'));if(level('ventaja')){xp=need;if(level('ventaja')>1)xp+=xpNeed(1)}}
+ function ready(){power=Math.min(100,15*use('poder'));if(use('ventaja')){xp=need;if(use('ventaja')>1)xp+=xpNeed(1)}}
  function buy(id){const i=items.find(i=>i.id===id);if(!can(i))return false;bank-=price(i);lv[id]=level(id)+1;save();Narrative.emit('shop:buy',id);return true}
  // Devolver: recupera entero lo gastado en el Taller, para probar otro reparto.
  const spent=()=>items.reduce((n,i)=>{for(let k=0;k<level(i.id);k++)n+=Math.round(i.cost*Math.pow(i.grow||GROW,k)/10)*10;return n},0);
@@ -51,11 +51,13 @@ const Progress=(()=>{
   const feat=(ic,name,text,ok,k,end='')=>'<div class="fCell feat'+(ok?'':' off')+'">'+Fort.icon(ok?'trophy':ic)+'<span><b>'+name+'</b><small>'+(ok?'Conseguido':text)+'</small>'+(ok||k===undefined?'':Fort.bar(k))+'</span>'+(ok?Fort.bit('check'):end||Fort.bit('lock',2))+'</div>';
   Fort.open('trophies',{title:'TROFEOS',back,extra:'<span class="fGold">'+Fort.icon('trophy',{small:true})+'<b>'+Progress.won+'/'+Progress.total+'</b></span>',html:'<div class="fGrid two">'+trophies.filter(t=>'toy' in t).map(t=>'<div class="fCell'+(done[t.id]?'':' off')+'">'+figure('b:'+t.id,{still:!done[t.id],tone:0,trim:8,flat:1})+mark(done[t.id])+(done[t.id]?'<span>'+t.name+'</span>':pay(t,0))+'</div>').join('')+'</div><h3>Desafíos</h3>'+
    unlocks.map(u=>{const ok=!!Saga.done[u.id==='impact'?'arthur':'eleanor'],n=u.id==='impact'?Saga.LAST.normal:Saga.LAST.impact;return feat('skull',u.name,'Vence al jefe del mundo '+n,ok)}).join('')+trophies.filter(t=>t.icon).map(t=>feat(t.icon,t.name,(t.count?Math.min(plenos,t.count)+'/'+t.count+' ':'')+t.text,done[t.id],t.count?plenos/t.count:undefined,pay(t))).join('')})}
+ // La mejora más barata de las que quedan: cuánto cuesta y cuánto falta.
+ function nearest(){const i=shown().filter(i=>level(i.id)<i.max).sort((a,b)=>price(a)-price(b))[0];return i?{item:i,price:price(i),left:Math.max(0,price(i)-bank)}:null}
  const affordable=()=>shown().some(can);
  const button=()=>'<button class="fBtn wide" id="shopBtn">'+Fort.icon('metal',{small:true})+'Taller'+(affordable()?'<u class="fBang" aria-label="Puedes mejorar algo">!</u>':'')+'</button>';
  let freeRerolls=0;
- return {items,trophies,gift,has:id=>!!done[id],get castle(){return castle()},steps,begin,ready,deposit,buy,refund,wipe,spent,shop,hall,affordable,button,award,price,level,
-  damage:()=>1+.1*level('fuerza'),rate:()=>1/(1+.06*level('ritmo')),charge:()=>1+.12*level('poder'),boss:()=>1+.15*level('cazador'),
+ return {items,trophies,gift,has:id=>!!done[id],get castle(){return castle()},steps,begin,ready,deposit,buy,refund,wipe,spent,shop,hall,nearest,affordable,button,award,price,level,use,
+  damage:()=>1+.1*use('fuerza'),rate:()=>1/(1+.06*use('ritmo')),charge:()=>(1+.12*use('poder'))*(Daily.has('poder')?2:1),boss:()=>1+.15*use('cazador'),
   pleno(){plenos++;if(plenos>=25)award('pleno')},get bank(){return bank},get earned(){return earned()},get fresh(){return fresh},get free(){return freeRerolls},get saved(){return saved},resume(s,f){saved=s;freeRerolls=f},useFree(){freeRerolls--},
   get won(){return trophies.filter(t=>done[t.id]).length+unlocks.filter(u=>Saga.done[u.id==='impact'?'arthur':'eleanor']).length},get total(){return trophies.length+unlocks.length}};
 })();

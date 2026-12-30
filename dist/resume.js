@@ -8,7 +8,7 @@ const Resume=(()=>{
  const store=()=>{try{run?localStorage.setItem(KEY,JSON.stringify(run)):localStorage.removeItem(KEY)}catch{}};
  const chief=()=>enemies.find(e=>e.type==='boss'&&!e.dead);
  // Lo llaman update(), la pausa y la salida del juego.
- function save(){if(Practice.on||Lesson.on||ended||life<=0||Saga.ending||Depart.played<5||!['play','talk','scene','pause','upgrade','relic','chest'].includes(state))return;const b=chief();
+ function save(){if(Practice.on||Daily.on||Lesson.on||ended||life<=0||Saga.ending||Depart.played<5||!['play','talk','scene','pause','upgrade','relic','chest'].includes(state))return;const b=chief();
   run={v:1,hero:starter,time,held,mini:Mini.seen,room:Depart.room,bossRoom,boss:b?.bossKind||(act?run?.boss:'')||'',lives:act||b?.lives||0,life,score,kills,xp,wave,waveTime,crystals,crystalTotal,charge:crystalCharge,burst:crystalBurst,power,powerUses,ups:upgradeCount,ball:ballLevel,cards:cannonLevels,
    hordes:hordeCount,horde:nextHorde-time,rerolls,free:Progress.free,saved:Progress.saved,owed:Math.max(0,Progress.earned-Progress.saved),relics:Relics.list.filter(r=>Relics.has(r.id)).map(r=>r.id),reborn:Relics.reborn,relic:Relics.pending,chest:Loot.pending,evolved:[...Loot.evolved],won:Learn.won,goals:Goals.now.map(q=>[q.id,q.n])};store()}
  // Descartarla, sin cobrar nada: la partida acabó y ya se cobró.
@@ -19,10 +19,10 @@ const Resume=(()=>{
  const info=()=>starters.find(s=>s.id===run.hero).name+' · '+clock(num(run.time)-num(run.room,0,3)*ROOM_TIME)+' · N'+(num(run.ups)+1);
  let going=null;
  // Lo llama start(): una partida nueva descarta la que hubiera; la práctica no la toca.
- function begin(){if(!going&&!Practice.on)drop();wait=EVERY;act=0}
+ function begin(){if(!going&&!Practice.on&&!Daily.on)drop();wait=EVERY;act=0}
  function go(){if(!has()||Saga.gate(go))return;const r=going=run;starter=r.hero;saveMeta();const goals=Goals.now.map(q=>({...q}));Depart.force(num(r.room,0,3));start();
   time=num(r.time);held=num(r.held);const n=stage();bossRoom=num(r.bossRoom,-1);Mini.seen=num(r.mini,-1);
-  for(const u of cannonUpgrades)for(let i=Math.min(u.max,Math.floor(num(r.cards[u.id])));i>0;i--)grantCannon(u.id);for(let i=Math.min(DAMAGE_MAX+1,Math.floor(num(r.ball,1)));i>1;i--)grantBall();
+  for(const u of cannonUpgrades)for(let i=Math.min(u.max,Math.floor(num(r.cards[u.id])));i>0;i--)grantCannon(u.id);for(const k in HEIR)if(num(r.cards[k])>0&&!FUSED[k]&&cannonLevels[HEIR[k]]<rankMax(HEIR[k]))grantCannon(HEIR[k]);for(const k in FUSED)if(num(r.cards[k])>0&&!num(r.cards[FUSED[k][0]])&&!cannonLevels[FUSED[k][0]])grantCannon(FUSED[k][0]);for(let i=Math.min(DAMAGE_MAX+1,Math.floor(num(r.ball,1)));i>1;i--)grantBall();
   upgradeCount=Math.floor(num(r.ups));need=xpNeed();setDamage();xp=num(r.xp);life=Math.min(MAX_LIFE,Math.floor(num(r.life,1)));score=num(r.score);kills=Math.floor(num(r.kills));wave=num(r.wave,1);waveTime=num(r.waveTime);
   crystals=num(r.crystals);crystalTotal=num(r.crystalTotal);crystalCharge=num(r.charge);crystalBurst=num(r.burst);power=num(r.power,0,100);powerUses=num(r.powerUses);hordeCount=Math.floor(num(r.hordes));nextHorde=time+num(r.horde,8,120);rerolls=num(r.rerolls);
   Progress.resume(num(r.saved),num(r.free));Relics.restore(r.relics||[],!!r.reborn);for(const id of r.evolved||[])if(evolutionDefs.some(e=>e.id===id))Loot.evolved.add(id);Learn.resume(!!r.won);

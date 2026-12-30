@@ -33,13 +33,13 @@ const Arsenal=(()=>{
  // Campana: tras muchos golpes de bola suena y aturde a toda la tropa.
  const need=()=>75-15*lv('bell'),stunFor=()=>(.7+.25*lv('bell'))*(evo('toll')?1.8:1);
  function toll(){quiet=7;hits=0;rings.push({x:gunX,y:TOP,r:300,t:.6,max:.6,c:'#ffe08a'},{x:gunX,y:TOP,r:460,t:.8,max:.8,c:'#ffe08a'});sound(392,.07,.7);sound(784,.03,.5);combo('¡CAMPANA!','bell');const s=stunFor();let n=0;
-  for(const e of [...enemies])if(onField(e)){if(plain(e)){e.stun=Math.max(e.stun>0?e.stun:0,s);e.frozen=Math.max(e.frozen,s)}if(pair('bell','echo'))wound(e,.4);if(pair('bell','electric')&&n<4&&!e.dead){n++;arcs.push({x:e.x,y:DANGER,x2:e.x,y2:e.y,t:.24});wound(e,.5)}}}
+  for(const e of [...enemies])if(onField(e)){if(plain(e)){e.stun=Math.max(e.stun>0?e.stun:0,s);e.frozen=Math.max(e.frozen,s)}wound(e,.2+.1*lv('bell'));if(pair('bell','electric')&&n<4&&!e.dead){n++;arcs.push({x:e.x,y:DANGER,x2:e.x,y2:e.y,t:.24});wound(e,.5)}}}
  function impact(e,b){b.last=e;b.look=0;if(lv('bell')&&++hits>=need()&&quiet<=0)toll()}
 
  // Rastrillo: cae cuando alguien va a tocar la muralla y lo echa atrás; luego se recarga.
  const wait=()=>70-15*lv('gate'),most=()=>evo('bastion')?2:1;
  function gate(e){if(!lv('gate')||charges<1||breachGrace>0)return false;charges--;drop=0;breachGrace=Math.max(breachGrace,.8);shake=Math.max(shake,.16);sound(80,.09,.3);combo('¡RASTRILLO!','gate');addLabel(e.x,DANGER+26,'','gate');
-  for(const a of [...enemies])if(onField(a)&&plain(a)&&a.y-a.r<DANGER+120){a.y=Math.max(a.y,DANGER+a.r+1);if(pair('gate','frost'))a.frozen=Math.max(a.frozen,2);wound(a,pair('gate','heavy')?2.4:1.2);/* después del golpe, que limita el empuje */a.ky=Math.max(a.ky||0,760)}
+  for(const a of [...enemies])if(onField(a)&&plain(a)&&a.y-a.r<DANGER+120){a.y=Math.max(a.y,DANGER+a.r+1);if(pair('gate','frost'))a.frozen=Math.max(a.frozen,2);wound(a,pair('gate','caliber')?2.4:1.2);/* después del golpe, que limita el empuje */a.ky=Math.max(a.ky||0,760)}
   if(e.y-e.r<DANGER)e.y=DANGER+e.r+1;if(pair('gate','bell')&&quiet<=0)toll();return true}
 
  function update(dt){laid-=dt;quiet-=dt;drop+=dt;

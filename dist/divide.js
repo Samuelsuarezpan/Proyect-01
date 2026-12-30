@@ -30,13 +30,13 @@ const Divide=(()=>{
  // repetir hasta haberlos visto todos. `beaten` cuenta los jefes vencidos.
  const skins=['hedge','brick','rock','ice'];
  let up=1,last=0,now='claro',next='claro',seen=[],forced=null,list=[],beaten=0,fight=false,hold=0,ajar=0,serial=0,fresh=false,arena=null,call=null;
- const roll=()=>({m:Math.random()<.5?-1:1,k:Math.floor(Math.random()*3),a:Math.random(),b:Math.random()});let v=roll();
+ const roll=()=>Daily.same('muros',()=>({m:Math.random()<.5?-1:1,k:Math.floor(Math.random()*3),a:Math.random(),b:Math.random()}));let v=roll();
  const chief=()=>enemies.some(e=>e.type==='boss'&&!e.dead),stage=()=>window.stage();
  const want=()=>forced||next,Y=f=>DANGER+f*(FLOOR-DANGER),solid=()=>up>.9;
  const field=()=>arena||shapes[now],place=()=>{list=field().walls(time,v).map(q=>({x:q.x,y:Y(q.y),x2:q.x2,y2:Y(q.y2),r:q.r,skin:q.skin,web:q.web}))};
  function set(id){arena=null;now=id;v=roll();serial++;fresh=false;shapes[id].cols.forEach((x,i)=>COLUMN_X[i]=x)}
- function choose(){const f=Learn.fresh?.field;let left=Learn.fields.filter(q=>!seen.includes(q));if(!left.length){seen=[next];left=Learn.fields.filter(q=>q!==next)}next=f||left[Math.floor(Math.random()*left.length)]||next;seen.push(next);fresh=true}
- function reset(){arena=call=null;next=Layout.first(Learn.fields.filter(q=>!shapes[q].zones));seen=[next];beaten=hold=ajar=0;fight=false;set(want());up=1;last=Math.random()<.5?0:1;place()}
+ function choose(){const f=Learn.fresh?.field;let left=Learn.fields.filter(q=>!seen.includes(q));if(!left.length){seen=[next];left=Learn.fields.filter(q=>q!==next)}next=f||Daily.same('campo',()=>left[Math.floor(Math.random()*left.length)])||next;seen.push(next);fresh=true}
+ function reset(){arena=call=null;next=Daily.same('primero',()=>Layout.first(Learn.fields.filter(q=>!shapes[q].zones)));seen=[next];beaten=hold=ajar=0;fight=false;set(want());up=1;last=Math.random()<.5?0:1;place()}
  function update(dt){const c=chief();if(fight&&!c){beaten++;hold=1.7;call=null;choose()}if(c&&!fight)call=Arenas[enemies.find(e=>e.type==='boss'&&!e.dead).bossKind]||null;fight=c;
   // Entra un jefe: se hunde el campo y sale el suyo.
   if(call){up-=2*dt;if(up<=0||!list.length){up=0;arena=call;call=null;v=roll();serial++}return place()}
@@ -87,5 +87,5 @@ const Divide=(()=>{
   // Flecha en la punta de los muros que hay que cruzar.
   const s=other();if(s&&(calmMotion||Math.floor(time*4)%3))for(const q of list){if(q.y>Y(.1)||Math.sign(q.x-gunX)!==s)continue;const cx=R(q.x*n),y=R(q.y*n);ctx.fillStyle='#102c20';ctx.fillRect(cx-5,y-6,11,13);ctx.fillStyle='#c7d98b';for(let i=0;i<5;i++)ctx.fillRect(s>0?cx-2+i:cx+2-i,y-4+i,1,9-i*2)}
   ctx.restore()}
- return {shapes,reset,update,ball,lo,hi,spot,draw,other,get beaten(){return beaten},set forced(v){forced=v},get forced(){return forced},get now(){return now},get list(){return list},get hard(){return shapes[now].hard},get key(){return serial},layout(){return arena?Layout.arena(arena,t=>arena.walls(time+t,v)):Layout.make(shapes[now],t=>shapes[now].walls(time+t,v))},get arena(){return arena},open(s){ajar=s},get variant(){return v},set variant(q){v={...v,...q};serial++;place()},get up(){return up}};
+ return {shapes,reset,update,ball,lo,hi,spot,draw,other,get beaten(){return beaten},set forced(v){forced=v},get forced(){return forced},get now(){return now},get list(){return list},get hard(){return shapes[now].hard},get key(){return serial},layout(){const from=Daily.on?0:time;/* en el reto del día no puede depender de cuándo cayó el jefe */return arena?Layout.arena(arena,t=>arena.walls(from+t,v)):Layout.make(shapes[now],t=>shapes[now].walls(from+t,v))},get arena(){return arena},open(s){ajar=s},get variant(){return v},set variant(q){v={...v,...q};serial++;place()},get up(){return up}};
 })();

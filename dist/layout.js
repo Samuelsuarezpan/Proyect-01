@@ -5,7 +5,8 @@
 const Layout=(()=>{
  const KEY='toy-attack-fields-v1',C=210;
  let memo={forms:[],start:''};try{const m=JSON.parse(localStorage.getItem(KEY)||'{}');memo={forms:Array.isArray(m.forms)?m.forms:[],start:m.start||''}}catch{}
- const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(memo))}catch{}};
+ let mine=null;const guest=v=>{if(v){mine||=memo;memo={forms:[],start:''}}else if(mine){memo=mine;mine=null}};
+ const save=()=>{if(!mine)try{localStorage.setItem(KEY,JSON.stringify(memo))}catch{}};
  const pick=a=>a[Math.floor(Math.random()*a.length)],mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  const both=(x,y)=>[[C-x,y],[C+x,y]],ring=(cx,cy,r,n,w)=>Array.from({length:n},(_,i)=>[cx,cy,{r,w,a:i*2*Math.PI/n}]);
  // n: runas; s: huecos para piezas especiales. Un tercer dato es el movimiento: vuelta {r,w,a} o vaivén {dx,w}.
@@ -72,5 +73,5 @@ const Layout=(()=>{
  // Primer campo de la partida: uno abierto, distinto del de la última vez. En la primera partida, el Claro.
  function first(ids){if(Learn.points<1)return 'claro';const can=ids.filter(i=>i!==memo.start),id=pick(can.length?can:ids);memo.start=id;save();return id}
  function wipe(){memo={forms:[],start:''};try{localStorage.removeItem(KEY)}catch{}}
- return {make,arena,first,at,wipe,open,half,third,get memo(){return memo}};
+ return {guest,make,arena,first,at,wipe,open,half,third,get memo(){return memo}};
 })();

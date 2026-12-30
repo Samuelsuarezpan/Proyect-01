@@ -7,13 +7,13 @@ const Arcana=(()=>{
  function reset(){souls=[];tally=0;ours=false}
  // Trébol: a veces el golpe hace mucho más daño. Con Rebote, los rebotes suben la suerte; con Marca, se dobla.
  const chance=(e,b)=>lv('luck')?Math.min(.6,(.08*lv('luck')+(pair('luck','rebound')?.04*Math.min(6,b.chainHits||0):0))*(e.mark>0?2:1)):0;
- function crit(e,b){if(Math.random()>=chance(e,b))return 1;addLabel(e.x,e.y-e.r-6,'','luck');if(pair('luck','heavy')&&plain(e))e.frozen=Math.max(e.frozen,1);return evo('jackpot')?3.6:2.25}
+ function crit(e,b){if(Math.random()>=chance(e,b))return 1;addLabel(e.x,e.y-e.r-6,'','luck');if(pair('luck','caliber')&&plain(e))e.frozen=Math.max(e.frozen,1);return evo('jackpot')?3.6:2.25}
  // Marca: todo lo que recibe un enemigo marcado duele más.
- const weak=e=>e.mark>0?1+.1*lv('target'):1,doom=e=>e.mark>0&&pair('target','sniper')&&plain(e)&&e.hp<e.max*.2;
+ const weak=e=>e.mark>0?1+.1*lv('target'):1,doom=e=>e.mark>0&&lv('target')>2&&plain(e)&&e.hp<e.max*.2;
  const shock=e=>e.mark>0&&pair('target','electric')?1.6:1;
  // Ráfaga: el primer golpe de cada bola empuja hacia atrás a la tropa de alrededor. A cada uno, como mucho cada 1,6 s.
  function gust(e,b){if(!lv('wind')||b.child||b.blown)return;b.blown=true;
-  const R=(48+12*lv('wind'))*(evo('typhoon')?1.8:1)+(pair('wind','heavy')?26:0),v=(38+18*lv('wind'))*(pair('wind','heavy')?1.35:1);rings.push({x:e.x,y:e.y,r:R,t:.34,max:.34,c:'#d9f2ff'});
+  const R=(48+12*lv('wind'))*(evo('typhoon')?1.8:1)+(pair('wind','caliber')?26:0),v=(38+18*lv('wind'))*(pair('wind','caliber')?1.35:1);rings.push({x:e.x,y:e.y,r:R,t:.34,max:.34,c:'#d9f2ff'});
   for(const a of enemies)if(onField(a)&&plain(a)&&Math.hypot(a.x-e.x,a.y-e.y)<R+a.r&&!(time-(a.gust??-9)<1.6)){a.gust=time;a.ky=Math.max(a.ky||0,v*Worlds.shove);if(pair('wind','frost'))a.frozen=Math.max(a.frozen,.9)}}
  function impact(e,b){gust(e,b);if(lv('target'))e.mark=Math.max(e.mark||0,3+lv('target'))}
  // Almas: de cada baja sale un alma que busca a otro enemigo. Las bajas de las almas no sueltan más,

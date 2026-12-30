@@ -7,7 +7,7 @@ const Board=(()=>{
  let slots=[],plan=-1,name='',from=0;
  // Dónde está ahora cada pieza: algunas dan vueltas o van y vienen (layout.js).
  const y=s=>DANGER+48+Layout.at(s,time-from)[1];
- function load(i,delay=0){free();for(const p of pegs)if(p.slot){p.broken=true;particle(p.x,p.y,'#ffe9b0',4)}plan=i;const l=Divide.layout();name=l.name;from=time;slots=l.pieces.map(q=>({...q,baseX:q.x,kind:code[q.k],peg:null,lit:false,wait:delay+q.y*.6+Math.abs(q.x-210)*.001}));targetProgress=0}
+ function load(i,delay=0){free();for(const p of pegs)if(p.slot){p.broken=true;particle(p.x,p.y,'#ffe9b0',4)}plan=i;const l=Daily.same('piezas',()=>Daily.level(()=>Divide.layout()));name=l.name;from=time;slots=l.pieces.map(q=>({...q,baseX:q.x,kind:code[q.k],peg:null,lit:false,wait:delay+q.y*.6+Math.abs(q.x-210)*.001}));targetProgress=0}
  function reset(){plan=-1;slots=[]}
  function update(dt){
   const i=Divide.key;if(i!==plan)load(i,plan===-1?0:.4);

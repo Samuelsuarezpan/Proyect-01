@@ -99,17 +99,19 @@ window.Pocket=(()=>{
     enseñan la parte de arriba y su cara sur, y al cambiar de mundo la cámara pasa de una sala a la siguiente. */
  let big=null; // El suelo ya ampliado a la densidad de la pantalla: así se desplaza entero, sin deformar sus píxeles.
  function floorSheet(art){if(big?.src===art.floors)return big;const c=document.createElement('canvas'),i=art.floors;c.width=i.width*DETAIL;c.height=i.height*DETAIL;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(i,0,0,c.width,c.height);return big={src:i,c}}
+ // La misma lámina un tono más oscura: la segunda vuelta es de noche (second.js).
+ function nightSheet(b){if(b.n)return b.n;const n=document.createElement('canvas');n.width=b.c.width;n.height=b.c.height;const g=n.getContext('2d',{willReadFrequently:true});g.drawImage(b.c,0,0);const m=g.getImageData(0,0,n.width,n.height),p=new Uint32Array(m.data.buffer);for(let i=0;i<p.length;i++){const v=p[i];if(v>>>24<128)continue;const y=(v&255)*54+(v>>>8&255)*183+(v>>>16&255)*19;p[i]=P32[Second.NIGHT[y<15104?0:y<29440?1:y<45312?2:3]]}g.putImageData(m,0,0);return b.n=n}
  // o.scroll: lo andado; o.k: paso de sala de 0 a 1; o.n: salas pasadas; o.slide: lo que se anda durante el paso.
  function ground(ctx,o,art){
-  const F=art.frames.floors,D=DETAIL,cell=F.cell*D,tall=F.height*D,wall=F.wall*D,wallH=F.wallH*D,sheet=floorSheet(art).c,px=o.px*sy,w=detail.width,y0=Math.round(o.y*px),h=Math.round(o.h*px),E=Math.round(o.edge*o.px*sx),mod=(a,b)=>(a%b+b)%b,u=n=>Math.round(n*D);
+  const F=art.frames.floors,D=DETAIL,cell=F.cell*D,tall=F.height*D,wall=F.wall*D,wallH=F.wallH*D,day=floorSheet(art),px=o.px*sy,w=detail.width,y0=Math.round(o.y*px),h=Math.round(o.h*px),E=Math.round(o.edge*o.px*sx),mod=(a,b)=>(a%b+b)%b,u=n=>Math.round(n*D);
   // Durante el paso, la escalera y las dos salas avanzan lo mismo; empieza y acaba al ritmo de la marcha.
   const run=h-o.slide*px,ease=o.k*o.k*(3-2*o.k),from=Math.round((o.scroll-o.slide*o.k)*px+(o.n-1)*run),off=o.k<1?Math.round(o.scroll*px+(o.n-1+ease)*run):Math.round(o.scroll*px+o.n*run);
   ctx.save();ctx.setTransform(1/sx,0,0,1/sy,0,0);ctx.imageSmoothingEnabled=false;
-  const room=(i,a,b)=>{if(b<=a)return;ctx.save();ctx.beginPath();ctx.rect(0,a,w,b-a);ctx.clip();const X=(w-cell)>>1;
+  const room=(i,a,b,night)=>{if(b<=a)return;const sheet=night?nightSheet(day):day.c;ctx.save();ctx.beginPath();ctx.rect(0,a,w,b-a);ctx.clip();const X=(w-cell)>>1;
    for(let y=y0-mod(off,tall);y<y0+h;y+=tall)ctx.drawImage(sheet,i*cell,0,cell,tall,X,y,cell,tall);
    for(let y=y0-mod(off,wallH);y<y0+h;y+=wallH){ctx.drawImage(sheet,i*cell,tall,wall,wallH,E-wall,y,wall,wallH);ctx.drawImage(sheet,i*cell+wall,tall,wall,wallH,w-E,y,wall,wallH)}
-   ctx.fillStyle=tones[2];ctx.fillRect(E,a,u(2),b-a);ctx.restore()};
-  const cut=o.k<1?Math.max(y0,Math.min(y0+h,y0+h-(off-from))):y0;if(o.k<1)room(o.prev,y0,cut);room(o.i,cut,y0+h);
+   ctx.fillStyle=tones[night?1:2];ctx.fillRect(E,a,u(2),b-a);ctx.restore()};
+  const cut=o.k<1?Math.max(y0,Math.min(y0+h,y0+h-(off-from))):y0;if(o.k<1)room(o.prev,y0,cut,Second.on(o.n-1));room(o.i,cut,y0+h,Second.on(o.n));
   // Escalera entre salas.
   if(o.k<1)for(let i=0;i<4;i++){ctx.fillStyle=tones[0];ctx.fillRect(0,cut+u(i*4-8),w,u(4));ctx.fillStyle=tones[i<2?2:1];ctx.fillRect(E,cut+u(i*4-8)+u(1),w-E*2,u(3))}
   ctx.restore();return true}

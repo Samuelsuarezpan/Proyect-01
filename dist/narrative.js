@@ -39,7 +39,7 @@ const Narrative=(()=>{
  const beats=(a,b)=>{const x=due(a),y=due(b);return x!==y?x:rank(a)!==rank(b)?rank(a)>rank(b):pri(a)>pri(b)};
  /* Un suceso puede dejar una frase de historia en la cola y, aparte, una del momento. De las posibles del momento sale la de
     más categoría y prioridad; entre iguales, la que menos se ha oído. */
- function emit(name,detail=''){if(!on||Practice.on&&state!=='menu'||state!=='play'&&Saga.fresh())return null;const near=index.get(name+':'+detail),wide=detail===''?null:index.get(name);if(!near&&!wide&&!index.has(name))return null;
+ function emit(name,detail=''){if(!on||(Practice.on||Daily.on)&&state!=='menu'||state!=='play'&&Saga.fresh())return null;const near=index.get(name+':'+detail),wide=detail===''?null:index.get(name);if(!near&&!wide&&!index.has(name))return null;
   const p=act();let story=null,now_=null;
   for(const list of [detail===''?index.get(name):near,wide])for(const [l,from] of list||[]){if(runs<from||!fits(l,p))continue;
    if(!live(l)){if(!queue.includes(l.id)&&queue.length<T.pace.queue&&(!story||pri(l)>pri(story)))story=l;continue}
@@ -56,7 +56,7 @@ const Narrative=(()=>{
  const met=new Set();
  function watch(){
   if(state==='play'||state==='end')screen=screen&&state==='end'?screen:'';
-  if(Practice.on&&state!=='menu'){snap=null;return}
+  if((Practice.on||Daily.on)&&state!=='menu'){snap=null;return}
   const s=snap||(snap={state,time:Infinity,hero:starter,castle:Progress.castle});
   if(starter!==s.hero){s.hero=starter;emit('hero:pick',starter)}
   if(Progress.castle!==s.castle){if(Progress.castle>s.castle)emit('castle:grow',Progress.castle);s.castle=Progress.castle}
@@ -82,7 +82,7 @@ const Narrative=(()=>{
  // --- Momento tranquilo ---
  const blocked=()=>['upgrade','relic','chest'].includes(state)||state==='play'&&(Bosses.intro>0||!!bossNow());
  function calm(){
-  if(document.hidden||Practice.on&&state!=='menu'||blocked()||!Pocket.on||Saga.ending)return false;
+  if(document.hidden||(Practice.on||Daily.on)&&state!=='menu'||blocked()||!Pocket.on||Saga.ending)return false;
   if(state==='play')return !(Wound.on()||hordeAlert>0||Worlds.note>0||cast||Coach.now||Relics.pending||Loot.pending);
   if(state==='end')return performance.now()-ended>4500&&!overlay.classList.contains('hidden');
   return state==='menu'&&!panel.querySelector('#splash')}

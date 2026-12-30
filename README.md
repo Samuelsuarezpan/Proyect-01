@@ -1,8 +1,17 @@
-# Pocket Siege — V1.46
+# Pocket Siege — V1.47
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.47 · Segunda vuelta, reto de hoy y 24 cartas
+
+- **Mundos 5 a 8 distintos** (`second.js`): Bosque de noche (pararrayos), Cripta con niebla (fuegos que parten la bola), Volcán en erupción (géiseres) y Cumbre con ventisca (bola de nieve). Cada jefe trae allí un ataque más.
+- **Reto de hoy** (`daily.js`): mundo, tableros, jefes y regla especial salen de la fecha, iguales para todos y en cualquier móvil. Sin Taller, con todas las cartas. No toca la historia, el récord ni la partida guardada. Lo que se sortea dentro del reto debe pasar por `Daily.same(asunto, función)`.
+- **Bola dorada** (vale doble) y **rampa** que devuelve la bola arriba (`pinball.js`).
+- **Resumen al perder** (`hints.js`): quién te venció, cómo ganarle y cuánto oro falta para la siguiente mejora.
+- **De 32 cartas a 24**: Rompeescudos, Eco Arcano, Martillo, Pluma, Ojo de Halcón, Imán, Minero y Gema Gemela se juntan con sus parecidas (`FUSED` y `HEIR` en `index.html`). Las partidas a medias se convierten solas.
+- **Arte antiguo borrado** (unos 3 MB que el juego no pedía). `toy-atlas.png` se queda: es la reserva si falla la red.
 
 ## V1.46 · Consola PS-88 ilustrada
 

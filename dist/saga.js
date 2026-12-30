@@ -16,7 +16,7 @@ const Saga=(()=>{
  // Lo que se enseña en una tarjeta cerrada.
  const lock=id=>alone()?{text:'Te espera'}:id==='normal'||id==='impact'&&done.eleanor?{text:'Caído'}:{text:'Mundo '+(id==='rapid'?LAST.impact:LAST.normal)};
  const act=()=>done.end?6:done.oliver?5:done.family?4:done.eleanor?3:done.arthur?2:1;
- function record(kind){if(Practice.on||!FOES.includes(kind))return;const previous=count(starter);(by[starter]??={})[kind]=1;
+ function record(kind){if(Practice.on||Daily.on||!FOES.includes(kind))return;const previous=count(starter);(by[starter]??={})[kind]=1;
   const gained=count(starter),prefix={normal:'a',impact:'t',rapid:'e',oliver:'o'}[starter];if(!done.end&&prefix&&gained>previous)add(prefix+gained);
   calm=1.1;if(starter==='oliver'&&gained>=8)wait=8;save()}
  // --- Escenas tras un jefe (beats) --- Salen en cuanto termina el combate.
@@ -56,10 +56,10 @@ const Saga=(()=>{
   Scene.play([...todo.filter(k=>k[0]!=='o').flatMap(steps),...lost,...tail(id)],end,{song:songs[id]||null})}
  // --- El jefe secreto ---
  // Tras el octavo jefe de Oliver sale enseguida; en los reintentos, en el sitio del primer jefe.
- function begin(){wait=starter==='oliver'&&count('oliver')>=8&&!done.won?BOSS_AT:-1;won=0;foe=null;spoke=0;hush=2.4;Kin.reset()}
+ function begin(){wait=!Daily.on&&starter==='oliver'&&count('oliver')>=8&&!done.won?BOSS_AT:-1;won=0;foe=null;spoke=0;hush=2.4;Kin.reset()}
  const busy=()=>enemies.some(e=>e.type==='boss'&&!e.dead)||Relics.pending||Loot.pending||Wound.on();
  // --- El Olvido viene a por el héroe: tras vencer al jefe de su último mundo (LAST). Lo demás, en doom.js ---
- const near=()=>!Practice.on&&!done.end&&!!LAST[starter]&&open(starter)&&!done['cae-'+starter]&&(bossRoom===stage()&&!Bosses.duel()?stage()+1:stage())>=LAST[starter];
+ const near=()=>!Practice.on&&!Daily.on&&!done.end&&!!LAST[starter]&&open(starter)&&!done['cae-'+starter]&&(bossRoom===stage()&&!Bosses.duel()?stage()+1:stage())>=LAST[starter];
  const empty=()=>{spawnTimer=doorTimer=9;nextHorde=Math.max(nextHorde,time+9);for(const e of enemies)if(e.type!=='boss'&&!e.owner&&!e.dead){e.dead=true;particle(e.x,e.y,'#d8f0a0',6)}};
  const mine=()=>Object.keys(FALL).find(k=>FALL[k]===starter);
  function summon(){spoke=0;foe=spawnBoss('forgotten',true);bossRoom=stage();lastBoss=1;hordeAlert=2.1;announce='¡ALGO SE ACERCA!'}
