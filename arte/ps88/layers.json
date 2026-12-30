@@ -1,0 +1,65 @@
+{
+  "name": "Pocket Siege PS-88",
+  "canvas": {
+    "width": 933,
+    "height": 1686
+  },
+  "layers": [
+    {
+      "file": "02-cristal-apagado.webp",
+      "role": "inactive screen",
+      "z": 0
+    },
+    {
+      "file": "03-reflejo-oliver.webp",
+      "role": "reflection composite; opacity 0–1",
+      "z": 1
+    },
+    {
+      "file": "01-carcasa.webp",
+      "role": "housing with transparent screen aperture; empty control recesses",
+      "z": 2
+    },
+    {
+      "file": "04-boton-a.webp",
+      "role": "action button cap",
+      "z": 3,
+      "pivot": {
+        "x": 801,
+        "y": 1580
+      },
+      "bounds": {
+        "x": 745,
+        "y": 1523,
+        "width": 113,
+        "height": 115
+      }
+    },
+    {
+      "file": "05-deslizador.webp",
+      "role": "slider cap",
+      "z": 4,
+      "pivot": {
+        "x": 373,
+        "y": 1569
+      },
+      "bounds": {
+        "x": 318,
+        "y": 1529,
+        "width": 110,
+        "height": 81
+      },
+      "travelX": {
+        "min": -270,
+        "max": 270
+      }
+    }
+  ],
+  "screen": {
+    "x": 44,
+    "y": 136,
+    "width": 843,
+    "height": 1324
+  },
+  "preview": "preview.webp"
+}
