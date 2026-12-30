@@ -16,7 +16,7 @@ let c=vm.createContext(state);vm.runInContext(code('story-texts')+'\nglobalThis.
 const S=c.S,N=c.N,ids=S.lines.map(l=>l.id);assert.equal(ids.length,new Set(ids).size);
 assert(S.lines.filter(l=>l.id.startsWith('mem-')).length>=20);
 for(const l of S.lines){for(const id of l.after||[])assert(ids.includes(id),l.id+' '+id);if(l.kind==='in')assert(l.who!=='nene',l.id)}
-for(const [chapter,ls] of Object.entries(S.scenes)){for(const q of ls){assert(q.who!=='nene',chapter);if(chapter==='end')assert(!q.cap,'real child cannot narrate via LCD')}}assert(S.scenes.end.some(s=>s.say?.includes('ocurrió el accidente')));assert(S.scenes.end.some(s=>s.say==='Pero no fue culpa mía.'));
+for(const [chapter,ls] of Object.entries(S.scenes)){for(const q of ls){assert(q.who!=='nene',chapter);if(chapter==='end')assert(!q.cap,'real child cannot narrate via LCD')}}assert(S.scenes.end.some(s=>s.say?.includes('ocurrió el accidente')));assert(S.scenes.end.some(s=>s.say==='No fue culpa mía.'));
 assert(S.scenes.arthur.some(s=>s.say==='No… Esto no puede estar pasando…'&&s.slow));
 // What happened is only told in the final scene. At the graves Oliver denies it.
 const spoilers=/murieron|murió|accidente|ya no est[aá]n|no fue culpa|miedo de olvidarlos|echo de menos|ojalá pudiera|aquel día|ventanilla del coche/i;

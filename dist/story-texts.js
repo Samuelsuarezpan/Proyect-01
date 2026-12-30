@@ -64,7 +64,9 @@ const StoryTexts={
   runs:{first:{all:6,tutorial:3,memory:2,reaction:2,boss:1},normal:{all:4,tutorial:1,memory:2,reaction:1,boss:1},parents:{all:6,tutorial:1,memory:2,reaction:3,boss:2,silence:22},inside:{all:5,memory:3,reaction:2,boss:1}},chatty:{runs:3,k:.65},novice:5,queue:8},
  /* LA LEYENDA DEL CARTUCHO: El Olvido separó a una familia una noche de nieve y se lleva a quien nadie recuerda. Los mayores guardan
     la puerta con una luz encendida hasta que vuelva el más pequeño, que resulta ser el escudero. Es un reflejo de lo que le pasó a
-    Oliver, pero ni él ni nadie lo dice antes del final.
+    Oliver: el cartucho solo iba de un mago y una muralla, lo demás lo pone él. Hasta el final nadie lo dice.
+    POR QUÉ JUGAR LE AYUDA: es la partida que dejó a medias el día del accidente. La muralla es él, que no deja entrar los recuerdos;
+    los héroes caen porque solo resisten; Oliver vence a El Olvido porque recuerda. Al final abre la puerta, termina y se despide.
     DOS MUNDOS. El real solo existe en las burbujas de Oliver, fuera de la pantalla. Dentro del LCD todo es fantasía medieval:
     ni coches, ni fotos, ni habitaciones, ni consolas, ni imágenes del accidente. Oliver vuelve a jugar tras el accidente en el que murieron sus padres y Arthur. ANTES DE LAS TRES LÁPIDAS: nostalgia lúdica sin duelo explícito; la primera lápida inquieta, pero no explica la fecha. Ante las tres tumbas Oliver lo niega: la fecha tiene que ser un error. Lo que pasó solo se dice en el final (escena end); hasta ahí, ninguna frase lo confirma. El juego es fantasía, no una resurrección.
     ESCENAS TRAS UN JEFE: a1-a3: Arthur · t1-t5: Thomas · e1-e8: Eleanor · o1-o8: Oliver. Solo las necesarias.
@@ -81,7 +83,7 @@ const StoryTexts={
   e7:{art:'pantalla',text:[['madre','No tengas prisa, cariño. Te esperamos.'],'«Espera un poco»… Eso le decía yo a mamá.']},
   o3:{art:'pantalla',text:[['padre','¡Bien parado, escudero!'],'Eso es justo lo que diría papá.']},
   o6:{art:'pantalla',text:[['madre','El escudero ya sabe defender la muralla.'],'No quiero que se acabe.']},
-  o8:{art:'olvido',text:['Nunca había llegado tan lejos… ¿Qué es eso?',['abuelo','Es El Olvido. ¡Que no apague la luz!','olvido:mira'],'Esos escudos… los reconozco.']}
+  o8:{art:'olvido',text:['Nunca había llegado tan lejos… ¿Qué es eso?',['abuelo','Es El Olvido. Resistir no basta, escudero. ¡Acuérdate!','olvido:mira'],'Esos escudos… los reconozco.']}
  },
  // Frases que se dicen justo antes del capítulo si no habían salido.
  clues:{arthur:['m-arthur'],end:['fin-abuelo','fin-padre','fin-madre']},
@@ -135,8 +137,12 @@ const StoryTexts={
   {id:'a5-cripta',act:5,kind:'in',who:'padre',on:['world:enter:1'],text:'Está oscuro, pero vamos contigo.',world:1,pri:7},
   {id:'a5-volcan',act:5,kind:'in',who:'madre',on:['world:enter:2'],text:'Cuidado, cariño. Quema.',world:2,pri:7},
   {id:'a5-cumbre',act:5,kind:'out',on:['world:enter:3'],text:'Otra vez la nieve.',world:3,pri:7},
-  {id:'a5-olvidar',act:5,kind:'out',stop:true,slow:true,on:[],text:'No. Esta vez voy a llegar hasta el final.'},
+  {id:'a5-olvidar',act:5,kind:'out',stop:true,slow:true,on:[],text:'Esta vez no la voy a dejar a medias.'},
   // Durante el combate contra El Olvido.
+  // Cada escudo que Oliver recupera le devuelve un recuerdo, y el recuerdo le da fuerza (boss-forgotten.js). En el orden de los escudos.
+  {id:'rec-abuelo',act:5,kind:'out',stop:true,on:[],slow:true,text:'El abuelo siempre me dejaba ganar.'},
+  {id:'rec-padre',act:5,kind:'out',stop:true,on:[],slow:true,text:'Papá ponía voz de guerrero para hacerme reír.'},
+  {id:'rec-madre',act:5,kind:'out',stop:true,on:[],slow:true,text:'Mamá decía: «Cinco minutos más y a cenar».'},
   {id:'fin-abuelo',act:5,kind:'in',who:'abuelo',stop:true,on:[],slow:true,text:'Los valientes también tienen miedo.'},
   {id:'fin-padre',act:5,kind:'in',who:'padre',stop:true,on:[],slow:true,text:'Si te caes, puedes volver a levantarte.'},
   {id:'fin-madre',act:5,kind:'in',who:'madre',stop:true,on:[],slow:true,text:[['madre','No tienes que salvar a todos para ser valiente.'],['nene','Pero… no quiero olvidaros.'],['madre','Los recuerdos también dan fuerza.']]}
@@ -148,27 +154,29 @@ const StoryTexts={
   boot:[{art:'marca',wait:4.1,chime:2.6,skip:true}],
   // La primera vez que enciende la consola: lo dice mientras baja el logo, sin esperar toque.
   boot1:[{art:'marca',wait:5.2,chime:2.6,skip:true,aside:'A ver si todavía funciona…',slow:true,id:'t-boot'}],
-  intro:[{art:'negro',wait:1.2},{say:'Esta consola me la regaló el abuelo.',id:'w1-regalo',slow:true},{say:'Hacía mucho que no la encendía.',slow:true},
+  intro:[{art:'negro',wait:1.2},{say:'Esta consola me la regaló el abuelo.',id:'w1-regalo',slow:true},{say:'Hacía mucho que no la encendía.',slow:true},{title:['Partida','a medias'],quiet:true,wait:3},{say:'¿La dejé a medias? Ya no sé ni cómo iba.',slow:true},
    // Prólogo del cartucho: no explica aún la pérdida real.
-   {art:'prologo:paz',cap:'En este castillo vivía una familia.'},{art:'prologo:sombra',cap:'Una noche de nieve, El Olvido los separó.'},{cap:'A quien se lleva, nadie lo recuerda.'},{art:'prologo:ocho',cap:'Con él llegaron ocho monstruos.'},{art:'prologo:mago',cap:'Un viejo mago guarda la puerta.'},{cap:'Tiene una luz encendida: el más pequeño aún no ha vuelto.'},{cap:'Vence a los ocho. ¡Que no crucen!'}],
+   {art:'prologo:paz',cap:'En este castillo vivía una familia.'},{art:'prologo:sombra',cap:'Una noche de nieve, El Olvido los separó.'},{cap:'A quien se lleva, nadie lo recuerda.'},{art:'prologo:ocho',cap:'Con él llegaron ocho monstruos.'},{art:'prologo:mago',cap:'Un viejo mago guarda la puerta.'},{cap:'Tiene una luz encendida: el más pequeño aún no ha vuelto.'},{cap:'Vence a los ocho. ¡Que no entren!'}],
   // Los personajes caen en la ficción; las lápidas despiertan recuerdos reales en Oliver.
-  arthur:[{art:'caida:normal',who:'abuelo',say:'No apagarás esta luz.'},{art:'cae:normal',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',wait:1.5},{say:'No…',slow:true},{art:'lapidas:1',wait:3.2},{say:'No… Esto no puede estar pasando…',slow:true},{wait:1.8},{say:'¿26 de diciembre? Qué raro…',slow:true},{wait:1.3},{say:'Esa fecha…',slow:true},{wait:3},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']},{who:'padre',say:'El pequeño aún no ha vuelto. Yo guardaré la puerta.',id:'thomas-arrival'},{say:'Ese nombre… También es el de papá.',slow:true}],
+  arthur:[{art:'caida:normal',who:'abuelo',say:'De esta puerta no pasarás.'},{art:'cae:normal',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',wait:1.5},{say:'No…',slow:true},{art:'lapidas:1',wait:3.2},{say:'No… Esto no puede estar pasando…',slow:true},{wait:1.8},{say:'¿26 de diciembre? Qué raro…',slow:true},{wait:1.3},{say:'Esa fecha…',slow:true},{wait:3},{art:'heroe:impact',title:['Nuevo héroe','desbloqueado','{padre}']},{who:'padre',say:'El pequeño aún no ha vuelto. Yo guardaré la puerta.',id:'thomas-arrival'},{say:'Ese nombre… También es el de papá.',slow:true}],
   eleanor:[{art:'caida:impact',who:'padre',say:'¡Devuélveme al viejo mago!'},{who:'padre',say:'No pienso dejarlo atrás.'},{art:'cae:impact',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',wait:1.6},{say:'¡No! También se lo ha llevado…',slow:true},{wait:2},{art:'heroe:rapid',title:['Nuevo héroe','desbloqueado','{madre}']},{who:'madre',say:'Cuidaré la luz hasta que vuelva. No me rendiré.',id:'eleanor-arrival'},{say:'{madre}…',slow:true},{say:'¿Por qué también está el nombre de mamá?',slow:true}],
-  family:[{art:'caida:rapid',who:'madre',say:'Aún queda una luz en el castillo.'},{who:'madre',say:'No dejaré que la apagues.'},{art:'cae:rapid',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',wait:2},{say:'¿También ella…?',slow:true},{art:'lapidas:3',wait:7.2},{say:'Arthur… Thomas… Eleanor…',slow:true},{wait:1.6},{say:'Las tres tienen la misma fecha.',slow:true},{wait:2},{say:'No… No puede ser esa fecha.',slow:true},{wait:1.6},{say:'Esto no puede estar pasando…',slow:true},{wait:2},{say:'Tiene que ser un error.',slow:true},{wait:3}],
+  family:[{art:'caida:rapid',who:'madre',say:'Aún queda una luz en el castillo.'},{who:'madre',say:'Y no te dejaré entrar.'},{art:'cae:rapid',wait:4.6,fx:[['golpe',.5],['traga',1.9]]},{art:'negro',wait:2},{say:'¿También ella…?',slow:true},{say:'He jugado lo mejor que sabía…',slow:true},{art:'lapidas:3',wait:7.2},{say:'Arthur… Thomas… Eleanor…',slow:true},{wait:1.6},{say:'Las tres tienen la misma fecha.',slow:true},{wait:2},{say:'No… No puede ser esa fecha.',slow:true},{wait:1.6},{say:'Ese día… yo estaba jugando a esto.',slow:true},{wait:1.6},{say:'Esto no puede estar pasando…',slow:true},{wait:2},{say:'Tiene que ser un error.',slow:true},{wait:3}],
   oliver:[{art:'heroe:oliver',title:['Nuevo héroe','desbloqueado','{nene}']},{say:'¿Por qué sale un personaje con mi nombre?',slow:true},{say:'Este no lo había visto nunca…',slow:true},{say:'¿Qué está pasando?',slow:true}],
   me:[{art:'nada',say:'Voy a intentarlo con el escudero.'},{art:'entra',wait:3.4},{art:'llega',who:'abuelo',say:'¡Por fin! Te estábamos esperando, escudero.'},{say:'Es extraño… Casi parece que los oigo.',slow:true},{who:'abuelo',say:'La luz seguía encendida por ti.'}],
   // El accidente y la aceptación se cuentan desde la carcasa; nunca se representan dentro del castillo.
   end:[
-   // Tres láminas: el farol en la noche, los cuatro al amanecer y la despedida.
-   {art:'arbol:noche',wait:3.2},{say:'Jugaba a todas horas con esta consola.',slow:true},{say:'Aquella Navidad nos fuimos todos de viaje.',slow:true},{say:'Nevaba mucho.',slow:true},{say:'Mamá me pidió que mirara por la ventana.',slow:true},{say:'Le dije que esperara un poco.',slow:true},{say:'Quería terminar la partida.',slow:true},{wait:2.8},{say:'Entonces… ocurrió el accidente.',slow:true},{wait:2.5},{say:'Perdí a papá, a mamá y al abuelo.',slow:true},{wait:3},{say:'Durante mucho tiempo pensé en aquel «espera».',slow:true},{say:'Si hubiera dejado de jugar…',slow:true},{wait:2},{say:'Pero no fue culpa mía.',slow:true},
-   {wait:2.4},{say:'No había vuelto a encenderla hasta hoy.',slow:true},{say:'Me daba miedo recordar aquel día.',slow:true},{say:'También tenía miedo de olvidarlos.',slow:true},
-   {art:'arbol:alba',wait:3.2},{say:'Hoy me he acordado de otras cosas.',slow:true},{say:'De sus risas. De cómo me cuidaban.',slow:true},{wait:1.6},
-   {who:'abuelo',say:'Ya estás en casa. Ya podemos descansar.'},
-   {who:'padre',say:'Ya has hecho suficiente, campeón.'},
-   {who:'madre',say:'Puedes seguir tu camino. No tengas miedo.'},{wait:2},
-   {say:'Sé que no estáis aquí de verdad.',slow:true},{say:'Pero siempre llevaré conmigo lo que me enseñasteis.',slow:true},{wait:2},
-   {who:'abuelo',say:'¿Una última partida?'},{say:'Hoy no, abuelo.',slow:true},{wait:1.8},{say:'Buenas noches.',slow:true},{art:'arbol:adios',wait:6},
-   {art:'negro',wait:1.8},{art:'fin',wait:6.5},
+   // Vencido El Olvido, ya no hay que defender la puerta: se abre.
+   {art:'entra',wait:3},{who:'abuelo',say:'Ya no hay que defenderla, escudero. Ábrela.'},{say:'Llevo mucho tiempo sin abrirla.',slow:true},
+   // El farol en la noche: lo que pasó.
+   {art:'arbol:noche',wait:3},{say:'Aquella Navidad nos fuimos todos de viaje.',slow:true},{say:'Yo iba jugando a esto.',slow:true},{say:'Nevaba. «Mira qué bonito», me dijo mamá.',slow:true},{say:'Y yo le dije: «Espera un poco».',slow:true},{say:'Quería terminar la partida.',slow:true},{wait:2.8},{say:'Entonces… ocurrió el accidente.',slow:true},{wait:2.5},{say:'Perdí a papá, a mamá y al abuelo.',slow:true},{wait:3},{say:'La partida se quedó a medias.',slow:true},{say:'Y no quise volver a encenderla.',slow:true},{wait:1.6},{say:'Si hubiera dejado de jugar…',slow:true},{wait:2},
+   // Los cuatro al amanecer.
+   {art:'arbol:alba',wait:3.2},{who:'madre',say:'Solo eras un niño jugando.',slow:true},{wait:2.2},{say:'No fue culpa mía.',slow:true},{wait:1.8},
+   {who:'padre',say:'Ya has hecho suficiente, campeón.'},{who:'abuelo',say:'Ya estás en casa. Ya podemos descansar.'},{wait:1.6},
+   {say:'Sé que no estáis aquí de verdad.',slow:true},{say:'El juego solo iba de un mago y una muralla.',slow:true},{say:'Lo demás… lo puse yo.',slow:true},{wait:2},
+   {say:'Me daba miedo recordaros. Y más miedo, olvidaros.',slow:true},{say:'Pero sigo acordándome de todo.',slow:true},{wait:1.8},
+   {who:'abuelo',say:'¿Una última partida?'},{say:'Hoy no, abuelo.',slow:true},{wait:1.4},{who:'madre',say:'Mira qué bonito, cariño.',slow:true},{wait:2},{say:'Ya miro. Ya he terminado, mamá.',slow:true},{art:'arbol:adios',wait:6.5},
+   {art:'negro',wait:1.4},{title:['Partida','terminada'],quiet:true,wait:3.6},
+   {art:'fin',wait:6.5},
    // Se apaga la consola: queda el cristal negro, caen las lágrimas y después aparece el reflejo.
    {art:'apaga',mute:true,wait:1.7,fx:[['off',.02]]},{art:'reflejo',wait:15.2,fx:[['tear',1.2],['tear',3],['tear',4.4],['tear',5.3]]},{art:'reflejo',hold:true}]
  }
