@@ -75,7 +75,7 @@ const Saga=(()=>{
   if(!todo.length&&near()){if(!busy()&&!(hordeAlert>0)){empty();if((hush-=dt)<=0){const l=clues(mine()).map(q=>({...q,art:'pantalla'}));if(l.length)Scene.play(l,()=>{hush=.6});else summon()}}return}
   if(todo.length||wait<0||starter!=='oliver')return;if(wait>0)wait=Math.max(0,wait-dt);if(wait>0||busy())return;
   if(!Narrative.seen(['a5-olvidar'])&&Narrative.now||Narrative.tell('a5-olvidar'))return;
-  wait=-1;bossRoom=stage();spawnBoss('forgotten');lastBoss=1;hordeAlert=2.1;announce='¡JEFE: THE FORGOTTEN!'}
+  wait=-1;bossRoom=stage();spawnBoss('forgotten');lastBoss=1;hordeAlert=2.1;announce='¡JEFE: EL OLVIDO!'}
  function win(){done.won=1;won=2.6;save()}
  // La primera vez que se elige a Oliver.
  function pick(then){if(done.me)return then();done.me=1;save();Scene.play(StoryTexts.scenes.me,then)}

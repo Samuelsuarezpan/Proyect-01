@@ -235,7 +235,7 @@ const rooms=[
 ];
 // The display font reads best in sentence case.
 const nice=t=>{const q=String(t).toLowerCase(),i=q.search(/[a-záéíóúñ]/);return i<0?q:q.slice(0,i)+q[i].toUpperCase()+q.slice(i+1)};
-const VERSION='V1.47';
+const VERSION='V1.48';
 // Botón provisional «Ver escenas» del menú. No guarda nada. En el enlace público va en false.
 const TRY_END=true;
 const calmMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -263,7 +263,7 @@ const PEG_TRACKS=[75,131,289,345];
 let gems=[],rings=[],collectionPulse=0,crystals=0,crystalCharge=0,crystalBurst=0,crystalBuff=0;
 let pinReleaseQueue=[],targetProgress=0;
 let bossShots=[],bossIndex=0,cannonFreeze=0,cannonSlow=0,cannonJam=0,statusGrace=0;
-const bossSpecs={frost:{name:'DRAGÓN',color:'#a6eaff',effect:'freeze'},tar:{name:'REY SLIME',color:'#b7e778',effect:'slow'},breaker:{name:'MINOTAURO',color:'#ffad88',effect:'jam'},split:{name:'REINA ARAÑA',color:'#edb9ff',effect:'slow'},tree:{name:'ROBLE MALDITO',color:'#9bd65a',effect:'slow'},lich:{name:'REY LICH',color:'#d8cbff',effect:'jam'},lava:{name:'COLOSO DE LAVA',color:'#ff9a4a',effect:'jam'},yeti:{name:'YETI',color:'#d5f6ff',effect:'freeze'},forgotten:{name:'THE FORGOTTEN',color:'#c7d98b',effect:'slow'}};
+const bossSpecs={frost:{name:'DRAGÓN',color:'#a6eaff',effect:'freeze'},tar:{name:'REY SLIME',color:'#b7e778',effect:'slow'},breaker:{name:'MINOTAURO',color:'#ffad88',effect:'jam'},split:{name:'REINA ARAÑA',color:'#edb9ff',effect:'slow'},tree:{name:'ROBLE MALDITO',color:'#9bd65a',effect:'slow'},lich:{name:'REY LICH',color:'#d8cbff',effect:'jam'},lava:{name:'COLOSO DE LAVA',color:'#ff9a4a',effect:'jam'},yeti:{name:'YETI',color:'#d5f6ff',effect:'freeze'},forgotten:{name:'EL OLVIDO',color:'#c7d98b',effect:'slow'}};
 
 let plannedBlock=null,bossRoom=-1;
 const COLUMN_X=[46,103,160,260,317,374];let marchRow=0,blockId=0,formationOffset=0,breachGrace=0;
