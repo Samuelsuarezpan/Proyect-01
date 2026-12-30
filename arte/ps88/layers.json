@@ -16,14 +16,32 @@
       "z": 1
     },
     {
+      "file": "06-lagrima-izquierda.webp",
+      "role": "screen-left tear wet track; feathered cheek patch; reveal downward, do not translate",
+      "z": 2,
+      "revealY": {
+        "from": 726,
+        "to": 817
+      }
+    },
+    {
+      "file": "07-lagrima-derecha.webp",
+      "role": "screen-right tear and bead; feathered cheek patch; reveal downward, do not translate",
+      "z": 3,
+      "revealY": {
+        "from": 710,
+        "to": 830
+      }
+    },
+    {
       "file": "01-carcasa.webp",
       "role": "housing with transparent screen aperture; empty control recesses",
-      "z": 2
+      "z": 4
     },
     {
       "file": "04-boton-a.webp",
       "role": "action button cap",
-      "z": 3,
+      "z": 5,
       "pivot": {
         "x": 801,
         "y": 1580
@@ -38,7 +56,7 @@
     {
       "file": "05-deslizador.webp",
       "role": "slider cap",
-      "z": 4,
+      "z": 6,
       "pivot": {
         "x": 373,
         "y": 1569
@@ -61,5 +79,6 @@
     "width": 843,
     "height": 1324
   },
-  "preview": "preview.webp"
+  "preview": "preview.webp",
+  "previewWithTears": "preview-lagrimas.webp"
 }
