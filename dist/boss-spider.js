@@ -29,8 +29,8 @@ const SpiderQueen=(()=>{
  function hang(e){const s=gunX<210?1:-1,ax=210+s*(35+Math.random()*75);thread={ax,cut:0,need:CUTS(),swing:0,from:e.x};e.m='hang';e.q=2.2;e.sy=e.y;e.k=0}
  const hangY=()=>DANGER+168;
  function snap(e){e.m='fall';e.v=0;thread=null;shots=[];sound(900,.05,.2);shake=.2}
- // Una bola corta una hebra al cruzar el hilo; la misma no repite hasta alejarse un momento.
- function saw(e){const x1=thread.ax,y1=DANGER,x2=e.x,y2=e.y-e.r*.7,L=(x2-x1)**2+(y2-y1)**2;for(const b of balls){if(b.captured||time-(b.sawAt??-9)<.35)continue;const k=clamp(((b.x-x1)*(x2-x1)+(b.y-y1)*(y2-y1))/L,0,1);if(k<.12||Math.hypot(b.x-x1-(x2-x1)*k,b.y-y1-(y2-y1)*k)>b.r+6)continue;b.sawAt=time;thread.cut++;thread.hit=time;particle(b.x,b.y,'#ffe08a',5);sound(560+thread.cut*70,.035,.09);if(thread.cut>=thread.need)return snap(e)}}
+ // Una bola corta una hebra al cruzar el hilo (la pesada del Guerrero, dos); la misma no repite hasta alejarse un momento.
+ function saw(e){const x1=thread.ax,y1=DANGER,x2=e.x,y2=e.y-e.r*.7,L=(x2-x1)**2+(y2-y1)**2;for(const b of balls){if(b.captured||time-(b.sawAt??-9)<.35)continue;const k=clamp(((b.x-x1)*(x2-x1)+(b.y-y1)*(y2-y1))/L,0,1);if(k<.12||Math.hypot(b.x-x1-(x2-x1)*k,b.y-y1-(y2-y1)*k)>b.r+6)continue;b.sawAt=time;thread.cut+=b.style==='impact'?2:1;thread.hit=time;particle(b.x,b.y,'#ffe08a',5);sound(560+thread.cut*70,.035,.09);if(thread.cut>=thread.need)return snap(e)}}
  function dangle(e,dt,v){
   if(e.m==='climb'){if((e.q-=v)<=0)hang(e);return}
   if(e.m==='fall'){e.v+=900*dt;e.y=Math.min(bossStopY(),e.y+e.v*dt);if(e.y>=bossStopY()){e.m='climb';e.q=5-1.2*hard();e.rise=0;shake=.5;sound(52,.16,.5);for(const d of [-1,1])smoke(e.x+d*36,e.y+e.r,14);unlock(e,e.q)}return}

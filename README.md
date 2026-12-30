@@ -1,8 +1,13 @@
-# Pocket Siege — V1.44
+# Pocket Siege — V1.45
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.45 · Jefes a la altura del héroe
+
+- La vida de los jefes se calcula al salir según lo fuerte que llegue el héroe (`might` en `index.html`: nivel, cartas, evoluciones, reliquias y Taller). Cada vida aguanta unos segundos de ese daño (`GRIT.hold`), con un ajuste por héroe y por jefe. Nunca baja de la de antes, y lo que se consigue durante la pelea cuenta entero.
+- Las tropas tienen un 20 %, 35 % y 50 % más de vida desde los mundos 2, 3 y 4 (`GRIT.troop`). El primer mundo no cambia. A los minijefes no les afecta.
 
 ## V1.44 · Minijefes, casillas y paletas
 

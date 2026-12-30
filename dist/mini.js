@@ -3,12 +3,12 @@
    muralla, quitan un corazón y se van. Al caer dejan dos premios en el campo; se coge uno poniéndose encima. */
 const Mini=(()=>{
  const T=['#102c20','#35603b','#8bac50','#c7d98b'],R=23,CLIMB=36;
- const kinds=[{type:'wolf',name:'Lobo alfa',tip:'síguelo',hp:5.5},{type:'mummy',name:'Momia real',tip:'remátala en el suelo',hp:1.9},{type:'turtle',name:'Tortuga de roca',tip:'dale con rebotes',hp:1.05},{type:'shield',name:'Caballero de hielo',tip:'dale por los lados',hp:.62}];
+ const kinds=[{type:'wolf',name:'Lobo alfa',tip:'síguelo',hp:5.5},{type:'mummy',name:'Momia real',tip:'remátala en el suelo',hp:1.9},{type:'turtle',name:'Tortuga de roca',tip:'dale con rebotes',hp:1.05},{type:'shield',name:'Caballero de hielo',tip:'dale por los lados',hp:.42}];
  let seen=-1,peak=-1,foe=null,prize=null,result='';
  const reset=()=>{seen=peak=-1;foe=prize=null;result=''};
  const alive=()=>!!foe&&!foe.dead;
  function call(i=roomIndex()){const k=kinds[i],lanes=[1,4],lane=lanes[Math.floor(Math.random()*2)],e=laneEnemy(k.type,FLOOR+30,lane);Troops.fit(e);
-  e.mini=i+1;e.r=R;e.hp=e.max*=k.hp*bossEase();e.block=0;e.dir=e.x<210?1:-1;e.call=3.2;e.face=-Math.PI/2;e.falls=0;foe=e;result='';
+  e.mini=i+1;e.r=R;e.hp=e.max*=k.hp*bossEase()/troopGrit();e.block=0;e.dir=e.x<210?1:-1;e.call=3.2;e.face=-Math.PI/2;e.falls=0;foe=e;result='';
   delete comboSeen[k.name];combo(k.name+': '+k.tip,'skull');comboFlash=2.6;sound(150,.04,.25);return e}
  function update(dt){
   if(Practice.on&&!Practice.mini)return;
