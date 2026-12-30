@@ -135,7 +135,7 @@ const SceneArt=(()=>{
    plate(g,cx,base+22,[Narrative.say('{'+({impact:'padre',rapid:'madre',oliver:'nene'})[id]+'}').toUpperCase()],Math.min(w-40,190),32);if(gate)g.drawImage(gate,0,h-gate.height)},
   fin(g,w,h,t){B(g,0,0,0,w,h);const i=art.logo??=Object.assign(new Image(),{src:'./pocket-logo.webp'}),show=(d,f)=>{if(calmMotion||t>d)f()};show(.6,()=>{if(i.complete&&i.naturalWidth)g.drawImage(i,Math.round((w-i.naturalWidth)/2),Math.round(h*.46-i.naturalHeight/2))});show(1.9,()=>{Scene.lines(StoryTexts.console.motto,Math.floor((w-20)/8)).forEach((s,k)=>txt(g,s,w/2,h*.76+k*13,8,3));txt(g,'ECHO SYSTEMS - 1988',w/2,h*.87,8,2)})}};
  // Los rayos se pintan con bordes suaves: aquí vuelven a los cuatro tonos.
- return Object.assign(art,{warm});
+ return Object.assign(art,{warm,SEEN,TEARS});
 })();
 
 

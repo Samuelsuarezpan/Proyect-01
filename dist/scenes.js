@@ -11,7 +11,7 @@ const Scene=(()=>{
  const lines=(t,max)=>{const o=[''];for(const w of t.split(' ')){const a=o.length-1;if(o[a]&&(o[a]+' '+w).length>max)o.push(w);else o[a]+=(o[a]?' ':'')+w}return o};
  function box(t,who){const L=lines(t,Math.floor((W-34)/16)),h=L.length*19+(who?28:16),y=H-h-10;g.fillStyle=Pix.T[3];g.fillRect(8,y-2,W-16,h+4);g.fillStyle=Pix.T[0];g.fillRect(10,y,W-20,h);if(who)Pocket.text(g,who.toUpperCase(),17,y+11,8,Pix.T[2],'left',1);L.forEach((q,i)=>Pocket.text(g,q.slice(0,Math.max(0,shown-(i?L.slice(0,i).join(' ').length+1:0))),17,y+(who?31:18)+i*19,32,Pix.T[3],'left',1));return y}
  function draw(){raf=0;if(!on)return;fit();const t=now(),q=t-born;g.imageSmoothingEnabled=false;g.clearRect(0,0,W,H);
-  if(art!=='nada'&&art!=='pantalla')SceneArt[art](g,W,H,t-artBorn,arg,t-argBorn);
+  if(art==='reflejo'&&PS88.reflect(view,t-artBorn,SceneArt.SEEN,SceneArt.TEARS,calmMotion))g.clearRect(0,0,W,H);else{PS88.hide();if(art!=='nada'&&art!=='pantalla')SceneArt[art](g,W,H,t-artBorn,arg,t-argBorn)}
   // Cada ilustración entra por franjas, como el cambio de pantalla de una consola vieja.
   const k=(t-artBorn)*2.2;if(!calmMotion&&k<1&&art!=='nada'&&art!=='pantalla'&&!['marca','apaga','reflejo','cae','prologo'].includes(art)){g.fillStyle=Pix.T[0];for(let y=0;y<H;y+=8)g.fillRect(0,y,W,Math.ceil(8*(1-k)))}
   const internal=step.cap||step.who&&step.who!=='nene'&&step.say,script=internal?say(internal):'';
@@ -33,10 +33,10 @@ const Scene=(()=>{
   clearTimeout(timer);if(step.wait&&!step.say)timer=setTimeout(go,step.wait*1000*(calmMotion?.6:1))}
  let timer=0,bells=[];
  function tap(){if(!on||!step)return;if(step.wait&&!step.say){/* Un toque mientras baja el rótulo no lo salta: da permiso al móvil para que suene al llegar. */if((step.skip||Saga.done.end)&&ready()&&(calmMotion||now()-born>=(step.chime||0)+.25))go();return}if(!ready())return;const t=step.cap||step.who&&step.who!=='nene'&&step.say;if(t&&shown<say(t).length){forced=true;readAt=now();return}if(outside()&&Narrative.finish())return;if(!settled())return;go()}
- function play(steps,end,o={}){build();if(on)return;SceneArt.warm();on=true;list=steps;n=-1;done=end;artBorn=0;art='negro';song=o.song??null;back=state;state='scene';if(back==='play')Chip.soft(true);view.classList.add('on');root.classList.add('on');go()}
+ function play(steps,end,o={}){build();if(on)return;SceneArt.warm();on=true;if(steps.some(s=>/^reflejo/.test(s.art||'')))PS88.warm();list=steps;n=-1;done=end;artBorn=0;art='negro';song=o.song??null;back=state;state='scene';if(back==='play')Chip.soft(true);view.classList.add('on');root.classList.add('on');go()}
  // El toque que cierra la escena no debe pulsar lo que aparece debajo.
  let closed=-9;window.addEventListener('click',e=>{if(e.detail&&now()-closed<.35){e.preventDefault();e.stopPropagation()}},true);
- function finish(){on=false;closed=now();clearTimeout(timer);bells.forEach(clearTimeout);cancelAnimationFrame(raf);raf=0;Narrative.bubble(null);root.classList.remove('on');root.blur();view.classList.remove('on');dragging=false;dragId=null;state=['end','play'].includes(back)?back:'menu';Chip.soft(false);const f=done;done=null;step=null;f?.()}
+ function finish(){on=false;PS88.hide();closed=now();clearTimeout(timer);bells.forEach(clearTimeout);cancelAnimationFrame(raf);raf=0;Narrative.bubble(null);root.classList.remove('on');root.blur();view.classList.remove('on');dragging=false;dragId=null;state=['end','play'].includes(back)?back:'menu';Chip.soft(false);const f=done;done=null;step=null;f?.()}
  // Fundido a negro al acabar la partida final.
  function fade(then){play([{art:'cierra',wait:2.4}],then)}
  // Recuerdos: volver a ver lo descubierto.

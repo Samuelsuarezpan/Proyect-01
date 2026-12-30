@@ -101,7 +101,7 @@ const Narrative=(()=>{
  function space(l){const k=lane(l),P=T.pace,[a,b]=k==='menu'?P.menu:T.cats[l.cat].gap,m=k==='reaction'?(P.mood[act()]||1)*(runs<=P.chatty.runs?P.chatty.k:1):1;next[k]=clock+rnd(a,b)*m;if(k==='memory')next.reaction=Math.max(next.reaction||0,clock+8)}
  // --- Burbuja ---
  /* Sobre la carcasa y la franja vacía de debajo del campo: grande, sin tapar el combate. Las que paran ocupan todo el ancho;
-    las demás dejan libre el botón rojo. En los menús no se mete en la pantalla. */
+    las demás dejan libre el botón A. En los menús no se mete en la pantalla. */
  // Los héroes también hablan arriba: abajo taparían a los enemigos al jugar y los botones de la tumba al perder.
  function place(){if(!box||!now)return;const top_=now.up||now.in&&['play','end'].includes(now.at);box.classList.toggle('above',!!top_&&!(now.in&&now.stop));if(top_&&!now.stop)return above();if(now.in)return inside();box.classList.remove('lcd');const c=canvas.getBoundingClientRect(),g=game.getBoundingClientRect(),u=c.width/W,b=powerButton(),big=now.stop,strip=state==='play'||big;
   const x=c.left-g.left+(big?2:0),top=now.up?4:c.top-g.top+(FLOOR+(strip?5:49))*u,right=big?c.right-g.left-2:x+(b.x-b.r-18)*u,room=now.up?c.top-g.top+DANGER*u:g.height-top-(big?16:14);

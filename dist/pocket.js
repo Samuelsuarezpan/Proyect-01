@@ -184,7 +184,8 @@ window.Pocket=(()=>{
   // Alto de cada retrato en «Elige héroe», en píxeles enteros: lo que deja libre el panel tras el título, los márgenes y «Volver».
   const rows=Math.max(64,Math.min(112,Math.floor(((end-top)/lcd-112)/3)));game.style.setProperty('--faceRows',rows);game.style.setProperty('--faceCut',Math.round((112-rows)*.7));
   Object.assign(overlay.style,{left:side+'px',top:top+'px',width:css+'px',height:end-top+'px'});Object.assign(M.glass.style,{left:side+'px',top:top+'px',width:css+'px',height:end-top+'px'});
-  const c=M.body,g=c.getContext('2d');c.width=Math.round(G*q);c.height=Math.round(T*q);c.style.width=G+'px';c.style.height=T+'px';g.scale(q,q);
+  const c=M.body,g=c.getContext('2d'),art=PS88.ready();c.style.visibility=M.controls.style.visibility=PS88.waiting()?'hidden':'';c.width=Math.round(G*q);c.height=Math.round(T*q);c.style.width=G+'px';c.style.height=T+'px';g.scale(q,q);
+  if(art){PS88.body(g,M.g);const b=PS88.button(M.g),t=PS88.track(M.g);Object.assign(M.g,b,t,{h:T-ctl,art});M.last='';return}M.g.art=false;
   const box=(x,y,w,h,r,f,s,l=1)=>{g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=l;g.stroke()}},grad=(x0,y0,x1,y1,...a)=>{const v=g.createLinearGradient(x0,y0,x1,y1);a.forEach(([o,k])=>v.addColorStop(o,k));return v};
   // Cuerpo: plástico crema con luz desde arriba a la izquierda, canto redondeado y grano fino.
   box(0,0,G,T,[16,16,30,30],grad(0,0,G*.35,T,[0,'#f1ead6'],[.45,'#ddd4bc'],[1,'#bdb297']));
@@ -213,11 +214,13 @@ window.Pocket=(()=>{
  function knob(g,down){const w=46,h=kh(),y=down?1:0;g.save();const G=(a,b,...s)=>{const v=g.createLinearGradient(0,a,0,b);s.forEach(([o,c])=>v.addColorStop(o,c));return v},box=(x,y,w,h,r,f)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=f;g.fill()};
   g.shadowColor='#0008';g.shadowBlur=down?4:9;g.shadowOffsetY=down?2:5;box(-w/2,-h/2+y,w,h,7,'#1b3f38');g.shadowColor='transparent';box(-w/2,-h/2+y,w,h-2.5,7,G(-h/2,h/2,[0,'#7db5a3'],[.12,'#4d8b7b'],[.5,'#37766a'],[1,'#235048']));
   for(let i=-3;i<4;i++){box(i*5.2-1.5,-h*.32+y,3,h*.62,1.5,'#173a33');box(i*5.2+.9,-h*.32+y,1,h*.62,.5,'#8fc4b3')}box(-1.2,-h/2+y,2.4,h-3,1,'#f4ecd2');g.restore()}
+ // Sitio del botón en unidades del tablero, según la carcasa ilustrada.
+ function spot(W,floor){const L=M.g;if(!L||!PS88.ready())return null;const b=PS88.button({...L,end:L.top+(floor+38)*L.u});return {x:(b.X-L.side)/L.u,y:(b.Y-L.top)/L.u,r:b.r/L.u}}
  // Capa móvil. o: x del héroe, arrastre, carga del poder 0-1, listo, icono y aviso de peligro.
  function controls(o){
-  const L=M.g;if(!L?.x1)return;const c=M.controls,q=L.q,t0=L.end+4,lit=Math.floor(o.charge*12+.001),blink=o.ready&&!o.calm&&Math.floor(performance.now()/180)%2,X=Math.round((L.x0+30*L.u+(L.x1-L.x0-60*L.u)*(Math.max(27,Math.min(393,o.x))-27)/366)*q)/q,key=[X,o.down,lit,o.ready,blink,o.hero,o.press,o.low].join();
+  const L=M.g;if(!L?.x1)return;const c=M.controls,q=L.q,t0=L.end+4,lit=L.art?0:Math.floor(o.charge*12+.001),blink=!L.art&&o.ready&&!o.calm&&Math.floor(performance.now()/180)%2,pad=L.art?0:30*L.u,X=Math.round((L.x0+pad+(L.x1-L.x0-pad*2)*(Math.max(27,Math.min(393,o.x))-27)/366)*q)/q,key=[X,o.down,lit,o.ready,blink,o.hero,o.press,o.low].join();
   if(key===M.last)return;M.last=key;const w=Math.round(L.G*q),h=Math.round((L.T-t0)*q);if(c.width!==w||c.height!==h){c.width=w;c.height=h;c.style.top=t0+'px';c.style.width=L.G+'px';c.style.height=L.T-t0+'px'}
-  const g=c.getContext('2d');g.setTransform(q,0,0,q,0,-t0*q);g.clearRect(0,0,L.G,L.T);
+  const g=c.getContext('2d');g.setTransform(q,0,0,q,0,-t0*q);g.clearRect(0,0,L.G,L.T);if(L.art)return PS88.controls(g,L,o,X);
   g.save();g.translate(X,L.cy);knob(g,o.down);g.restore();
   // Doce pilotos alrededor del botón: se encienden con la carga.
   for(let i=0;i<12;i++){const a=-Math.PI/2+i*Math.PI/6,x=L.X+Math.cos(a)*(L.r+9*L.u),y=L.Y+Math.sin(a)*(L.r+9*L.u),on=i<lit;if(on){g.beginPath();g.arc(x,y,5,0,7);g.fillStyle=blink?'#ffe08a88':'#ff6a4a55';g.fill()}g.beginPath();g.arc(x,y,2.5,0,7);g.fillStyle=on?blink?'#fff2b8':'#ff5a3c':'#5e4a3c';g.fill()}
@@ -227,5 +230,5 @@ window.Pocket=(()=>{
  }
  // Símbolo grabado en el botón: solo las partes claras del icono, en crema.
  const engraves={};function tinted(art,id,e){if(engraves[id])return engraves[id];const c=document.createElement('canvas');c.width=e.w;c.height=e.h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(art.mini,e.x,e.y,e.w,e.h,0,0,e.w,e.h);const d=g.getImageData(0,0,e.w,e.h);for(let i=0;i<d.data.length;i+=4){const l=d.data[i+1],k=i>>2,x=k%e.w,y=k/e.w|0,rim=x<3||y<3||x>e.w-4||y>e.h-4;d.data[i+3]=!rim&&l>150?255:0;d.data[i]=255;d.data[i+1]=236;d.data[i+2]=214}g.putImageData(d,0,0);return engraves[id]=c}
- return {low,lowCtx,present,bitmap,tiny,gem,ball,skin,mini,text,textWidth,layout,machine,controls,frame,heroFrame,sprite,ground,castle,rampart,shade,fly,logo,feet,figures,tones,get on(){return on},set on(v){on=v},free(f){raw++;try{return f()}finally{raw--}}};
+ return {low,lowCtx,present,bitmap,tiny,gem,ball,skin,mini,text,textWidth,layout,machine,spot,controls,frame,heroFrame,sprite,ground,castle,rampart,shade,fly,logo,feet,figures,tones,get on(){return on},set on(v){on=v},free(f){raw++;try{return f()}finally{raw--}}};
 })();

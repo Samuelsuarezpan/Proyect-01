@@ -10,7 +10,7 @@ const Coach=(()=>{
  const lit=()=>Board.slots.filter(s=>s.lit).length,front=()=>enemies.filter(e=>!e.dead&&!e.owner&&e.y-e.r<FLOOR).sort((a,b)=>a.y-b.y)[0];
  // when: cuándo sale; ok: lo que hay que hacer; max: segundos en pantalla; at: dónde señala la flecha.
  const steps=[
-  {id:'power',icon:()=>heroPowers[starter].icon,a:'TOCA EL BOTÓN ROJO',b:'poder del héroe',when:()=>power>=100&&!cast,ok:()=>!!cast||power<100,max:14,at:()=>({x:powerButton().x,y:FLOOR-14})},
+  {id:'power',icon:()=>heroPowers[starter].icon,a:'TOCA EL BOTÓN A',b:'poder del héroe',when:()=>power>=100&&!cast,ok:()=>!!cast||power<100,max:14,at:()=>({x:powerButton().x,y:FLOOR-14})},
   {id:'wall',icon:'wall',a:'¡QUE NO LLEGUEN!',b:'cada uno quita vida',when:()=>{const e=front();return e&&e.y<DANGER+(FLOOR-DANGER)*.42},ok:()=>false,max:5,at:()=>front()},
   {id:'move',icon:'swipe',a:'DESLIZA EL DEDO',b:'mueve al héroe',when:()=>time>.4,ok:()=>walked>170,max:12},
   {id:'aim',icon:'target',a:'PONTE ENCIMA',b:'dispara él solo',when:()=>done.move&&!!front(),ok:()=>kills-kills0>=4,max:12,at:()=>front()},
@@ -65,9 +65,8 @@ const Coach=(()=>{
     const A=[[38,40],[92,28],[124,48]];A.forEach(([X,Y],i)=>{const p=fake('normal',X,Y);p.lamp=n>i;p.pulse=n===i+1&&(k*1.15*5)%1<.3?1:0;peg(g,p,t)});S(g,'e:runner',k>.87?24:walk(t),128,88);if(k<.87)orb(g,x,y);const m=['×1','×1','×1,3','×1,3','×1,7','×1,7'][Math.min(5,n)];Pocket.text(g,m,6,10,8,D,'left',1)}},
   {t:'Crece',s:'Ponte encima de las gemas y volarán a ti. Suben de nivel. El oro es para el Taller.',d(g,t){const k=(t/2.8)%1,x=SW/2-52+Math.min(1,k*1.6)*52;S(g,'h:'+starter,walk(t),x,46);for(const [i,X] of [[0,SW/2-52],[1,SW/2],[2,SW/2+52]]){const f=i===1?Math.max(0,(k-.62)/.3):i===0?1:0;if(f<1)icon(g,'gem',X+(x-X)*f,78-f*f*46)}bx(g,38,6,100,7,D);bx(g,39,7,98,5,L);bx(g,39,7,40+(k>.92?14:0),5,'#35603b');icon(g,'coin',SW/2+52,60)}},
   {t:'Defiende',s:'Si un monstruo llega a la muralla, pierdes una vida.',d(g,t){const k=(t/3.4)%1;wall(g,14);for(let i=0;i<2;i++)icon(g,i===1&&k>.8&&Math.floor(t*8)%2?'empty':'heart',SW/2-6+i*12,7);S(g,'e:tank',walk(t),SW/2,96-k*36);S(g,'e:mini',walk(t,.3),SW/2-46,104-k*22);S(g,'e:mini',walk(t,.6),SW/2+46,104-k*22)}},
-  {t:'Poder',s:'Cada baja carga el botón rojo. Cuando brille, tócalo.',d(g,t){const k=(t/3)%1,on=k>.7,X=136,Y=48;for(let i=0;i<12;i++){const a=-Math.PI/2+i*Math.PI/6;bx(g,X+Math.cos(a)*29-2,Y+Math.sin(a)*29-2,4,4,D);if(i<k/.7*12)bx(g,X+Math.cos(a)*29-1,Y+Math.sin(a)*29-1,2,2,L)}
-    const disc=(r,c)=>{for(let j=-r;j<=r;j++){const h=Math.round(Math.sqrt(r*r-j*j));bx(g,X-h,Y+j,h*2+1,1,c)}};disc(21,D);disc(19,on&&Math.floor(t*6)%2?'#35603b':D);Pocket.mini(g,window.cartoonArt,'i:'+heroPowers[starter].icon,X,Y,1,20);
-    S(g,'h:'+starter,walk(t),46,76);if(on)Pocket.bitmap(g,'coach-arrow',()=>arrowMap,X,Y-34+Math.round(Math.sin(t*9)*2),1)}},
+  {t:'Poder',s:'Cada baja llena la columna del héroe. Cuando salga la A, toca el botón.',d(g,t){const k=(t/3)%1,on=k>.7,X=136,Y=48,disc=(r,c)=>{for(let j=-r;j<=r;j++){const h=Math.round(Math.sqrt(r*r-j*j));bx(g,X-h,Y+j,h*2+1,1,c)}};disc(23,D);disc(21,'#35603b');disc(18,D);Pocket.text(g,'A',X,Y,16,L,'center',1);
+    S(g,'h:'+starter,walk(t),50,80);Aura.draw(g,50,80,1,{t,charge:Math.min(1,k/.7),ready:on,now:1});if(on)Pocket.bitmap(g,'coach-arrow',()=>arrowMap,X,Y-34+Math.round(Math.sin(t*9)*2),1)}},
   {t:'Jefes',s:'Llevan guardia: su cartel dice el truco para abrirla.',d(g,t){const e=window.cartoonArt?.cast?.index['b:frost'];S(g,'b:frost',e?walk(t*.7):0,SW/2,90);icon(g,'skull',14,12);icon(g,'skull',SW-14,12)}}];
  const pages=Math.ceil(pieces.length/5),total=scenes.length+pages;let page=0;
  function guide(back,from=0){

@@ -1,8 +1,14 @@
-# Pocket Siege — V1.45
+# Pocket Siege — V1.46
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.46 · Consola PS-88 ilustrada
+
+- La carcasa, el botón A y el deslizador son ahora las láminas de `arte/ps88` (copiadas en `dist/ps88-*.webp`, módulo `ps88.js`). Se arman por franjas para cualquier pantalla. Si no cargan, sale la consola dibujada de antes.
+- Final: con la consola apagada caen las lágrimas sobre el cristal, aparece el reflejo de Oliver y se le descubren las dos lágrimas de la cara (`PS88.reflect`).
+- El botón ya no lleva icono ni pilotos. La carga del poder va en una columna pegada al héroe (`aura.js`), que al llenarse enseña la «A».
 
 ## V1.45 · Jefes a la altura del héroe
 

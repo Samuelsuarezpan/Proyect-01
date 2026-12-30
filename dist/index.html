@@ -205,7 +205,7 @@ html.pocket .loadout{align-items:center}html.pocket .loadout .slots{display:flex
 #story.stop.full:not(.aside) span::after{content:'▶';position:absolute;right:.75em;bottom:.45em;font-size:.72em;color:#a63a62;animation:storyGo .8s steps(2) infinite}@keyframes storyGo{50%{transform:translateX(5px)}}#storyVeil b{display:none}
 @media (prefers-reduced-motion:reduce){#story.stop.full span::after{animation:none}}
 /* Escenas de la historia (scenes.js) y cuadro de diálogo de dentro del LCD. */
-#sceneView{position:absolute;z-index:6;display:none;image-rendering:pixelated;border-radius:3px}#sceneView.on{display:block}
+#sceneView{position:absolute;z-index:6;display:none;image-rendering:pixelated;border-radius:3px}#sceneView.on{display:block}#ps88View{position:absolute;z-index:6;display:none;border-radius:3px;pointer-events:none}#ps88View.on{display:block}
 #sceneTap{all:unset;position:absolute;inset:0;z-index:8;display:none;cursor:pointer;touch-action:none}#sceneTap.on{display:block}
 #story.lcd{box-sizing:border-box;border:calc(var(--lp)*2) solid #102c20;border-radius:0;box-shadow:0 0 0 calc(var(--lp)*2) #c7d98b;background:#102c20;color:#c7d98b;padding:calc(var(--lp)*5) calc(var(--lp)*7);font:400 calc(var(--lp)*8)/calc(var(--lp)*12) "Toy Pixel 8",monospace;transform:none;text-align:left;z-index:9}#story.lcd.stop span,#story.lcd.stop u{font:400 calc(var(--lp)*16)/calc(var(--lp)*20) "Toy Pixel 16",monospace}#story.lcd.stop.small span,#story.lcd.stop.small u{font:inherit}#story.lcd.stop.full span::after{color:#c7d98b;font-size:calc(var(--lp)*10);bottom:calc(var(--lp)*3)}#story.lcd.stop.on{border-color:#102c20}#story.lcd::before,#story.lcd::after{display:none}#story.lcd b{display:block;color:#8bac50;font-weight:400;text-transform:uppercase}#story.lcd.above:not(.stop){padding:calc(var(--lp)*2) calc(var(--lp)*5);line-height:calc(var(--lp)*11);border-radius:0;box-shadow:0 0 0 calc(var(--lp)*1) #c7d98b}#story.lcd.above:not(.stop) b{display:inline;margin-right:calc(var(--lp)*6)}
 html.pocket .heroes.four{gap:calc(var(--lp)*4)}.face.kid{background:var(--kid) 0 0/100% 100%}
@@ -213,7 +213,7 @@ html.pocket .heroCard .who{color:inherit;opacity:.85}
 </style></head>
 <body><main id="game"><canvas id="canvas" aria-label="Tablero de defensa Plinko: arrastra horizontalmente para apuntar"></canvas><div id="overlay"><div class="panel" id="panel"></div></div></main>
 <script src="./cartoon-anim.js"></script>
-<script src="./pocket.js"></script>
+<script src="./ps88.js"></script><script src="./pocket.js"></script><script src="./aura.js"></script>
 <script src="./siege-motion/manifest-data.js"></script><script src="./siege-motion/state-selector.js"></script><script src="./siege-motion/packed-data.js"></script><script src="./siege-motion/runtime.js"></script>
 <script src="./pix.js"></script><script src="./story-texts.js"></script><script src="./pocket-pegs.js"></script><script src="./arcana.js"></script><script src="./arsenal.js"></script><script src="./wound.js"></script><script src="./tomb.js"></script><script src="./graves.js"></script><script src="./diary.js"></script><script src="./feel.js"></script><script src="./goals.js"></script><script src="./book.js"></script><script src="./events.js"></script><script src="./mini.js"></script><script src="./pinball.js"></script><script src="./duel.js"></script><script src="./boss-slime.js"></script><script src="./boss-tree.js"></script><script src="./boss-spider.js"></script><script src="./boss-lich.js"></script><script src="./boss-bull.js"></script><script src="./boss-lava.js"></script><script src="./boss-dragon.js"></script><script src="./boss-yeti.js"></script><script src="./boss-forgotten.js"></script><script src="./doom.js"></script><script src="./bosses.js"></script><script src="./practice.js"></script><script src="./depart.js"></script><script src="./style.js"></script><script src="./slam.js"></script><script src="./resume.js"></script><script src="./hints.js"></script><script src="./backup.js"></script><script src="./board.js"></script><script src="./progress.js"></script><script src="./oliver.js"></script><script src="./saga.js"></script><script src="./scenes-art.js"></script><script src="./scenes.js"></script><script src="./worlds.js"></script><script src="./relics.js"></script><script src="./troops.js"></script><script src="./coach.js"></script><script src="./lesson.js"></script><script src="./moments.js"></script><script src="./learn.js"></script><script src="./layout.js"></script><script src="./arenas.js"></script><script src="./divide.js"></script><script src="./economy.js"></script><script src="./effects.js"></script><script src="./world-bg.js"></script><script src="./audio.js"></script><script src="./splash.js"></script>
 <script>
@@ -235,7 +235,7 @@ const rooms=[
 ];
 // The display font reads best in sentence case.
 const nice=t=>{const q=String(t).toLowerCase(),i=q.search(/[a-záéíóúñ]/);return i<0?q:q.slice(0,i)+q[i].toUpperCase()+q.slice(i+1)};
-const VERSION='V1.45';
+const VERSION='V1.46';
 // Botón provisional «Ver escenas» del menú. No guarda nada. En el enlace público va en false.
 const TRY_END=true;
 const calmMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -1069,8 +1069,8 @@ function drawPowerEffects(){
  if(quake>0){const k=1-quake/.7,y=DANGER+k*(FLOOR-DANGER);ctx.globalAlpha=(1-k)*.9;for(let i=0;i<3;i++){ctx.beginPath();for(let x=9;x<=411;x+=20)ctx.lineTo(x,y-i*20-Math.abs(x-gunX)*.16+(x/20&1?5:-5));ctx.strokeStyle=['#fff0c0','#ffc25a','#c97a3c'][i];ctx.lineWidth=[7,5,3][i];ctx.lineJoin='round';ctx.stroke()}ctx.globalAlpha=1}
  for(const e of enemies)if(!e.dead&&e.stun>0)for(let i=0;i<3;i++){const a=time*5+i*2.1;ctx.fillStyle='#ffe257';ctx.strokeStyle=INK;ctx.lineWidth=1.4;ctx.beginPath();for(let j=0;j<10;j++){const q=j%2?2.1:4.6,b=j*Math.PI/5;ctx.lineTo(e.x+Math.cos(a)*e.r*.75+Math.cos(b)*q,e.y-e.r-3+Math.sin(a)*4+Math.sin(b)*q)}ctx.closePath();ctx.stroke();ctx.fill()}
 }
-function powerButton(){if(Pocket.on){const top=FLOOR+53,h=H-top,q=Math.min(33,h/2-15);return {x:420-q-14,y:top+h*.45,r:q}}const top=FLOOR+11,h=H-top-6,q=Math.min(36,h/2-5);return {x:407-q-3,y:top+h/2,r:q}}
-function onPowerButton(p){const b=powerButton();return Math.hypot(p.x-b.x,p.y-b.y)<b.r+7}
+function powerButton(){const own=Pocket.on&&Pocket.spot(W,FLOOR);if(own)return own;if(Pocket.on){const top=FLOOR+53,h=H-top,q=Math.min(33,h/2-15);return {x:420-q-14,y:top+h*.45,r:q}}const top=FLOOR+11,h=H-top-6,q=Math.min(36,h/2-5);return {x:407-q-3,y:top+h/2,r:q}}
+function onPowerButton(p){const b=powerButton();return Math.hypot(p.x-b.x,p.y-b.y)<b.r+12}
 function drawPowerButton(){
  const {x,y,r}=powerButton(),ready=power>=100,tint={normal:'#7a54d8',rapid:'#3f9a52',impact:'#cf4640'}[starter],beat=ready&&!calmMotion?1+.045*Math.sin(performance.now()/130):1,k=cast?1-cast.t/heroPowers[cast.id].time:power/100;
  ctx.save();ctx.translate(x,y);ctx.scale(beat,beat);
@@ -1409,8 +1409,8 @@ function drawCartoonHero(){
  if(Wound.fell())return true;
  const a=window.CartoonMotion.hero(time,shot,fireTimer,targetX-gunX,calmMotion),art=window.cartoonArt;
  if(cast)a.frame=cast.id==='rapid'?(shot>.06?2:1):cast.id==='impact'?(cast.n?2:1):1;
- Style.drawKin();Kin.draw();if(power>=100&&state==='play'){ctx.globalAlpha=calmMotion?.5:.4+.2*Math.sin(time*7);Pocket.on?ellipse(gunX,HERO_Y-1,38,5,'#102c20'):ellipse(gunX,104,27,6,'#ffd95a');ctx.globalAlpha=1}
- if(art?.pocket){Pocket.shade(ctx,gunX,HERO_Y-3,30,canvas.width/W);const c=cast&&{k:cast.t/heroPowers[cast.id].time,hold:cast.id==='normal'&&cast.t<1.15},k=canvas.width/W;return window.SiegeMotion?.hero(ctx,starter,{t:time,rate:fireRate,fireTimer,fired:time>0&&balls.length+kills+shot>0,active:state==='play'&&cannonFreeze<=0,cast,calm:calmMotion},gunX+Wound.jolt(),HERO_Y,k)||Pocket.sprite(ctx,art,'h:'+starter,Pocket.heroFrame({t:time,rate:fireRate,fireTimer,fired:time>0&&balls.length+kills+shot>0,active:state==='play'&&cannonFreeze<=0,cast:c,calm:calmMotion}),gunX+Wound.jolt(),HERO_Y,k)}
+ Style.drawKin();Kin.draw();if(!Pocket.on&&power>=100&&state==='play'){ctx.globalAlpha=calmMotion?.5:.4+.2*Math.sin(time*7);ellipse(gunX,104,27,6,'#ffd95a');ctx.globalAlpha=1}
+ if(art?.pocket){Pocket.shade(ctx,gunX,HERO_Y-3,30,canvas.width/W);const c=cast&&{k:cast.t/heroPowers[cast.id].time,hold:cast.id==='normal'&&cast.t<1.15},k=canvas.width/W,seen=window.SiegeMotion?.hero(ctx,starter,{t:time,rate:fireRate,fireTimer,fired:time>0&&balls.length+kills+shot>0,active:state==='play'&&cannonFreeze<=0,cast,calm:calmMotion},gunX+Wound.jolt(),HERO_Y,k)||Pocket.sprite(ctx,art,'h:'+starter,Pocket.heroFrame({t:time,rate:fireRate,fireTimer,fired:time>0&&balls.length+kills+shot>0,active:state==='play'&&cannonFreeze<=0,cast:c,calm:calmMotion}),gunX+Wound.jolt(),HERO_Y,k);if(state!=='end')Aura.draw(ctx,gunX,HERO_Y,k,{t:time,charge:cast?Math.max(0,1-cast.t/heroPowers[cast.id].time):power/100,ready:power>=100&&!cast,calm:calmMotion});return seen}
  const rig=art?.rig,sheet=art?.heroes?.[starter];
  if(rig&&sheet){
   const c=cast&&{k:cast.t/heroPowers[cast.id].time,hold:cast.id==='normal'&&cast.t<1.15};

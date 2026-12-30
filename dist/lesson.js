@@ -1,5 +1,5 @@
 /* PRIMERA PARTIDA GUIADA. Antes del asedio, cinco pasos en el propio tablero: deslizar, ponerse encima, coger la gema,
-   defender y el botón rojo. Cada uno espera a que se haga; aquí no se pierden corazones ni corre el mundo. Al acabar, la
+   defender y el botón A. Cada uno espera a que se haga; aquí no se pierden corazones ni corre el mundo. Al acabar, la
    partida empieza de cero. Solo sale la primera vez; se repite desde «Cómo jugar» y se quita en la pausa. */
 const Lesson=(()=>{
  const T=['#102c20','#35603b','#8bac50','#c7d98b'],arrow=['....000000000....','....033333330....','....033333330....','....033333330....','....033333330....','0000033333330000.','0333333333333330.','0033333333333300.','.00333333333300..','..003333333300...','...0033333300....','....00333300.....','.....003300......','......0000.......'].map(r=>r.padEnd(17,'.'));
@@ -13,7 +13,7 @@ const Lesson=(()=>{
   {a:'PONTE ENCIMA',b:'Dispara él solo. ¡Dale!',go(){foe('bud',gunX>210?1:4,mid(.4),3)},ok:()=>!alive().length,at:()=>alive()[0]},
   {a:'COGE LA GEMA',b:'Ponte encima: así subes de nivel',go(){gems=[];Loot.xpGem(gunX>210?80:340,mid(.4),1);for(const g of gems)g.lesson=1},ok:()=>!gems.some(g=>g.lesson&&!g.gone),end(){xp=need},at:gem},
   {a:'¡DEFIENDE!',b:'Si uno llega arriba, pierdes un corazón',go(){again=false;for(const [lane,y] of [[1,.5],[3,.62],[4,.74]])foe('bud',lane,mid(y),3,13)},ok:()=>!alive().length,at:()=>alive().sort((a,b)=>a.y-b.y)[0]},
-  {a:'BOTÓN ROJO',b:'Tu poder se carga con cada baja. ¡Tócalo!',go(){for(const [lane,y] of [[0,.4],[1,.5],[2,.4],[3,.5],[4,.4],[5,.5]])foe('bud',lane,mid(y),40);power=100},ok(){if(!cast&&!good)power=100;return !!cast},at:()=>({x:powerButton().x,y:FLOOR+16})},
+  {a:'BOTÓN A',b:'Tu poder se carga con cada baja. ¡Tócalo!',go(){for(const [lane,y] of [[0,.4],[1,.5],[2,.4],[3,.5],[4,.4],[5,.5]])foe('bud',lane,mid(y),40);power=100},ok(){if(!cast&&!good)power=100;return !!cast},at:()=>({x:powerButton().x,y:FLOOR+16})},
   {a:'¡A DEFENDER!',b:'Aguanta todo lo que puedas',go(){},ok:()=>t>(calmMotion?1.4:2.2)&&!cast&&!meteors.length&&!arrows.length}];
  function next(){n++;if(n>=steps.length)return finish();t=good=0;steps[n].go()}
  function begin(){on=!Practice.on&&!Resume.going&&(ask||!Coach.done.lesson&&!Coach.done.move&&starter==='normal');ask=false;if(!on)return;n=-1;foes=[];enemies=[];fireTimer=1;next()}
