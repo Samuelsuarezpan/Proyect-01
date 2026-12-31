@@ -16,7 +16,7 @@ const Fort=(()=>{
    const add=(x,y)=>{const i=y*n+x;if(x<m||y<m||x>=n-m||y>=n-m||out[i]||tone(i)>1)return;out[i]=1;q.push(i)};
    for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(x<m||y<m||x>=n-m||y>=n-m)out[y*n+x]=1;
    if(!face){for(let k=m;k<n-m;k++){add(k,m);add(k,n-m-1);add(m,k);add(n-m-1,k)}while(q.length){const i=q.pop(),x=i%n,y=i/n|0;add(x+1,y);add(x-1,y);add(x,y+1);add(x,y-1)}}
-   for(let i=0;i<n*n;i++){const t=tone(i),v=(dark?rgb:Color16.rgb(Color16.pal(id)))[dark?[2,3,1,0][t]:t];a[i*4]=v[0];a[i*4+1]=v[1];a[i*4+2]=v[2];a[i*4+3]=out[i]&&!face?0:255}
+   if(!face||dark)for(let i=0;i<n*n;i++){const t=tone(i),v=(dark?rgb:Color16.rgb(Color16.pal(id)))[dark?[2,3,1,0][t]:t];a[i*4]=v[0];a[i*4+1]=v[1];a[i*4+2]=v[2];a[i*4+3]=out[i]&&!face?0:255}
    g.putImageData(d,0,0);urls.set(key,u=c.toDataURL())}
   return '<i class="fi '+(small?'sm ':'')+cls+'"'+(alt?' role="img" aria-label="'+alt+'"':'')+' style="background-image:url('+u+')"></i>'}
  // Dibujos de 9 puntos: moneda, candado, visto, flechas… `t` es el tono.

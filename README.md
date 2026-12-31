@@ -1,8 +1,15 @@
-# Pocket Siege — V1.53 (color)
+# Pocket Siege — V1.54 (color)
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.54 · Héroes y portada a varios colores
+
+- Mago, Guerrero, Arquera y Oliver tienen piel, pelo, ropa y armas de colores distintos en todas sus animaciones, retratos y caras pequeñas. El dibujo, la silueta y el tamaño del píxel no cambian.
+- Portada pintada por materiales: héroes con sus colores, castillo de piedra, monte, nubes, polvo y slimes. En pantallas algo más anchas que el dibujo ya no sale un segundo martillo reflejado a la derecha.
+- Los originales de cuatro tonos están en `arte/heroes-mono/`; los colores se regeneran con `tools/heroes-color/` (`python3 propaga.py && python3 bake.py`).
+- Comprobado en navegador a 320×568, 393×659 y 430×932 (falta en móvil real).
 
 ## V1.53 · Prueba en color de 16 bits
 

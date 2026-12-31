@@ -9,7 +9,7 @@ const Oliver=(()=>{
  const loaded=()=>sheet.complete&&sheet.naturalWidth>0;
  // Un recorte suelto; flat lo pinta entero de un tono (silueta).
  function cut(id,flat){const k=id+(flat??'');if(cache.has(k))return cache.get(k);const [x,y,w,h]=CUT[id]||[N[id.slice(1)]*W,id[0]==='g'?0:H,W,H],c=document.createElement('canvas');c.width=w;c.height=h;if(!loaded())return c;
-  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(sheet,x,y,w,h,0,0,w,h);Color16.recolor(g,0,0,w,h,Color16.pal('oliver'));if(flat!==undefined){g.globalCompositeOperation='source-in';g.fillStyle=Pix.T[flat];g.fillRect(0,0,w,h)}cache.set(k,c);return c}
+  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(sheet,x,y,w,h,0,0,w,h);if(flat!==undefined){g.globalCompositeOperation='source-in';g.fillStyle=Pix.T[flat];g.fillRect(0,0,w,h)}cache.set(k,c);return c}
  // px: puntos de pantalla por unidad del mundo; d: densidad del lienzo (1.5 en partida, 1 en menús).
  function draw(g,pose,x,feet,px=1,d=1,o={}){const c=cut((d>1.2?'g':'m')+(pose in N?pose:'idle0'),o.flat),k=px*d;g.imageSmoothingEnabled=false;g.drawImage(c,(Math.round(x*k)-AX)/k,(Math.round(feet*k)-AY)/k,W/k,H/k);return true}
  // Respira despacio y parpadea de vez en cuando.
@@ -20,7 +20,7 @@ const Oliver=(()=>{
  // Fotograma de las láminas de menú: 0-23 reposo, 24-49 golpe, 50+ derrota.
  const byFrame=n=>n<24?'idle'+Math.floor(n/6):n<32?['pre','pre1','pre2','aim'][Math.floor((n-24)/2)]:n<42?'shoot':n<50?'rest':'fall';
  // Cara para botones y tarjetas.
- const faces={};function face(w=32,h=32,flat){const k=w+','+h+','+(flat??'');if(faces[k])return faces[k];const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle=Pix.T[flat!==undefined?1:2];g.fillRect(0,0,w,h);const i=cut(w>60?'retrato':w>=30?'cara36':'cara18',flat);g.drawImage(i,Math.round((w-i.width)/2),w>60?Math.max(2,h-i.height):Math.round((h-i.height)/2));if(loaded())faces[k]=c;return c}
+ const faces={};function face(w=32,h=32,flat){const k=w+','+h+','+(flat??'');if(faces[k])return faces[k];const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle=flat!==undefined?Pix.T[1]:'#3d4a72';g.fillRect(0,0,w,h);const i=cut(w>60?'retrato':w>=30?'cara36':'cara18',flat);g.drawImage(i,Math.round((w-i.width)/2),w>60?Math.max(2,h-i.height):Math.round((h-i.height)/2));if(loaded())faces[k]=c;return c}
  const urls={};const url=(w,h,flat)=>{const k=[w,h,flat].join();if(urls[k])return urls[k];const u=face(w,h,flat).toDataURL();if(loaded())urls[k]=u;return u};
  return {draw,pose,byFrame,idle,face,url,cut,ready,loaded};
 })();

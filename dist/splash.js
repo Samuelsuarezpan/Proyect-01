@@ -34,13 +34,17 @@ const Splash=(()=>{
   const inOrb=(x,y)=>((x-197)/11)**2+((y-204)/11)**2<=1.02,mine={dragon:(x,y)=>!inOrb(x,y)&&!(x<255&&y<111),orb:inOrb},pieces={};
   for(const name of ['archer','dragon','orb','logo','start']){const [x,y,pw,ph]=meta[name],c=pieces[name]=document.createElement('canvas');c.width=pw+4;c.height=ph+4;const q=c.getContext('2d');q.drawImage(layers,x,y,pw,ph,2,2,pw,ph);
    const d=q.getImageData(0,0,pw+4,ph+4),a=d.data,N=pw+4;if(mine[name])for(let i=0;i<a.length/4;i++)if(!mine[name](i%N+x-2,(i/N|0)+y-2))a[i*4+3]=0;
-   if(name==='dragon'||name==='archer'){const on=new Uint8Array(a.length/4);for(let i=0;i<on.length;i++)on[i]=a[i*4+3]>0?1:0;for(let i=0;i<on.length;i++){if(on[i])continue;const X=i%N,Y=i/N|0;let near=false;for(let v=-2;v<=2&&!near;v++)for(let u=-2;u<=2;u++)if(Math.abs(u)+Math.abs(v)<4&&X+u>=0&&X+u<N&&Y+v>=0&&Y+v<ph+4&&on[(Y+v)*N+X+u]){near=true;break}if(near){a[i*4]=16;a[i*4+1]=44;a[i*4+2]=32;a[i*4+3]=255}}}
-   q.putImageData(d,0,0);Color16.recolor(q,0,0,c.width,c.height,({archer:Color16.ramps.green,dragon:Color16.ramps.magic,orb:Color16.ramps.cyan,logo:Color16.ramps.gold,start:Color16.ramps.gold})[name])}
+   if(name==='dragon'||name==='archer'){const on=new Uint8Array(a.length/4);for(let i=0;i<on.length;i++)on[i]=a[i*4+3]>0?1:0;for(let i=0;i<on.length;i++){if(on[i])continue;const X=i%N,Y=i/N|0;let near=false;for(let v=-2;v<=2&&!near;v++)for(let u=-2;u<=2;u++)if(Math.abs(u)+Math.abs(v)<4&&X+u>=0&&X+u<N&&Y+v>=0&&Y+v<ph+4&&on[(Y+v)*N+X+u]){near=true;break}if(near){a[i*4]=33;a[i*4+1]=29;a[i*4+2]=54;a[i*4+3]=255}}}
+   q.putImageData(d,0,0);if(name!=='archer')Color16.recolor(q,0,0,c.width,c.height,({dragon:Color16.ramps.magic,orb:Color16.ramps.cyan,logo:Color16.ramps.gold,start:Color16.ramps.gold})[name])}
   // Fondo ya compuesto una sola vez por tamaño; a los lados, si sobra sitio, se refleja el borde del dibujo.
-  const back=document.createElement('canvas');art=Color16.crop(art,0,0,W,H,Color16.ramps.blue);
+  const back=document.createElement('canvas');
   const compose=()=>{back.width=w;back.height=h;const b=back.getContext('2d',{alpha:false}),[x,y]=O.scene;b.imageSmoothingEnabled=false;b.fillStyle=tones[0];b.fillRect(0,0,w,h);
    const strip=(from,rows,at)=>{b.drawImage(art,0,from,W,rows,x,at,W,rows);if(x>0){const n=Math.min(x+1,W);for(const [sx,dx] of [[0,x],[W-n,x+W+n]]){b.save();b.translate(dx,0);b.scale(-1,1);b.drawImage(art,sx,from,n,rows,0,at,n,rows);b.restore()}}};
-   strip(SKY+12,H-SKY-12,SKY+12+y);strip(0,SKY,0)};
+   strip(SKY+12,H-SKY-12,SKY+12+y);strip(0,SKY,0);
+   // Con margen estrecho el reflejo doblaba el martillo: aquí acaba en su borde y detrás siguen el monte y el polvo.
+   if(x>0&&x<=45){const X=x+W,n=w-X;b.save();b.translate(X+n,0);b.scale(-1,1);for(let r=256;r<298;r++)b.drawImage(art,W-n,511-r,n,1,0,r+y,n,1);b.restore();
+    for(let c=0;c<n;c++){const top=297-Math.round(c*.25)-[0,2,3,1][(c>>2)%4];b.fillStyle='#ffe3a8';b.fillRect(X+c,top+y,1,356-top);b.fillStyle='#c58f62';b.fillRect(X+c,top+y,1,2)}
+    b.fillStyle=tones[0];b.fillRect(X,297+y,3,56)}};
   const part=(name,dx=0,dy=0)=>{const [x,y]=meta[name],[ox,oy]=O[name];g.drawImage(pieces[name],Math.round(x+ox+dx)-2,Math.round(y+oy+dy)-2)};
   const px=(x,y,n=1,c=3)=>{g.fillStyle=tones[c];g.fillRect(Math.round(x),Math.round(y),n,n)};
   const spark=(x,y,r)=>{x=Math.round(x);y=Math.round(y);r=Math.max(1,Math.round(r));g.fillStyle=tones[3];g.fillRect(x-r,y-1,r*2+1,3);g.fillRect(x-1,y-r,3,r*2+1);px(x,y,1,1)};
