@@ -3,7 +3,7 @@
    (lienzo, ancho, alto, segundos, argumento) y llena la pantalla. */
 const SceneArt=(()=>{
  const T=Pix.T,B=(g,c,x,y,w,h)=>{g.fillStyle=T[c];g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},still=t=>calmMotion?0:t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
- const RGB=[[16,44,32],[53,96,59],[139,172,80],[199,217,139]],cache={},pic=(k,w,h,f,o)=>cache[k]??=Pix.make(w,h,f,o),put=(g,c,x,feet)=>g.drawImage(c,Math.round(x-c.width/2),Math.round(feet-c.height));
+ const RGB=Color16.rgb(Color16.ui),cache={},pic=(k,w,h,f,o)=>cache[k]??=Pix.make(w,h,f,o),put=(g,c,x,feet)=>g.drawImage(c,Math.round(x-c.width/2),Math.round(feet-c.height));
  const txt=(g,s,x,y,z,c,e)=>Pocket.text(g,s,x,y,z,T[c],'center',1,e!==undefined?T[e]:undefined);
  const disc=(g,c,x,y,r)=>{for(let j=-r;j<=r;j++){const q=Math.round(Math.sqrt(r*r-j*j));B(g,c,x-q,y+j,q*2+1,1)}};
  // --- Láminas (tools/oliver-pack.py) --- Vienen a su tamaño y en cuatro tonos; aquí se ajustan al ancho de la pantalla,

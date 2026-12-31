@@ -3,7 +3,7 @@
    arriba, o la rampa, un carril pegado al muro que las lleva de vuelta a lo alto con más fuerza.
    Cada poco sale una bola dorada: pega el doble y cobra doble el premio. Con un jefe se recoge todo menos la dorada. */
 const Pinball=(()=>{
- const T=['#102c20','#35603b','#8bac50','#c7d98b'],N=5,GOAL=3,SHOW=12,WIDTH=396/N;
+ const T=Color16.ui,N=5,GOAL=3,SHOW=12,WIDTH=396/N;
  const gifts=[{icon:'coin',give(){Loot.gold(4)}},{icon:'gem',give(x){for(const d of [-14,14])Loot.xpGem(x+d,FLOOR-60,2)}},{icon:'staff',give(){addPower(12)}},{icon:'spread',give(){doubleShots=Math.min(20,doubleShots+4)}}];
  const EVERY=20,RIDE=.75,MOUTH=60;let shiny=EVERY,golden=false,side=0,riders=[],toys=0;
  let lit=-1,gift=0,rest=6,won=0,left=0,flash=0,at=0,up=0;

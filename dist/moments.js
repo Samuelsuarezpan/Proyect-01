@@ -4,7 +4,7 @@
    reliquia → la pantalla se apaga y giran dos rodillos; se elige una de las dos para el resto de la partida.
    Todo se pinta en lienzos pequeños donde 1 punto = 1 píxel de la consola. */
 const Moments=(()=>{
- const T=['#102c20','#35603b','#8bac50','#c7d98b'],GAP=3.5,sheet=new Image();sheet.src='./relics.webp';
+ const T=Color16.ui,GAP=3.5,sheet=new Image(),RP=['red','green','wood','ice','gold','stone','gold','ice','red','cyan','magic'].map(k=>Color16.ramps[k]),rel=(g,id,x,y)=>g.drawImage(Color16.crop(sheet,id*72,0,72,72,RP[id]),x,y);sheet.src='./relics.webp';
  let run=0,last=-99,reel=[],stops=[];
  const canvas=(kind,w,h,data='')=>'<canvas class="stage" data-kind="'+kind+'" width="'+w+'" height="'+h+'" style="--w:'+w+';--h:'+h+'" data-x="'+data+'" aria-hidden="true"></canvas>';
  const box=(g,t,x,y,w,h)=>{g.fillStyle=T[t];g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -38,10 +38,10 @@ const Moments=(()=>{
   // Un altar: el rodillo gira, frena y se para en la reliquia; entonces el fondo arde y ella flota.
   altar(g,t,w,h,i,id){const q=t-(stops[i]??0),cx=w/2,ready=sheet.complete&&sheet.naturalWidth;box(g,0,0,0,w,h);
    if(q<0){const r=-q,V=7,SLOW=1.1,d=r<SLOW?V*r*r/(2*SLOW):V*(r-SLOW/2),n=reel.length||1,at=reel.indexOf(id),gap=84;
-    if(ready){g.save();g.beginPath();g.rect(0,4,w,h-18);g.clip();const k=Math.floor(d),f=d-k;for(const m of [-1,0,1,2]){const x=reel[(((at-k-m)%n)+n)%n];g.drawImage(sheet,x*72,0,72,72,cx-36,Math.round(10+(f-m)*gap),72,72)}g.restore()}
+    if(ready){g.save();g.beginPath();g.rect(0,4,w,h-18);g.clip();const k=Math.floor(d),f=d-k;for(const m of [-1,0,1,2]){const x=reel[(((at-k-m)%n)+n)%n];rel(g,x,cx-36,Math.round(10+(f-m)*gap))}g.restore()}
     for(const s of [0,1]){const x=s?w-9:2;for(let j=0;j<4;j++)box(g,3,s?x+3-j:x+j,46-3+j,1,7-j*2)}}
    else{rays(g,cx,46,Math.min(70,q*300),t*.18*(i?-1:1),12,1);const f=calmMotion?0:Math.round(q<.3?Math.sin(q/.3*3.14)*5:Math.sin(q*2.4)*2);
-    if(ready)g.drawImage(sheet,id*72,0,72,72,cx-36,10+f,72,72);
+    if(ready)rel(g,id,cx-36,10+f);
     for(let j=0;j<6;j++){const k=(t*.7+j*.29)%1;if(k<.4)glint(g,[8,w-9,16,w-15,6,w-7][j],[16,28,70,76,48,58][j],k<.12||k>.28?1:2)}}
    box(g,2,cx-22,h-13,44,3);box(g,3,cx-22,h-13,44,1);box(g,1,cx-17,h-10,34,5);box(g,2,cx-26,h-5,52,5);box(g,3,cx-26,h-5,52,1)}};
  function play(){const id=++run,from=performance.now(),all=[...panel.querySelectorAll('canvas.stage')];let shown=-1;

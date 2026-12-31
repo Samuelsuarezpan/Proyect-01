@@ -4,7 +4,7 @@
    cruza el tablero y arrolla; cada bola que la toca la agranda.
    Además cada jefe trae un golpe que en la primera vuelta no tenía (`boss`): se para, avisa y lo suelta. */
 const Second=(()=>{
- const T=['#102c20','#35603b','#8bac50','#c7d98b'],NIGHT=[0,0,1,2];
+ const T=Color16.ui,NIGHT=[0,0,1,2];
  const worlds=[
   {name:'BOSQUE DE NOCHE',icon:'electric',text:'El pararrayos atrae el rayo'},
   {name:'CRIPTA CON NIEBLA',icon:'split',text:'Los fuegos parten la bola'},

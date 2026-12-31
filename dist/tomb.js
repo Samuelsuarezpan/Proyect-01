@@ -2,7 +2,7 @@
    del héroe que sube. Los datos y los botones salen después; un toque lo salta todo. */
 const Tomb=(()=>{
  // En pantallas altas la escena gana cielo para que suba el alma.
- const T=['#102c20','#35603b','#8bac50','#c7d98b'],W=236,HIT=.62,CUT=[1.05,2.05],SOUL=1.7,SHOW=2.5;
+ const T=Color16.ui,W=236,HIT=.62,CUT=[1.05,2.05],SOUL=1.7,SHOW=2.5;
  let H=158,GROUND=134,secs=0,note='',record=false,born=0,hero='h:normal',ghost=null;
  const now=()=>calmMotion?9:(performance.now()-born)/1000;
  const box=(g,c,x,y,w,h)=>{g.fillStyle=T[c];g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -18,7 +18,7 @@ const Tomb=(()=>{
  // El alma: el propio héroe en dos tonos, que se deshace en puntos al subir.
  function soul(g,t){const art=window.cartoonArt;if(!art?.cast||t<0||t>3.4)return;ghost||=Object.assign(document.createElement('canvas'),{width:90,height:90});const q=ghost.getContext('2d',{willReadFrequently:true});q.clearRect(0,0,90,90);Pocket.sprite(q,art,hero,Math.floor(t*12)%24,45,84,1);
   const img=q.getImageData(0,0,90,90),d=img.data,fade=t<.5?t/.5:t>2?Math.max(0,1-(t-2)/1.2):1,M=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-  for(let i=0;i<d.length;i+=4){if(d[i+3]<110){d[i+3]=0;continue}const p=i/4,x=p%90,y=p/90|0;if(M[(y&3)*4+(x&3)]/16>=fade){d[i+3]=0;continue}const c=d[i+1]<110?[53,96,59]:[199,217,139];d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}
+  for(let i=0;i<d.length;i+=4){if(d[i+3]<110){d[i+3]=0;continue}const p=i/4,x=p%90,y=p/90|0;if(M[(y&3)*4+(x&3)]/16>=fade){d[i+3]=0;continue}const c=d[i]*54+d[i+1]*183+d[i+2]*19<256*110?[56,110,131]:[219,255,234];d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255}
   q.putImageData(img,0,0);g.drawImage(ghost,Math.round(W/2-45+Math.sin(t*2.6)*7),Math.round(GROUND-130-t*(H>160?25:14)))}
  function stone(g,cx,top,w,h){const x=cx-w/2,R=22,row=(c,i,o)=>{const u=R-i,s=i<R?Math.round(R-Math.sqrt(Math.max(0,R*R-u*u))):0;box(g,c,x+s+o,top+i,w-s*2-o*2,1)};
   for(let i=0;i<h;i++)row(0,i,-2);box(g,0,x+18,top-2,w-36,2);for(let i=0;i<h;i++)row(3,i,0);for(let i=3;i<h;i++)row(2,i,3);for(let i=6;i<h;i++){const u=Math.max(0,R-i),s=i<R?Math.round(R-Math.sqrt(R*R-u*u)):0;box(g,1,x+w-s-6,top+i,4,1)}
@@ -42,7 +42,9 @@ const Tomb=(()=>{
   const k=(t-HIT)/.6;if(k>=0&&k<1)for(let i=0;i<10;i++){const s=i%2?1:-1,r=Math.round((9-i*.5)*(1-k));if(r>0)disc(g,i%3?3:2,Math.round(cx+s*(w/2-6+k*(18+i*3))),Math.round(GROUND+1-i%4*5*k-k*8),r)}
   for(const s of [-1,1])candle(g,Math.round(cx+s*(w/2+16)),GROUND+5,t,t>HIT+.9+(s>0?.25:0))}
  // Three original hero-specific gravestones, drawn in the native LCD palette.
- const art=new Image();art.src='./pocket-tombs.webp';
+ let art=new Image();art.src='./pocket-tombs.webp';
+ // La noche en azul y la piedra en gris cálido, cada capa con su paleta.
+ art.addEventListener('load',()=>{const im=art,c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});c.width=im.naturalWidth;c.height=im.naturalHeight;g.drawImage(im,0,0);Color16.recolor(g,0,0,c.width,206,[Color16.ui[0],...Color16.ramps.blue.slice(1)]);Color16.recolor(g,0,206,c.width,c.height-206,Color16.ramps.stone);c.complete=true;c.naturalWidth=c.width;art=c},{once:true});
  const heroIndex={'h:normal':0,'h:rapid':1,'h:impact':2};
  function draw(g){
   if(!art.complete||!art.naturalWidth)return legacyDraw(g);

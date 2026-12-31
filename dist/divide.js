@@ -63,7 +63,7 @@ const Divide=(()=>{
  // Lado sin defender: -1 izquierda, 1 derecha, 0 nada.
  function other(){if(!solid()||!field().zones)return 0;let e=null;for(const a of enemies)if(!a.dead&&a.type!=='boss'&&a.y<FLOOR-20&&(!e||a.y<e.y))e=a;return e?Math.sign(zone(e.x)-zone(gunX)):0}
  // Dibujo: cada cápsula se pinta una vez, píxel a píxel, con el material de su mundo.
- const cache=new Map(),RGB=['#102c20','#35603b','#8bac50','#c7d98b'].map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))),noise=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5;return s-Math.floor(s)};
+ const cache=new Map(),R16=Color16.ramps,PAL=Object.fromEntries(Object.entries({hedge:R16.green,brick:R16.magic,rock:R16.red,ice:R16.ice,web:R16.stone,bark:R16.wood,slime:R16.green,chain:R16.gold,iron:R16.stone}).map(([k,p])=>[k,Color16.rgb(p)])),noise=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5;return s-Math.floor(s)};
  const skin={
   // Péndulo: cadena de eslabones y bola de hierro con remaches.
   chain:(u,v,d,r)=>((u%8)+8)%8<5?(Math.abs(v)<r*.4?0:2):Math.abs(v)<r*.4?3:0,
@@ -78,11 +78,11 @@ const Divide=(()=>{
   rock:(u,v,d,r,x,y)=>{const c=Math.abs(v-Math.round(Math.abs(((u%16)+16)%16-8)/2-2));return c<1?3:c<2?0:d>r-3&&(y<0||x<0)?2:noise(x>>1,y>>1)<.16?0:1},
   ice:(u,v,d,r,x,y)=>d>r-2?(y<0||x<0?3:1):(((x+y)%16)+16)%16<4?3:1};
  function sprite(w,h,r,kind){const id=[w,h,r,kind].join();let c=cache.get(id);if(c)return c;const W=Math.abs(w)+r*2+1,H=Math.abs(h)+r*2+1;c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true}),im=g.createImageData(W,H),L=Math.hypot(w,h)||1,ox=r+(w<0?-w:0),oy=r+(h<0?-h:0);
-  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const X=i-ox,Z=j-oy,u=(X*w+Z*h)/L,k=Math.max(0,Math.min(L,u)),dx=X-w*k/L,dy=Z-h*k/L,d=Math.hypot(dx,dy);if(d>r+.3)continue;const v=Math.round((X*h-Z*w)/L),t=d>r-.9&&kind!=='web'?0:skin[kind](Math.round(u),v,d,r,kind==='ice'||kind==='hedge'||kind==='rock'?(d>r-3?dx:X):X,d>r-3?dy:Z),o=(j*W+i)*4;if(t>=0)im.data.set([...RGB[t],255],o)}
+  for(let j=0;j<H;j++)for(let i=0;i<W;i++){const X=i-ox,Z=j-oy,u=(X*w+Z*h)/L,k=Math.max(0,Math.min(L,u)),dx=X-w*k/L,dy=Z-h*k/L,d=Math.hypot(dx,dy);if(d>r+.3)continue;const v=Math.round((X*h-Z*w)/L),t=d>r-.9&&kind!=='web'?0:skin[kind](Math.round(u),v,d,r,kind==='ice'||kind==='hedge'||kind==='rock'?(d>r-3?dx:X):X,d>r-3?dy:Z),o=(j*W+i)*4;if(t>=0)im.data.set([...PAL[kind][t],255],o)}
   g.putImageData(im,0,0);cache.set(id,c);return c}
  function draw(){if(up<=0||!list.length||!Pocket.on)return;const n=canvas.width/W,bottom=Math.ceil(FLOOR*n),kind=skins[stage()%4],R=Math.round;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();ctx.rect(Math.floor(LEFT*n),0,Math.ceil((RIGHT-LEFT)*n),bottom);ctx.clip();
   for(const q of list){const r=R(q.r*n),c=sprite(R((q.x2-q.x)*n),R((q.y2-q.y)*n),r,q.skin||kind),x=R(Math.min(q.x,q.x2)*n)-r,y=R(Math.min(q.y,q.y2)*n)-r,H=Math.min(c.height,bottom-y),h=R(H*up);if(h<1)continue;
-   if(stage()%4!==1&&up===1){ctx.fillStyle='#8bac50';if(q.x===q.x2)ctx.fillRect(x+c.width,y+r,3,c.height-r*2+2);else ctx.fillRect(Math.min(x+r,x+r),y+c.height,0,0)}
+   if(stage()%4!==1&&up===1){ctx.fillStyle=Color16.world(stage()%4)[1];if(q.x===q.x2)ctx.fillRect(x+c.width,y+r,3,c.height-r*2+2);else ctx.fillRect(Math.min(x+r,x+r),y+c.height,0,0)}
    ctx.drawImage(c,0,0,c.width,h,x,y+H-h,c.width,h)}
   // Flecha en la punta de los muros que hay que cruzar.
   const s=other();if(s&&(calmMotion||Math.floor(time*4)%3))for(const q of list){if(q.y>Y(.1)||Math.sign(q.x-gunX)!==s)continue;const cx=R(q.x*n),y=R(q.y*n);ctx.fillStyle='#102c20';ctx.fillRect(cx-5,y-6,11,13);ctx.fillStyle='#c7d98b';for(let i=0;i<5;i++)ctx.fillRect(s>0?cx-2+i:cx+2-i,y-4+i,1,9-i*2)}

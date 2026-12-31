@@ -2,7 +2,7 @@
    a cámara lenta y la muralla se queda agrietada donde ha sido. Al recuperar la vida, la grieta se repara.
    Va con el reloj real, así también se ve en el último corazón, antes de la pantalla final. */
 const Wound=(()=>{
- const T=['#102c20','#35603b','#8bac50','#c7d98b'],LONG=1.25,END=2.6,R=34;
+ const T=Color16.ui,LONG=1.25,END=2.6,R=34;
  let from=-9,marks=[],run=0,left=0,rows=null,count=0;
  const age=()=>performance.now()/1000-from,last=()=>left<=0,long=()=>last()?END:LONG,on=()=>age()<long();
  function hit(x){count++;

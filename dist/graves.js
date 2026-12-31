@@ -1,7 +1,7 @@
 /* Cementerio: las seis mejores partidas quedan como tumbas, con el héroe, el tiempo y quién acabó con ella.
    localStorage 'toy-attack-graves-v1': [{t, hero, by}]; `by` es la figura del culpable. */
 const Graves=(()=>{
- const KEY='toy-attack-graves-v1',MAX=6,T=['#102c20','#35603b','#8bac50','#c7d98b'];
+ const KEY='toy-attack-graves-v1',MAX=6,T=Color16.ui;
  let list=[],by='',last=null;
  try{const m=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(m))list=m.filter(g=>g&&Number(g.t)>0).map(g=>({t:Number(g.t),hero:starters_ok(g.hero),by:String(g.by||'')})).slice(0,MAX)}catch{}
  function starters_ok(h){return ['normal','rapid','impact','oliver'].includes(h)?h:'normal'}

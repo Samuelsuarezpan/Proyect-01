@@ -2,7 +2,7 @@
    las dos últimas. Ninguna quita vidas: o dan algo si te mueves, o molestan si te quedas quieto.
    Los que cruzan el campo (`cast`) no son tropas: las bolas rebotan en ellos y no atacan la muralla. */
 const Events=(()=>{
- const T=['#102c20','#35603b','#8bac50','#c7d98b'];
+ const T=Color16.ui;
  const list={
   duende:{icon:'coin',say:'¡Un duende con oro!'},mercader:{icon:'dice',say:'Mercader: ponte delante'},lluvia:{icon:'coin',say:'¡Llueve oro!'},
   tormenta:{icon:'electric',say:'Tormenta: esquiva'},cofre:{icon:'lock',say:'¡Rompe el cofre!'},hada:{icon:'heal',say:'¡Dale al hada!'},

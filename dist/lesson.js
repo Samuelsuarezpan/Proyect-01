@@ -2,7 +2,7 @@
    defender y el botón A. Cada uno espera a que se haga; aquí no se pierden corazones ni corre el mundo. Al acabar, la
    partida empieza de cero. Solo sale la primera vez; se repite desde «Cómo jugar» y se quita en la pausa. */
 const Lesson=(()=>{
- const T=['#102c20','#35603b','#8bac50','#c7d98b'],arrow=['....000000000....','....033333330....','....033333330....','....033333330....','....033333330....','0000033333330000.','0333333333333330.','0033333333333300.','.00333333333300..','..003333333300...','...0033333300....','....00333300.....','.....003300......','......0000.......'].map(r=>r.padEnd(17,'.'));
+ const T=Color16.ui,arrow=['....000000000....','....033333330....','....033333330....','....033333330....','....033333330....','0000033333330000.','0333333333333330.','0033333333333300.','.00333333333300..','..003333333300...','...0033333300....','....00333300.....','.....003300......','......0000.......'].map(r=>r.padEnd(17,'.'));
  let on=false,ask=false,n=0,t=0,good=0,goals=[],foes=[],again=false;
  const mid=k=>DANGER+(FLOOR-DANGER)*k;
  const foe=(type,lane,y,hits,walk=0)=>{const e=laneEnemy(type,y,lane);e.hp=e.max=damage*hits;e.pin=y;e.walk=walk;foes.push(e);return e};

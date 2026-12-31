@@ -1,8 +1,14 @@
-# Pocket Siege — V1.52
+# Pocket Siege — V1.53 (color)
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.53 · Prueba en color de 16 bits
+
+- Estudio de color de `art/color16-snes-study` (ver `COLOR16.md`): paleta propia por héroe, enemigo, pieza y mundo. No cambia reglas ni partidas guardadas.
+- Completado lo que seguía en verde o sin color: muros y péndulos según su material, lápidas, tarjetas de presentación de los jefes, reliquias, guía, misiones, antorchas y la escena de El Olvido.
+- Esta versión vive en `proyecto-color`; la de cuatro verdes queda intacta en `proyecto-monocromo`.
 
 ## V1.52 · Del prólogo a jugar y bolas que no se encajan
 

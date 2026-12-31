@@ -246,7 +246,7 @@ const rooms=[
 ];
 // The display font reads best in sentence case.
 const nice=t=>{const q=String(t).toLowerCase(),i=q.search(/[a-záéíóúñ]/);return i<0?q:q.slice(0,i)+q[i].toUpperCase()+q.slice(i+1)};
-const VERSION='V1.52';
+const VERSION='V1.53';
 // Botón provisional «Ver escenas» del menú. No guarda nada. En el enlace público va en false.
 const calmMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 let ctx=mainCtx;Pocket.skin(Pocket.lowCtx);

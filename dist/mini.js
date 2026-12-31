@@ -2,7 +2,7 @@
    se vence de una manera. No paran la partida ni tienen rótulo propio: suben como los demás y, si llegan a la
    muralla, quitan un corazón y se van. Al caer dejan dos premios en el campo; se coge uno poniéndose encima. */
 const Mini=(()=>{
- const T=['#102c20','#35603b','#8bac50','#c7d98b'],R=23,CLIMB=36;
+ const T=Color16.ui,R=23,CLIMB=36;
  const kinds=[{type:'wolf',name:'Lobo alfa',tip:'síguelo',hp:5.5},{type:'mummy',name:'Momia real',tip:'remátala en el suelo',hp:1.9},{type:'turtle',name:'Tortuga de roca',tip:'dale con rebotes',hp:1.05},{type:'shield',name:'Caballero de hielo',tip:'dale por los lados',hp:.42}];
  let seen=-1,peak=-1,foe=null,prize=null,result='';
  const reset=()=>{seen=peak=-1;foe=prize=null;result=''};
