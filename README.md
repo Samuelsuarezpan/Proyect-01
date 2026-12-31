@@ -1,8 +1,15 @@
-# Pocket Siege — V1.58 (color)
+# Pocket Siege — V1.59 (color)
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.59 · Luz y color por mundo
+
+- Cada mundo manda con un color: suelo y castillo usan la misma familia de tonos (`Color16.stones`) y los colores vivos quedan para héroes, enemigos y piezas. En los menús la piedra sigue gris.
+- `dist/ambient.js`: una sola luz por mundo baña castillo, suelo y personajes (sol en el bosque, ventanales en la cripta, resplandor desde abajo en la lava, luz fría en la nieve). Se pinta una vez por mundo y la mezcla el navegador; el blanco de los textos y los contornos no cambian.
+- La muralla echa sombra sobre el campo y las sombras de los personajes toman el color de su suelo (`Color16.shades`).
+- Falta probarlo en móvil real.
 
 ## V1.58 · Una sola paleta
 

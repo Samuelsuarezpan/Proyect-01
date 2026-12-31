@@ -27,8 +27,8 @@ def do(f,g=None,cl=2,keep=None):
     a[...,:3]=np.where(op[...,None],P[ix],0);save(a,D+(g or f));return a
 def save(a,f): Image.fromarray(a).save(f,'WEBP',lossless=True,quality=100,method=5)
 # Suelos: cada mundo se reduce a unos pocos tonos propios de la misma familia, oscuros para que resalten las piezas.
-FLOOR=[(['#28464c','#2c5150','#325d52','#3a6852','#447150'],['#5c4f50','#6a5a50','#766551']),
-       (['#262447','#34325a','#43426c','#51517b','#5c5d85'],['#33524f','#446a56','#446a56']),
+FLOOR=[(['#28464c','#2c5150','#325d52','#3a6852','#447150'],['#3f6554','#446c57','#4a7459']),
+       (['#262447','#34325a','#43426c','#51517b','#5c5d85'],['#3c3a66','#4e4c78','#565584']),
        (['#2c2139','#3b2941','#4a3344','#573b48','#63434b'],['#8f3547','#a84a40','#a84d3a']),
        (['#304468','#3a5276','#446184','#4a6a8b','#4a6b85'],['#496a8a','#4c6c85','#4c6c85'])]
 def floors():

@@ -89,15 +89,18 @@ window.Pocket=(()=>{
    ctx.fillStyle=Color16.world(i)[night?0:1];ctx.fillRect(E,a,u(2),b-a);ctx.restore()};
   const cut=o.k<1?Math.max(y0,Math.min(y0+h,y0+h-(off-from))):y0;if(o.k<1)room(o.prev,y0,cut,Second.on(o.n-1));room(o.i,cut,y0+h,Second.on(o.n));
   // Escalera entre salas.
-  if(o.k<1)for(let i=0;i<4;i++){ctx.fillStyle=tones[0];ctx.fillRect(0,cut+u(i*4-8),w,u(4));ctx.fillStyle=tones[i<2?2:1];ctx.fillRect(E,cut+u(i*4-8)+u(1),w-E*2,u(3))}
+  if(o.k<1)for(let i=0;i<4;i++){ctx.fillStyle=tones[0];ctx.fillRect(0,cut+u(i*4-8),w,u(4));ctx.fillStyle=stone[i<2?2:1];ctx.fillRect(E,cut+u(i*4-8)+u(1),w-E*2,u(3))}
   ctx.restore();return true}
  const px=(ctx,x,y,w,h,t)=>{ctx.fillStyle=tones[t];ctx.fillRect(x,y,w,h)};
  /* El castillo, en tres planos y a píxel real: la fachada del torreón al fondo, el adarve de losas donde pisa
     el héroe y, por delante de sus pies, las almenas con la cara de la muralla. F: fila donde pisa. */
  const WALK=17;let keep=null;
- const st=(ctx,x,y,w,h,t)=>{ctx.fillStyle=Color16.castle[t];ctx.fillRect(x,y,w,h)};
+ const st=(ctx,x,y,w,h,t)=>{ctx.fillStyle=stone[t];ctx.fillRect(x,y,w,h)};
+ // Mundo en el que está el castillo; -1 en los menús, con su piedra gris.
+ const grey=[...Color16.castle,'#5f5c70','#514c60','#6c6879','#55536a'];let stone=grey,place=-1;
+ function world(i){place=i;stone=Color16.stones[i]||grey}
  function castle(ctx,w,a,F,t,calm,s=0){
-  if(!keep||keep.w!==w||keep.a!==a||keep.F!==F||keep.s!==s){keep=document.createElement('canvas');Object.assign(keep,{width:w,height:F+12-a,w,a,F,s});facade(keep.getContext('2d',{willReadFrequently:true}),w,F-WALK-a,F+12-a,s)}
+  if(!keep||keep.w!==w||keep.a!==a||keep.F!==F||keep.s!==s||keep.i!==place){keep=document.createElement('canvas');Object.assign(keep,{width:w,height:F+12-a,w,a,F,s,i:place});facade(keep.getContext('2d',{willReadFrequently:true}),w,F-WALK-a,F+12-a,s)}
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(keep,0,a);
   // Antorchas: dos llamas que alternan sin prisa.
   const y=a+Math.round((F-WALK-a)*.5),c=w>>1;for(const d of [-1,1]){const x=c+d*22,n=calm?0:Math.floor(t*5+(d>0?.5:0))%2;st(ctx,x-1,y+3,2,5,0);ctx.fillStyle="#c85a38";ctx.fillRect(x-2,y,4,3);ctx.fillStyle="#ffd36c";ctx.fillRect(x-1,y-2,2,4);ctx.fillStyle="#ffe9a3";ctx.fillRect(x-n,y-4,1,2)}
@@ -108,8 +111,8 @@ window.Pocket=(()=>{
   const c=w>>1,B=(x,y,a,b,t)=>st(g,Math.round(x),Math.round(y),a,b,t),rnd=seedy;
   B(0,0,w,H,0);
   // Lienzo de piedra con sillares sueltos: textura justa para que el héroe destaque.
-  B(0,6,w,h-6,1);g.fillStyle="#55536a";g.fillRect(0,6,w,h-6);
-  for(let y=9,r=0;y<h-3;y+=6,r++)for(let x=c%14-14+(r%2?7:0);x<w;x+=14){const v=rnd(x*3+r*57);g.fillStyle=v<.23?"#514c60":v>.76?"#6c6879":"#5f5c70";g.fillRect(x+1,y+1,10,3);if(v>(s>5?.3:.72)){B(x,y,11,1,2);B(x,y+4,12,1,0);B(x+11,y,1,5,0)}else if(v<.12)B(x+2,y+3,8,1,0)}
+  B(0,6,w,h-6,1);g.fillStyle=stone[7];g.fillRect(0,6,w,h-6);
+  for(let y=9,r=0;y<h-3;y+=6,r++)for(let x=c%14-14+(r%2?7:0);x<w;x+=14){const v=rnd(x*3+r*57);g.fillStyle=v<.23?stone[5]:v>.76?stone[6]:stone[4];g.fillRect(x+1,y+1,10,3);if(v>(s>5?.3:.72)){B(x,y,11,1,2);B(x,y+4,12,1,0);B(x+11,y,1,5,0)}else if(v<.12)B(x+2,y+3,8,1,0)}
   const crown=(x0,x1,y,m)=>{B(x0,y+4,x1-x0,3,2);B(x0,y+4,x1-x0,1,3);B(x0,y+7,x1-x0,1,0);for(let x=x0;x<x1;x+=m){const q=Math.min(m-3,x1-x);B(x,y,q,5,2);B(x,y,q,1,3);B(x+q-1,y+1,1,4,1)}};
   crown(c%9-9,w+9,2,9);
   const slit=(x,y)=>{B(x-3,y-1,6,10,0);B(x-2,y-2,4,1,0);B(x-2,y,4,8,3);B(x-2,y-1,4,1,3);B(x-1,y-1,1,9,0);B(x-2,y+4,4,1,0);B(x-4,y+9,8,1,2)};
@@ -136,7 +139,7 @@ window.Pocket=(()=>{
   st(ctx,0,b,w,1,0);st(ctx,0,b+1,w,4,2);ctx.restore()}
  // Sombra ovalada en el suelo: da altura a todo lo que está de pie o vuela.
  const fly=new Set(['bee','eye','zigzag','jumper','skater','ghost','parasite','chameleon']);
- function shade(ctx,x,y,r,k){const a=Math.max(2,Math.round(r*k)),b=Math.max(1,Math.round(a*.36));bitmap(ctx,'s:'+a,()=>Array.from({length:b*2+1},(_,j)=>Array.from({length:a*2+1},(_,i)=>((i-a)/(a+.3))**2+((j-b)/(b+.3))**2<=1?'2':'.').join('')),x,y,k)}
+ function shade(ctx,x,y,r,k){const a=Math.max(2,Math.round(r*k)),b=Math.max(1,Math.round(a*.36));bitmap(ctx,'s:'+a,()=>Array.from({length:b*2+1},(_,j)=>Array.from({length:a*2+1},(_,i)=>((i-a)/(a+.3))**2+((j-b)/(b+.3))**2<=1?'2':'.').join('')),x,y,k,Color16.shades[place]&&Array(4).fill(Color16.shades[place]))}
  // Logotipo (tools/logo.cjs), siempre a tamaño real de píxel.
  const logo=()=>'<img class="logo" alt="Pocket Siege" src="./pocket-logo.webp">';
  function gem(ctx,x,y,r){const f=(p,c)=>{ctx.beginPath();for(const [a,b] of p)ctx.lineTo(x+a*r,y+b*r);ctx.closePath();ctx.fillStyle=c;ctx.fill()};f([[-1.15,-.25],[-.6,-1.1],[.6,-1.1],[1.15,-.25],[0,1.3]],tones[0]);f([[-.75,-.25],[-.4,-.75],[.4,-.75],[.75,-.25]],tones[3]);f([[-.75,-.1],[.75,-.1],[0,.85]],tones[2])}
@@ -209,5 +212,5 @@ window.Pocket=(()=>{
  }
  // Símbolo grabado en el botón: solo las partes claras del icono, en crema.
  const engraves={};function tinted(art,id,e){if(engraves[id])return engraves[id];const c=document.createElement('canvas');c.width=e.w;c.height=e.h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(art.mini,e.x,e.y,e.w,e.h,0,0,e.w,e.h);const d=g.getImageData(0,0,e.w,e.h);for(let i=0;i<d.data.length;i+=4){const l=d.data[i+1],k=i>>2,x=k%e.w,y=k/e.w|0,rim=x<3||y<3||x>e.w-4||y>e.h-4;d.data[i+3]=!rim&&l>150?255:0;d.data[i]=255;d.data[i+1]=236;d.data[i+2]=214}g.putImageData(d,0,0);return engraves[id]=c}
- return {low,lowCtx,present,bitmap,tiny,gem,ball,skin,mini,text,textWidth,layout,machine,spot,controls,frame,heroFrame,sprite,ground,castle,rampart,shade,fly,logo,feet,figures,tones,get on(){return on},set on(v){on=v},free(f){raw++;try{return f()}finally{raw--}}};
+ return {world,light:(top,wall,floor,i,night,soft)=>Ambient.show(detail,low.width,low.height,top,wall,floor,i,night,soft),low,lowCtx,present,bitmap,tiny,gem,ball,skin,mini,text,textWidth,layout,machine,spot,controls,frame,heroFrame,sprite,ground,castle,rampart,shade,fly,logo,feet,figures,tones,get on(){return on},set on(v){on=v},free(f){raw++;try{return f()}finally{raw--}}};
 })();

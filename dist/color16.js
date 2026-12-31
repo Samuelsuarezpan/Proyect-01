@@ -24,6 +24,13 @@ window.Color16=(()=>{
   snow:['#304468','#3a5276','#446184','#4a6b85'],
  };
  const castle=['#211d36','#3a3655','#8d8ba3','#bdb8c4']; // piedra del castillo: deja el crema para los textos y las luces
+ // En partida, la piedra toma el color del mundo: [oscuro, sombra, piedra, luz, sillar medio, sillar oscuro, sillar claro, junta].
+ const stones=[
+  ['#1c2436','#264049','#56806c','#8fb08a','#335a57','#2b4c4f','#42705f','#2f5253'],
+  ['#211d36','#322d59','#6a629f','#a79fd0','#454078','#3a3567','#565090','#3e396e'],
+  ['#251a33','#46273f','#955550','#cf9270','#643948','#542f43','#7a464c','#5b3345'],
+  ['#1e2340','#2a4569','#5f8bb0','#a9cadd','#3b6189','#325378','#4b769c','#365a81']];
+ const shades=['#1b3840','#1e1a3c','#22152c','#22385c'];
  for(const k in ramps)if(!/^(stone|grass|crypt|lava|snow)$/.test(k))ramps[k]=ramps[k].map((c,i)=>i?hex(c):'#211d36');
  const rgb=p=>p.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
  const source=[['102c20',0],['35603b',1],['8bac50',2],['c7d98b',3]];
@@ -47,5 +54,5 @@ window.Color16=(()=>{
  function draw(g,im,x,y,w,h,X,Y,W,H,id){if(/^(h:)?(normal|rapid|impact)$/.test(id)||(im===window.cartoonArt?.enemies54Sheet&&window.cartoonArt?.enemies54?.color16))g.drawImage(im,x,y,w,h,X,Y,W,H);else g.drawImage(window.Art16?Art16.sprite(im,x,y,w,h,id):crop(im,x,y,w,h,pal(id)),X,Y,W,H)} // los héroes ya vienen pintados (tools/heroes-color)
  function icons(im,index){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);for(const [id,r] of Object.entries(index))if(!/face[-:]/.test(id))recolor(g,r.x,r.y,r.w,r.h,pal(id));for(let i=0;i<3;i++){recolor(g,i*112,436,112,112,ramps.shadow)}document.documentElement.style.setProperty('--color-icons','url('+c.toDataURL()+')');return c}
  function color(c){if(typeof c!=='string')return c;return c.replace(/^#(102c20|35603b|8bac50|c7d98b)([0-9a-f]{2})?$/i,(_,h,a='')=>ui[source.find(v=>v[0]===h.toLowerCase())[1]]+a)}
- return {ui,master,snap,hex,castle,ramps,pal,world,rgb,tone,recolor,crop,draw,icons,color};
+ return {ui,master,snap,hex,castle,stones,shades,ramps,pal,world,rgb,tone,recolor,crop,draw,icons,color};
 })();
