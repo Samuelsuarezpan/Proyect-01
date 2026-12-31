@@ -80,9 +80,11 @@ const Divide=(()=>{
  function sprite(w,h,r,kind){const id=[w,h,r,kind].join();let c=cache.get(id);if(c)return c;const W=Math.abs(w)+r*2+1,H=Math.abs(h)+r*2+1;c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true}),im=g.createImageData(W,H),L=Math.hypot(w,h)||1,ox=r+(w<0?-w:0),oy=r+(h<0?-h:0);
   for(let j=0;j<H;j++)for(let i=0;i<W;i++){const X=i-ox,Z=j-oy,u=(X*w+Z*h)/L,k=Math.max(0,Math.min(L,u)),dx=X-w*k/L,dy=Z-h*k/L,d=Math.hypot(dx,dy);if(d>r+.3)continue;const v=Math.round((X*h-Z*w)/L),t=d>r-.9&&kind!=='web'?0:skin[kind](Math.round(u),v,d,r,kind==='ice'||kind==='hedge'||kind==='rock'?(d>r-3?dx:X):X,d>r-3?dy:Z),o=(j*W+i)*4;if(t>=0)im.data.set([...PAL[kind][t],255],o)}
   g.putImageData(im,0,0);cache.set(id,c);return c}
+ // La misma silueta en el tono de sombra del suelo.
+ function shadow(c,tone){if(c.shade)return c.shade;const o=c.shade=document.createElement('canvas');o.width=c.width;o.height=c.height;const g=o.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0);g.globalCompositeOperation='source-in';g.fillStyle=tone;g.fillRect(0,0,o.width,o.height);return o}
  function draw(){if(up<=0||!list.length||!Pocket.on)return;const n=canvas.width/W,bottom=Math.ceil(FLOOR*n),kind=skins[stage()%4],R=Math.round;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.beginPath();ctx.rect(Math.floor(LEFT*n),0,Math.ceil((RIGHT-LEFT)*n),bottom);ctx.clip();
   for(const q of list){const r=R(q.r*n),c=sprite(R((q.x2-q.x)*n),R((q.y2-q.y)*n),r,q.skin||kind),x=R(Math.min(q.x,q.x2)*n)-r,y=R(Math.min(q.y,q.y2)*n)-r,H=Math.min(c.height,bottom-y),h=R(H*up);if(h<1)continue;
-   if(stage()%4!==1&&up===1){ctx.fillStyle=Color16.world(stage()%4)[1];if(q.x===q.x2)ctx.fillRect(x+c.width,y+r,3,c.height-r*2+2);else ctx.fillRect(Math.min(x+r,x+r),y+c.height,0,0)}
+   if(up===1&&q.skin!=='web'&&q.skin!=='chain')ctx.drawImage(shadow(c,Color16.shades[stage()%4]),0,0,c.width,h,x+3,y+H-h+5,c.width,h);
    ctx.drawImage(c,0,0,c.width,h,x,y+H-h,c.width,h)}
   // Flecha en la punta de los muros que hay que cruzar.
   const s=other();if(s&&(calmMotion||Math.floor(time*4)%3))for(const q of list){if(q.y>Y(.1)||Math.sign(q.x-gunX)!==s)continue;const cx=R(q.x*n),y=R(q.y*n);ctx.fillStyle='#102c20';ctx.fillRect(cx-5,y-6,11,13);ctx.fillStyle='#c7d98b';for(let i=0;i<5;i++)ctx.fillRect(s>0?cx-2+i:cx+2-i,y-4+i,1,9-i*2)}

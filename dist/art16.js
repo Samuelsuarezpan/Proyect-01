@@ -117,8 +117,6 @@ window.Art16=(()=>{
   }return c}
  // Sprite pixel treatment for mechanisms: cold dark cast-metal rim, coloured jewel/glowing inset and brass highlights.
  function pegPixel(rows,x,y,t,p){if(t===0)return K;const h=rows.length,w=rows[0].length,u=x/w,v=y/h;
-  if(t===3)return p[3];
-  if(t===2)return p[2];
-  return p[1]}
+  return p[t]||p[1]}
  return {sprite,floor,pegPixel,M,specs,floors};
 })();

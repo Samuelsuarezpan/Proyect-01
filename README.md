@@ -1,8 +1,15 @@
-# Pocket Siege — V1.59 (color)
+# Pocket Siege — V1.60 (color)
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.60 · Pivotes hechos en cada mundo
+
+- Los pivotes pierden el borde claro y la sombra clara de la pantalla monocroma, que los hacía parecer pegatinas. Cuerpo tallado en la piedra del mundo, con luz arriba a la izquierda y sombra en el suelo; el color propio queda en el centro, que es lo que dice qué hace cada uno.
+- A los pies: hierba en el bosque, cascotes en la cripta, brasas en el volcán y nieve en la cumbre. Los muros también dan sombra.
+- Forma, tamaño y choque no cambian (`dist/pocket-pegs.js`, `GameplayColor.pegIn`).
+- Falta probarlo en móvil real.
 
 ## V1.59 · Luz y color por mundo
 

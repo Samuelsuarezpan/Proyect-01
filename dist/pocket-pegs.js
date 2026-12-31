@@ -1,6 +1,7 @@
 /* Piezas del estilo Pocket: mecanismos de pinball hechos píxel a píxel en la rejilla de la pantalla.
    Sin caras y con cuerpo oscuro, para que nunca se confundan con los enemigos, y del tamaño con el que
-   chocan las bolas. Solo dibuja: lee el estado del pivote y nunca lo cambia. Tonos: 0 oscuro … 3 claro. */
+   chocan las bolas. Solo dibuja: lee el estado del pivote y nunca lo cambia. Tonos: 0 oscuro … 3 claro,
+   4 sombra en el suelo, 5 canto con luz, 6 canto en sombra, 7-9 hierba, cascotes, brasas o nieve del mundo. */
 Pocket.pegs=(()=>{
  const sign={frost:['3..3..3','.3.3.3.','..333..','3333333','..333..','.3.3.3.','3..3..3'],explosive:['...3...','...33..','.3.333.','3333333','3332333','3322233','.33333.'],electric:['...333.','..333..','.333...','333333.','..333..','.333...','.33....'],venom:['...3...','..333..','..333..','.33333.','.32333.','.33333.','..333..']};
  // Lienzo de tonos con lo justo: punto, caja, elipse y sello.
@@ -12,14 +13,20 @@ Pocket.pegs=(()=>{
   oval(cx,cy,rx,ry,t){g.paint((x,y)=>((x-cx)/rx)**2+((y-cy)/ry)**2<=1?t:null)},
   stamp(rows,x,y,flip){rows.forEach((r,j)=>{for(let i=0;i<r.length;i++)if(r[i]!=='.')g.dot(x+(flip?r.length-1-i:i),y+j,+r[i])})},
   // Altura: la pieza se ve desde arriba, con su canto sur y una sombra en el suelo.
-  lift(n){const b=a.slice();for(let y=h-1;y>=0;y--)for(let x=0;x<w;x++){if(b[y*w+x]>=0)continue;let d=0;for(let i=1;i<=n+2&&y-i>=0;i++){const q=(y-i)*w+x;if(b[q]>=0&&(b[q-1]>=0||b[q+1]>=0)){d=i;break}}if(d&&d<=n)a[y*w+x]=d===n?0:1;else if(d)a[y*w+x]=4}},
-  // Halo claro de un píxel y salida como filas de texto, reflejada si hace falta.
-  rows(flip){g.lift(p3);const o=[];for(let y=0;y<h;y++){let r='';for(let i=0;i<w;i++){const x=flip?w-1-i:i;let t=g.get(x,y);const near=(u,v)=>{const q=g.get(u,v);return q>=0&&q<4};if(t===4)t=2;else if(t<0&&(near(x-1,y)||near(x+1,y)||near(x,y-1)))t=3;r+=t<0?'.':t}o.push(r)}return o}};return g}
+  lift(n){const b=a.slice();for(let y=h-1;y>=0;y--)for(let x=0;x<w;x++){if(b[y*w+x]>=0)continue;let d=0;for(let i=1;i<=n+2&&y-i>=0;i++){const q=(y-i)*w+x;if(b[q]>=0&&(b[q-1]>=0||b[q+1]>=0)){d=i;break}}if(d&&d<=n)a[y*w+x]=d===n?0:6}
+   // Sombra hacia abajo a la derecha, como la de la muralla y los personajes.
+   const m=a.slice();for(let y=3;y<h;y++)for(let x=2;x<w;x++)if(m[y*w+x]<0&&(m[(y-3)*w+x-2]>=0||m[(y-2)*w+x-1]>=0))a[y*w+x]=4},
+  // Lo que asienta la pieza en su mundo: matas a los pies y, en la nieve, una capa encima.
+  dress(i,v,cap){const c=w/2,R=c-7,q=tufts[i],foot=(x,s)=>{x=Math.round(x);let y=h-1;while(y>0&&!(g.get(x,y)>=0&&g.get(x,y)!==4))y--;if(y>0)s.forEach((r,j)=>{for(let k=0;k<r.length;k++)if(r[k]!=='.')g.dot(x+k-(r.length>>1),y+j-s.length+2,+r[k])})};
+   foot(c-R*(.62+.1*v),q[v%q.length]);if(v!==1)foot(c+R*.7,q[(v+1)%q.length]);
+   if(cap&&i===3)for(let x=Math.ceil(c-R*.6);x<c+R*.6;x++){let y=0;while(y<h&&g.get(x,y)<0)y++;const n=Math.abs(x-c)<R*.35?3:2;for(let k=0;k<n;k++)if(g.get(x,y+k)<4)g.dot(x,y+k,k===n-1?8:9)}},
+  // Salida como filas de texto, reflejada si hace falta. La luz entra siempre por arriba a la izquierda.
+  rows(flip,at){g.lift(p3);if(at&&at.world>=0)g.dress(at.world,at.v,at.cap);const o=[],s=flip?-1:1,rim=(x,y)=>g.get(x,y)===0&&(g.get(x-s,y)<0||g.get(x,y-1)<0||g.get(x-s,y-1)<0||g.get(x-2*s,y-1)<0||g.get(x-s,y-2)<0);for(let y=0;y<h;y++){let r='';for(let i=0;i<w;i++){const x=flip?w-1-i:i;let t=g.get(x,y);if(t===1&&(rim(x-s,y)||rim(x,y-1)))t=5;r+=t<0?'.':t}o.push(r)}return o}};return g}
  const round=(g,c,cy,R,o)=>{const q=o.hit?1:0;g.oval(c,cy+q*.5,R+q*.6,R-q,0);g.paint((x,y,t)=>t===0&&((x-c)/(R-1.3))**2+((y-cy)/(R-1.3))**2<=1&&((x-c-R*.28)/R)**2+((y-cy-R*.3)/R)**2>.92?1:null)};
  const draw={
-  // Runa en rombo: apagada es piedra oscura; encendida brilla con destellos. Nunca redonda, como las bolas.
-  normal(g,c,R,o){const m=Math.floor(c),q=Math.round(R*1.18)+(o.hit?1:0),d=(x,y)=>Math.abs(x-.5-m)+Math.abs(y-.5-m);g.paint((x,y)=>d(x,y)<=q?d(x,y)>q-2?0:o.lamp?3:x+y<2*m+1?1:0:null);
-   if(o.lamp){g.stamp(['..0..','..0..','00000','..0..','..0..'],m-2,m-2);const k=Math.round(q*.78)+1;for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){g.dot(m+a*k,m+b*k,0);g.dot(m+a*(k+1),m+b*(k+1),0)}}else{g.dot(m,m-1,2);g.dot(m-1,m,2);g.dot(m+1,m,2);g.dot(m,m+1,2)}},
+  // Runa en rombo: un taco de la piedra del mundo tallado a cuatro caras; encendida lleva dentro una gema de oro. Nunca redonda, como las bolas.
+  normal(g,c,R,o){const m=Math.floor(c),q=Math.round(R*1.18)+(o.hit?1:0),d=(x,y)=>Math.abs(x-.5-m)+Math.abs(y-.5-m);g.paint((x,y)=>d(x,y)<=q?d(x,y)>q-1?0:o.lamp?d(x,y)>q-3?x+y<2*m+1?5:1:d(x,y)>q-4?0:x+y<2*m+1?3:2:y<=m+1&&x<=m+1?3:y>m&&x>m?1:2:null);
+   if(o.lamp){g.stamp(['..0..','..0..','00000','..0..','..0..'],m-2,m-2);const k=Math.round(q*.78)+1;for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){g.dot(m+a*k,m+b*k,2)}}else{g.box(m-1,m-1,3,3,0);g.dot(m,m,3);if(o.hit)g.box(m-1,m-1,3,3,3)}},
   // Tambor: estrella en el centro, luces que corren por el borde y salto al golpear.
   bumper(g,c,R,o){const k=o.hit?1:0;g.oval(c,c,R+k,R+k,0);g.oval(c,c,R-5,R-5,3);g.oval(c,c,R-6.4,R-6.4,k?2:1);
    for(let i=0;i<12;i++){const a=i*Math.PI/6,x=c+Math.cos(a)*(R-2.7),y=c+Math.sin(a)*(R-2.7);g.box(Math.round(x)-1,Math.round(y)-1,2,2,k||(i+o.f)%3===0?3:1)}
@@ -52,7 +59,7 @@ Pocket.pegs=(()=>{
   // Portal: remolino que no para.
   teleport(g,c,R,o){g.oval(c,c,R+.4,R+.4,0);g.paint((x,y)=>{const d=Math.hypot(x-c,y-c);if(d>R-1)return null;if(d<1.3)return 3;const s=Math.sin(Math.atan2(y-c,x-c)*2+d*.95-o.f*Math.PI/4);return s>.35?o.hit?3:2:s>-.1?1:0})},
   // Bomba de mecha: con un solo golpe de vida, parpadea.
-  blastpeg(g,c,R,o){const m=Math.floor(c),q=R*.92,cy=c+1;round(g,c,cy,q,o);if(o.n<=1&&o.f%4<2)g.paint((x,y,t)=>t===0&&Math.hypot(x-c,y-cy)<q-1.2?1:t);g.oval(c-q*.4,cy-q*.4,q*.28,q*.22,3);g.box(m-2,cy-q-2,5,3,0);g.box(m+1,cy-q-4,1,2,0);g.box(m+2,cy-q-5,2,1,0);g.stamp(o.f%2?['0.0','.1.','0.0']:['.0.','010','.0.'],m+4,Math.round(cy-q)-7)},
+  blastpeg(g,c,R,o){const m=Math.floor(c),q=R*.92,cy=c+1;round(g,c,cy,q,o);g.paint((x,y,t)=>Math.hypot(x-c,y-cy)<q-1.4?o.n<=1&&o.f%4<2?2:Math.hypot(x-c+q*.3,y-cy+q*.3)<q*.95?1:6:t);g.oval(c-q*.4,cy-q*.4,q*.28,q*.22,3);g.box(m-2,cy-q-2,5,3,0);g.box(m+1,cy-q-4,1,2,0);g.box(m+2,cy-q-5,2,1,0);g.stamp(o.f%2?['0.0','.1.','0.0']:['.0.','010','.0.'],m+4,Math.round(cy-q)-7)},
   // Bloque de hielo: estalla en frío y se apaga mientras se recarga.
   icepeg(g,c,R,o){const m=Math.floor(c),hex=(q,t)=>g.paint((x,y)=>Math.max(Math.abs(x-c)*.866+Math.abs(y-c)*.5,Math.abs(y-c))<=q?t:null);hex(R-.4,0);hex(R-1.7,o.shut?1:3);hex(R-3,o.shut?0:2);
    for(let i=0;i<3;i++){const a=i*Math.PI/3+Math.PI/6;for(let d=-R+4;d<=R-4;d+=.5)g.dot(c+Math.cos(a)*d,c+Math.sin(a)*d,o.shut?1:0);for(const s of [-1,1])for(const b of [-.6,.6])for(let d=0;d<R*.25;d+=.5)g.dot(c+Math.cos(a)*s*R*.42+Math.cos(a+b)*s*d,c+Math.sin(a)*s*R*.42+Math.sin(a+b)*s*d,o.shut?1:0)}},
@@ -91,12 +98,16 @@ Pocket.pegs=(()=>{
   g.paint((X,Y)=>{const x=Math.max(0,Math.abs(X-c)-(w-h)),d=Math.hypot(x,Y-y);return d<=h+.4?d>h-.9?0:k?3:1:null});
   for(const s of [-1,1])for(const q of [.52,.74])g.box(Math.round(c+s*w*q)-1,Math.round(y-h*.5),2,Math.round(h),k?2:0);
   g.oval(c,y,h+1.6,h+1.6,0);g.oval(c,y,h+.3,h+.3,3);g.oval(c,y,h*.66,h*.66,o.lit?1:0);g.oval(c,y,h*.3,h*.3,3);return g}
+ // Matas de cada mundo: hierba, cascotes, brasas y montones de nieve.
+ const tufts=[[['..9..','9.8.9','87878'],['.9..','98.9','7887']],[['.98.','7887'],['98.','877']],[['.87.','7897'],['78','97']],[['..99..','.9999.','899998'],['.99.','8998']]];
+ const loose=new Set(['bankpeg','spinner','target','deflect']),capped=new Set(['normal','bumper','cannon','fragile','multiball','magnet']),seat=new WeakMap();let seats=0;
  const slow=new Set(['normal','magnet','crystal']);
  function peg(ctx,p,px,v){ // v: tiempo, calma y triángulo del choque
   const t=v.calm?0:v.time,f=Math.floor(t*(slow.has(p.kind)?6:p.kind==='teleport'?12:8)+p.x*.05)%(p.kind==='boost'?6:p.kind==='multiplier'?12:p.kind==='normal'?2:8);const o={hit:p.pulse>.35?1:0,shut:p.disabled>0||(p.kind==='icepeg'||p.kind==='lever')&&p.cooldown>0,f,el:p.element,lit:p.lit?1:0,lamp:p.lamp?1:0,n:p.kind==='cannon'?+!!p.load:p.kind==='multiball'?p.storage.length:Number.isFinite(p.hits)?p.hits:0,flip:p.dir<0};
   if(p.kind==='bankpeg')o.flip=p.x>=210;const mirrored=o.flip&&['deflect','bankpeg','triangle'].includes(p.kind);
   const a=p.kind==='spinner'?Math.round(((p.angle%Math.PI)+Math.PI)%Math.PI*48/Math.PI)%48:0,key=['g',p.kind,p.r,o.hit,+o.shut,o.lamp,p.kind==='normal'?0:o.f,p.kind==='elemental'?o.el:'',o.lit,o.n,+mirrored,a,Math.round(px*100)].join();
-  Pocket.bitmap(ctx,key,()=>{let g;if(p.kind==='triangle')g=wedge({...o,flip:mirrored},px,v.triangle());else if(p.kind==='spinner')g=blade(o,px,a*Math.PI/48);else if(p.kind==='target')g=target(o,px);
-   else{const D=Math.max(11,Math.round(p.r*2*px)),R=D/2,w=D+14;g=grid(w);(draw[p.kind]||draw.normal)(g,w/2,R,o)}return g.rows(mirrored)},p.x,p.y,px,GameplayColor.peg(p));if(p.disabled>0)GameplayColor.disabled(ctx,p.x,p.y,p.r)}
+  if(!seat.has(p))seat.set(p,seats++%3);const at={world:loose.has(p.kind)?-1:Pocket.place,v:seat.get(p),cap:capped.has(p.kind)};
+  Pocket.bitmap(ctx,key+','+at.v,()=>{let g;if(p.kind==='triangle')g=wedge({...o,flip:mirrored},px,v.triangle());else if(p.kind==='spinner')g=blade(o,px,a*Math.PI/48);else if(p.kind==='target')g=target(o,px);
+   else{const D=Math.max(11,Math.round(p.r*2*px)),R=D/2,w=D+14;g=grid(w);(draw[p.kind]||draw.normal)(g,w/2,R,o)}return g.rows(mirrored,at)},p.x,p.y,px,GameplayColor.pegIn(p,Pocket.place));if(p.disabled>0)GameplayColor.disabled(ctx,p.x,p.y,p.r)}
  return peg;
 })();
