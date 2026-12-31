@@ -26,7 +26,7 @@ window.Pocket=(()=>{
  // traer cada copia desde la gráfica del móvil frena el juego.
  // Las coordenadas de todo el tablero siguen siendo las del LCD original. El búfer de
  // presentación tiene 1.5x muestras por eje: los 54 puntos del nuevo enemigo no se reducen.
- const DETAIL=1.5,low=document.createElement('canvas'),detail=document.createElement('canvas'),
+ const DETAIL=2,low=document.createElement('canvas'),detail=document.createElement('canvas'),
  detailCtx=detail.getContext('2d',{willReadFrequently:true});
  let sx=DETAIL,sy=DETAIL;
  const lowCtx=new Proxy(detailCtx,{
@@ -53,7 +53,7 @@ window.Pocket=(()=>{
  function figures(root,t,calm){const art=window.cartoonArt;if(!art?.cast)return;for(const c of root.querySelectorAll('canvas[data-fig]')){const n=calm||c.dataset.still?0:Math.floor((t/(+c.dataset.beat||1))%1*24);if(c.dataset.n===String(n))continue;c.dataset.n=n;const g=c.getContext('2d');const d=art.enemies54?.index[c.dataset.fig]?DETAIL:1;if(!c.dataset.d){c.dataset.d=d;if(d>1){c.width=Math.round(c.width*d);c.height=Math.round(c.height*d)}}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,c.width/d,c.height/d);sprite(g,art,c.dataset.fig,n,c.width/(2*d),c.height/d-3,1);if(c.dataset.still){g.globalCompositeOperation='source-in';g.fillStyle=tones[c.dataset.tone||2];g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over'}}}
  // Pinta un mapa de tonos ('0'-'3', '.' = hueco) centrado y alineado a la rejilla.
  const maps=new Map();
- function bitmap(ctx,key,rows,x,y,px,palette){palette=palette||(key.startsWith('t:')?Color16.pal(key.slice(2)):key.startsWith('s:')?['#263540','#263540','#263540','#263540']:/^(blast|fl:|brasa)/.test(key)?Color16.ramps.red:/^(ice:|fx:shard|node)/.test(key)?Color16.ramps.ice:/^fx:(gem|rich)/.test(key)?Color16.ramps.cyan:/^fx:coin/.test(key)?Color16.ramps.gold:tones);key+=':'+palette.join();let c=maps.get(key);if(!c){rows=rows();c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const g=c.getContext('2d',{willReadFrequently:true});rows.forEach((r,Y)=>[...r].forEach((t,X)=>{if(t!=='.'){g.fillStyle=palette[t];g.fillRect(X,Y,1,1)}}));if(maps.size>1200)maps.clear();maps.set(key,c)}
+ function bitmap(ctx,key,rows,x,y,px,palette){palette=palette||(key.startsWith('t:')?Color16.pal(key.slice(2)):key.startsWith('s:')?['#263540','#263540','#263540','#263540']:/^(blast|fl:|brasa)/.test(key)?Color16.ramps.red:/^(ice:|fx:shard|node)/.test(key)?Color16.ramps.ice:/^fx:(gem|rich)/.test(key)?Color16.ramps.cyan:/^fx:coin/.test(key)?Color16.ramps.gold:tones);const peg=key.startsWith('g,');key+=':'+palette.join();let c=maps.get(key);if(!c){rows=rows();c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const g=c.getContext('2d',{willReadFrequently:true});rows.forEach((r,Y)=>[...r].forEach((t,X)=>{if(t!=='.'){g.fillStyle=peg?Art16.pegPixel(rows,X,Y,+t,palette):palette[t];g.fillRect(X,Y,1,1)}}));if(maps.size>1200)maps.clear();maps.set(key,c)}
   ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x*px-c.width/2)/px,Math.round(y*px-c.height/2)/px,c.width/px,c.height/px)}
  // Iconos de 9×9 para la cabecera y los distintivos; los grandes usan la lámina original (17×17).
  const tiny={heart:['.33...33.','3333.3333','333333333','333333333','.3333333.','..33333..','...333...','....3....'],empty:['.11...11.','1..1.1..1','1...1...1','1.......1','.1.....1.','..1...1..','...1.1...','....1....'],
@@ -75,7 +75,7 @@ window.Pocket=(()=>{
 /* Cámara de aventura portátil: la sala se ve desde arriba y algo inclinada. El suelo son baldosas, los muros
     enseñan la parte de arriba y su cara sur, y al cambiar de mundo la cámara pasa de una sala a la siguiente. */
  let big=null; // El suelo ya ampliado a la densidad de la pantalla: así se desplaza entero, sin deformar sus píxeles.
- function floorSheet(art){if(big?.src===art.floors)return big;const c=document.createElement('canvas'),i=art.floors,F=art.frames.floors;c.width=i.width*DETAIL;c.height=i.height*DETAIL;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(i,0,0,c.width,c.height);for(let i=0;i<4;i++)Color16.recolor(g,i*F.cell*DETAIL,0,F.cell*DETAIL,c.height,Color16.world(i));return big={src:art.floors,c}}
+ function floorSheet(art){if(big?.src===art.floors)return big;const c=document.createElement('canvas'),i=art.frames.floors.color16?art.floors:Art16.floor(art.frames.floors);c.width=i.width*DETAIL;c.height=i.height*DETAIL;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(i,0,0,c.width,c.height);return big={src:art.floors,c}}
  function nightSheet(b){if(b.n)return b.n;const n=document.createElement('canvas');n.width=b.c.width;n.height=b.c.height;const g=n.getContext('2d');g.drawImage(b.c,0,0);g.fillStyle='#161b42';g.globalAlpha=.42;g.fillRect(0,0,n.width,n.height);return b.n=n}
  // o.scroll: lo andado; o.k: paso de sala de 0 a 1; o.n: salas pasadas; o.slide: lo que se anda durante el paso.
  function ground(ctx,o,art){
@@ -99,7 +99,7 @@ window.Pocket=(()=>{
   if(!keep||keep.w!==w||keep.a!==a||keep.F!==F||keep.s!==s){keep=document.createElement('canvas');Object.assign(keep,{width:w,height:F+12-a,w,a,F,s});facade(keep.getContext('2d',{willReadFrequently:true}),w,F-WALK-a,F+12-a,s)}
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(keep,0,a);
   // Antorchas: dos llamas que alternan sin prisa.
-  const y=a+Math.round((F-WALK-a)*.5),c=w>>1;for(const d of [-1,1]){const x=c+d*22,n=calm?0:Math.floor(t*5+(d>0?.5:0))%2;px(ctx,x-1,y+3,2,5,0);px(ctx,x-2,y,4,3,2);px(ctx,x-1,y-2,2,4,3);px(ctx,x-n,y-4,1,2,3)}
+  const y=a+Math.round((F-WALK-a)*.5),c=w>>1;for(const d of [-1,1]){const x=c+d*22,n=calm?0:Math.floor(t*5+(d>0?.5:0))%2;px(ctx,x-1,y+3,2,5,0);ctx.fillStyle="#c85a38";ctx.fillRect(x-2,y,4,3);ctx.fillStyle="#ffd36c";ctx.fillRect(x-1,y-2,2,4);ctx.fillStyle="#ffe9a3";ctx.fillRect(x-n,y-4,1,2)}
   ctx.restore()}
  // s: cuánto ha crecido (progress.js): 1 estandartes, 2 torres interiores, 3 ventanas, 4 escudos en la muralla,
  // 5 blasón sobre el portón, 6 piedra labrada, 7 coronas.
@@ -107,8 +107,8 @@ window.Pocket=(()=>{
   const c=w>>1,B=(x,y,a,b,t)=>px(g,Math.round(x),Math.round(y),a,b,t),rnd=seedy;
   B(0,0,w,H,0);
   // Lienzo de piedra con sillares sueltos: textura justa para que el héroe destaque.
-  B(0,6,w,h-6,1);
-  for(let y=9,r=0;y<h-3;y+=6,r++)for(let x=c%14-14+(r%2?7:0);x<w;x+=14){const v=rnd(x*3+r*57);if(v>(s>5?.3:.72)){B(x,y,11,1,2);B(x,y+4,12,1,0);B(x+11,y,1,5,0)}else if(v<.12)B(x+2,y+3,8,1,0)}
+  B(0,6,w,h-6,1);g.fillStyle="#55536a";g.fillRect(0,6,w,h-6);
+  for(let y=9,r=0;y<h-3;y+=6,r++)for(let x=c%14-14+(r%2?7:0);x<w;x+=14){const v=rnd(x*3+r*57);g.fillStyle=v<.23?"#514c60":v>.76?"#6c6879":"#5f5c70";g.fillRect(x+1,y+1,10,3);if(v>(s>5?.3:.72)){B(x,y,11,1,2);B(x,y+4,12,1,0);B(x+11,y,1,5,0)}else if(v<.12)B(x+2,y+3,8,1,0)}
   const crown=(x0,x1,y,m)=>{B(x0,y+4,x1-x0,3,2);B(x0,y+4,x1-x0,1,3);B(x0,y+7,x1-x0,1,0);for(let x=x0;x<x1;x+=m){const q=Math.min(m-3,x1-x);B(x,y,q,5,2);B(x,y,q,1,3);B(x+q-1,y+1,1,4,1)}};
   crown(c%9-9,w+9,2,9);
   const slit=(x,y)=>{B(x-3,y-1,6,10,0);B(x-2,y-2,4,1,0);B(x-2,y,4,8,3);B(x-2,y-1,4,1,3);B(x-1,y-1,1,9,0);B(x-2,y+4,4,1,0);B(x-4,y+9,8,1,2)};

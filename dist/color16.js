@@ -36,7 +36,7 @@ window.Color16=(()=>{
  const cache=new WeakMap();
  function crop(im,x,y,w,h,p){let m=cache.get(im);if(!m){m=new Map();cache.set(im,m)}const k=[x,y,w,h,p.join()].join('|');if(m.has(k))return m.get(k);
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,x,y,w,h,0,0,w,h);recolor(g,0,0,w,h,p);if(m.size>=2200)m.delete(m.keys().next().value);m.set(k,c);return c}
- function draw(g,im,x,y,w,h,X,Y,W,H,id){if(/^(h:)?(normal|rapid|impact)$/.test(id))g.drawImage(im,x,y,w,h,X,Y,W,H);else g.drawImage(crop(im,x,y,w,h,pal(id)),X,Y,W,H)} // los héroes ya vienen pintados (tools/heroes-color)
+ function draw(g,im,x,y,w,h,X,Y,W,H,id){if(/^(h:)?(normal|rapid|impact)$/.test(id)||(im===window.cartoonArt?.enemies54Sheet&&window.cartoonArt?.enemies54?.color16))g.drawImage(im,x,y,w,h,X,Y,W,H);else g.drawImage(window.Art16?Art16.sprite(im,x,y,w,h,id):crop(im,x,y,w,h,pal(id)),X,Y,W,H)} // los héroes ya vienen pintados (tools/heroes-color)
  function icons(im,index){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);for(const [id,r] of Object.entries(index))if(!/face[-:]/.test(id))recolor(g,r.x,r.y,r.w,r.h,pal(id));for(let i=0;i<3;i++){recolor(g,i*112,436,112,112,ramps.shadow)}document.documentElement.style.setProperty('--color-icons','url('+c.toDataURL()+')');return c}
  function color(c){if(typeof c!=='string')return c;return c.replace(/^#(102c20|35603b|8bac50|c7d98b)([0-9a-f]{2})?$/i,(_,h,a='')=>ui[source.find(v=>v[0]===h.toLowerCase())[1]]+a)}
  return {ui,ramps,pal,world,rgb,tone,recolor,crop,draw,icons,color};
