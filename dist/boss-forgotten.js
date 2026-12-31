@@ -39,13 +39,13 @@ const Forgotten=(()=>{
   // Se pinta en puntos enteros del lienzo: así no quedan juntas entre bloques.
   g.save();g.setTransform(1,0,0,1,0,0);
   for(let j=-n;j<=n;j++)for(let i=-n;i<=n;i++){const X=i*4,Y=j*4,wob=Math.sin(j*.7+t*2)*4+Math.sin(j*.31-t*1.3)*3,d=Math.hypot((X-wob)*(Y>10?.8:1.02),Y*(Y>0?1.1:.98))/R,h=hash(i*31+j*57);if(d>1.12)continue;
-   if(d>.78-lost*.4&&hash(i*13+j*7+q)<(d-.7+lost*.35)*2.3)continue;g.fillStyle=T[d>.95?1:h>.93?1:0];R4(x+X*s,y+Y*s,c,c)}
-  for(let i=0;i<16;i++){const k=((t*.45+i*.137)%1+1)%1,a=hash(i+3)*2-1;g.fillStyle=T[k>.6?1:0];const z=(k>.7?3:5)*s;R4(x+a*R*.9*s+Math.sin(t+i)*5*s,y-(R*.5+k*R*.9)*s,z,z)}
+   if(d>.78-lost*.4&&hash(i*13+j*7+q)<(d-.7+lost*.35)*2.3)continue;const light=Math.max(0,1-Math.hypot((X+22)/R,(Y+25)/R)),ramp=['#191426','#2b203d','#422b55','#634073','#8b5a98'];g.fillStyle=ramp[d>.96?1:Math.min(4,Math.floor(light*3.1+(h>.90?1:0)))];R4(x+X*s,y+Y*s,c,c)}
+  for(let i=0;i<16;i++){const k=((t*.45+i*.137)%1+1)%1,a=hash(i+3)*2-1;g.fillStyle=k>.66?'#9b69b0':k>.35?'#553368':'#2b203d';const z=(k>.7?3:5)*s;R4(x+a*R*.9*s+Math.sin(t+i)*5*s,y-(R*.5+k*R*.9)*s,z,z)}
   // Un solo ojo, como en las láminas: puntas altas, ceño en el centro y párpado de abajo recto. Al quedar expuesto se abre de par en par.
-  const open=o.open,L=o.look||0,W=open?36:32;g.fillStyle=T[3];
+  const open=o.open,L=o.look||0,W=open?36:32;g.fillStyle='#ffdcac';
   for(let i=-W;i<W;i+=2){const k=Math.abs(i+1)/W,up=(open?-3:3)-Math.round(k*8)*2,low=(open?25:17)-Math.round(Math.max(0,k-.4)*(open?35:24))*2;
    if(o.blink)R4(x+i*s,y+6*s,2*s,4*s);else if(low>up)R4(x+i*s,y+up*s,2*s,(low-up)*s)}
-  if(!o.blink){const z=open?14:8;g.fillStyle=T[0];R4(x+(L*8-z/2)*s,y+(open?4:6)*s,z*s,z*s);if(open){g.fillStyle=T[3];R4(x+(L*8-5)*s,y+6*s,4*s,4*s)}}
+  if(!o.blink){const z=open?14:8;g.fillStyle='#bf455e';R4(x+(L*8-z*.85)*s,y+(open?1:4)*s,z*1.7*s,(z+6)*s);g.fillStyle='#211426';R4(x+(L*8-z/2)*s,y+(open?4:6)*s,z*s,z*s);if(open){g.fillStyle='#fff2d6';R4(x+(L*8-5)*s,y+6*s,4*s,4*s)}}
   g.restore()}
  function paint(e){const t=calmMotion?0:time,j=e.hit>.12&&!calmMotion?Math.sin(time*60)*2:0;Pocket.shade(ctx,e.x,e.y+e.r+4,46,canvas.width/W);body(ctx,e.x+j,e.y,t,1,{lost:e.lives>1?0:.35,open:e.open>0,blink:!calmMotion&&time%3.4<.14,look:clamp((gunX-e.x)/120,-1,1)});return true}
  function frameArt(a){const y=a.y+(calmMotion?0:Math.sin(time*3+a.memo)*2);

@@ -6,7 +6,7 @@ const Aura=(()=>{
  function draw(ctx,x,feet,k,o){
   let v=o.charge;if(!o.now){shown+=(v-shown)*(o.calm?1:.2);if(Math.abs(v-shown)<.005||v<shown-.5)shown=v;v=shown}
   if(x<66)side=1;else if(x>96||o.now)side=-1;
-  const px=(c,X,Y,w,h)=>{ctx.fillStyle=T[c];ctx.fillRect(X,Y,w,h)},h=Math.max(24,Math.round((o.tall||TALL)*k)),X=Math.round((x+side*OUT*(o.now?1.1:1))*k)-4,Y=Math.round((feet-7)*k)-h,on=o.ready&&(o.calm||Math.floor(o.t*5)%2===0),n=Math.round((h-4)*Math.min(1,v));
+  const px=(c,X,Y,w,h)=>{ctx.fillStyle=c===2?GameplayColor.C.gold:T[c];ctx.fillRect(X,Y,w,h)},h=Math.max(24,Math.round((o.tall||TALL)*k)),X=Math.round((x+side*OUT*(o.now?1.1:1))*k)-4,Y=Math.round((feet-7)*k)-h,on=o.ready&&(o.calm||Math.floor(o.t*5)%2===0),n=Math.round((h-4)*Math.min(1,v));
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
   px(0,X-1,Y,10,h);px(0,X,Y-1,8,h+2);px(3,X,Y+1,8,h-2);px(3,X+1,Y,6,h);px(0,X+1,Y+1,6,h-2);
   if(n>0){px(o.ready&&!on?3:2,X+2,Y+h-2-n,4,n);px(3,X+2,Y+h-2-n,1,n);px(3,X+2,Y+h-2-n,4,1)}

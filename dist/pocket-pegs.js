@@ -97,6 +97,6 @@ Pocket.pegs=(()=>{
   if(p.kind==='bankpeg')o.flip=p.x>=210;const mirrored=o.flip&&['deflect','bankpeg','triangle'].includes(p.kind);
   const a=p.kind==='spinner'?Math.round(((p.angle%Math.PI)+Math.PI)%Math.PI*48/Math.PI)%48:0,key=['g',p.kind,p.r,o.hit,+o.shut,o.lamp,p.kind==='normal'?0:o.f,p.kind==='elemental'?o.el:'',o.lit,o.n,+mirrored,a,Math.round(px*100)].join();
   Pocket.bitmap(ctx,key,()=>{let g;if(p.kind==='triangle')g=wedge({...o,flip:mirrored},px,v.triangle());else if(p.kind==='spinner')g=blade(o,px,a*Math.PI/48);else if(p.kind==='target')g=target(o,px);
-   else{const D=Math.max(11,Math.round(p.r*2*px)),R=D/2,w=D+14;g=grid(w);(draw[p.kind]||draw.normal)(g,w/2,R,o)}return g.rows(mirrored)},p.x,p.y,px,Color16.pal(p.kind==='elemental'?p.element:p.kind==='normal'?'coin':p.kind))}
+   else{const D=Math.max(11,Math.round(p.r*2*px)),R=D/2,w=D+14;g=grid(w);(draw[p.kind]||draw.normal)(g,w/2,R,o)}return g.rows(mirrored)},p.x,p.y,px,GameplayColor.peg(p));if(p.disabled>0)GameplayColor.disabled(ctx,p.x,p.y,p.r)}
  return peg;
 })();

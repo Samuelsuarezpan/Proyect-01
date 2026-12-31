@@ -9,7 +9,7 @@
  async function pocket(mine){
   const [data,frames,icons,cast,image,mini,castSheet,floors]=await Promise.all([loadJSON('./pocket-data.json'),loadJSON('./pocket-frames.json'),loadJSON('./pocket-icons.json'),loadJSON('./pocket-cast.json'),...['atlas','icons','cast','floors'].map(n=>loadImage('./pocket-'+n+'.webp'))]),bosses=await loadImage('./pocket-bosses.webp').catch(()=>null);
   const [enemies54,enemies54Sheet]=await Promise.all([loadJSON('./pocket-enemies54.json'),loadImage('./pocket-enemies54.webp')]).catch(()=>[null,null]);
-  await Promise.race([Oliver.ready.catch(()=>{}),wait(4000)]);
+  await Promise.race([Promise.all([Oliver.ready.catch(()=>{}),Character16.ready]),wait(4000)]);
   await Promise.race([Promise.all([8,16,32].map(n=>document.fonts?.load(n+'px "Toy Pixel '+n+'"'))).catch(()=>{}),wait(4000)]);
   const colorMini=Color16.icons(mini,icons.index);frames.mini=icons.index;const iconIndex={};for(const [k,v] of Object.entries(frames.mini))if(/^i:.*[^+]$/.test(k))iconIndex[k.slice(2)]=v;
   ready({...data,iconIndex,pocket:true,frames,image,icons:colorMini,mini:colorMini,sourceMini:mini,cast,castSheet,floors,bosses,enemies54,enemies54Sheet},mine)}

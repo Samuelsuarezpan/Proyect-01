@@ -47,15 +47,15 @@ const Style=(()=>{
   particle(p.x,p.y-p.r,'#fff0a0',4);sound(760+b.gen*220,.018,.06)}
  // --- Dibujo ---
  const DIAMOND=['....0....','...030...','..03330..','.0333330.','033323330','.0332330.','..03230..','...030...','....0....'],SPARK=['.3.','333','.3.'],DOT=['000','030','000'];
- const iron=n=>()=>Array.from({length:n},(_,y)=>Array.from({length:n},(_,x)=>{const R=n/2,a=x+.5-R,c=y+.5-R,d=Math.hypot(a,c);return d>R?'.':d>R-1.4?0:Math.hypot(a+R*.35,c+R*.35)<R*.24?3:Math.abs(a-c)<1.2&&d>R*.35?0:a+c>R*.45?0:1}).join(''));
- function draw(b){const mine=starter==='oliver'&&!b.kin;if(!b.style&&!mine)return false;const k=canvas.width/W,bit=(id,g,x,y)=>Pocket.bitmap(ctx,'st:'+id,g,x,y,k);
+ const iron=n=>()=>Array.from({length:n},(_,y)=>Array.from({length:n},(_,x)=>{const R=n/2,a=x+.5-R,c=y+.5-R,d=Math.hypot(a,c);return d>R?'.':d>R-1?3:d>R-2.1?0:Math.hypot(a+R*.35,c+R*.35)<R*.24?3:Math.abs(a-c)<1.2&&d>R*.35?0:a+c>R*.45?0:1}).join(''));
+ function draw(b){const mine=starter==='oliver'&&!b.kin;if(!b.style&&!mine)return false;const k=canvas.width/W,bit=(id,g,x,y)=>Pocket.bitmap(ctx,'st:'+id,g,x,y,k,id.startsWith('iron')?GameplayColor.P.iron:id.startsWith('oli')?GameplayColor.P.oliver:id==='kin'?GameplayColor.P.split:GameplayColor.P.ball);
   // Bola con dos plumas, que apuntan al revés de donde va.
-  if(b.style==='rapid'){const v=Math.hypot(b.vx,b.vy)||1,x=-b.vx/v,y=-b.vy/v,n=Math.max(1,2-(b.gen||0));Pocket.ball(ctx,b,k);ctx.fillStyle=Pocket.tones[0];for(const s of [-1,1])for(let i=1;i<=3+n;i++){const u=b.r+i*1.4,w=s*(1.5+i*.9);ctx.fillRect(Math.round((b.x+x*u-y*w)*k)/k,Math.round((b.y+y*u+x*w)*k)/k,2/k,2/k)}return true}
-  if(b.style==='impact'){const n=Math.max(11,Math.round(b.r*2*k)+2);bit('iron'+n,iron(n),b.x,b.y);return true}
-  if(b.kin){bit('kin',()=>DIAMOND,b.x,b.y);return true}
+  if(b.style==='rapid'){const v=Math.hypot(b.vx,b.vy)||1,x=-b.vx/v,y=-b.vy/v,n=Math.max(1,2-(b.gen||0));Pocket.ball(ctx,b,k);ctx.fillStyle=GameplayColor.C.paper;for(const s of [-1,1])for(let i=1;i<=3+n;i++){const u=b.r+i*1.4,w=s*(1.5+i*.9);ctx.fillRect(Math.round((b.x+x*u-y*w)*k)/k,Math.round((b.y+y*u+x*w)*k)/k,2/k,2/k)}return true}
+  if(b.style==='impact'){if(b.explosive||b.frost||b.venom||b.electric){Pocket.ball(ctx,b,k);return true}const n=Math.max(11,Math.round(b.r*2*k)+2);bit('iron'+n,iron(n),b.x,b.y);return true}
+  if(b.kin){if(b.explosive||b.frost||b.venom||b.electric){Pocket.ball(ctx,b,k);return true}bit('kin',()=>DIAMOND,b.x,b.y);return true}
   // La de Oliver es pequeña y rápida: va casi negra, también sus trozos, con brillo y estela marcada, para no perderla de vista.
-  if(mine){for(let i=0;i<b.trail.length;i++){const q=b.trail[i],s=Math.max(2,Math.round(b.r*k*1.3*(i+1)/b.trail.length))/k;ctx.fillStyle=Pocket.tones[i<2?2:1];ctx.fillRect(Math.round((q[0]-s/2)*k)/k,Math.round((q[1]-s/2)*k)/k,s,s)}
-   const n=Math.max(9,Math.round(b.r*2*k)+2);bit('oli'+n,()=>Array.from({length:n},(_,y)=>Array.from({length:n},(_,x)=>{const R=n/2,d=Math.hypot(x+.5-R,y+.5-R);return d>R?'.':Math.hypot(x+.5-R*.68,y+.5-R*.68)<R*.34?3:0}).join('')),b.x,b.y);return true}
+  if(mine){if(b.explosive||b.frost||b.venom||b.electric){Pocket.ball(ctx,b,k);return true}for(let i=0;i<b.trail.length;i++){const q=b.trail[i],s=Math.max(2,Math.round(b.r*k*1.3*(i+1)/b.trail.length))/k;ctx.fillStyle=GameplayColor.P.oliver[i<2?1:2];ctx.fillRect(Math.round((q[0]-s/2)*k)/k,Math.round((q[1]-s/2)*k)/k,s,s)}
+   const n=Math.max(9,Math.round(b.r*2*k)+2);bit('oli'+n,()=>Array.from({length:n},(_,y)=>Array.from({length:n},(_,x)=>{const R=n/2,d=Math.hypot(x+.5-R,y+.5-R);return d>R?'.':d>R-1.1?3:d>R-2.1?0:Math.hypot(x+.5-R*.68,y+.5-R*.68)<R*.34?3:1}).join('')),b.x,b.y);return true}
   if(b.magic){Pocket.ball(ctx,b,k);for(let i=0;i<b.magic;i++){const a=(calmMotion?0:b.life*7)+i*Math.PI*2/b.magic;bit(b.magic===FULL?'spark':'dot',()=>b.magic===FULL?SPARK:DOT,b.x+Math.cos(a)*(b.r+7),b.y+Math.sin(a)*(b.r+7))}return true}
   return false}
  function drawKin(){const k=canvas.width/W;

@@ -15,18 +15,18 @@ const Fx=(()=>{
    if(!open)q=Math.min(q,d-D);if(q>0)return '.';if(q>-1.4)return 0;
    if(open)return mx+my>lobe*.3?2:3;return d<D*[0,.8,.55,0][f]?3:mx+my>lobe*.45&&d>D*1.05?1:f<3||d>D*.9?2:3},x,y)}
  // Onda: un aro de píxel que se abre y se afina. Hielo y veneno llevan además sus propias piezas.
- function ring(o,k){const R=o.r*(1-(1-k)*(1-k)),n=scale();if(R*n<3||k>.78)return;ctx.lineWidth=Math.max(1,Math.round(3.2*(1-k*.8)))/n;ctx.strokeStyle=T[k<.55?0:1];ctx.beginPath();ctx.arc(o.x,o.y,R,0,TAU);ctx.stroke()}
+ function ring(o,k){const R=o.r*(1-(1-k)*(1-k)),n=scale();if(R*n<3||k>.78)return;ctx.lineWidth=Math.max(1,Math.round(3.2*(1-k*.8)))/n;ctx.strokeStyle=GameplayColor.C.ink;ctx.lineWidth+=1.5/n;ctx.beginPath();ctx.arc(o.x,o.y,R,0,TAU);ctx.stroke();ctx.lineWidth=Math.max(1,Math.round(2*(1-k*.7)))/n;ctx.strokeStyle=FIRE.has(o.c)?GameplayColor.P.fire[2]:ICE.has(o.c)?GameplayColor.P.frost[2]:TOXIC.has(o.c)?GameplayColor.P.venom[2]:GameplayColor.C.gold;ctx.stroke()}
  const SHARD=['..0..','.030.','03320','03320','.020.','..0..'];
  const FIRE=new Set(['#ffba87','#ff9b67','#ffb35c','#ffb07b']),ICE=new Set(['#b3edff','#c3e9ff','#c1efff']),TOXIC=new Set(['#b8e889']);
  function rings_(){let big=0;for(const o of rings){const k=1-o.t/o.max;if(o.soft)continue;
    if(calmMotion||!FIRE.has(o.c)||++big>5)ring(o,k);else blast(o.x,o.y,o.r*.85,k);
    if(calmMotion)continue;if(ICE.has(o.c)&&o.r<200)for(let i=0;i<6;i++){const a=i*TAU/6+.5,q=o.r*(.25+.7*k);if(k<.85)Pocket.bitmap(ctx,'fx:shard',()=>SHARD,o.x+Math.cos(a)*q,o.y+Math.sin(a)*q,scale())}
    if(TOXIC.has(o.c))for(let i=0;i<5;i++)bubble(o.x+(hash(i+o.x)-.5)*o.r*1.3,o.y+(hash(i+o.y)-.5)*o.r-k*18,3-Math.floor(k*3))}}
- function bubble(x,y,s){if(s<1)return;const w=s*2+1;map('bub:'+s,w,w,(a,b)=>{const d=Math.hypot(a,b);return d>s+.4?'.':d>s-.8?0:3},x,y)}
+ function bubble(x,y,s){if(s<1)return;const w=s*2+1;Pocket.bitmap(ctx,'bub:'+s,()=>Array.from({length:w},(_,j)=>Array.from({length:w},(_,i)=>{const d=Math.hypot(i+.5-w/2,j+.5-w/2);return d>s+.4?'.':d>s-.8?0:3}).join('')),x,y,scale(),GameplayColor.P.venom)}
  // Rayo: quebrado, cambia de forma tres veces y va fino por dentro, oscuro por fuera.
  function bolts(){for(const a of arcs.slice(-8)){const n=scale(),x=at(a.x),y=at(a.y),X=at(a.x2),Y=at(a.y2),L=Math.hypot(X-x,Y-y)||1,parts=Math.max(2,Math.round(L/9)),seed=x*3+Y*7+(calmMotion?0:Math.floor(a.t*18)*31),pts=[];
    for(let i=0;i<=parts;i++){const k=i/parts,o=i&&i<parts?(hash(seed+i)-.5)*13:0;pts.push([x+(X-x)*k-(Y-y)/L*o,y+(Y-y)*k+(X-x)/L*o])}
-   for(const [w,c] of [[3,0],[1,3]])for(let i=0;i<parts;i++){const [p,q]=pts[i],[u,v]=pts[i+1],m=Math.max(1,Math.ceil(Math.max(Math.abs(u-p),Math.abs(v-q))));for(let j=0;j<=m;j++)box(Math.round(p+(u-p)*j/m)-(w>>1),Math.round(q+(v-q)*j/m)-(w>>1),w,w,c)}
+   for(const [w,c] of [[3,0],[1,3]])for(let i=0;i<parts;i++){const [p,q]=pts[i],[u,v]=pts[i+1],m=Math.max(1,Math.ceil(Math.max(Math.abs(u-p),Math.abs(v-q))));for(let j=0;j<=m;j++){ctx.fillStyle=c===0?GameplayColor.C.ink:GameplayColor.P.electric[3];ctx.fillRect((Math.round(p+(u-p)*j/m)-(w>>1))/n,(Math.round(q+(v-q)*j/m)-(w>>1))/n,w/n,w/n)}}
    for(const [u,v] of [[x,y],[X,Y]])map('node',7,7,(a,b)=>{const d=Math.abs(a)+Math.abs(b);return d>4?'.':d>2.6?0:3},u/n,v/n)}}
  // Hielo: cristal de tres picos con brillos en diagonal. El enemigo se ve dentro.
  function ice(e){const s=Math.round(e.r*scale()*1.12),w=s*2+1,h=Math.round(s*2.3),Y=h/2,X=w/2,top=a=>{const u=a/X;return -Y+(u<-.35?Math.abs(u+.62)*s*.75+s*.3:u<.4?Math.abs(u-.02)*s*.8:Math.abs(u-.68)*s*.75+s*.42)};

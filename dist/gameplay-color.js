@@ -1,0 +1,41 @@
+/* V1.57: visual language for the board. No gameplay, physics or hitbox changes.
+   Background < props < enemies < projectiles < danger. Colour is reinforced by shape. */
+window.GameplayColor=(()=>{
+ const C={ink:'#191b32',edge:'#313447',paper:'#fff4db',muted:'#a8b2c3',danger:'#ff657b',warning:'#ffbc70',aim:'#8ce8ff',gold:'#ffd36d',health:'#cfe7bc',empty:'#48374e'};
+ const P={
+  normal:['#21283e','#4c5369','#818da3','#b2bfd1'],
+  ready:['#29243b','#9c643f','#e9b44c','#ffedac'],
+  metal:['#24263c','#535b7b','#9daed0','#e8f4ff'],
+  magic:['#2c2342','#6b4c91','#b98ae0','#f4e2ff'],
+  push:['#2b3043','#386f93','#73c3e3','#e1faff'],
+  gold:['#30243a','#91603d','#e3b45e','#fff0ad'],
+  wood:['#32243b','#80513f','#c99462','#f3d9a1'],
+  loot:['#183345','#2f7b88','#65dbd7','#d6fff1'],
+  frost:['#25334f','#476d9f','#8fe0f6','#efffff'],
+  fire:['#3b203a','#a54c46','#ff9860','#fff0b0'],
+  venom:['#253441','#46774f','#a6d75f','#edffb6'],
+  electric:['#30293f','#8b6a36','#f6d14e','#fff9c9'],
+  disabled:['#25283d','#414759','#687180','#a5acb8'],
+  ball:['#191b32','#c38a43','#ffe39b','#fffaf0'],
+  iron:['#191b32','#7283a5','#c6d9ee','#fffaf0'],
+  split:['#27223e','#8f5fb6','#dec1ff','#fffaf0'],
+  oliver:['#191b32','#514866','#9087b9','#fffaf0']
+ };
+ const pegRoles={normal:'normal',bumper:'gold',multiball:'magic',boost:'push',fragile:'wood',egg:'wood',crystal:'loot',multiplier:'gold',elastic:'metal',divider:'magic',magnet:'push',teleport:'magic',blastpeg:'fire',icepeg:'frost',bankpeg:'metal',deflect:'push',cannon:'metal',lever:'gold',triangle:'metal',spinner:'metal',target:'gold'};
+ const elemental=e=>({explosive:'fire',frost:'frost',venom:'venom',electric:'electric'})[e]||'magic';
+ const peg=p=>P[p.disabled>0?'disabled':p.kind==='normal'&&p.lamp?'ready':p.kind==='elemental'?elemental(p.element):pegRoles[p.kind]||'metal'];
+ const ball=b=>P[b.explosive?'fire':b.frost?'frost':b.venom?'venom':b.electric?'electric':b.child||b.split?'split':b.style==='impact'||b.metal?'iron':b.style==='oliver'?'oliver':'ball'];
+ // Tight luminance range on the floor only; preserve distinct biome hue and the original hand-placed textures.
+ const ground=(r,g,b)=>{const y=.2126*r+.7152*g+.0722*b,t=54+y*.23;return [r,g,b].map(v=>Math.max(28,Math.min(112,Math.round(t+(v-y)*.57))))};
+ function groundPixels(a){for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2],y=.2126*r+.7152*g+.0722*b,t=54+y*.23;a[i]=Math.max(28,Math.min(112,Math.round(t+(r-y)*.57)));a[i+1]=Math.max(28,Math.min(112,Math.round(t+(g-y)*.57)));a[i+2]=Math.max(28,Math.min(112,Math.round(t+(b-y)*.57)))}return a}
+ function health(g,x,y,w,h,ratio){const p=Math.max(0,Math.min(1,ratio||0)),u=Math.max(.7,h/6);g.fillStyle=C.ink;g.fillRect(x-u,y-u,w+2*u,h+2*u);g.fillStyle=C.muted;g.fillRect(x,y,w,h);g.fillStyle=C.empty;g.fillRect(x+u,y+u,w-2*u,h-2*u);const a=Math.max(0,w-2*u)*p;g.fillStyle=p<=.4?C.warning:C.health;if(a>0)g.fillRect(x+u,y+u,a,h-2*u);if(p>0&&p<=.4&&a>3*u){g.fillStyle=C.ink;g.fillRect(x+u+a-u,y+u,u,h-2*u)}}
+ function dangerLine(g,x,y,w,size=1){g.save();g.fillStyle=C.ink;g.fillRect(x,y-2*size,w,4*size);g.fillStyle=C.danger;for(let i=0;i<w;i+=16*size)g.fillRect(x+i,y-size,Math.min(9*size,w-i),2*size);g.restore()}
+ function sight(g,x,y,r=2){g.fillStyle=C.ink;g.fillRect(x-r-1,y-r-1,2*r+2,2*r+2);g.fillStyle=C.aim;g.fillRect(x-r,y-r,2*r,2*r)}
+ const symbols={frost:['..1..','..1..','11111','..1..','..1..'],explosive:['..1..','.111.','.111.','11111','.111.'],venom:['.1.1.','.1.1.','..1..','.....','..1..'],electric:['..11.','.11..','11111','..11.','.11..'],split:['..1..','.1.1.','1...1','.....','.....']};
+ function ballSign(g,b,k,D){const id=b.frost?'frost':b.explosive?'explosive':b.venom?'venom':b.electric?'electric':b.split||b.child?'split':'';if(!id||D<11)return;const x=Math.round(b.x*k)-2,y=Math.round(b.y*k)-2;g.fillStyle=C.ink;symbols[id].forEach((row,j)=>[...row].forEach((v,i)=>{if(v==='1')g.fillRect((x+i)/k,(y+j)/k,1/k,1/k)}))}
+ function disabled(g,x,y,r){g.save();g.strokeStyle=C.ink;g.lineWidth=5;g.beginPath();g.moveTo(x-r*.5,y-r*.5);g.lineTo(x+r*.5,y+r*.5);g.moveTo(x+r*.5,y-r*.5);g.lineTo(x-r*.5,y+r*.5);g.stroke();g.strokeStyle=C.paper;g.lineWidth=2;g.stroke();g.restore()}
+ // Hostile shots use diamonds with a dark rim and a coral core, never the friendly orb silhouette.
+ function threatMarker(g,x,y,r){g.save();for(const [w,c] of [[4,C.ink],[2,C.danger]]){g.lineWidth=w;g.strokeStyle=c;g.beginPath();for(const sx of [-1,1])for(const sy of [-1,1]){const a=x+sx*(r+5),b=y+sy*(r+5);g.moveTo(a-sx*5,b);g.lineTo(a,b);g.lineTo(a,b-sy*5)}g.stroke()}g.restore()}
+ function hostile(g,x,y,r,vx=0,vy=0){g.save();g.lineWidth=4;g.strokeStyle=C.danger;g.beginPath();g.moveTo(x-vx*.10,y-vy*.10);g.lineTo(x,y);g.stroke();const diamond=(d,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(x,y-d);g.lineTo(x+d,y);g.lineTo(x,y+d);g.lineTo(x-d,y);g.closePath();g.fill()};diamond(r+2,C.ink);diamond(r,C.danger);diamond(r*.48,C.paper);g.restore()}
+ return {C,P,peg,ball,ballSign,ground,groundPixels,health,dangerLine,sight,disabled,hostile,threatMarker};
+})();

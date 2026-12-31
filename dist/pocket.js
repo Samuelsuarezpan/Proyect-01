@@ -46,7 +46,7 @@ window.Pocket=(()=>{
   if(id==='h:oliver')return Oliver.draw(ctx,Oliver.byFrame(n),x,feet,px);if(id==='b:forgotten'||id==='e:boss-forgotten')return Forgotten.figure(ctx,x,feet,n,id[0]==='e'?1:.7);
   const high=art.enemies54?.index[id],I=art.cast.index,e=high||(px>.72&&I[id+'+'])||I[id];if(!e)return false;
   const d=high?art.enemies54.scale:1,f=e.f,i=(n*6<f.length?n:n%24)*6,w=f[i+2],h=f[i+3];
-  ctx.imageSmoothingEnabled=false;Color16.draw(ctx,high?art.enemies54Sheet:art.castSheet,f[i],f[i+1],w,h,(Math.round(x*px*d)+f[i+4])/(px*d),(Math.round(feet*px*d)+f[i+5])/(px*d),w/(px*d),h/(px*d),id);return true}
+  ctx.imageSmoothingEnabled=false;Character16.draw(ctx,high?art.enemies54Sheet:art.castSheet,f[i],f[i+1],w,h,(Math.round(x*px*d)+f[i+4])/(px*d),(Math.round(feet*px*d)+f[i+5])/(px*d),w/(px*d),h/(px*d),id,n<24);return true}
  // Altura de los pies: justo bajo la zona de golpe.
  const feet=(art,id,y,r)=>y+r+2;
  // Figuras vivas de los menús: cada <canvas data-fig> enseña su ciclo.
@@ -75,7 +75,7 @@ window.Pocket=(()=>{
 /* Cámara de aventura portátil: la sala se ve desde arriba y algo inclinada. El suelo son baldosas, los muros
     enseñan la parte de arriba y su cara sur, y al cambiar de mundo la cámara pasa de una sala a la siguiente. */
  let big=null; // El suelo ya ampliado a la densidad de la pantalla: así se desplaza entero, sin deformar sus píxeles.
- function floorSheet(art){if(big?.src===art.floors)return big;const c=document.createElement('canvas'),i=art.frames.floors.color16?art.floors:Art16.floor(art.frames.floors);c.width=i.width*DETAIL;c.height=i.height*DETAIL;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(i,0,0,c.width,c.height);return big={src:art.floors,c}}
+ function floorSheet(art){if(big?.src===art.floors)return big;const c=document.createElement('canvas'),i=art.frames.floors.color16?art.floors:Art16.floor(art.frames.floors);c.width=i.width*DETAIL;c.height=i.height*DETAIL;const g=c.getContext('2d',{willReadFrequently:true}),base=document.createElement('canvas');base.width=i.width;base.height=i.height;const bg=base.getContext('2d',{willReadFrequently:true});bg.drawImage(i,0,0);const d=bg.getImageData(0,0,i.width,art.frames.floors.height);GameplayColor.groundPixels(d.data);bg.putImageData(d,0,0);g.imageSmoothingEnabled=false;g.drawImage(base,0,0,c.width,c.height);return big={src:art.floors,c}}
  function nightSheet(b){if(b.n)return b.n;const n=document.createElement('canvas');n.width=b.c.width;n.height=b.c.height;const g=n.getContext('2d');g.drawImage(b.c,0,0);g.fillStyle='#161b42';g.globalAlpha=.42;g.fillRect(0,0,n.width,n.height);return b.n=n}
  // o.scroll: lo andado; o.k: paso de sala de 0 a 1; o.n: salas pasadas; o.slide: lo que se anda durante el paso.
  function ground(ctx,o,art){
@@ -141,9 +141,9 @@ window.Pocket=(()=>{
  function gem(ctx,x,y,r){const f=(p,c)=>{ctx.beginPath();for(const [a,b] of p)ctx.lineTo(x+a*r,y+b*r);ctx.closePath();ctx.fillStyle=c;ctx.fill()};f([[-1.15,-.25],[-.6,-1.1],[.6,-1.1],[1.15,-.25],[0,1.3]],tones[0]);f([[-.75,-.25],[-.4,-.75],[.4,-.75],[.75,-.25]],tones[3]);f([[-.75,-.1],[.75,-.1],[0,.85]],tones[2])}
  // Bolas: disco con brillo y contorno claro, para que se sigan sobre cualquier fondo.
  function ball(ctx,b,k){
-  for(let i=0;i<b.trail.length;i+=2){const q=b.trail[i],s=Math.max(1,Math.round(b.r*k*.6*(i+1)/b.trail.length))/k;ctx.fillStyle=Color16.pal(b.frost?'frost':b.explosive?'explosive':b.venom?'venom':b.electric?'electric':'coin')[i*2<b.trail.length?2:1];ctx.fillRect(Math.round((q[0]-s/2)*k)/k,Math.round((q[1]-s/2)*k)/k,s,s)}
+  for(let i=0;i<b.trail.length;i+=2){const q=b.trail[i],s=Math.max(1,Math.round(b.r*k*.6*(i+1)/b.trail.length))/k;ctx.fillStyle=GameplayColor.ball(b)[i*2<b.trail.length?1:2];ctx.fillRect(Math.round((q[0]-s/2)*k)/k,Math.round((q[1]-s/2)*k)/k,s,s)}
   const D=Math.max(7,Math.round(b.r*2*k)+1),dark=b.explosive||b.venom||b.metal?1:0,hot=b.chainHits>=2?1:0;
-  bitmap(ctx,'b:'+D+dark+hot,()=>{const n=D+(hot?6:2),R=n/2,o=[];for(let y=0;y<n;y++){let r='';for(let x=0;x<n;x++){const d=Math.hypot(x+.5-R,y+.5-R);r+=d>R?'.':hot&&d>R-1.1?0:d>D/2?3:d>D/2-1.2?0:Math.hypot(x+.5-R+D*.16,y+.5-R+D*.16)<D*.17?3:dark?1:2}o.push(r)}return o},b.x,b.y,k,Color16.pal(b.frost?'frost':b.explosive?'explosive':b.venom?'venom':b.electric?'electric':'coin'))}
+  bitmap(ctx,'b:'+D+dark+hot,()=>{const n=D+(hot?6:2),R=n/2,o=[];for(let y=0;y<n;y++){let r='';for(let x=0;x<n;x++){const d=Math.hypot(x+.5-R,y+.5-R);r+=d>R?'.':hot&&d>R-1.1?0:d>D/2?3:d>D/2-1.2?0:Math.hypot(x+.5-R+D*.16,y+.5-R+D*.16)<D*.19?3:dark?2:x+y>n*.98?1:2}o.push(r)}return o},b.x,b.y,k,GameplayColor.ball(b));GameplayColor.ballSign(ctx,b,k,D)}
  /* La máquina: un cuerpo de plástico a resolución completa. La pantalla (el lienzo del juego) va encajada
     en el marco; deslizador, botón y pilotos se dibujan en su propia capa y solo cuando algo cambia. */
  const M={};

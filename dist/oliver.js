@@ -9,7 +9,7 @@ const Oliver=(()=>{
  const loaded=()=>sheet.complete&&sheet.naturalWidth>0;
  // Un recorte suelto; flat lo pinta entero de un tono (silueta).
  function cut(id,flat){const k=id+(flat??'');if(cache.has(k))return cache.get(k);const [x,y,w,h]=CUT[id]||[N[id.slice(1)]*W,id[0]==='g'?0:H,W,H],c=document.createElement('canvas');c.width=w;c.height=h;if(!loaded())return c;
-  const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(sheet,x,y,w,h,0,0,w,h);if(flat!==undefined){g.globalCompositeOperation='source-in';g.fillStyle=Pix.T[flat];g.fillRect(0,0,w,h)}cache.set(k,c);return c}
+  const g=c.getContext('2d',{willReadFrequently:true});const cc=Character16.source(sheet,x,y,w,h,'oliver',/^[gm]idle/.test(id));g.drawImage(cc||sheet,...(cc?[0,0]:[x,y,w,h,0,0,w,h]));if(flat!==undefined){g.globalCompositeOperation='source-in';g.fillStyle=Pix.T[flat];g.fillRect(0,0,w,h)}if(Character16.loaded)cache.set(k,c);return c}
  // px: puntos de pantalla por unidad del mundo; d: densidad del lienzo (1.5 en partida, 1 en menús).
  function draw(g,pose,x,feet,px=1,d=1,o={}){const c=cut((d>1.2?'g':'m')+(pose in N?pose:'idle0'),o.flat),k=px*d;g.imageSmoothingEnabled=false;g.drawImage(c,(Math.round(x*k)-AX)/k,(Math.round(feet*k)-AY)/k,W/k,H/k);return true}
  // Respira despacio y parpadea de vez en cuando.
