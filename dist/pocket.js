@@ -46,7 +46,8 @@ window.Pocket=(()=>{
   if(id==='h:oliver')return Oliver.draw(ctx,Oliver.byFrame(n),x,feet,px);if(id==='b:forgotten'||id==='e:boss-forgotten')return Forgotten.figure(ctx,x,feet,n,id[0]==='e'?1:.7);
   const high=art.enemies54?.index[id],I=art.cast.index,e=high||(px>.72&&I[id+'+'])||I[id];if(!e)return false;
   const d=high?art.enemies54.scale:1,f=e.f,i=(n*6<f.length?n:n%24)*6,w=f[i+2],h=f[i+3];
-  ctx.imageSmoothingEnabled=false;Character16.draw(ctx,high?art.enemies54Sheet:art.castSheet,f[i],f[i+1],w,h,(Math.round(x*px*d)+f[i+4])/(px*d),(Math.round(feet*px*d)+f[i+5])/(px*d),w/(px*d),h/(px*d),id,n<24);return true}
+  ctx.imageSmoothingEnabled=false;if(high&&(n===24||n===31)){const c=Hue.flash(art,id,f,n);ctx.drawImage(c,(Math.round(x*px*d)+f[i+4])/(px*d),(Math.round(feet*px*d)+f[i+5])/(px*d),w/(px*d),h/(px*d));return true}
+  Character16.draw(ctx,high?art.enemies54Sheet:art.castSheet,f[i],f[i+1],w,h,(Math.round(x*px*d)+f[i+4])/(px*d),(Math.round(feet*px*d)+f[i+5])/(px*d),w/(px*d),h/(px*d),id,n<24);return true}
  // Altura de los pies: justo bajo la zona de golpe.
  const feet=(art,id,y,r)=>y+r+2;
  // Figuras vivas de los menús: cada <canvas data-fig> enseña su ciclo.

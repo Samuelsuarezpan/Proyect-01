@@ -43,8 +43,6 @@ const Tomb=(()=>{
   for(const s of [-1,1])candle(g,Math.round(cx+s*(w/2+16)),GROUND+5,t,t>HIT+.9+(s>0?.25:0))}
  // Three original hero-specific gravestones, drawn in the native LCD palette.
  let art=new Image();art.src='./pocket-tombs.webp';
- // La noche en azul y la piedra en gris cálido, cada capa con su paleta.
- art.addEventListener('load',()=>{const im=art,c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true});c.width=im.naturalWidth;c.height=im.naturalHeight;g.drawImage(im,0,0);Color16.recolor(g,0,0,c.width,206,[Color16.ui[0],...Color16.ramps.blue.slice(1)]);Color16.recolor(g,0,206,c.width,c.height-206,Color16.ramps.stone);c.complete=true;c.naturalWidth=c.width;art=c},{once:true});
  const heroIndex={'h:normal':0,'h:rapid':1,'h:impact':2};
  function draw(g){
   if(!art.complete||!art.naturalWidth)return legacyDraw(g);

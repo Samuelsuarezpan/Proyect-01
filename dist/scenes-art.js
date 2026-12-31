@@ -2,18 +2,21 @@
    Casi todas son láminas de arte/oliver; las demás (marca, amuleto, cierra, fin) se dibujan por código. Cada función recibe
    (lienzo, ancho, alto, segundos, argumento) y llena la pantalla. */
 const SceneArt=(()=>{
- const T=Pix.T,B=(g,c,x,y,w,h)=>{g.fillStyle=T[c];g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},still=t=>calmMotion?0:t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+ const T=Pix.T,B=(g,c,x,y,w,h)=>{g.fillStyle=T[c]||c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},still=t=>calmMotion?0:t,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
  const RGB=Color16.rgb(Color16.ui),cache={},pic=(k,w,h,f,o)=>cache[k]??=Pix.make(w,h,f,o),put=(g,c,x,feet)=>g.drawImage(c,Math.round(x-c.width/2),Math.round(feet-c.height));
  const txt=(g,s,x,y,z,c,e)=>Pocket.text(g,s,x,y,z,T[c],'center',1,e!==undefined?T[e]:undefined);
  const disc=(g,c,x,y,r)=>{for(let j=-r;j<=r;j++){const q=Math.round(Math.sqrt(r*r-j*j));B(g,c,x-q,y+j,q*2+1,1)}};
  // --- Láminas (tools/oliver-pack.py) --- Vienen a su tamaño y en cuatro tonos; aquí se ajustan al ancho de la pantalla,
+ // Traen el color puesto (tools/color-escenas.py): cuatro tonos por material.
+ const MAT=[["#211d36","#343a70","#5b67ab","#fff0b8"],["#211d36","#5796cd","#8fc8ea","#fff2cf"],["#211d36","#4c4a86","#b5748f","#ffdca4"],["#211d36","#c37b5c","#f1b06c","#fff0b0"],["#211d36","#40336e","#75559f","#ffe2ac"],["#211d36","#8a6a5a","#e5b55d","#fff3bb"],["#211d36","#565478","#9a95aa","#e8dfcd"],["#211d36","#7b6460","#c0a07c","#f6e0b0"],["#211d36","#3f3b68","#645d92","#cfc3da"],["#211d36","#5a4656","#977062","#e6c096"],["#211d36","#2e6b50","#6fae4c","#d3e782"],["#211d36","#2c6050","#69a14c","#e0eb9c"],["#211d36","#2c4f5c","#4b7f5c","#e8c98c"],["#211d36","#3a6fae","#6db6dc","#e6fbff"],["#211d36","#98394a","#e05f50","#ffd9a0"],["#211d36","#5f3b88","#9d64c2","#fff1de"],["#211d36","#38508f","#5f82cf","#f2e6cc"],["#211d36","#2c6d4a","#55a04c","#f0e6a8"],["#211d36","#9c5f34","#eeb03c","#ffeb9a"],["#211d36","#7a4a3a","#b9804c","#f3cc8a"],["#211d36","#96452f","#de7a3a","#ffc27a"],["#211d36","#ad5c45","#eaa174","#ffdfb8"],["#211d36","#8b8cae","#c5cbe4","#fdfbf4"],["#211d36","#8c7a70","#cdb794","#fff4d6"],["#211d36","#a63c34","#f08436","#ffe670"],["#211d36","#5580b8","#96cdec","#f4fcff"],["#211d36","#2f8052","#74c848","#e6f88c"],["#211d36","#5c3a80","#a867bf","#f3c8dc"],["#211d36","#2f6751","#e88aa0","#fff3e6"],["#211d36","#2d5558","#4e8260","#ff9d74"],["#211d36","#7e3a45","#cc6640","#ffcb62"],["#211d36","#3c487d","#64a24c","#fff1bc"],["#211d36","#6e3f3c","#a8684a","#f0bf8a"]].map(p=>Color16.rgb(p)),TINT=new Map();MAT.forEach((p,i)=>p.forEach((c,t)=>t&&TINT.set(c[0]<<16|c[1]<<8|c[2],i*4+t)));
  // punto por punto: cada uno toma el tono que más ocupa, así no hay bordes borrosos ni píxeles de otro tamaño.
  const files={},fits=new Map();
  function warm(names=['llega','familia','alba','adios','castillo','tumba','tumbas','entra','olvido','cinta','puerta','reflejo','cine-paz','cine-sombra','cine-ocho','cine-mago']){for(const n of names)if(!files[n]){const i=files[n]=new Image();i.onerror=()=>{delete files[n]};i.src='./pocket-scene-'+n+'.webp'}}
  function fitted(name,w,dim=0){const k=name+w+'-'+dim;if(fits.has(k))return fits.get(k);warm([name]);const i=files[name];if(!i.complete||!i.naturalWidth)return null;const W=i.naturalWidth,H=i.naturalHeight,h=Math.round(H*w/W),s=document.createElement('canvas');s.width=W;s.height=H;const q=s.getContext('2d',{willReadFrequently:true});q.drawImage(i,0,0);
-  const d=q.getImageData(0,0,W,H).data,n=new Uint8Array(W*H);for(let j=0;j<n.length;j++){const v=d[j*4+1];n[j]=v<70?0:v<134?1:v<195?2:3}
-  const c=document.createElement('canvas');c.width=w;c.height=h;const o=c.getContext('2d'),im=o.createImageData(w,h),r=W/w,v=[0,0,0,0],P=Color16.rgb(/reflejo/.test(name)?Color16.ui:/alba|familia|paz|llega/.test(name)?Color16.ramps.wood:/tumba|olvido|sombra|adios/.test(name)?Color16.ramps.shadow:Color16.ramps.blue);
-  for(let y=0;y<h;y++){const a=y*r,b=Math.min(H,a+r);for(let x=0;x<w;x++){const e=x*r,f=Math.min(W,e+r);v[0]=v[1]=v[2]=v[3]=0;for(let j=a|0;j<b;j++){const p=Math.min(b,j+1)-Math.max(a,j);for(let l=e|0;l<f;l++)v[n[j*W+l]]+=p*(Math.min(f,l+1)-Math.max(e,l))}v[0]*=1.2;let m=0;for(let z=1;z<4;z++)if(v[z]>v[m])m=z;m=Math.max(0,m-dim);const z=(y*w+x)*4;im.data[z]=P[m][0];im.data[z+1]=P[m][1];im.data[z+2]=P[m][2];im.data[z+3]=255}}
+  const d=q.getImageData(0,0,W,H).data,n=new Uint8Array(W*H),mono=/reflejo/.test(name);for(let j=0;j<n.length;j++){const v=d[j*4+1];n[j]=mono?v<70?0:v<134?1:v<195?2:3:TINT.get(d[j*4]<<16|v<<8|d[j*4+2])||0}
+  const c=document.createElement('canvas');c.width=w;c.height=h;const o=c.getContext('2d'),im=o.createImageData(w,h),r=W/w,v=[0,0,0,0],kinds=new Float32Array(MAT.length*4);
+  for(let y=0;y<h;y++){const a=y*r,b=Math.min(H,a+r);for(let x=0;x<w;x++){const e=x*r,f=Math.min(W,e+r),seen=[];v[0]=v[1]=v[2]=v[3]=0;for(let j=a|0;j<b;j++){const p=Math.min(b,j+1)-Math.max(a,j);for(let l=e|0;l<f;l++){const z=n[j*W+l],s=p*(Math.min(f,l+1)-Math.max(e,l));v[z&3]+=s;if(!kinds[z])seen.push(z);kinds[z]+=s}}
+   v[0]*=1.2;let m=0,k=0,top=0;for(let z=1;z<4;z++)if(v[z]>v[m])m=z;for(const z of seen){if((z&3)===m&&kinds[z]>top){top=kinds[z];k=z>>2}kinds[z]=0}m=Math.max(0,m-dim);const q=mono?RGB[m]:MAT[k][m],z=(y*w+x)*4;im.data[z]=q[0];im.data[z+1]=q[1];im.data[z+2]=q[2];im.data[z+3]=255}}
   o.putImageData(im,0,0);if(fits.size>12)fits.delete(fits.keys().next().value);fits.set(k,c);return c}
  // Pinta la lámina arriba y devuelve hasta dónde llega; lo que sobra queda oscuro, para los textos.
  function photo(g,name,w,h,dim=0){B(g,0,0,0,w,h);const c=fitted(name,w,dim);if(c)g.drawImage(c,0,0);return c?c.height:h}
@@ -31,7 +34,7 @@ const SceneArt=(()=>{
  let glass=null;const mirror=w=>{if(glass?.width===w)return glass;const c=fitted('reflejo',w);if(!c)return null;const o=document.createElement('canvas');o.width=w;o.height=c.height;const q=o.getContext('2d'),d=c.getContext('2d').getImageData(0,0,w,c.height),a=d.data;for(let i=0;i<w*c.height;i++){const v=a[i*4+1],n=v>200?2:v>150?1:v>80&&(i%w+(i/w|0))%2===0?1:0;a[i*4]=RGB[n][0];a[i*4+1]=RGB[n][1];a[i*4+2]=RGB[n][2]}q.putImageData(d,0,0);return glass=o};
  // --- El Olvido se lleva a un héroe ---
  // Campo de noche con la muralla. dim: cuánto se ha ido apagando.
- const night=(g,w,h,dim)=>{const base=Math.round(Math.min(h-104,h*.70)),c=n=>Math.max(0,n-dim);B(g,c(2),0,0,w,h);for(let y=0;y<base;y+=10){const k=1-y/base;for(let x=(y/10%2)*8;x<w;x+=16)B(g,c(1),x,y,Math.round(16*k*k)+1,Math.round(8*k)+1)}
+ const night=(g,w,h,dim)=>{const base=Math.round(Math.min(h-104,h*.70)),c=n=>['#211d36','#343a70','#5b67ab','#fff0b8'][Math.max(0,n-dim)];B(g,c(2),0,0,w,h);for(let y=0;y<base;y+=10){const k=1-y/base;for(let x=(y/10%2)*8;x<w;x+=16)B(g,c(1),x,y,Math.round(16*k*k)+1,Math.round(8*k)+1)}
   for(let x=0;x<w;x+=2){const u=Math.round(base-26-Math.sin(x*.03)*9-Math.sin(x*.011+1)*12);B(g,c(1),x,u,2,base-u)}
   B(g,0,0,base,w,h-base);B(g,c(3),0,base,w,3);for(let y=base+5,r=0;y<h;y+=12,r++)for(let x=-(r%2)*13;x<w;x+=26)B(g,c(1),x,y,24,10);return {base,sky:Math.round(Math.max(76,base*.36))}};
  const shadow=(g,w,y,t,open=false)=>Forgotten.body(g,w>>1,y,calmMotion?0:t,1.25,{open,blink:!calmMotion&&t%3.1<.12,look:0});
@@ -41,7 +44,7 @@ const SceneArt=(()=>{
  const grains={};const crumbs=id=>{if(grains[id]?.length)return grains[id];const c=document.createElement('canvas');c.width=c.height=140;const q=c.getContext('2d',{willReadFrequently:true});if(!slump(q,id,70,120,1))return [];const d=q.getImageData(0,0,140,140).data,o=[];
   for(let y=1;y<140;y+=3)for(let x=1;x<140;x+=3){const i=(y*140+x)*4;if(d[i+3]<128)continue;const v=d[i+1],n=v<70?0:v<134?1:v<195?2:3;o.push([x-71,y-121,n,(x*7+y*13)%17/17*.6+(120-y<30?.4-(120-y)/75:0)])}return grains[id]=o};
  // Escudo de cada uno, igual que en el combate final: estrella, martillo y arco.
- const crest=(g,x,y,n)=>{const E=(c,k)=>{for(let i=0;i<34-k*2;i++){const w=Math.round((i<18-k?17:17*Math.sqrt(Math.max(0,1-((i-18+k)/(17-k))**2)))-k);if(w>0)B(g,c,x-w,y-17+k+i,w*2,1)}};E(0,-1);E(3,0);E(0,2);E(2,5);
+ const crest=(g,x,y,n)=>{const E=(c,k)=>{for(let i=0;i<34-k*2;i++){const w=Math.round((i<18-k?17:17*Math.sqrt(Math.max(0,1-((i-18+k)/(17-k))**2)))-k);if(w>0)B(g,c,x-w,y-17+k+i,w*2,1)}};E(0,-1);E(3,0);E(0,2);E(['#9d64c2','#e05f50','#55a04c'][n]||2,5);
   if(n===0){B(g,0,x-1,y-11,3,17);B(g,0,x-8,y-4,17,3);B(g,0,x-4,y-6,8,8);B(g,3,x-1,y-4,3,3)}else if(n===1){B(g,0,x-9,y-10,18,8);B(g,3,x-7,y-8,5,2);B(g,0,x-2,y-2,4,11)}else{B(g,0,x-10,y-3,20,2);B(g,0,x+7,y-5,2,6);for(let i=-8;i<9;i++)B(g,0,x-1+Math.round(Math.sqrt(81-i*i)*.7)-2,y-2+i,3,1);B(g,0,x-3,y-11,1,18)}};
  const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
  // Lágrimas que caen en la pantalla: [segundo, x, y, tamaño]. Sus sonidos están en `scenes.end` de story-texts.js.
@@ -126,7 +129,7 @@ const SceneArt=(()=>{
   // NUEVO HÉROE DESBLOQUEADO: cinta arriba, rayos, la figura en grande sobre el muro y su nombre.
   // El rótulo del nombre queda siempre por encima del bocadillo.
   heroe(g,w,h,t,id){const tall=h>=470,gate=tall&&fitted('puerta',w),base=Math.min(h-(gate?gate.height:0)-62,Math.floor(FLOOR*w/W)-52),top=fitted('cinta',w),cx=w>>1,cy=base-78,a0=still(t)*.12;B(g,0,0,0,w,h);const y0=top?Math.round(top.height*.8):60;
-   for(let y=y0;y<base;y+=2)for(let x=0;x<w;x+=2){const k=((Math.atan2(y-cy,x-cx)+a0)/6.2832*14+28)%1;B(g,k<.42?3:2,x,y,2,2)}
+   for(let y=y0;y<base;y+=2)for(let x=0;x<w;x+=2){const k=((Math.atan2(y-cy,x-cx)+a0)/6.2832*14+28)%1;B(g,k<.42?'#ffebb5':'#eeb878',x,y,2,2)}
    if(top)g.drawImage(top,0,0);const ty=top?Math.round(top.height*.685):30;txt(g,'NUEVO HÉROE',cx,ty-11,32,3);txt(g,'DESBLOQUEADO',cx,ty+10,32,3);
    B(g,0,0,base-1,w,2);B(g,1,0,base+1,w,13);for(let x=0;x<w;x+=18){B(g,2,x,base+1,16,3);B(g,0,x+16,base+1,2,13)}B(g,0,0,base+14,w,2);
    const dark=t<.55&&!calmMotion,flat=dark?(Math.floor(t*14)%2?0:3):undefined;

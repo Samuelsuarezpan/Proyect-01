@@ -1,7 +1,7 @@
 /* Base común de los duelos de jefe: dureza según el mundo, golpe al héroe, respiro tras un golpe y la franja rayada
    que avisa en la muralla. Cada jefe pone sus actos en su propio módulo. */
 const Duel=(()=>{
- let safe=0;const T=Color16.ui,box=(c,x,y,w,h)=>{ctx.fillStyle=T[c];ctx.fillRect(x,y,w,h)};
+ let safe=0;const T=Color16.ui,box=(c,x,y,w,h)=>{ctx.fillStyle=T[c]||c;ctx.fillRect(x,y,w,h)};
  // 0 en el primer mundo (se aprende) y 1 a partir del sexto.
  const hard=()=>clamp(stage()/5,0,1),act=e=>4-clamp(e.lives,1,3);
  // Un corazón menos. Después hay un respiro para que dos avisos seguidos no cuenten doble.

@@ -1,8 +1,16 @@
-# Pocket Siege — V1.61 (color)
+# Pocket Siege — V1.62 (color)
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.62 · Historia a color y más efectos
+
+- **Ilustraciones de la historia a color**: prólogo, castillo, árbol, tumbas, familia, puerta y ruinas, sin cambiar el dibujo ni las caras. `tools/color-escenas.py` parte de las láminas monocromas (`tools/escenas-mono`) y reparte materiales por zonas; el juego conserva el color al ajustarlas a la pantalla.
+- **Efectos nuevos** (`effects.js`, `hue.js`): luz de fuego, runas y bolas especiales; destello al tocar un pivote; fogonazo al disparar; chispas y restos del color de cada enemigo; pavesas en las explosiones; confeti dorado al caer un jefe. El enemigo golpeado se aclara en sus colores en vez de quedar en blanco. Con «menos movimiento» se quitan las chispas y restos.
+- Martillazo con grietas al rojo y rocas del suelo de cada mundo; hojas, viento, copos y polvo con color propio.
+- Lápida, castillo del menú, corazón roto, escudos del Olvido, vela del Lich e iconos del Taller con su color.
+- La bola morada (cuña divisora) pasa a lila claro con la flecha oscura y el cajón, a madera clara: eran las dos piezas con menos contraste.
 
 ## V1.61 · Pivotes que se ven
 

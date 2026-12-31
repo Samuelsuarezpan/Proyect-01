@@ -8,12 +8,12 @@ const Slam=(()=>{
  // Salto de cada enemigo al pasarle la ola. Solo es dibujo.
  const hop=e=>{const k=(time-(e.hopAt??-9))/.42;return calmMotion||k<0||k>=1||e.type==='boss'?0:Math.sin(k*Math.PI)*26};
  const rnd1=n=>{const v=Math.sin(n*91.7+3.1)*43758.5;return v-Math.floor(v)};
- function box(x,y,a,b,t){const k=canvas.width/W;ctx.fillStyle=Pocket.tones[t];ctx.fillRect(Math.round(x*k)/k,Math.round(y*k)/k,a/k,b/k)}
+ function box(x,y,a,b,t){const k=canvas.width/W;ctx.fillStyle=Pocket.tones[t]||t;ctx.fillRect(Math.round(x*k)/k,Math.round(y*k)/k,a/k,b/k)}
  // Grietas: salen del golpe y crecen con la ola; luego se cierran.
  function under(){scars=scars.filter(s=>time>=s.t&&time-s.t<2.4);for(const s of scars){const age=time-s.t,grow=Math.min(1,age/.5),fade=age>1.7?(age-1.7)/.7:0,y0=DANGER+62;
   for(let i=0;i<7;i++){const a=.25+i*(Math.PI-.5)/6,n=Math.round((34+rnd1(s.s+i)*30)*grow);
    for(let j=Math.floor(n*fade);j<n;j++){const q=j*5.2,x=s.x+Math.cos(a)*q+(rnd1(s.s+i*17+Math.floor(j/3))-.5)*16,y=y0+Math.sin(a)*q;if(x<LEFT+4||x>RIGHT-8||y>FLOOR-4)break;
-    const z=j<n*.35?4:j<n*.7?3:2;box(x-2,y,z+2,z+1,0);if(j<n*.5)box(x-1,y+4,z,1,1)}}}}
+    const z=j<n*.35?4:j<n*.7?3:2;box(x-2,y,z+2,z+1,0);if(age<1.3)box(x-1,y+1,z,Math.max(1,z-1),age<.35?'#ffe08e':age<.8?'#f8b840':'#b4582f');else if(j<n*.5)box(x-1,y+4,z,1,1)}}}}
  const HEAD=(()=>{const w=78,h=44,o=[];for(let y=0;y<h;y++){let r='';for(let x=0;x<w;x++){const u=Math.min(x,w-1-x),v=Math.min(y,h-1-y),end=u<17,top=end?0:5,cut=end&&u+v<4;
    if(v<top||cut){r+='.';continue}const q=v-top,edge=q<2||u<2||end&&u+v<6;
    if(edge){r+='0';continue}if(u===16||u===17||u===11){r+='0';continue}
@@ -28,8 +28,8 @@ const Slam=(()=>{
   if(!w)return;const y=front(),k=canvas.width/W,q=w.t/TIME;
   // La ola: polvo claro, cresta de rocas y sombra.
   for(let i=0;i<19;i++){const x=LEFT+12+i*21,h=calmMotion?8:13+rnd1(i+w.x)*20*(1-q*.45),Y=y-Math.abs(x-w.x)*.1+rnd1(i*3)*8;if(Y>FLOOR-2||Y<DANGER)continue;const n=Math.round(h*k);
-   Pocket.bitmap(ctx,'slam:r'+n,()=>Array.from({length:n},(_,a)=>{const m=n+2,z=Math.min(m/2,(a+1.5)*.62);return Array.from({length:m},(_,b)=>{const d=Math.abs(b+.5-m/2);return d>z?'.':d>z-1.4||a===n-1?0:b<m/2?3:1}).join('')}),x,Y-h/2,k);
-   if(!calmMotion&&i%2){const s=2+Math.floor(rnd1(i*7)*3);box(x+6,Y-h-14*Math.sin(((w.t*3+rnd1(i))%1)*Math.PI),s,s,0)}}
-  for(let i=0;i<3;i++)for(let x=LEFT+4+i*7;x<RIGHT-6;x+=24){const Y=y-14-i*11-Math.abs(x-w.x)*.1;if(Y>DANGER&&Y<FLOOR-3)box(x,Y,9-i*2,2,i?1:0)}}
+   Pocket.bitmap(ctx,'slam:r'+n,()=>Array.from({length:n},(_,a)=>{const m=n+2,z=Math.min(m/2,(a+1.5)*.62);return Array.from({length:m},(_,b)=>{const d=Math.abs(b+.5-m/2);return d>z?'.':d>z-1.4||a===n-1?0:b<m/2?3:1}).join('')}),x,Y-h/2,k,['#211d36',...Color16.stones[Math.max(0,Pocket.place)].slice(1,4)]);
+   if(!calmMotion&&i%2){const s=2+Math.floor(rnd1(i*7)*3);box(x+6,Y-h-14*Math.sin(((w.t*3+rnd1(i))%1)*Math.PI),s,s,i%4===1?'#f8b840':Color16.stones[Math.max(0,Pocket.place)][3])}}
+  for(let i=0;i<3;i++)for(let x=LEFT+4+i*7;x<RIGHT-6;x+=24){const Y=y-14-i*11-Math.abs(x-w.x)*.1;if(Y>DANGER&&Y<FLOOR-3)box(x,Y,9-i*2,2,Color16.stones[Math.max(0,Pocket.place)][3-i])}}
  return {hit,update,hop,under,draw,reset(){w=null;scars=[]},get on(){return !!w}};
 })();

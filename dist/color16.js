@@ -44,6 +44,12 @@ window.Color16=(()=>{
   if(/^(oliver|coin|flag|bumper|multiball|bee|cannon|artillery|speed|power|target|runner|mummy)$/.test(id))return ramps.gold;
   if(/^(tar|forgotten|thief|saboteur)$/.test(id))return ramps.shadow;
   if(/^(fragile|builder|lever|egg|carrier)$/.test(id))return ramps.wood;
+  if(/^(spread|sniper|arrows|hunter|luck|wind|web|jelly|heal)$/.test(id))return ramps.green;
+  if(/^(wall|bricks|home|miner|scroll|gate|trap|horn)$/.test(id))return ramps.wood;
+  if(/^(staff|rune|echo|wave|breath|amulet|music|lock)$/.test(id))return ramps.magic;
+  if(/^(trophy|crown|hourglass|clock|bolt|bell|light|play|dice|collector|multi)$/.test(id))return ramps.gold;
+  if(/^(meteor|phoenix|smash|heavy|caliber|seek)$/.test(id))return ramps.red;
+  if(/^(rhythm|gemBlast|gemSplit|shards|rebound|redo|soundOn)$/.test(id))return ramps.cyan;
   return ramps.blue;
  }
  const world=i=>[ramps.grass,ramps.crypt,ramps.lava,ramps.snow][i%4];

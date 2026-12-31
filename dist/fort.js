@@ -79,21 +79,21 @@ const Fort=(()=>{
   for(const c of panel.querySelectorAll('canvas[data-fort]')){const k=c.dataset.fort,live=!still.has(k)&&!calmMotion;if(c.dataset.on==='1'&&!live)continue;const ok=draw[k](c.getContext('2d'),c.width,c.height,calmMotion?0:n/12,c.dataset.arg);c.dataset.on=ok===false?'':'1'}}
 
  // --- Dibujos ---
- const B=(g,t,x,y,w,h)=>{g.fillStyle=T[t];g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},rnd=n=>{const v=Math.sin(n*91.7+3)*43758.5;return v-Math.floor(v)};
+ const B=(g,t,x,y,w,h)=>{g.fillStyle=T[t]||t;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))},rnd=n=>{const v=Math.sin(n*91.7+3)*43758.5;return v-Math.floor(v)};
  // Sillar: canto claro arriba, sombra abajo y a la derecha.
  const stone=(g,x,y,w,h,t)=>{B(g,0,x,y,w,h);B(g,t,x+1,y+1,w-2,h-2);B(g,Math.min(3,t+1),x+1,y+1,w-2,1);B(g,Math.max(0,t-1),x+w-2,y+2,1,h-3);if(h>6)B(g,Math.max(0,t-1),x+2,y+h-2,w-4,1)};
  const wall=(g,x,y,w,h,k=0)=>{for(let r=0,q=y;q<y+h;q+=8,r++)for(let u=x-(r%2?8:0);u<x+w;u+=16){const a=Math.max(x,u),b=Math.min(x+w,u+16),z=Math.min(8,y+h-q);if(b-a>3&&z>2)stone(g,a,q,b-a,z,rnd(u*3+q*7+k)>.62?2:1)}};
  // Fila de almenas con su cornisa.
  const merlons=(g,x,y,w)=>{const n=Math.max(1,Math.round(w/14)),s=w/n;for(let i=0;i<n;i++){const a=Math.round(x+i*s),b=Math.round(x+(i+1)*s)-5;stone(g,a+2,y,b-a+1,8,2);B(g,3,a+3,y+1,b-a-1,2)}B(g,0,x,y+6,w,6);B(g,2,x,y+7,w,4);B(g,3,x,y+7,w,1)};
- const flag=(g,x,y,t,d=1)=>{B(g,2,x,y,1,24);B(g,3,x-1,y-1,3,2);for(let i=0;i<15;i++){const s=Math.round(Math.sin(t*3-i*.5)*1.4*(i/15)),h=i>11?8-(i-11)*2:10;B(g,3,x+d*(i+1),y+2+s,1,h);if(i>4&&i<9)B(g,1,x+d*(i+1),y+5+s,1,3)}};
+ const flag=(g,x,y,t,d=1)=>{B(g,2,x,y,1,24);B(g,3,x-1,y-1,3,2);for(let i=0;i<15;i++){const s=Math.round(Math.sin(t*3-i*.5)*1.4*(i/15)),h=i>11?8-(i-11)*2:10;B(g,i%6<3?'#ea6c57':'#c04b4c',x+d*(i+1),y+2+s,1,h);if(i>4&&i<9)B(g,'#ffe08e',x+d*(i+1),y+5+s,1,3)}};
  const cloud=(g,x,y,t)=>{B(g,t,x,y+4,34,3);B(g,t,x+5,y+2,22,3);B(g,t,x+10,y,11,3)};
  const sky=(g,w,h,t)=>{for(let i=0;i<22;i++)if(calmMotion||Math.sin(t*1.1+i*2.3)>-.6)B(g,i%4?1:2,rnd(i)*w,rnd(i+50)*h*.8,1+(i%6<1),1+(i%6<1))};
  const tower=(g,x,y,w,h,t)=>{B(g,0,x-1,y,w+2,h);B(g,2,x,y,w,h);for(let q=y+16,r=0;q<y+h;q+=8,r++)for(let u=x+(r%2?3:9);u<x+w-9;u+=14)if(rnd(u+q*5)>.35)B(g,1,u,q,8,1);B(g,3,x,y,2,h);B(g,1,x+w-6,y,6,h);merlons(g,x-4,y-4,w+8);
-  B(g,1,x+2,y+8,w-4,2);const c=x+(w>>1);B(g,0,c-4,y+20,8,15);B(g,0,c-3,y+18,6,2);const lit=calmMotion||Math.sin(t*2+x)>-.85;B(g,lit?3:2,c-2,y+21,4,12);B(g,0,c-2,y+26,4,1)};
+  B(g,1,x+2,y+8,w-4,2);const c=x+(w>>1);B(g,0,c-4,y+20,8,15);B(g,0,c-3,y+18,6,2);const lit=calmMotion||Math.sin(t*2+x)>-.85;B(g,lit?'#f8b840':'#b4582f',c-2,y+21,4,12);B(g,0,c-2,y+26,4,1)};
  const gate=(g,c,b,r,h)=>{for(let i=0;i<h;i++){const k=i<r?Math.sqrt(r*r-(r-i)**2):r,q=Math.round(k);B(g,3,c-q-4,b-h+i-3,q*2+8,1);B(g,0,c-q-1,b-h+i,q*2+2,1)}for(let x=-r+4;x<r;x+=7)for(let i=4;i<h;i++){const k=i<r?Math.sqrt(r*r-(r-i)**2):r;if(Math.abs(x)<k-1)B(g,2,c+x,b-h+i,2,1)}for(let y=b-h+9;y<b;y+=8){const i=y-b+h,k=Math.round(i<r?Math.sqrt(r*r-(r-i)**2):r)-2;B(g,1,c-k,y,k*2,2)}};
- const torch=(g,x,y,t)=>{const n=calmMotion?0:Math.floor(t*5+x)%2;B(g,0,x-3,y+3,6,9);B(g,2,x-2,y+4,4,2);B(g,2,x-1,y+6,2,5);B(g,0,x-4,y-7,8,11);B(g,3,x-2,y-3,4,6);B(g,3,x-1,y-5,2,3);B(g,2,x-n,y-6,1,2)};
+ const torch=(g,x,y,t)=>{const n=calmMotion?0:Math.floor(t*5+x)%2;B(g,0,x-3,y+3,6,9);B(g,2,x-2,y+4,4,2);B(g,2,x-1,y+6,2,5);B(g,0,x-4,y-7,8,11);B(g,'#e8842f',x-2,y-3,4,6);B(g,'#f8b840',x-1,y-5,2,6);B(g,'#fff2cf',x-1,y-1,2,3);B(g,'#fbdf55',x-n,y-6,1,2)};
  const logo=new Image();logo.src='./pocket-logo.webp';
- const ivy=(g,x,y,n,k)=>{for(let i=0;i<n;i++){const a=x+Math.round((rnd(i+k)-.5)*9),b=y+i*3;B(g,0,a-1,b-1,6,5);B(g,i%3?1:2,a,b,4,3);B(g,i%3?2:3,a,b,2,1)}};
+ const ivy=(g,x,y,n,k)=>{for(let i=0;i<n;i++){const a=x+Math.round((rnd(i+k)-.5)*9),b=y+i*3;B(g,0,a-1,b-1,6,5);B(g,i%3?'#2f6150':'#4b8850',a,b,4,3);B(g,i%3?'#4b8850':'#7dbb46',a,b,2,1)}};
  const still=new Set(['almenas','ruinas','tumba']);
  const draw={
   // Título: una almena de lado a lado que sube en las esquinas.
@@ -104,9 +104,9 @@ const Fort=(()=>{
    if(spare>90){const x=w-34;for(let y=-9;y<=9;y++){const k=Math.round(Math.sqrt(81-y*y));B(g,3,x-k,ly+4+y,k*2,1)}for(let y=-8;y<=8;y++){const k=Math.round(Math.sqrt(64-y*y));B(g,0,x-5-k,ly+1+y,k*2,1)}}
    const m=x=>((x%(w+60))+w+60)%(w+60)-40;cloud(g,m(t*2.2+20),ly+6,1);cloud(g,m(t*1.4+w*.72),ly+22,1);
    wall(g,0,wy+10,w,deep-10);merlons(g,0,wy,w);
-   for(const s of [0,1]){const x=s?w-tw-5:5,y=ly+58;flag(g,x+(tw>>1),y-29,t+s,s?-1:1);tower(g,x,y,tw,h-y,t+s*2);if(h-y>150){const z=x+(tw>>1);B(g,0,z-4,y+82,8,15);B(g,0,z-3,y+80,6,2);B(g,3,z-2,y+83,4,12);B(g,0,z-2,y+88,4,1)}}
+   for(const s of [0,1]){const x=s?w-tw-5:5,y=ly+58;flag(g,x+(tw>>1),y-29,t+s,s?-1:1);tower(g,x,y,tw,h-y,t+s*2);if(h-y>150){const z=x+(tw>>1);B(g,0,z-4,y+82,8,15);B(g,0,z-3,y+80,6,2);B(g,'#f8b840',z-2,y+83,4,12);B(g,0,z-2,y+88,4,1)}}
    // El portón crece con el sitio que haya.
-   if(deep>40){const gh=Math.min(92,deep-18),r=Math.min(32,gh-8);gate(g,c,h,r,gh);const hang=clamp(deep-50,14,46);if(deep>52)for(const s of [-1,1]){const x=c+s*Math.max(52,r+24),y=wy+17;B(g,0,x-10,y-3,20,3);B(g,2,x-10,y-3,20,1);B(g,0,x-9,y,18,hang+10);B(g,3,x-8,y,16,hang);for(let i=0;i<8;i++)B(g,3,x-8+i,y+hang+i,16-i*2,1);B(g,1,x-1,y+5,3,hang-5);B(g,1,x-5,y+10,11,3);if(hang>30){B(g,1,x-8,y+2,16,1);B(g,1,x-6,y+hang-4,12,1)}}
+   if(deep>40){const gh=Math.min(92,deep-18),r=Math.min(32,gh-8);gate(g,c,h,r,gh);const hang=clamp(deep-50,14,46);if(deep>52)for(const s of [-1,1]){const x=c+s*Math.max(52,r+24),y=wy+17;B(g,0,x-10,y-3,20,3);B(g,2,x-10,y-3,20,1);B(g,0,x-9,y,18,hang+10);B(g,'#c04b4c',x-8,y,16,hang);B(g,'#ea6c57',x-8,y,2,hang);for(let i=0;i<8;i++)B(g,'#c04b4c',x-8+i,y+hang+i,16-i*2,1);B(g,'#ffe08e',x-1,y+5,3,hang-5);B(g,'#ffe08e',x-5,y+10,11,3);if(hang>30){B(g,'#f8b840',x-8,y+2,16,1);B(g,'#f8b840',x-6,y+hang-4,12,1)}}
     for(const s of [-1,1])torch(g,c+s*(r+9),h-Math.min(gh-8,46),t)}
    if(!logo.complete||!logo.naturalWidth)return false;g.imageSmoothingEnabled=false;
    // Borde oscuro de dos puntos para despegar el logotipo de la piedra.

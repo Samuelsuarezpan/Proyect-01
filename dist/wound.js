@@ -22,9 +22,9 @@ const Wound=(()=>{
  // Corazón de 1 punto = 1 píxel: tramos por fila, partidos por una raja en zigzag.
  const zig=y=>[0,2,4,2,0,-2,-4,-2][((y>>1)%8+8)%8];
  function shape(){rows=[];for(let y=-R;y<=R;y++){let a=null,b=null;for(let x=-R-6;x<=R+6;x++){const u=x/R*1.22,v=-(y-3)/R*1.2,q=u*u+v*v-1;if(q*q*q-u*u*v*v*v<=0){if(a===null)a=x;b=x}}if(a!==null)rows.push([y,a,b])}}
- const px=(c,x,y,w,h)=>{ctx.fillStyle=T[c];ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+ const px=(c,x,y,w,h)=>{ctx.fillStyle=T[c]||c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
  function half(s,cx,cy,gap){const x=cx+s*gap;for(const [g,c] of [[3,3],[1,0]])for(const [y,a,b] of rows){const z=zig(y),l=s<0?a:z,r=s<0?z:b;if(r<=l)continue;px(c,x+l-g,cy+y-g,r-l+g*2,1+g*2)}
-  for(const [y,a,b] of rows){const z=zig(y),l=s<0?a+1:z+1,r=s<0?z-1:b-1;if(r<=l)continue;px(3,x+l,cy+y,r-l,1);const d=Math.max(l,b-9);if(s>0&&r>d)px(2,x+d,cy+y,r-d,1);if(y>14)px(2,x+l,cy+y,r-l,1);if(s<0&&y>-20&&y<-8)px(0,x-20,cy+y,4,1)}}
+  for(const [y,a,b] of rows){const z=zig(y),l=s<0?a+1:z+1,r=s<0?z-1:b-1;if(r<=l)continue;px('#e05f50',x+l,cy+y,r-l,1);const d=Math.max(l,b-9);if(s>0&&r>d)px('#98394a',x+d,cy+y,r-d,1);if(y>14)px('#98394a',x+l,cy+y,r-l,1);if(s<0&&y>-20&&y<-8)px(3,x-20,cy+y,4,1)}}
  // Bocado en las almenas con dos fisuras que corren por las piedras.
  function crack(m,n){const x=Math.round(m.x*n),y=Math.round(HERO_Y*n)-3,end=Math.round((DANGER+15)*n)+4-y,W=[13,13,12,12,10,10,9,7,7,6,5,5,4,3,3,2];
   for(let i=0;i<end;i++){const w=W[Math.min(W.length-1,i)],d=(i+m.s>>1)%3-1;px(3,x-w+d-1,y+i,w*2+2,1)}for(let i=0;i<end;i++){const w=W[Math.min(W.length-1,i)],d=(i+m.s>>1)%3-1;px(0,x-w+d,y+i,w*2,1);if(i>3&&i<9)px(1,x-w+d+3,y+i,Math.max(0,w-5),1)}
@@ -38,7 +38,7 @@ const Wound=(()=>{
   // Entero un instante, se raja y las dos mitades caen.
   if(t<LONG){  const c=calmMotion?.3:t,shakeX=c<.2?Math.round(Math.sin(c*70)*3):0,k=Math.max(0,c-.34),gap=c<.2?0:c<.34?3:3+k*46,fall=k*k*150-k*18;
   if(c<.2){half(-1,cx+shakeX,y0,0);half(1,cx+shakeX,y0,0)}else{half(-1,cx,y0+fall,gap);half(1,cx,y0+fall*1.15,gap)}
-  if(c>.2&&c<.75)for(let i=0;i<8;i++){const a=i*.785+.4,d=14+(c-.2)*95;px(0,cx+Math.cos(a)*d-2,y0+Math.sin(a)*d-2,6,6);px(3,cx+Math.cos(a)*d-1,y0+Math.sin(a)*d-1,4,4)}
+  if(c>.2&&c<.75)for(let i=0;i<8;i++){const a=i*.785+.4,d=14+(c-.2)*95;px(0,cx+Math.cos(a)*d-2,y0+Math.sin(a)*d-2,6,6);px('#ff9a80',cx+Math.cos(a)*d-1,y0+Math.sin(a)*d-1,4,4)}
   // Los que quedan.
   const g=15,yy=y0+R+16;px(3,cx-MAX_LIFE*g/2-5,yy-9,MAX_LIFE*g+10,19);px(0,cx-MAX_LIFE*g/2-4,yy-8,MAX_LIFE*g+8,17);for(let i=0;i<MAX_LIFE;i++)Pocket.bitmap(ctx,'t:'+(i<left?'heart':'empty'),()=>Pocket.tiny[i<left?'heart':'empty'],Math.round(cx+(i-(MAX_LIFE-1)/2)*g),yy,1)}
   ctx.restore();hero();ctx.save();ctx.setTransform(1,0,0,1,0,0);iris(t);

@@ -32,7 +32,7 @@ const LichKing=(()=>{
   if(rite.show){rite.i++;if(rite.i<rite.o.length){rite.q=.95-.25*hard();sound(500+rite.o[rite.i]*140,.05,.25);return}rite.show=false;rite.i=-1;rite.q=.5;return}
   rite.i++;if(rite.i>=rite.o.length)return LichKing.unlock(e,5-hard(),'¡Agotado!');
   const beat=1.5-.35*hard();for(let z=0;z<3;z++)if(z!==rite.o[rite.i])strike({x:mid(z),w:third/2,t:beat,see:.5,kind:'skull',stay:.22,drop:1,r:14});rite.q=beat+.3}
- const candle=(x,y,on)=>{box(0,x-10,y-10,20,30);box(on?3:1,x-7,y-7,14,24);box(on?2:0,x+3,y-7,4,24);box(0,x-1.5,y-13,3,6);if(on){const f=calmMotion?0:Math.floor(time*8)%2*3;ellipse(x,y-24-f/2,11,15+f/2,T[0]);ellipse(x,y-23-f/2,7.5,11+f/2,T[3]);ellipse(x,y-19,3.5,5,T[2])}};
+ const candle=(x,y,on)=>{box(0,x-10,y-10,20,30);box(on?3:1,x-7,y-7,14,24);box(on?2:0,x+3,y-7,4,24);box(0,x-1.5,y-13,3,6);if(on){const f=calmMotion?0:Math.floor(time*8)%2*3;ellipse(x,y-24-f/2,11,15+f/2,T[0]);ellipse(x,y-23-f/2,7.5,11+f/2,'#f08436');ellipse(x,y-21,4.5,7,'#ffe670')}};
  // Chapa redonda con un signo, igual sobre los tres.
  const badge=(x,y,s)=>{circle(x,y,16,T[3]);circle(x,y,13,T[0]);txt(s,x+1,y+1,17,T[3],'center',900)};
  function top(e,n){

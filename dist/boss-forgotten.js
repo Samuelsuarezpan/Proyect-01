@@ -50,7 +50,7 @@ const Forgotten=(()=>{
  function paint(e){const t=calmMotion?0:time,j=e.hit>.12&&!calmMotion?Math.sin(time*60)*2:0;Pocket.shade(ctx,e.x,e.y+e.r+4,46,canvas.width/W);body(ctx,e.x+j,e.y,t,1,{lost:e.lives>1?0:.35,open:e.open>0,blink:!calmMotion&&time%3.4<.14,look:clamp((gunX-e.x)/120,-1,1)});return true}
  function frameArt(a){const y=a.y+(calmMotion?0:Math.sin(time*3+a.memo)*2);
   // Tres escudos del castillo, con el emblema de cada familiar: estrella, martillo y arco.
-  const E=(c,k)=>{for(let i=0;i<34-k*2;i++){const w=Math.round((i<18-k?17:17*Math.sqrt(Math.max(0,1-((i-18+k)/(17-k))**2)))-k);if(w>0)box(c,a.x-w,y-17+k+i,w*2,1)}};E(3,0);E(0,2);E(2,5);
+  const E=(c,k)=>{for(let i=0;i<34-k*2;i++){const w=Math.round((i<18-k?17:17*Math.sqrt(Math.max(0,1-((i-18+k)/(17-k))**2)))-k);if(w>0)box(c,a.x-w,y-17+k+i,w*2,1)}};E(0,-1);E(3,0);E(0,2);E(['#9d64c2','#e05f50','#55a04c'][a.memo],5);
   if(a.memo===0){box(0,a.x-1.5,y-11,3,17);box(0,a.x-8.5,y-4,17,3);box(0,a.x-4,y-6.5,8,8);box(3,a.x-1.5,y-4,3,3)}else if(a.memo===1){box(0,a.x-9,y-10,18,8);box(3,a.x-7,y-8,5,2);box(0,a.x-2,y-2,4,11)}else{box(0,a.x-10,y-3,20,2);box(0,a.x+7,y-5,2,6);for(let i=-8;i<9;i++)box(0,a.x-1+Math.round(Math.sqrt(Math.max(0,81-i*i))*.7)-2,y-2+i,3,1);box(0,a.x-3,y-11,1,18)}
   if(a.hp<a.max)Duel.bar(a,y+19,34);return true}
  function shadeArt(a){const f=calmMotion?0:Math.floor(time*8);for(let i=-3;i<4;i++)for(let j=-3;j<4;j++){if(Math.hypot(i,j)>3.4||Math.hypot(i,j)>3&&hash(i*3+j*11+f)<.5)continue;box(0,a.x+i*4-2,a.y+j*4-2,5,5)}box(3,a.x-8,a.y-5,3,3);box(3,a.x+5,a.y-5,3,3);box(3,a.x-6,a.y-3,12,3);box(3,a.x-4,a.y,8,3);box(0,a.x-1.5,a.y-1,3,3);return true}

@@ -51,7 +51,7 @@ Pocket.pegs=(()=>{
   elastic(g,c,R,o){const w=Math.round(R*.86),m=Math.floor(c),e=o.hit?3:0,y0=Math.round(c-R)-e,y1=Math.round(c+R)-2;g.box(m-w,y0,w*2+1,3,0);g.box(m-w+1,y0+1,w*2-1,1,3);g.box(m-w,y1,w*2+1,3,0);g.box(m-w+1,y1+1,w*2-1,1,1);
    const n=3,s=(y1-y0-3)/n;for(let i=0;i<n;i++){const y=y0+3+s*(i+.5);g.oval(c,y,R*.72,Math.max(1.5,s*.5),0);g.box(m-Math.round(R*.55),Math.round(y)-1,Math.round(R*1.1)+1,2,i===1?3:2)}},
   // Cuña divisora: una bola entra, dos salen.
-  divider(g,c,R,o){round(g,c,c,R,o);const m=Math.floor(c);g.stamp(o.f%8<4||o.hit?['...33...','...33...','...33...','..3333..','.33..33.','33....33','333..333','33....33']:['...33...','...33...','..3333..','.33..33.','33....33','333..333','33....33','........'],m-4,m-4)},
+  divider(g,c,R,o){round(g,c,c,R,o);const m=Math.floor(c);g.stamp(o.f%8<4||o.hit?['...00...','...00...','...00...','..0000..','.00..00.','00....00','000..000','00....00']:['...00...','...00...','..0000..','.00..00.','00....00','000..000','00....00','........'],m-4,m-4)},
   // Imán con chispas.
   magnet(g,c,R,o){g.paint((x,y)=>{const d=y<c?Math.abs(x-c):Math.hypot(x-c,y-c);return d<=R&&d>=R*.34&&y>c-R?y<c-R*.45?d<R-1.2&&d>R*.34+1?3:0:d<R-1.4&&d>R*.34+1.2&&x<c?1:6:null});if(o.f%4<2)g.stamp(['0.0','.0.'],Math.floor(c)-1,Math.floor(c-R))},
   // Orbe de adivino: enseña el elemento que presta a la bola.
