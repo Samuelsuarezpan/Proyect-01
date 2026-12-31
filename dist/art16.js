@@ -1,7 +1,7 @@
 /* Pocket Siege: richer 16-bit pixel art. New original material ramps and a tile painter.
    Geometry, sprite cell sizes, animation indices and collision shapes remain unchanged. */
 window.Art16=(()=>{
- const K='#252039';
+ const K='#211d36';
  const M={
   skin:[K,'#795048','#b97858','#e5ad76','#ffdb9c'],
   leaf:[K,'#375443','#517d48','#79ae51','#c5db79'],
@@ -19,6 +19,7 @@ window.Art16=(()=>{
   red:[K,'#813c4f','#b94c48','#e47756','#ffba7d'],
   white:[K,'#827b91','#b6bac0','#e5e2d5','#fff9ec']
  };
+ for(const k in M)M[k]=M[k].map((c,i)=>i?Color16.hex(c):K);
  const rgb=p=>p.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
  const materialRGB=Object.fromEntries(Object.entries(M).map(([k,p])=>[k,rgb(p)]));
  // Body, secondary material, accent. Masks use existing authored forms, not random single-pixel noise.

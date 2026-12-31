@@ -1,6 +1,12 @@
 /* Pocket Siege: colour art direction; original pixel masks and animation timings are preserved.
    Four-tone assets are rendered with local colour ramps, never a global monochrome filter. */
 window.Color16=(()=>{
+ // Paleta maestra (tools/paleta/paleta.json): todo lo que se dibuja sale de aquí, con la misma sombra y la misma luz.
+ const master=["#211d36","#3a3655","#5c5a78","#8d8ba3","#bdb8c4","#e3e6ee","#fff2cf","#5c2844","#8f3547","#c04b4c","#ea6c57","#ff9d7a","#7a4040","#b4582f","#e8842f","#f8b840","#ffe08e","#fbdf55","#4d3446","#6f4a49","#96694f","#c1905f","#e8ba88","#ffd9ad","#243f48","#2f6150","#4b8850","#7dbb46","#c4e66a","#27496b","#3a7c93","#62b9bd","#b4ead8","#333c78","#4a65ad","#7ea0db","#c6dcf5","#452a63","#704392","#a56fc0","#d8a9dc"];
+ const lab=c=>{const [r,g,b]=c.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}),l=Math.cbrt(.4122*r+.5363*g+.0514*b),m=Math.cbrt(.2119*r+.6807*g+.1074*b),s=Math.cbrt(.0883*r+.2817*g+.63*b);return [.2105*l+.7936*m-.0041*s,2.1*(1.978*l-2.4286*m+.4506*s),2.1*(.0259*l+.7828*m-.8087*s)]};
+ const mrgb=master.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16))),mlab=mrgb.map(lab),near=new Map();
+ function snap(c){const k=c[0]<<16|c[1]<<8|c[2];let v=near.get(k);if(!v){const q=lab(c);let b=9;mlab.forEach((p,i)=>{const d=(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;if(d<b){b=d;v=mrgb[i]}});if(near.size>20000)near.clear();near.set(k,v)}return v}
+ const hex=c=>'#'+snap([1,3,5].map(i=>parseInt(c.slice(i,i+2),16))).map(v=>v.toString(16).padStart(2,'0')).join('');
  const ui=['#211d36','#54546f','#a6a6b9','#fff2cf'];
  const ramps={
   stone:ui, gold:['#30213c','#976044','#e5b55d','#fff3bb'],
@@ -12,11 +18,13 @@ window.Color16=(()=>{
   wood:['#32243b','#80513f','#c3945c','#ffe2a4'],
   ice:['#25334d','#557eaf','#9ed8e8','#f2fbff'],
   shadow:['#181b30','#443554','#766185','#c4b8d7'],
-  grass:['#233d44','#36584c','#60845b','#819b70'],
-  crypt:['#24263c','#40415e','#66677e','#8d8a9b'],
+  grass:['#28464c','#2c5150','#325d52','#447150'],
+  crypt:['#262447','#34325a','#43426c','#5c5d85'],
   lava:['#342339','#5b3e48','#8b5a4f','#b18767'],
-  snow:['#263b53','#4e718c','#92b3c5','#bed2d7'],
+  snow:['#304468','#3a5276','#446184','#4a6b85'],
  };
+ const castle=['#211d36','#3a3655','#8d8ba3','#bdb8c4']; // piedra del castillo: deja el crema para los textos y las luces
+ for(const k in ramps)if(!/^(stone|grass|crypt|lava|snow)$/.test(k))ramps[k]=ramps[k].map((c,i)=>i?hex(c):'#211d36');
  const rgb=p=>p.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
  const source=[['102c20',0],['35603b',1],['8bac50',2],['c7d98b',3]];
  const tone=(r,g,b)=>{if(r===16&&g===44&&b===32)return 0;if(r===53&&g===96&&b===59)return 1;if(r===139&&g===172&&b===80)return 2;if(r===199&&g===217&&b===139)return 3;const l=(54*r+183*g+19*b)/256;return l<59?0:l<115?1:l<177?2:3};
@@ -39,5 +47,5 @@ window.Color16=(()=>{
  function draw(g,im,x,y,w,h,X,Y,W,H,id){if(/^(h:)?(normal|rapid|impact)$/.test(id)||(im===window.cartoonArt?.enemies54Sheet&&window.cartoonArt?.enemies54?.color16))g.drawImage(im,x,y,w,h,X,Y,W,H);else g.drawImage(window.Art16?Art16.sprite(im,x,y,w,h,id):crop(im,x,y,w,h,pal(id)),X,Y,W,H)} // los héroes ya vienen pintados (tools/heroes-color)
  function icons(im,index){const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);for(const [id,r] of Object.entries(index))if(!/face[-:]/.test(id))recolor(g,r.x,r.y,r.w,r.h,pal(id));for(let i=0;i<3;i++){recolor(g,i*112,436,112,112,ramps.shadow)}document.documentElement.style.setProperty('--color-icons','url('+c.toDataURL()+')');return c}
  function color(c){if(typeof c!=='string')return c;return c.replace(/^#(102c20|35603b|8bac50|c7d98b)([0-9a-f]{2})?$/i,(_,h,a='')=>ui[source.find(v=>v[0]===h.toLowerCase())[1]]+a)}
- return {ui,ramps,pal,world,rgb,tone,recolor,crop,draw,icons,color};
+ return {ui,master,snap,hex,castle,ramps,pal,world,rgb,tone,recolor,crop,draw,icons,color};
 })();

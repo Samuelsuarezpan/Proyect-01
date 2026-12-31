@@ -1,8 +1,16 @@
-# Pocket Siege — V1.54 (color)
+# Pocket Siege — V1.58 (color)
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.58 · Una sola paleta
+
+- Integra los gráficos V1.55-V1.57 (`art/16bit-gameplay-v4`) y pasa todo por una paleta maestra común (`tools/paleta/paleta.json`): héroes, enemigos, jefes, suelos, castillo, piezas e iconos comparten sombra (`#211d36`) y luz (`#fff2cf`).
+- Los personajes pierden los puntos sueltos de color; los suelos pasan a pocos tonos planos, con contraste comprobado para textos y mira.
+- Héroes y jefes usan un solo estilo de dibujo en todas sus poses: ya no cambian al disparar o atacar. Las ilustraciones nuevas quedan en retratos y en la presentación del jefe.
+- Regenerar: `python3 tools/paleta/unifica.py` (originales en `arte/v157/`).
+- Falta probarlo en móvil real.
 
 ## V1.54 · Héroes y portada a varios colores
 

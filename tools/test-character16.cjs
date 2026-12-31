@@ -15,8 +15,9 @@ const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict'),{cr
   const d=defs[id];assert.ok(d.palette.length>=32);assert.ok(d.x+d.w<=atlas.width&&d.y+d.h<=atlas.height);
   const a=packed['atlases/'+id+'-idle.png']||packed['atlases/'+id+'-crouch.png'],m=a?await loadImage('dist/siege-motion/'+a[0]):await loadImage('dist/pocket-oliver.webp');
   const w=a?a[3]:104,h=a?a[4]:96,c=createCanvas(w,h);c.getContext('2d').drawImage(m,0,0,w,h,0,0,w,h);
-  const s=stats(c),idle=Ch.source(m,0,0,w,h,id,true),is=stats(idle),active=Ch.source(m,0,0,w,h,id,false),as=stats(active);
-  assert.ok(is.count>50&&is.colors>12,id+' idle');assert.equal(as.count,s.count,id+' attack mask');for(let k of ['x0','y0','x1','y1'])assert.equal(as[k],s[k],id+' '+k);assert.ok(as.colors>6,id+' materials');
+  if(i<4){assert.deepEqual(stats(Ch.source(m,0,0,w,h,id,true)),stats(c),id+' un solo dibujo');assert.ok(stats(c).colors>=10,id+' colores');assert.ok(Ch.portrait(id,100).startsWith('data:image/'),id+' portrait');continue}
+  const s=stats(c),idle=Ch.source(m,0,0,w,h,id,true,true),is=stats(idle),active=Ch.source(m,0,0,w,h,id,false),as=stats(active);
+  assert.ok(is.count>50&&is.colors>=8,id+' idle');assert.equal(as.count,s.count,id+' attack mask');for(let k of ['x0','y0','x1','y1'])assert.equal(as[k],s[k],id+' '+k);assert.ok(as.colors>=5,id+' materials');
   const X=(i%6)*144,Y=Math.floor(i/6)*240;
   g.imageSmoothingEnabled=false;for(const [j,z] of [idle,active].entries()){const k=Math.min(128/z.width,102/z.height);g.drawImage(z,X+(144-z.width*k)/2,Y+j*112+4,z.width*k,z.height*k)}
   if(i<4)assert.ok(Ch.portrait(id,100).startsWith('data:image/'),id+' portrait');console.log(id,'idle',is.colors,'active',as.colors);

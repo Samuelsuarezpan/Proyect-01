@@ -65,7 +65,7 @@ const Bosses=(()=>{
   box(X-5*px,Y-5*px,(w+10)*px,(h+10)*px,lo);box(X-3*px,Y-3*px,(w+6)*px,(h+6)*px,dk);
   if(art){const row=ART[e.bossKind]*236,z=calmMotion?1:Math.min(1,Math.max(0,(q-.1)/.42)),up=z>=1?0:Math.round(236*(1-(1+2.2*Math.pow(z-1,3)+1.2*Math.pow(z-1,2))));ctx.imageSmoothingEnabled=false;Color16.draw(ctx,art,0,row,w,h,X,Y,w*px,h*px,e.bossKind);
    // El jefe salta desde abajo, se pasa un poco y se queda respirando.
-   ctx.save();ctx.beginPath();ctx.rect(X,Y,w*px,h*px);ctx.clip();Character16.draw(ctx,art,w+(calmMotion?0:Math.floor(q*13)%12)*236,row,236,236,X+18*px,Y+(up-2)*px,236*px,236*px,e.bossKind,true);ctx.restore()}else{box(X,Y,w*px,h*px,mi);if(e.bossKind==='forgotten'){ctx.save();ctx.beginPath();ctx.rect(X,Y,w*px,h*px);ctx.clip();Forgotten.body(ctx,cx,Y+h*px*.56,calmMotion?0:k,1.25*px/(2/3),{});ctx.restore()}else spriteEnemy({...e,x:cx,y:Y+h*px/2,hit:0,bossWind:0,open:0,phased:false})}
+   ctx.save();ctx.beginPath();ctx.rect(X,Y,w*px,h*px);ctx.clip();Character16.draw(ctx,art,w+(calmMotion?0:Math.floor(q*13)%12)*236,row,236,236,X+18*px,Y+(up-2)*px,236*px,236*px,e.bossKind,true,true);ctx.restore()}else{box(X,Y,w*px,h*px,mi);if(e.bossKind==='forgotten'){ctx.save();ctx.beginPath();ctx.rect(X,Y,w*px,h*px);ctx.clip();Forgotten.body(ctx,cx,Y+h*px*.56,calmMotion?0:k,1.25*px/(2/3),{});ctx.restore()}else spriteEnemy({...e,x:cx,y:Y+h*px/2,hit:0,bossWind:0,open:0,phased:false})}
   if(q>.12&&q<.2&&!calmMotion)box(X,Y,w*px,h*px,lo);
   const y=Y+(h+14)*px,slide=calmMotion?0:Math.max(0,1-(q-.25)*7)*420;
   if(q>.25||calmMotion){box(9-slide,y,402,34,lo);txt(bossSpecs[e.bossKind].name.toLowerCase().replace(/(^| )./g,c=>c.toUpperCase()).replace(' De ',' de '),cx-slide,y+17,24,dk,'center',900)}

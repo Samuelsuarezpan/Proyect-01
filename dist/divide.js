@@ -63,7 +63,7 @@ const Divide=(()=>{
  // Lado sin defender: -1 izquierda, 1 derecha, 0 nada.
  function other(){if(!solid()||!field().zones)return 0;let e=null;for(const a of enemies)if(!a.dead&&a.type!=='boss'&&a.y<FLOOR-20&&(!e||a.y<e.y))e=a;return e?Math.sign(zone(e.x)-zone(gunX)):0}
  // Dibujo: cada cápsula se pinta una vez, píxel a píxel, con el material de su mundo.
- const cache=new Map(),R16=Color16.ramps,PAL=Object.fromEntries(Object.entries({hedge:R16.green,brick:R16.magic,rock:R16.red,ice:R16.ice,web:R16.stone,bark:R16.wood,slime:R16.green,chain:R16.gold,iron:R16.stone}).map(([k,p])=>[k,Color16.rgb(p)])),noise=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5;return s-Math.floor(s)};
+ const cache=new Map(),R16=Color16.ramps,PAL=Object.fromEntries(Object.entries({hedge:['#211d36','#2f6150','#4b8850','#7dbb46'],brick:R16.magic,rock:R16.red,ice:R16.ice,web:R16.stone,bark:R16.wood,slime:['#211d36','#2f6150','#4b8850','#c4e66a'],chain:R16.gold,iron:R16.stone}).map(([k,p])=>[k,Color16.rgb(p)])),noise=(a,b)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5;return s-Math.floor(s)};
  const skin={
   // Péndulo: cadena de eslabones y bola de hierro con remaches.
   chain:(u,v,d,r)=>((u%8)+8)%8<5?(Math.abs(v)<r*.4?0:2):Math.abs(v)<r*.4?3:0,

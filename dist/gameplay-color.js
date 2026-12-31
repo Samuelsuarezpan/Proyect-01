@@ -21,13 +21,15 @@ window.GameplayColor=(()=>{
   split:['#27223e','#8f5fb6','#dec1ff','#fffaf0'],
   oliver:['#191b32','#514866','#9087b9','#fffaf0']
  };
+ for(const k in P)P[k]=P[k].map((c,i)=>i?Color16.hex(c):'#211d36');
  const pegRoles={normal:'normal',bumper:'gold',multiball:'magic',boost:'push',fragile:'wood',egg:'wood',crystal:'loot',multiplier:'gold',elastic:'metal',divider:'magic',magnet:'push',teleport:'magic',blastpeg:'fire',icepeg:'frost',bankpeg:'metal',deflect:'push',cannon:'metal',lever:'gold',triangle:'metal',spinner:'metal',target:'gold'};
  const elemental=e=>({explosive:'fire',frost:'frost',venom:'venom',electric:'electric'})[e]||'magic';
  const peg=p=>P[p.disabled>0?'disabled':p.kind==='normal'&&p.lamp?'ready':p.kind==='elemental'?elemental(p.element):pegRoles[p.kind]||'metal'];
  const ball=b=>P[b.explosive?'fire':b.frost?'frost':b.venom?'venom':b.electric?'electric':b.child||b.split?'split':b.style==='impact'||b.metal?'iron':b.style==='oliver'?'oliver':'ball'];
  // Tight luminance range on the floor only; preserve distinct biome hue and the original hand-placed textures.
  const ground=(r,g,b)=>{const y=.2126*r+.7152*g+.0722*b,t=54+y*.23;return [r,g,b].map(v=>Math.max(28,Math.min(112,Math.round(t+(v-y)*.57))))};
- function groundPixels(a){for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2],y=.2126*r+.7152*g+.0722*b,t=54+y*.23;a[i]=Math.max(28,Math.min(112,Math.round(t+(r-y)*.57)));a[i+1]=Math.max(28,Math.min(112,Math.round(t+(g-y)*.57)));a[i+2]=Math.max(28,Math.min(112,Math.round(t+(b-y)*.57)))}return a}
+ function groundPixels(a){return a; // el suelo ya viene en la paleta maestra (tools/paleta)
+  for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2],y=.2126*r+.7152*g+.0722*b,t=54+y*.23;a[i]=Math.max(28,Math.min(112,Math.round(t+(r-y)*.57)));a[i+1]=Math.max(28,Math.min(112,Math.round(t+(g-y)*.57)));a[i+2]=Math.max(28,Math.min(112,Math.round(t+(b-y)*.57)))}return a}
  function health(g,x,y,w,h,ratio){const p=Math.max(0,Math.min(1,ratio||0)),u=Math.max(.7,h/6);g.fillStyle=C.ink;g.fillRect(x-u,y-u,w+2*u,h+2*u);g.fillStyle=C.muted;g.fillRect(x,y,w,h);g.fillStyle=C.empty;g.fillRect(x+u,y+u,w-2*u,h-2*u);const a=Math.max(0,w-2*u)*p;g.fillStyle=p<=.4?C.warning:C.health;if(a>0)g.fillRect(x+u,y+u,a,h-2*u);if(p>0&&p<=.4&&a>3*u){g.fillStyle=C.ink;g.fillRect(x+u+a-u,y+u,u,h-2*u)}}
  function dangerLine(g,x,y,w,size=1){g.save();g.fillStyle=C.ink;g.fillRect(x,y-2*size,w,4*size);g.fillStyle=C.danger;for(let i=0;i<w;i+=16*size)g.fillRect(x+i,y-size,Math.min(9*size,w-i),2*size);g.restore()}
  function sight(g,x,y,r=2){g.fillStyle=C.ink;g.fillRect(x-r-1,y-r-1,2*r+2,2*r+2);g.fillStyle=C.aim;g.fillRect(x-r,y-r,2*r,2*r)}
