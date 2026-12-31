@@ -11,8 +11,8 @@
   const [enemies54,enemies54Sheet]=await Promise.all([loadJSON('./pocket-enemies54.json'),loadImage('./pocket-enemies54.webp')]).catch(()=>[null,null]);
   await Promise.race([Oliver.ready.catch(()=>{}),wait(4000)]);
   await Promise.race([Promise.all([8,16,32].map(n=>document.fonts?.load(n+'px "Toy Pixel '+n+'"'))).catch(()=>{}),wait(4000)]);
-  frames.mini=icons.index;const iconIndex={};for(const [k,v] of Object.entries(frames.mini))if(/^i:.*[^+]$/.test(k))iconIndex[k.slice(2)]=v;
-  ready({...data,iconIndex,pocket:true,frames,image,icons:mini,mini,cast,castSheet,floors,bosses,enemies54,enemies54Sheet},mine)}
+  const colorMini=Color16.icons(mini,icons.index);frames.mini=icons.index;const iconIndex={};for(const [k,v] of Object.entries(frames.mini))if(/^i:.*[^+]$/.test(k))iconIndex[k.slice(2)]=v;
+  ready({...data,iconIndex,pocket:true,frames,image,icons:colorMini,mini:colorMini,sourceMini:mini,cast,castSheet,floors,bosses,enemies54,enemies54Sheet},mine)}
  window.loadArt=async()=>{
  const mine=++turn;
  try{return await pocket(mine)}catch(e){

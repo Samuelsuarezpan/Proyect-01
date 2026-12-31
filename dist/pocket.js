@@ -1,15 +1,8 @@
-/* Estilo Pocket: pantalla LCD de cuatro tonos. Solo dibuja; no lee ni cambia las reglas.
-   Los colores del juego se traducen al vuelo al tono más cercano, así que no hay que releer la
-   pantalla en cada fotograma y el móvil sigue dibujando con la tarjeta gráfica. */
+/* Estilo Pocket: pantalla pixelada a color. Solo dibuja; no cambia las reglas. */
 window.Pocket=(()=>{
- const tones=['#102c20','#35603b','#8bac50','#c7d98b'],rgb=tones.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))),memo=new Map();
+ const tones=Color16.ui,rgb=tones.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))),memo=new Map();
  let on=false,raw=0;
- const toneOf=(r,g,b)=>{const y=(r*54+g*183+b*19)/256;return y<59?0:y<115?1:y<177?2:3};
- function color(c){
-  if(typeof c!=='string')return c;let v=memo.get(c);if(v)return v;let m,r,g,b,a=1;
-  if(c[0]==='#'){const h=c.slice(1),s=h.length<5?[...h].map(x=>x+x).join(''):h;[r,g,b]=[0,2,4].map(i=>parseInt(s.slice(i,i+2),16));if(s.length===8)a=parseInt(s.slice(6),16)/255}
-  else if(m=c.match(/rgba?\(([^)]+)\)/)){const p=m[1].split(',').map(Number);[r,g,b]=p;a=p[3]??1}else return c;
-  const t=rgb[toneOf(r,g,b)];v=a>=1?tones[toneOf(r,g,b)]:`rgba(${t},${a})`;if(memo.size>4000)memo.clear();memo.set(c,v);return v}
+ function color(c){return Color16.color(c)}
  // Un contexto "traducido": rellenos, trazos y degradados salen siempre en los cuatro tonos.
  function skin(g){
   if(g===lowCtx)g=detailCtx;
@@ -34,7 +27,7 @@ window.Pocket=(()=>{
  // Las coordenadas de todo el tablero siguen siendo las del LCD original. El búfer de
  // presentación tiene 1.5x muestras por eje: los 54 puntos del nuevo enemigo no se reducen.
  const DETAIL=1.5,low=document.createElement('canvas'),detail=document.createElement('canvas'),
- detailCtx=detail.getContext('2d',{willReadFrequently:true}),P32=new Uint32Array(rgb.map(([r,g,b])=>(255<<24|b<<16|g<<8|r)>>>0));
+ detailCtx=detail.getContext('2d',{willReadFrequently:true});
  let sx=DETAIL,sy=DETAIL;
  const lowCtx=new Proxy(detailCtx,{
   get(g,k){if(k==='canvas')return low;
@@ -46,37 +39,21 @@ window.Pocket=(()=>{
  });
  // Paso a cuatro tonos en la gráfica: la CPU ya no lee ni reescribe la pantalla en cada fotograma. Mismo cálculo que
  // el de `present`, que sigue ahí para los equipos sin WebGL o si la gráfica se pierde.
- let lens;function screen(){if(lens!==undefined)return lens;lens=null;try{
-  const c=document.createElement('canvas'),g=c.getContext('webgl',{alpha:true,antialias:false,depth:false,stencil:false,failIfMajorPerformanceCaveat:true});
-  if(!g||!g.getShaderPrecisionFormat(g.FRAGMENT_SHADER,g.HIGH_FLOAT)?.precision)return null;
-  const prog=g.createProgram(),v3=t=>'vec4('+rgb[t].map(v=>(v/255).toFixed(6)).join()+',1.)';
-  for(const [k,s] of [[g.VERTEX_SHADER,'attribute vec2 p;varying highp vec2 u;void main(){u=vec2(p.x+1.,1.-p.y)*.5;gl_Position=vec4(p,0.,1.);}'],
-   [g.FRAGMENT_SHADER,'precision highp float;varying highp vec2 u;uniform sampler2D s;uniform float cut;void main(){if(u.y>cut){gl_FragColor=vec4(0.);return;}vec3 c=floor(texture2D(s,u).rgb*255.+.5);float y=c.r*54.+c.g*183.+c.b*19.;gl_FragColor=y<15103.5?'+v3(0)+':y<29439.5?'+v3(1)+':y<45311.5?'+v3(2)+':'+v3(3)+';}']]){const h=g.createShader(k);g.shaderSource(h,s);g.compileShader(h);g.attachShader(prog,h)}
-  g.linkProgram(prog);if(!g.getProgramParameter(prog,g.LINK_STATUS))return null;g.useProgram(prog);
-  g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);const a=g.getAttribLocation(prog,'p');g.enableVertexAttribArray(a);g.vertexAttribPointer(a,2,g.FLOAT,false,0,0);
-  g.bindTexture(g.TEXTURE_2D,g.createTexture());for(const [k,q] of [[g.TEXTURE_MIN_FILTER,g.NEAREST],[g.TEXTURE_MAG_FILTER,g.NEAREST],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,q);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-  c.id='pocket-view';c.className='pocketPart';c.setAttribute('aria-hidden','true');lens={c,g,cut:g.getUniformLocation(prog,'cut')};
-  c.addEventListener('webglcontextlost',()=>{lens=null;c.remove();detail.style.display=''});
- }catch{lens=null}return lens}
+ // The detail buffer is already pixel-aligned. Preserve its colours instead of applying an LCD shader.
  function present(out,rows){const w=detail.width,h=Math.min(detail.height,Math.round(rows*sy));if(!w||!h)return;
-  const L=detail.parentNode&&screen();if(L){const {c,g}=L;if(!c.parentNode)detail.after(c);if(c.width!==w||c.height!==detail.height){c.width=w;c.height=detail.height;g.viewport(0,0,w,c.height)}if(c.dataset.at!==detail.style.cssText){detail.style.display='';c.style.cssText=detail.style.cssText;detail.style.display='none';c.dataset.at=detail.style.cssText}
-   g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,detail);g.uniform1f(L.cut,h/detail.height);g.drawArrays(g.TRIANGLES,0,3);out.clearRect(0,0,low.width,low.height);return}
-  const img=detailCtx.getImageData(0,0,w,h),p=new Uint32Array(img.data.buffer),n=p.length;
-  // Casi todos los píxeles repiten el color del anterior o ya son un tono exacto: solo se calcula el resto.
-  let was=p[0]+1|0,to=0;for(let i=0;i<n;i++){const v=p[i];if(v!==was){was=v;const y=(v&255)*54+(v>>>8&255)*183+(v>>>16&255)*19;to=P32[y<15104?0:y<29440?1:y<45312?2:3]}if(v!==to)p[i]=to}
-  detailCtx.putImageData(img,0,0);detailCtx.save();detailCtx.setTransform(1,0,0,1,0,0);detailCtx.clearRect(0,h,w,detail.height-h);detailCtx.restore();out.clearRect(0,0,low.width,low.height)}
+  detail.style.display='';detailCtx.save();detailCtx.setTransform(1,0,0,1,0,0);detailCtx.clearRect(0,h,w,detail.height-h);detailCtx.restore();out.clearRect(0,0,low.width,low.height)}
  function sprite(ctx,art,id,n,x,feet,px){
   if(id==='h:oliver')return Oliver.draw(ctx,Oliver.byFrame(n),x,feet,px);if(id==='b:forgotten'||id==='e:boss-forgotten')return Forgotten.figure(ctx,x,feet,n,id[0]==='e'?1:.7);
   const high=art.enemies54?.index[id],I=art.cast.index,e=high||(px>.72&&I[id+'+'])||I[id];if(!e)return false;
   const d=high?art.enemies54.scale:1,f=e.f,i=(n*6<f.length?n:n%24)*6,w=f[i+2],h=f[i+3];
-  ctx.imageSmoothingEnabled=false;ctx.drawImage(high?art.enemies54Sheet:art.castSheet,f[i],f[i+1],w,h,(Math.round(x*px*d)+f[i+4])/(px*d),(Math.round(feet*px*d)+f[i+5])/(px*d),w/(px*d),h/(px*d));return true}
+  ctx.imageSmoothingEnabled=false;Color16.draw(ctx,high?art.enemies54Sheet:art.castSheet,f[i],f[i+1],w,h,(Math.round(x*px*d)+f[i+4])/(px*d),(Math.round(feet*px*d)+f[i+5])/(px*d),w/(px*d),h/(px*d),id);return true}
  // Altura de los pies: justo bajo la zona de golpe.
  const feet=(art,id,y,r)=>y+r+2;
  // Figuras vivas de los menús: cada <canvas data-fig> enseña su ciclo.
  function figures(root,t,calm){const art=window.cartoonArt;if(!art?.cast)return;for(const c of root.querySelectorAll('canvas[data-fig]')){const n=calm||c.dataset.still?0:Math.floor((t/(+c.dataset.beat||1))%1*24);if(c.dataset.n===String(n))continue;c.dataset.n=n;const g=c.getContext('2d');const d=art.enemies54?.index[c.dataset.fig]?DETAIL:1;if(!c.dataset.d){c.dataset.d=d;if(d>1){c.width=Math.round(c.width*d);c.height=Math.round(c.height*d)}}g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,c.width/d,c.height/d);sprite(g,art,c.dataset.fig,n,c.width/(2*d),c.height/d-3,1);if(c.dataset.still){g.globalCompositeOperation='source-in';g.fillStyle=tones[c.dataset.tone||2];g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='source-over'}}}
  // Pinta un mapa de tonos ('0'-'3', '.' = hueco) centrado y alineado a la rejilla.
  const maps=new Map();
- function bitmap(ctx,key,rows,x,y,px){let c=maps.get(key);if(!c){rows=rows();c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const g=c.getContext('2d',{willReadFrequently:true});rows.forEach((r,Y)=>[...r].forEach((t,X)=>{if(t!=='.'){g.fillStyle=tones[t];g.fillRect(X,Y,1,1)}}));if(maps.size>1200)maps.clear();maps.set(key,c)}
+ function bitmap(ctx,key,rows,x,y,px,palette){palette=palette||(key.startsWith('t:')?Color16.pal(key.slice(2)):key.startsWith('s:')?['#263540','#263540','#263540','#263540']:/^(blast|fl:|brasa)/.test(key)?Color16.ramps.red:/^(ice:|fx:shard|node)/.test(key)?Color16.ramps.ice:/^fx:(gem|rich)/.test(key)?Color16.ramps.cyan:/^fx:coin/.test(key)?Color16.ramps.gold:tones);key+=':'+palette.join();let c=maps.get(key);if(!c){rows=rows();c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;const g=c.getContext('2d',{willReadFrequently:true});rows.forEach((r,Y)=>[...r].forEach((t,X)=>{if(t!=='.'){g.fillStyle=palette[t];g.fillRect(X,Y,1,1)}}));if(maps.size>1200)maps.clear();maps.set(key,c)}
   ctx.imageSmoothingEnabled=false;ctx.drawImage(c,Math.round(x*px-c.width/2)/px,Math.round(y*px-c.height/2)/px,c.width/px,c.height/px)}
  // Iconos de 9×9 para la cabecera y los distintivos; los grandes usan la lámina original (17×17).
  const tiny={heart:['.33...33.','3333.3333','333333333','333333333','.3333333.','..33333..','...333...','....3....'],empty:['.11...11.','1..1.1..1','1...1...1','1.......1','.1.....1.','..1...1..','...1.1...','....1....'],
@@ -92,15 +69,14 @@ window.Pocket=(()=>{
  function text(ctx,t,x,y,size,col,align,px,edge){
   t=plain(t);const m=scaleOf(size),key=t+'|'+col+'|'+(edge||'')+m;let c=words.get(key);
   if(!c){c=document.createElement('canvas');const w=t.length*8*m+2,h=14*m;c.width=w;c.height=h;const g=c.getContext('2d',{willReadFrequently:true});g.font=8*m+'px "Toy Pixel '+8*m+'",monospace';g.textBaseline='alphabetic';g.fillText(t,1,11*m);const d=g.getImageData(0,0,w,h),a=new Uint8Array(w*h);for(let i=0;i<a.length;i++)a[i]=d.data[i*4+3]>110?1:0;
-   const I=tones.indexOf(color(col)),E=edge?tones.indexOf(color(edge)):-1,F=rgb[I<0?3:I];for(let i=0;i<a.length;i++){let v=a[i]?F:null;if(!v&&E>=0){const X=i%w;for(const [u,q] of [[1,0],[-1,0],[0,w],[0,-w],[1,w],[1,-w],[-1,w],[-1,-w]])if(X+u>=0&&X+u<w&&a[i+u+q]){v=rgb[E];break}}d.data[i*4+3]=v?255:0;if(v){d.data[i*4]=v[0];d.data[i*4+1]=v[1];d.data[i*4+2]=v[2]}}
+   const parse=c=>{const v=color(c);return /^#[0-9a-f]{6}$/i.test(v)?Color16.rgb([v])[0]:rgb[3]}, E=edge?0:-1,F=parse(col),G=edge?parse(edge):null;for(let i=0;i<a.length;i++){let v=a[i]?F:null;if(!v&&E>=0){const X=i%w;for(const [u,q] of [[1,0],[-1,0],[0,w],[0,-w],[1,w],[1,-w],[-1,w],[-1,-w]])if(X+u>=0&&X+u<w&&a[i+u+q]){v=G;break}}d.data[i*4+3]=v?255:0;if(v){d.data[i*4]=v[0];d.data[i*4+1]=v[1];d.data[i*4+2]=v[2]}}
    g.putImageData(d,0,0);if(words.size>500)words.clear();words.set(key,c)}
   const W=c.width-2,L=align==='left'?0:align==='right'?W:W/2;ctx.imageSmoothingEnabled=false;ctx.drawImage(c,(Math.round(x*px-L)-1)/px,Math.round(y*px-7.5*m)/px,c.width/px,c.height/px)}
 /* Cámara de aventura portátil: la sala se ve desde arriba y algo inclinada. El suelo son baldosas, los muros
     enseñan la parte de arriba y su cara sur, y al cambiar de mundo la cámara pasa de una sala a la siguiente. */
  let big=null; // El suelo ya ampliado a la densidad de la pantalla: así se desplaza entero, sin deformar sus píxeles.
- function floorSheet(art){if(big?.src===art.floors)return big;const c=document.createElement('canvas'),i=art.floors;c.width=i.width*DETAIL;c.height=i.height*DETAIL;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(i,0,0,c.width,c.height);return big={src:i,c}}
- // La misma lámina un tono más oscura: la segunda vuelta es de noche (second.js).
- function nightSheet(b){if(b.n)return b.n;const n=document.createElement('canvas');n.width=b.c.width;n.height=b.c.height;const g=n.getContext('2d',{willReadFrequently:true});g.drawImage(b.c,0,0);const m=g.getImageData(0,0,n.width,n.height),p=new Uint32Array(m.data.buffer);for(let i=0;i<p.length;i++){const v=p[i];if(v>>>24<128)continue;const y=(v&255)*54+(v>>>8&255)*183+(v>>>16&255)*19;p[i]=P32[Second.NIGHT[y<15104?0:y<29440?1:y<45312?2:3]]}g.putImageData(m,0,0);return b.n=n}
+ function floorSheet(art){if(big?.src===art.floors)return big;const c=document.createElement('canvas'),i=art.floors,F=art.frames.floors;c.width=i.width*DETAIL;c.height=i.height*DETAIL;const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(i,0,0,c.width,c.height);for(let i=0;i<4;i++)Color16.recolor(g,i*F.cell*DETAIL,0,F.cell*DETAIL,c.height,Color16.world(i));return big={src:art.floors,c}}
+ function nightSheet(b){if(b.n)return b.n;const n=document.createElement('canvas');n.width=b.c.width;n.height=b.c.height;const g=n.getContext('2d');g.drawImage(b.c,0,0);g.fillStyle='#161b42';g.globalAlpha=.42;g.fillRect(0,0,n.width,n.height);return b.n=n}
  // o.scroll: lo andado; o.k: paso de sala de 0 a 1; o.n: salas pasadas; o.slide: lo que se anda durante el paso.
  function ground(ctx,o,art){
   const F=art.frames.floors,D=DETAIL,cell=F.cell*D,tall=F.height*D,wall=F.wall*D,wallH=F.wallH*D,day=floorSheet(art),px=o.px*sy,w=detail.width,y0=Math.round(o.y*px),h=Math.round(o.h*px),E=Math.round(o.edge*o.px*sx),mod=(a,b)=>(a%b+b)%b,u=n=>Math.round(n*D);
@@ -110,7 +86,7 @@ window.Pocket=(()=>{
   const room=(i,a,b,night)=>{if(b<=a)return;const sheet=night?nightSheet(day):day.c;ctx.save();ctx.beginPath();ctx.rect(0,a,w,b-a);ctx.clip();const X=(w-cell)>>1;
    for(let y=y0-mod(off,tall);y<y0+h;y+=tall)ctx.drawImage(sheet,i*cell,0,cell,tall,X,y,cell,tall);
    for(let y=y0-mod(off,wallH);y<y0+h;y+=wallH){ctx.drawImage(sheet,i*cell,tall,wall,wallH,E-wall,y,wall,wallH);ctx.drawImage(sheet,i*cell+wall,tall,wall,wallH,w-E,y,wall,wallH)}
-   ctx.fillStyle=tones[night?1:2];ctx.fillRect(E,a,u(2),b-a);ctx.restore()};
+   ctx.fillStyle=Color16.world(i)[night?0:1];ctx.fillRect(E,a,u(2),b-a);ctx.restore()};
   const cut=o.k<1?Math.max(y0,Math.min(y0+h,y0+h-(off-from))):y0;if(o.k<1)room(o.prev,y0,cut,Second.on(o.n-1));room(o.i,cut,y0+h,Second.on(o.n));
   // Escalera entre salas.
   if(o.k<1)for(let i=0;i<4;i++){ctx.fillStyle=tones[0];ctx.fillRect(0,cut+u(i*4-8),w,u(4));ctx.fillStyle=tones[i<2?2:1];ctx.fillRect(E,cut+u(i*4-8)+u(1),w-E*2,u(3))}
@@ -165,9 +141,9 @@ window.Pocket=(()=>{
  function gem(ctx,x,y,r){const f=(p,c)=>{ctx.beginPath();for(const [a,b] of p)ctx.lineTo(x+a*r,y+b*r);ctx.closePath();ctx.fillStyle=c;ctx.fill()};f([[-1.15,-.25],[-.6,-1.1],[.6,-1.1],[1.15,-.25],[0,1.3]],tones[0]);f([[-.75,-.25],[-.4,-.75],[.4,-.75],[.75,-.25]],tones[3]);f([[-.75,-.1],[.75,-.1],[0,.85]],tones[2])}
  // Bolas: disco con brillo y contorno claro, para que se sigan sobre cualquier fondo.
  function ball(ctx,b,k){
-  for(let i=0;i<b.trail.length;i+=2){const q=b.trail[i],s=Math.max(1,Math.round(b.r*k*.6*(i+1)/b.trail.length))/k;ctx.fillStyle=tones[i*2<b.trail.length?2:1];ctx.fillRect(Math.round((q[0]-s/2)*k)/k,Math.round((q[1]-s/2)*k)/k,s,s)}
+  for(let i=0;i<b.trail.length;i+=2){const q=b.trail[i],s=Math.max(1,Math.round(b.r*k*.6*(i+1)/b.trail.length))/k;ctx.fillStyle=Color16.pal(b.frost?'frost':b.explosive?'explosive':b.venom?'venom':b.electric?'electric':'coin')[i*2<b.trail.length?2:1];ctx.fillRect(Math.round((q[0]-s/2)*k)/k,Math.round((q[1]-s/2)*k)/k,s,s)}
   const D=Math.max(7,Math.round(b.r*2*k)+1),dark=b.explosive||b.venom||b.metal?1:0,hot=b.chainHits>=2?1:0;
-  bitmap(ctx,'b:'+D+dark+hot,()=>{const n=D+(hot?6:2),R=n/2,o=[];for(let y=0;y<n;y++){let r='';for(let x=0;x<n;x++){const d=Math.hypot(x+.5-R,y+.5-R);r+=d>R?'.':hot&&d>R-1.1?0:d>D/2?3:d>D/2-1.2?0:Math.hypot(x+.5-R+D*.16,y+.5-R+D*.16)<D*.17?3:dark?1:2}o.push(r)}return o},b.x,b.y,k)}
+  bitmap(ctx,'b:'+D+dark+hot,()=>{const n=D+(hot?6:2),R=n/2,o=[];for(let y=0;y<n;y++){let r='';for(let x=0;x<n;x++){const d=Math.hypot(x+.5-R,y+.5-R);r+=d>R?'.':hot&&d>R-1.1?0:d>D/2?3:d>D/2-1.2?0:Math.hypot(x+.5-R+D*.16,y+.5-R+D*.16)<D*.17?3:dark?1:2}o.push(r)}return o},b.x,b.y,k,Color16.pal(b.frost?'frost':b.explosive?'explosive':b.venom?'venom':b.electric?'electric':'coin'))}
  /* La máquina: un cuerpo de plástico a resolución completa. La pantalla (el lienzo del juego) va encajada
     en el marco; deslizador, botón y pilotos se dibujan en su propia capa y solo cuando algo cambia. */
  const M={};

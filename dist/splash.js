@@ -3,7 +3,7 @@
  */
 const Splash=(()=>{
  let done=false,raf=0,stop=false;
- const tones=['#102c20','#35603b','#8bac50','#c7d98b'];
+ const tones=Color16.ui;
  const lerp=(a,b,t)=>a+(b-a)*t,clamp01=t=>Math.max(0,Math.min(1,t));
  const ease=t=>1-(1-clamp01(t))**3;
  const load=url=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=url});
@@ -35,9 +35,9 @@ const Splash=(()=>{
   for(const name of ['archer','dragon','orb','logo','start']){const [x,y,pw,ph]=meta[name],c=pieces[name]=document.createElement('canvas');c.width=pw+4;c.height=ph+4;const q=c.getContext('2d');q.drawImage(layers,x,y,pw,ph,2,2,pw,ph);
    const d=q.getImageData(0,0,pw+4,ph+4),a=d.data,N=pw+4;if(mine[name])for(let i=0;i<a.length/4;i++)if(!mine[name](i%N+x-2,(i/N|0)+y-2))a[i*4+3]=0;
    if(name==='dragon'||name==='archer'){const on=new Uint8Array(a.length/4);for(let i=0;i<on.length;i++)on[i]=a[i*4+3]>0?1:0;for(let i=0;i<on.length;i++){if(on[i])continue;const X=i%N,Y=i/N|0;let near=false;for(let v=-2;v<=2&&!near;v++)for(let u=-2;u<=2;u++)if(Math.abs(u)+Math.abs(v)<4&&X+u>=0&&X+u<N&&Y+v>=0&&Y+v<ph+4&&on[(Y+v)*N+X+u]){near=true;break}if(near){a[i*4]=16;a[i*4+1]=44;a[i*4+2]=32;a[i*4+3]=255}}}
-   q.putImageData(d,0,0)}
+   q.putImageData(d,0,0);Color16.recolor(q,0,0,c.width,c.height,({archer:Color16.ramps.green,dragon:Color16.ramps.magic,orb:Color16.ramps.cyan,logo:Color16.ramps.gold,start:Color16.ramps.gold})[name])}
   // Fondo ya compuesto una sola vez por tamaño; a los lados, si sobra sitio, se refleja el borde del dibujo.
-  const back=document.createElement('canvas');
+  const back=document.createElement('canvas');art=Color16.crop(art,0,0,W,H,Color16.ramps.blue);
   const compose=()=>{back.width=w;back.height=h;const b=back.getContext('2d',{alpha:false}),[x,y]=O.scene;b.imageSmoothingEnabled=false;b.fillStyle=tones[0];b.fillRect(0,0,w,h);
    const strip=(from,rows,at)=>{b.drawImage(art,0,from,W,rows,x,at,W,rows);if(x>0){const n=Math.min(x+1,W);for(const [sx,dx] of [[0,x],[W-n,x+W+n]]){b.save();b.translate(dx,0);b.scale(-1,1);b.drawImage(art,sx,from,n,rows,0,at,n,rows);b.restore()}}};
    strip(SKY+12,H-SKY-12,SKY+12+y);strip(0,SKY,0)};

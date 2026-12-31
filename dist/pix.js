@@ -2,7 +2,7 @@
    (boss-forgotten.js) y algunas ilustraciones de la historia (scenes-art.js).
    `s` es la escala: las medidas se escriben a tamaño 1 y se redondean al pintar. */
 const Pix=(()=>{
- const T=['#102c20','#35603b','#8bac50','#c7d98b'],RGB=T.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
+ const T=Color16.ui,RGB=T.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
  function make(w,h,paint,o={}){
   const s=o.s||1,W=Math.ceil(w*s),H=Math.ceil(h*s),a=new Int8Array(W*H).fill(-1),set=(x,y,c)=>{if(x>=0&&y>=0&&x<W&&y<H)a[y*W+x]=c},R=Math.round;
   const q={
