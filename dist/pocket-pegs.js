@@ -21,14 +21,14 @@ Pocket.pegs=(()=>{
    foot(c-R*(.62+.1*v),q[v%q.length]);if(v!==1)foot(c+R*.7,q[(v+1)%q.length]);
    if(cap&&i===3)for(let x=Math.ceil(c-R*.6);x<c+R*.6;x++){let y=0;while(y<h&&g.get(x,y)<0)y++;const n=Math.abs(x-c)<R*.35?3:2;for(let k=0;k<n;k++)if(g.get(x,y+k)<4)g.dot(x,y+k,k===n-1?8:9)}},
   // Salida como filas de texto, reflejada si hace falta. La luz entra siempre por arriba a la izquierda.
-  rows(flip,at){g.lift(p3);if(at&&at.world>=0)g.dress(at.world,at.v,at.cap);const o=[],s=flip?-1:1,rim=(x,y)=>g.get(x,y)===0&&(g.get(x-s,y)<0||g.get(x,y-1)<0||g.get(x-s,y-1)<0||g.get(x-2*s,y-1)<0||g.get(x-s,y-2)<0);for(let y=0;y<h;y++){let r='';for(let i=0;i<w;i++){const x=flip?w-1-i:i;let t=g.get(x,y);if(t===1&&(rim(x-s,y)||rim(x,y-1)))t=5;r+=t<0?'.':t}o.push(r)}return o}};return g}
- const round=(g,c,cy,R,o)=>{const q=o.hit?1:0;g.oval(c,cy+q*.5,R+q*.6,R-q,0);g.paint((x,y,t)=>t===0&&((x-c)/(R-1.3))**2+((y-cy)/(R-1.3))**2<=1&&((x-c-R*.28)/R)**2+((y-cy-R*.3)/R)**2>.92?1:null)};
+  rows(flip,at){g.lift(p3);if(at&&at.world>=0)g.dress(at.world,at.v,at.cap);const o=[],s=flip?-1:1,rim=(x,y)=>g.get(x,y)===0&&(g.get(x-s,y)<0||g.get(x,y-1)<0||g.get(x-s,y-1)<0||g.get(x-2*s,y-1)<0||g.get(x-s,y-2)<0);for(let y=0;y<h;y++){let r='';for(let i=0;i<w;i++){const x=flip?w-1-i:i;let t=g.get(x,y);if((t===1||t===2)&&(rim(x-s,y)||rim(x,y-1)))t=5;r+=t<0?'.':t}o.push(r)}return o}};return g}
+ const round=(g,c,cy,R,o)=>{const q=o.hit?1:0;g.oval(c,cy+q*.5,R+q*.6,R-q,0);g.paint((x,y,t)=>t===0&&((x-c)/(R-1.3))**2+((y-cy)/(R-1.3))**2<=1&&1?((x-c+R*.22)/R)**2+((y-cy+R*.24)/R)**2>.78?6:1:null)};
  const draw={
   // Runa en rombo: un taco de la piedra del mundo tallado a cuatro caras; encendida lleva dentro una gema de oro. Nunca redonda, como las bolas.
-  normal(g,c,R,o){const m=Math.floor(c),q=Math.round(R*1.18)+(o.hit?1:0),d=(x,y)=>Math.abs(x-.5-m)+Math.abs(y-.5-m);g.paint((x,y)=>d(x,y)<=q?d(x,y)>q-1?0:o.lamp?d(x,y)>q-3?x+y<2*m+1?5:1:d(x,y)>q-4?0:x+y<2*m+1?3:2:y<=m+1&&x<=m+1?3:y>m&&x>m?1:2:null);
+  normal(g,c,R,o){const m=Math.floor(c),q=Math.round(R*1.18)+(o.hit?1:0),d=(x,y)=>Math.abs(x-.5-m)+Math.abs(y-.5-m);g.paint((x,y)=>d(x,y)<=q?d(x,y)>q-1?0:y<=m+1&&x<=m+1?3:y>m&&x>m?1:2:null);
    if(o.lamp){g.stamp(['..0..','..0..','00000','..0..','..0..'],m-2,m-2);const k=Math.round(q*.78)+1;for(const [a,b] of [[-1,-1],[1,-1],[-1,1],[1,1]]){g.dot(m+a*k,m+b*k,2)}}else{g.box(m-1,m-1,3,3,0);g.dot(m,m,3);if(o.hit)g.box(m-1,m-1,3,3,3)}},
   // Tambor: estrella en el centro, luces que corren por el borde y salto al golpear.
-  bumper(g,c,R,o){const k=o.hit?1:0;g.oval(c,c,R+k,R+k,0);g.oval(c,c,R-5,R-5,3);g.oval(c,c,R-6.4,R-6.4,k?2:1);
+  bumper(g,c,R,o){const k=o.hit?1:0;g.oval(c,c,R+k,R+k,0);g.oval(c,c,R+k-1.3,R+k-1.3,1);g.oval(c,c,R-4,R-4,0);g.oval(c,c,R-5,R-5,3);g.oval(c,c,R-6.4,R-6.4,k?2:1);
    for(let i=0;i<12;i++){const a=i*Math.PI/6,x=c+Math.cos(a)*(R-2.7),y=c+Math.sin(a)*(R-2.7);g.box(Math.round(x)-1,Math.round(y)-1,2,2,k||(i+o.f)%3===0?3:1)}
    const q=R-7.5;g.paint((x,y)=>{const a=Math.atan2(y-c,x-c)+Math.PI/2,d=Math.hypot(x-c,y-c),s=Math.abs(((a/(Math.PI*2)*5)%1+1)%1-.5)*2,e=q*(.45+.55*s**1.4);return d<e?d<e-1.5?3:0:null})},
   // Tambor de revólver: guarda hasta tres bolas y las suelta juntas.
@@ -45,15 +45,15 @@ Pocket.pegs=(()=>{
   crystal(g,c,R,o){const tip=(x0,y0,w,h)=>g.paint((x,y)=>{const d=Math.abs(x-x0)/w+Math.max(0,(y0-y)/h)+Math.max(0,(y-y0)/(h*.55));return d<1?Math.abs(x-x0)/(w-1.3)+Math.max(0,(y0-y)/(h-1.6))+Math.max(0,(y-y0)/(h*.55-1.2))<1?x<x0?2:1:0:null});
    if(o.n>=3)tip(c+R*.58,c+R*.42,R*.5,R*.95);if(o.n>=2)tip(c-R*.58,c+R*.42,R*.5,R*.95);tip(c,c+R*.35,R*.62,R*1.4);g.box(c-1,c-R*.3,1,Math.max(2,R*.5),3);if(o.f%8<3)g.stamp(['.3.','333','.3.'],Math.floor(c+R*.1),Math.floor(c-R*.35))},
   // Poción de fuerza: burbujea y da +13 % de daño.
-  multiplier(g,c,R,o){const m=Math.floor(c),cy=c+R*.16;g.box(m-2,c-R-1,5,Math.round(R*.7),0);g.box(m-1,c-R-1,3,2,2);g.oval(c,cy,R*.95,R*.88,0);g.paint((x,y)=>((x-c)/(R*.95-1.2))**2+((y-cy)/(R*.88-1.2))**2<=1&&y>cy-R*.38+((Math.floor(x)+o.f)%4<2?0:1)?o.hit?3:1:null);
-   g.stamp(['..3..','..3..','33333','..3..','..3..'],m-2,Math.round(cy)-1);const b=o.f%6;g.dot(m-4,cy+3-b,3);g.dot(m+4,cy+3-(b+3)%6,3)},
+  multiplier(g,c,R,o){const m=Math.floor(c),cy=c+R*.16;g.box(m-2,c-R-1,5,Math.round(R*.7),0);g.box(m-1,c-R-1,3,2,2);g.oval(c,cy,R*.95,R*.88,0);g.paint((x,y)=>((x-c)/(R*.95-1.2))**2+((y-cy)/(R*.88-1.2))**2<=1&&y>cy-R*.38+((Math.floor(x)+o.f)%4<2?0:1)?o.hit?3:2:null);
+   g.stamp(['..0..','..0..','00000','..0..','..0..'],m-2,Math.round(cy)-1);const b=o.f%6;g.dot(m-4,cy+3-b,3);g.dot(m+4,cy+3-(b+3)%6,3)},
   // Muelle: se estira cuando lo golpean.
   elastic(g,c,R,o){const w=Math.round(R*.86),m=Math.floor(c),e=o.hit?3:0,y0=Math.round(c-R)-e,y1=Math.round(c+R)-2;g.box(m-w,y0,w*2+1,3,0);g.box(m-w+1,y0+1,w*2-1,1,3);g.box(m-w,y1,w*2+1,3,0);g.box(m-w+1,y1+1,w*2-1,1,1);
-   const n=3,s=(y1-y0-3)/n;for(let i=0;i<n;i++){const y=y0+3+s*(i+.5);g.oval(c,y,R*.72,Math.max(1.5,s*.5),0);g.box(m-Math.round(R*.4),y,Math.round(R*.8),1,i===1?3:2)}},
+   const n=3,s=(y1-y0-3)/n;for(let i=0;i<n;i++){const y=y0+3+s*(i+.5);g.oval(c,y,R*.72,Math.max(1.5,s*.5),0);g.box(m-Math.round(R*.55),Math.round(y)-1,Math.round(R*1.1)+1,2,i===1?3:2)}},
   // Cuña divisora: una bola entra, dos salen.
   divider(g,c,R,o){round(g,c,c,R,o);const m=Math.floor(c);g.stamp(o.f%8<4||o.hit?['...33...','...33...','...33...','..3333..','.33..33.','33....33','333..333','33....33']:['...33...','...33...','..3333..','.33..33.','33....33','333..333','33....33','........'],m-4,m-4)},
   // Imán con chispas.
-  magnet(g,c,R,o){g.paint((x,y)=>{const d=y<c?Math.abs(x-c):Math.hypot(x-c,y-c);return d<=R&&d>=R*.34&&y>c-R?y<c-R*.45?d<R-1.2&&d>R*.34+1?3:0:d<R-1.4&&d>R*.34+1.2&&x<c?1:0:null});if(o.f%4<2)g.stamp(['0.0','.0.'],Math.floor(c)-1,Math.floor(c-R))},
+  magnet(g,c,R,o){g.paint((x,y)=>{const d=y<c?Math.abs(x-c):Math.hypot(x-c,y-c);return d<=R&&d>=R*.34&&y>c-R?y<c-R*.45?d<R-1.2&&d>R*.34+1?3:0:d<R-1.4&&d>R*.34+1.2&&x<c?1:6:null});if(o.f%4<2)g.stamp(['0.0','.0.'],Math.floor(c)-1,Math.floor(c-R))},
   // Orbe de adivino: enseña el elemento que presta a la bola.
   elemental(g,c,R,o){round(g,c,c-1,R,o);const w=Math.round(R*.7);g.box(Math.floor(c)-w,c+R-2,w*2+1,3,0);g.box(Math.floor(c)-w+1,c+R-1,w*2-1,1,2);const s=sign[o.el];g.stamp(s,Math.floor(c)-3,Math.floor(c)-5+(o.el==='explosive'||o.el==='electric'?o.f%2:0)+(R<6.6?1:0))},
   // Portal: remolino que no para.

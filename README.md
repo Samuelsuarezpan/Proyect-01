@@ -1,8 +1,13 @@
-# Pocket Siege — V1.60 (color)
+# Pocket Siege — V1.61 (color)
 
 Prototipo de supervivencia Plinko de Samuel Suárez Pan. Copia del proyecto de ChatGPT Sites (versión guardada 24, 22/12/2026).
 
 La importación inicial se etiquetó V0.12, pero el juego ya mostraba V0.35; se continúa la numeración del juego.
+
+## V1.61 · Pivotes que se ven
+
+- La V1.60 los fundía con el suelo. Siguen siendo de la piedra de su mundo, con sombra y hierba al pie, pero el cuerpo es siempre más claro que el suelo, tiene el borde iluminado y los colores propios (oro, rojo, morado, turquesa) vuelven a ser vivos. Ya no hay cuerpos negros: se rellenan.
+- En la cripta las piezas asoman en la oscuridad.
 
 ## V1.60 · Pivotes hechos en cada mundo
 

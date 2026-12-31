@@ -28,9 +28,10 @@ window.GameplayColor=(()=>{
  // La pieza, hecha con la piedra de su mundo: el color propio queda para el centro, que es lo que dice qué hace.
  const mix=(a,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-k)+parseInt(b.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join(''),made=new Map();
  const decor=[['#2b5a3c','#4b8850','#8fbf5a'],['#322d59','#565090','#8a82bd'],['#46273f','#7a464c','#ea6c57'],['#5f8bb0','#a9cadd','#eef6fb']];
- function pegIn(p,i){const q=peg(p),k=q.join()+i;let o=made.get(k);if(o)return o;const s=Color16.stones[i]||['#211d36','#3a3655','#8d8ba3','#bdb8c4','#5f5c70'],K='#211d36',stone=q===P.normal||q===P.metal,frame=stone||q===P.ready||q===P.gold;
-  const a=frame?mix(s[4],s[2],q===P.normal||q===P.ready?.3:.1):mix(q[1],s[1],.35),b=q===P.metal?mix(s[2],s[3],.5):stone?mix(s[2],s[3],.35):mix(q[2],s[2],.12),c=stone?mix(s[3],'#fff2cf',q===P.metal?.6:.2):mix(q[3],s[3],.18);
-  o=[K,a,b,c,Color16.shades[i]||K,mix(a,frame?s[2]:b,.55),mix(K,a,.5),...(decor[i]||[K,K,K])];made.set(k,o);return o}
+ function pegIn(p,i){const q=peg(p),k=q.join()+i;let o=made.get(k);if(o)return o;const s=Color16.stones[i]||['#211d36','#3a3655','#8d8ba3','#bdb8c4','#5f5c70'],K='#211d36',stone=q===P.normal||q===P.metal;
+  // Material del mundo, pero siempre más claro que su suelo; los colores propios se mantienen vivos.
+  const metal=q===P.metal,a=stone?mix(s[2],s[3],metal?.3:.35):mix(mix(q[1],q[2],.5),s[2],.08),b=stone?metal?mix(s[2],s[3],.8):mix(s[3],'#fff2cf',.12):mix(q[2],s[3],.05),c=stone?mix(s[3],'#fff2cf',.7):q[3];
+  o=[K,a,b,c,Color16.shades[i]||K,mix(b,c,.45),mix(K,a,.62),...(decor[i]||[K,K,K])];made.set(k,o);return o}
  const ball=b=>P[b.explosive?'fire':b.frost?'frost':b.venom?'venom':b.electric?'electric':b.child||b.split?'split':b.style==='impact'||b.metal?'iron':b.style==='oliver'?'oliver':'ball'];
  // Tight luminance range on the floor only; preserve distinct biome hue and the original hand-placed textures.
  const ground=(r,g,b)=>{const y=.2126*r+.7152*g+.0722*b,t=54+y*.23;return [r,g,b].map(v=>Math.max(28,Math.min(112,Math.round(t+(v-y)*.57))))};
