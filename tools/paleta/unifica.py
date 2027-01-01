@@ -1,5 +1,5 @@
 # Pasa todos los dibujos por la paleta maestra (paleta.json). Origen: arte/v157. Uso: python3 tools/paleta/unifica.py
-import json,os,sys,glob
+import json,os,sys,glob,shutil
 import numpy as np
 from PIL import Image
 R=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))));S=R+'/arte/v157/';D=R+'/dist/'
@@ -48,8 +48,13 @@ def floors():
         a[:H,w*C:w*C+C,:3]=np.array([hx(c) for c in base+extra])[k]
     t=a[H:];t[...,:3]=np.where(t[...,3:]>0,P[index(t)],0);a[H:]=t;save(a,D+'pocket-floors.webp')
 if __name__=='__main__':
-    J=[lambda:do('pocket-enemies54.webp'),lambda:(floors(),do('pocket-character16.webp')),lambda:[do(f) for f in('pocket-splash.webp',)],
-       lambda:[do('packed/'+os.path.basename(f),'siege-motion/packed/'+os.path.basename(f),1) for f in glob.glob(S+'packed/*')]+[do('pocket-oliver.webp',cl=1)]]
+    # V1.63: los gráficos de juego conservan las rampas y el alfa de los originales a color.
+    # El fondo se gradúa por bioma en el renderer; no se vuelve a simplificar la textura.
+    for f in ('pocket-enemies54.webp','pocket-floors.webp','pocket-character16.webp','pocket-oliver.webp','pocket-icons.webp','pocket-cast.webp'):
+        shutil.copyfile(S+f,D+f)
+    for f in glob.glob(S+'packed/*'):
+        shutil.copyfile(f,D+'siege-motion/packed/'+os.path.basename(f))
+    J=[lambda:do('pocket-splash.webp')]
     ps=[]
     for j in J:
         q=os.fork()
@@ -57,9 +62,6 @@ if __name__=='__main__':
         ps.append(q)
     bad=[os.waitpid(q,0)[1] for q in ps];assert not any(bad),bad
     # Solo las celdas ya pintadas a color: el resto se colorea en el juego con las rampas.
-    e=json.load(open(D+'pocket-icons.json'))['index'];a=np.array(Image.open(S+'pocket-icons.webp').convert('RGBA'));b=[(324,0,112,336)]+[(v['y'],v['x'],v['h'],v['w']) for k,v in e.items() if 'face-' in k]
-    for y,x,h,w in b: c=a[y:y+h,x:x+w];c[...,:3]=np.where(c[...,3:]>0,P[index(c)],0)
-    save(a,D+'pocket-icons.webp')
     # Celdas de héroes en pocket-cast y arquera de la portada: ya usan colores planos, solo cambian al tono maestro.
-    for f in('pocket-cast.webp','pocket-splash-layers.webp'):
+    for f in('pocket-splash-layers.webp',):
         a=np.array(Image.open(S+f).convert('RGBA'));T={(16,44,32),(53,96,59),(139,172,80),(199,217,139)};b=a.astype(int);q=(b[...,0]*65536+b[...,1]*256+b[...,2]);mono=np.isin(q,[r*65536+g*256+b for r,g,b in T]);z=(a[...,3]>0)&~mono;a[...,:3]=np.where(z[...,None],P[index(a)],a[...,:3]);save(a,D+f)

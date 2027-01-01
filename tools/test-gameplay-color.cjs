@@ -10,7 +10,7 @@ const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),{cr
  }
  await z.Character16.ready;const G=z.GameplayColor,P=z.Pocket,art={enemies54:JSON.parse(fs.readFileSync('dist/pocket-enemies54.json')),cast:JSON.parse(fs.readFileSync('dist/pocket-cast.json')),enemies54Sheet:await loadImage('dist/pocket-enemies54.webp'),castSheet:await loadImage('dist/pocket-cast.webp')};z.window.cartoonArt=art;
  const grid=await loadImage('dist/pocket-floors.webp'),F=JSON.parse(fs.readFileSync('dist/pocket-frames.json')).floors,W=420,H=710;
- const floor=createCanvas(grid.width,grid.height),fg=floor.getContext('2d');fg.drawImage(grid,0,0);let fd=fg.getImageData(0,0,grid.width,F.height);G.groundPixels(fd.data);fg.putImageData(fd,0,0);
+ const floor=createCanvas(grid.width,grid.height),fg=floor.getContext('2d');fg.drawImage(grid,0,0);let fd=fg.getImageData(0,0,grid.width,F.height);G.groundPixels(fd.data,grid.width,F.cell);fg.putImageData(fd,0,0);
  const luminance=rgb=>rgb.map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0),hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),contrast=(a,b)=>(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
  const simulations=[['Normal',[[1,0,0],[0,1,0],[0,0,1]]],['Protanopia',[[.152,1.053,-.205],[.115,.786,.099],[-.004,-.048,1.052]]],['Deuteranopia',[[.367,.861,-.228],[.28,.673,.047],[-.012,.043,.969]]],['Escala de grises',[[.213,.715,.072],[.213,.715,.072],[.213,.715,.072]]]];
  const cv=(rgb,m)=>m.map(r=>Math.max(0,Math.min(255,r.reduce((a,v,i)=>a+v*rgb[i],0))));
@@ -23,14 +23,14 @@ const assert=require('node:assert/strict'),fs=require('fs'),vm=require('vm'),{cr
  }
  assert.notDeepEqual(G.peg({kind:'normal'}),G.peg({kind:'normal',lamp:true}));
  assert.notDeepEqual(G.peg({kind:'normal'}),G.peg({kind:'normal',disabled:1}));
- const scene=(biome)=>{let c=createCanvas(W,H),g=c.getContext('2d');g.imageSmoothingEnabled=false;
-  g.fillStyle=G.C.ink;g.fillRect(0,0,W,H);g.fillStyle='#41455e';g.fillRect(0,29,W,91);
+ const scene=(biome)=>{P.world(biome);let c=createCanvas(W,H),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  g.fillStyle=G.C.ink;g.fillRect(0,0,W,H);P.castle(g,W,29,110,2.5,true,3);
   for(let y=116;y<H-35;y+=F.height){g.drawImage(floor,biome*F.cell,0,F.cell,F.height,12,y,W-24,F.height)}
   for(let y=116;y<H-35;y+=F.wallH){g.drawImage(grid,biome*F.cell,F.height,F.wall,F.wallH,0,y,12,F.wallH);g.drawImage(grid,biome*F.cell+F.wall,F.height,F.wall,F.wallH,W-12,y,12,F.wallH)}
   // Hero and data strip, composed using the actual game atlas / rendering methods.
   const h=z.Character16Data.rapid;g.drawImage(atlas,h.x,h.y,h.w,h.h,176,35,68,82);
   g.fillStyle=G.C.paper;g.font='bold 14px monospace';g.fillText('02:47',12,20);g.fillText('♥ ♥ ♡',90,20);g.fillText('◆ 128',180,20);g.fillText('NIV 4',332,20);g.fillStyle=G.C.aim;g.fillRect(12,26,247,3);
-  for(let x=0;x<W;x+=21){g.fillStyle='#25263b';g.fillRect(x,108,15,12);g.fillStyle='#999bad';g.fillRect(x+1,109,13,3)}
+  P.rampart(g,W,110,130,false,3);
   G.dangerLine(g,12,216,W-24);g.fillStyle=G.C.ink;g.fillRect(315,201,83,14);g.fillStyle=G.C.danger;g.font='bold 11px monospace';g.fillText('PELIGRO',324,212);
   for(let y=126;y<260;y+=15)G.sight(g,210,y,1.8);
   const pegRows=[['normal','bumper','multiball','normal'],['boost','crystal','divider','blastpeg'],['normal','icepeg','magnet','normal']];

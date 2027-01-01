@@ -4,10 +4,10 @@
 window.Ambient=(()=>{
  // edge: rincones; lit: donde da la luz; rays: rayos entre los árboles o ventanales; glow: resplandor desde abajo; k: intensidad.
  const looks=[
-  {edge:[58,66,150],lit:[172,154,98],rays:1,at:[.36,.50],k:.92},
-  {edge:[50,46,112],lit:[158,136,176],rays:1,at:[.5,.42],k:.9},
-  {edge:[92,48,112],lit:[250,146,62],glow:1,at:[.5,.86],k:.95},
-  {edge:[52,66,136],lit:[116,136,166],rays:1,at:[.62,.40],k:.85}];
+  {edge:[58,66,150],lit:[172,154,98],rays:1,at:[.36,.50],k:.32},
+  {edge:[50,46,112],lit:[158,136,176],rays:1,at:[.5,.42],k:.31},
+  {edge:[92,48,112],lit:[250,146,62],glow:1,at:[.5,.86],k:.36},
+  {edge:[52,66,136],lit:[116,136,166],rays:1,at:[.62,.40],k:.28}];
  let el=null,key='',dim='';
  function paint(w,h,top,wall,floor,i,night){
   el.width=w;el.height=h;const g=el.getContext('2d'),im=g.createImageData(w,h),d=im.data,L=looks[i],H=floor-top,N=7;
@@ -24,6 +24,6 @@ window.Ambient=(()=>{
   if(!el){el=document.createElement('canvas');el.id='pocket-ambient';el.className='pocketPart';el.setAttribute('aria-hidden','true');Object.assign(el.style,{zIndex:'1',mixBlendMode:'soft-light',imageRendering:'pixelated',pointerEvents:'none',transition:'opacity .5s'})}
   if(el.parentNode!==box.parentNode||el.previousElementSibling!==box)box.after(el);
   const k=[w,h,top,wall,floor,i,night].join();if(k!==key){key=k;paint(w,h,top,wall,floor,i,night);for(const s of ['left','top','width','height'])el.style[s]=box.style[s]}
-  const o=soft?'.35':'1';if(o!==dim)el.style.opacity=dim=o}
+  const o=soft?'.25':'1';if(o!==dim)el.style.opacity=dim=o}
  return {show,looks}
 })();

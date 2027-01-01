@@ -1,7 +1,7 @@
 /* V1.57: visual language for the board. No gameplay, physics or hitbox changes.
    Background < props < enemies < projectiles < danger. Colour is reinforced by shape. */
 window.GameplayColor=(()=>{
- const C={ink:'#191b32',edge:'#313447',paper:'#fff4db',muted:'#a8b2c3',danger:'#ff657b',warning:'#ffbc70',aim:'#8ce8ff',gold:'#ffd36d',health:'#cfe7bc',empty:'#48374e'};
+ const C={ink:'#191b32',edge:'#313447',paper:'#fff8e4',muted:'#a8b2c3',danger:'#ff6e84',warning:'#ffc078',aim:'#98edff',gold:'#ffd36d',health:'#e2efc4',empty:'#48374e'};
  const P={
   normal:['#21283e','#4c5369','#818da3','#b2bfd1'],
   ready:['#29243b','#9c643f','#e9b44c','#ffedac'],
@@ -21,7 +21,7 @@ window.GameplayColor=(()=>{
   split:['#27223e','#8f5fb6','#dec1ff','#fffaf0'],
   oliver:['#191b32','#514866','#9087b9','#fffaf0']
  };
- for(const k in P)P[k]=P[k].map((c,i)=>i?Color16.hex(c):'#211d36');
+ // Semantic palettes are intentionally not snapped to the illustration palette.
  const pegRoles={normal:'normal',bumper:'gold',multiball:'magic',boost:'push',fragile:'wood',egg:'wood',crystal:'loot',multiplier:'gold',elastic:'metal',divider:'magic',magnet:'push',teleport:'magic',blastpeg:'fire',icepeg:'frost',bankpeg:'metal',deflect:'push',cannon:'metal',lever:'gold',triangle:'metal',spinner:'metal',target:'gold'};
  const elemental=e=>({explosive:'fire',frost:'frost',venom:'venom',electric:'electric'})[e]||'magic';
  const peg=p=>P[p.disabled>0?'disabled':p.kind==='normal'&&p.lamp?'ready':p.kind==='elemental'?elemental(p.element):pegRoles[p.kind]||'metal'];
@@ -30,13 +30,15 @@ window.GameplayColor=(()=>{
  const decor=[['#2b5a3c','#4b8850','#8fbf5a'],['#322d59','#565090','#8a82bd'],['#46273f','#7a464c','#ea6c57'],['#5f8bb0','#a9cadd','#eef6fb']];
  function pegIn(p,i){const q=peg(p),pale=p.kind==='divider'||p.kind==='fragile',k=q.join()+i+pale;let o=made.get(k);if(o)return o;const s=Color16.stones[i]||['#211d36','#3a3655','#8d8ba3','#bdb8c4','#5f5c70'],K='#211d36',stone=q===P.normal||q===P.metal;
   // Material del mundo, pero siempre más claro que su suelo; los colores propios se mantienen vivos.
-  const metal=q===P.metal,a=stone?mix(s[2],s[3],metal?.3:.35):pale?mix(q[2],q[3],.25):mix(mix(q[1],q[2],.5),s[2],.08),b=stone?metal?mix(s[2],s[3],.8):mix(s[3],'#fff2cf',.12):pale?mix(q[2],q[3],.6):mix(q[2],s[3],.05),c=stone?mix(s[3],'#fff2cf',.7):q[3];
+  const metal=q===P.metal,a=stone?mix(q[1],s[2],.24):mix(q[1],q[2],.26),b=stone?mix(q[2],s[3],.14):q[2],c=stone?mix(q[3],s[3],.18):q[3];
   o=[K,a,b,c,Color16.shades[i]||K,mix(b,c,.45),mix(K,a,.62),...(decor[i]||[K,K,K])];made.set(k,o);return o}
  const ball=b=>P[b.explosive?'fire':b.frost?'frost':b.venom?'venom':b.electric?'electric':b.child||b.split?'split':b.style==='impact'||b.metal?'iron':b.style==='oliver'?'oliver':'ball'];
  // Tight luminance range on the floor only; preserve distinct biome hue and the original hand-placed textures.
- const ground=(r,g,b)=>{const y=.2126*r+.7152*g+.0722*b,t=54+y*.23;return [r,g,b].map(v=>Math.max(28,Math.min(112,Math.round(t+(v-y)*.57))))};
- function groundPixels(a){return a; // el suelo ya viene en la paleta maestra (tools/paleta)
-  for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],b=a[i+2],y=.2126*r+.7152*g+.0722*b,t=54+y*.23;a[i]=Math.max(28,Math.min(112,Math.round(t+(r-y)*.57)));a[i+1]=Math.max(28,Math.min(112,Math.round(t+(g-y)*.57)));a[i+2]=Math.max(28,Math.min(112,Math.round(t+(b-y)*.57)))}return a}
+ const limits=[{base:[47,77,64],earth:[89,71,51],sat:.58},{base:[55,58,79],earth:[65,68,85],sat:.52},{base:[66,47,63],earth:[87,57,51],sat:.54},{base:[54,75,95],earth:[83,99,112],sat:.46}];
+ // Original texture detail, shallow value range, and two readable materials per biome.
+ function ground(r,g,b,world=0){const style=limits[world]||limits[0],y=.2126*r+.7152*g+.0722*b,t=Math.max(-17,Math.min(23,(y-113)*.24)),warm=world===0?Math.max(0,Math.min(1,(r-g+15)/44)):world===2?Math.max(0,Math.min(.75,(r-b)/63)):world===3?Math.max(0,Math.min(.65,(y-115)/88)):0;
+  return [r,g,b].map((v,i)=>Math.max(26,Math.min(112,Math.round(style.base[i]*(1-warm)+style.earth[i]*warm+t+(v-y)*style.sat*.24))))}
+ function groundPixels(a,width=0,cell=0){const memo=new Map();for(let i=0;i<a.length;i+=4){const w=width&&cell?Math.min(3,Math.floor(((i/4)%width)/cell)):0,key=w*16777216+(a[i]<<16)+(a[i+1]<<8)+a[i+2];let v=memo.get(key);if(!v){v=ground(a[i],a[i+1],a[i+2],w);memo.set(key,v)}a[i]=v[0];a[i+1]=v[1];a[i+2]=v[2]}return a}
  function health(g,x,y,w,h,ratio){const p=Math.max(0,Math.min(1,ratio||0)),u=Math.max(.7,h/6);g.fillStyle=C.ink;g.fillRect(x-u,y-u,w+2*u,h+2*u);g.fillStyle=C.muted;g.fillRect(x,y,w,h);g.fillStyle=C.empty;g.fillRect(x+u,y+u,w-2*u,h-2*u);const a=Math.max(0,w-2*u)*p;g.fillStyle=p<=.4?C.warning:C.health;if(a>0)g.fillRect(x+u,y+u,a,h-2*u);if(p>0&&p<=.4&&a>3*u){g.fillStyle=C.ink;g.fillRect(x+u+a-u,y+u,u,h-2*u)}}
  function dangerLine(g,x,y,w,size=1){g.save();g.fillStyle=C.ink;g.fillRect(x,y-2*size,w,4*size);g.fillStyle=C.danger;for(let i=0;i<w;i+=16*size)g.fillRect(x+i,y-size,Math.min(9*size,w-i),2*size);g.restore()}
  function sight(g,x,y,r=2){g.fillStyle=C.ink;g.fillRect(x-r-1,y-r-1,2*r+2,2*r+2);g.fillStyle=C.aim;g.fillRect(x-r,y-r,2*r,2*r)}

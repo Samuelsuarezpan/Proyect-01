@@ -43,7 +43,7 @@ window.Character16=(()=>{
       const u=Math.min(r.w-1,Math.max(0,Math.round((X-l)/Math.max(1,bw-1)*(r.w-1)))),v=Math.min(r.h-1,Math.max(0,Math.round((Y-t)/Math.max(1,bh-1)*(r.h-1)))),j=r.nearest[v*r.w+u]*4;
       const sample=[r.p[j],r.p[j+1],r.p[j+2]],sl=lum(sample),target=L[tone]*.63+sl*.37;
       // Retain original shadow/light boundaries, borrow the new material hue.
-      const ideal=sample.map(v=>Math.max(0,Math.min(255,target+(v-sl)*1.12)));col=Color16.snap(nearestColor(ideal,colors));
+      const ideal=sample.map(v=>Math.max(0,Math.min(255,target+(v-sl)*1.12)));col=nearestColor(ideal,colors);
      }
     }else{
      // Authored hero colours already carry material boundaries; map them conservatively
